@@ -1,5 +1,8 @@
+"use client"
+
 import React, { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { usePathname } from 'next/navigation'
+import { Link } from '@/lib/next-link'
 import { motion } from 'framer-motion'
 import {
   CreditCard, ShieldCheck, CheckCircle2, ChevronRight, Calculator,
@@ -8,8 +11,8 @@ import {
 } from 'lucide-react'
 
 export default function InfoPage({ pageType }) {
-  const location = useLocation()
-  const type = pageType || location.pathname.replace('/', '')
+  const pathname = usePathname()
+  const type = pageType || (pathname || '').replace(/^\//, '')
 
   // Finance Calculator State
   const [loanAmount, setLoanAmount] = useState(3500)
@@ -35,7 +38,7 @@ export default function InfoPage({ pageType }) {
           <nav className="flex items-center gap-2 text-xs font-body text-pb-muted mb-4">
             <Link to="/" className="hover:text-pb-orange transition-colors">Home</Link>
             <ChevronRight size={12} />
-            <span className="text-white capitalize">{type.replace('-', ' ')}</span>
+            <span className="text-av-ivory capitalize">{type.replace('-', ' ')}</span>
           </nav>
 
           {type === 'finance' && (
@@ -43,7 +46,7 @@ export default function InfoPage({ pageType }) {
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-pb-orange/15 border border-pb-orange/30 text-xs font-display font-700 text-pb-orange uppercase tracking-wider mb-3">
                 <CreditCard size={14} /> 0% APR Representative
               </div>
-              <h1 className="pb-title text-white tracking-tight" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.5rem)' }}>
+              <h1 className="pb-title text-av-ivory tracking-tight" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.5rem)' }}>
                 Interest-Free Finance
               </h1>
               <p className="text-pb-silver max-w-2xl text-base mt-2 font-body">
@@ -57,7 +60,7 @@ export default function InfoPage({ pageType }) {
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-pb-success/15 border border-pb-success/30 text-xs font-display font-700 text-pb-success uppercase tracking-wider mb-3">
                 <Bike size={14} /> Save up to 42% on Mountain Bikes & Gear
               </div>
-              <h1 className="pb-title text-white tracking-tight" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.5rem)' }}>
+              <h1 className="pb-title text-av-ivory tracking-tight" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.5rem)' }}>
                 Cycle to Work Scheme
               </h1>
               <p className="text-pb-silver max-w-2xl text-base mt-2 font-body">
@@ -71,7 +74,7 @@ export default function InfoPage({ pageType }) {
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-pb-orange/15 border border-pb-orange/30 text-xs font-display font-700 text-pb-orange uppercase tracking-wider mb-3">
                 <Ruler size={14} /> Technical Buyer's Resource
               </div>
-              <h1 className="pb-title text-white tracking-tight" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.5rem)' }}>
+              <h1 className="pb-title text-av-ivory tracking-tight" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.5rem)' }}>
                 MTB Sizing & Geometry Guide
               </h1>
               <p className="text-pb-silver max-w-2xl text-base mt-2 font-body">
@@ -85,7 +88,7 @@ export default function InfoPage({ pageType }) {
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-pb-orange/15 border border-pb-orange/30 text-xs font-display font-700 text-pb-orange uppercase tracking-wider mb-3">
                 <ShieldCheck size={14} /> Cytech Workshop Inspection
               </div>
-              <h1 className="pb-title text-white tracking-tight" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.5rem)' }}>
+              <h1 className="pb-title text-av-ivory tracking-tight" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.5rem)' }}>
                 Customer Care & Workshop Guarantee
               </h1>
               <p className="text-pb-silver max-w-2xl text-base mt-2 font-body">
@@ -106,7 +109,7 @@ export default function InfoPage({ pageType }) {
               <div className="lg:col-span-7 bg-pb-black-card border border-pb-border p-6 sm:p-8 rounded-sm space-y-6">
                 <div className="flex items-center gap-2 pb-4 border-b border-pb-border">
                   <Calculator size={20} className="text-pb-orange" />
-                  <h2 className="font-display font-800 text-lg uppercase text-white tracking-wide">
+                  <h2 className="font-display font-800 text-lg uppercase text-av-ivory tracking-wide">
                     0% APR Finance Calculator
                   </h2>
                 </div>
@@ -115,7 +118,7 @@ export default function InfoPage({ pageType }) {
                 <div>
                   <div className="flex justify-between items-center text-sm mb-2">
                     <span className="text-pb-silver font-display font-700 uppercase tracking-wider">Purchase Price</span>
-                    <span className="text-white font-mono font-bold text-xl">£{loanAmount.toLocaleString()}</span>
+                    <span className="text-av-ivory font-mono font-light text-xl">£{loanAmount.toLocaleString()}</span>
                   </div>
                   <input
                     type="range"
@@ -135,7 +138,7 @@ export default function InfoPage({ pageType }) {
                 {/* Deposit Buttons */}
                 <div>
                   <span className="block text-pb-silver font-display font-700 text-xs uppercase tracking-wider mb-2">
-                    Deposit ({depositPercent}% — £{depositAmount.toLocaleString()})
+                    Deposit ({depositPercent}%, £{depositAmount.toLocaleString()})
                   </span>
                   <div className="grid grid-cols-4 gap-2">
                     {[10, 20, 30, 50].map((pct) => (
@@ -144,8 +147,8 @@ export default function InfoPage({ pageType }) {
                         onClick={() => setDepositPercent(pct)}
                         className={`py-2 rounded-sm text-xs font-display font-700 uppercase border transition-colors ${
                           depositPercent === pct
-                            ? 'bg-pb-orange border-pb-orange text-white'
-                            : 'bg-pb-black border-pb-border text-pb-silver hover:border-pb-orange/40 hover:text-white'
+                            ? 'bg-pb-orange border-pb-orange text-av-ivory'
+                            : 'bg-pb-black border-pb-border text-pb-silver hover:border-pb-orange/40 hover:text-av-ivory'
                         }`}
                       >
                         {pct}%
@@ -166,8 +169,8 @@ export default function InfoPage({ pageType }) {
                         onClick={() => setTermMonths(months)}
                         className={`py-3 rounded-sm text-xs font-display font-700 uppercase border transition-colors ${
                           termMonths === months
-                            ? 'bg-pb-orange border-pb-orange text-white'
-                            : 'bg-pb-black border-pb-border text-pb-silver hover:border-pb-orange/40 hover:text-white'
+                            ? 'bg-pb-orange border-pb-orange text-av-ivory'
+                            : 'bg-pb-black border-pb-border text-pb-silver hover:border-pb-orange/40 hover:text-av-ivory'
                         }`}
                       >
                         {months} Months (0% APR)
@@ -180,19 +183,19 @@ export default function InfoPage({ pageType }) {
                 <div className="p-5 bg-pb-black rounded border border-pb-border space-y-3">
                   <div className="flex justify-between text-sm text-pb-silver">
                     <span>Deposit Payable Now</span>
-                    <span className="font-mono text-white font-bold">£{depositAmount.toLocaleString()}</span>
+                    <span className="font-mono text-av-ivory font-light">£{depositAmount.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-sm text-pb-silver">
                     <span>Amount Financed</span>
-                    <span className="font-mono text-white">£{financedAmount.toLocaleString()}</span>
+                    <span className="font-mono text-av-ivory">£{financedAmount.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-sm text-pb-silver">
                     <span>Representative APR</span>
-                    <span className="text-pb-success font-bold font-display uppercase">0.0% APR</span>
+                    <span className="text-pb-success font-light font-display uppercase">0.0% APR</span>
                   </div>
-                  <div className="flex justify-between items-baseline pt-3 border-t border-pb-border text-white">
+                  <div className="flex justify-between items-baseline pt-3 border-t border-pb-border text-av-ivory">
                     <span className="font-display font-800 text-base uppercase">Monthly Payment</span>
-                    <span className="text-pb-orange font-mono font-bold text-2xl">£{monthlyPayment}/mo</span>
+                    <span className="text-pb-orange font-mono font-light text-2xl">£{monthlyPayment}/mo</span>
                   </div>
                 </div>
 
@@ -207,32 +210,32 @@ export default function InfoPage({ pageType }) {
               {/* Explanatory Trust Cards */}
               <div className="lg:col-span-5 space-y-4">
                 <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-3">
-                  <h3 className="font-display font-800 text-sm uppercase text-white tracking-wide flex items-center gap-2">
+                  <h3 className="font-display font-800 text-sm uppercase text-av-ivory tracking-wide flex items-center gap-2">
                     <ShieldCheck size={18} className="text-pb-orange" />
                     How It Works
                   </h3>
                   <ul className="space-y-2 text-xs text-pb-silver font-body leading-relaxed">
                     <li className="flex items-start gap-2">
-                      <span className="w-4 h-4 rounded-full bg-pb-orange text-white text-[10px] flex items-center justify-center font-bold flex-shrink-0 mt-0.5">1</span>
+                      <span className="w-4 h-4 rounded-full bg-pb-orange text-av-ivory text-[10px] flex items-center justify-center font-light flex-shrink-0 mt-0.5">1</span>
                       <span>Add your mountain bike and gear to your basket (minimum spend £250).</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <span className="w-4 h-4 rounded-full bg-pb-orange text-white text-[10px] flex items-center justify-center font-bold flex-shrink-0 mt-0.5">2</span>
+                      <span className="w-4 h-4 rounded-full bg-pb-orange text-av-ivory text-[10px] flex items-center justify-center font-light flex-shrink-0 mt-0.5">2</span>
                       <span>Select 0% APR Finance at checkout and complete the 2-minute online application.</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <span className="w-4 h-4 rounded-full bg-pb-orange text-white text-[10px] flex items-center justify-center font-bold flex-shrink-0 mt-0.5">3</span>
+                      <span className="w-4 h-4 rounded-full bg-pb-orange text-av-ivory text-[10px] flex items-center justify-center font-light flex-shrink-0 mt-0.5">3</span>
                       <span>Receive an instant credit decision and sign digitally via SMS.</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <span className="w-4 h-4 rounded-full bg-pb-orange text-white text-[10px] flex items-center justify-center font-bold flex-shrink-0 mt-0.5">4</span>
+                      <span className="w-4 h-4 rounded-full bg-pb-orange text-av-ivory text-[10px] flex items-center justify-center font-light flex-shrink-0 mt-0.5">4</span>
                       <span>Your bike is built, tuned by Cytech mechanics, and shipped directly to your door.</span>
                     </li>
                   </ul>
                 </div>
 
                 <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-3">
-                  <h3 className="font-display font-800 text-sm uppercase text-white tracking-wide">
+                  <h3 className="font-display font-800 text-sm uppercase text-av-ivory tracking-wide">
                     Eligibility Criteria
                   </h3>
                   <div className="space-y-1.5 text-xs text-pb-silver font-body">
@@ -255,7 +258,7 @@ export default function InfoPage({ pageType }) {
               <div className="lg:col-span-7 bg-pb-black-card border border-pb-border p-6 sm:p-8 rounded-sm space-y-6">
                 <div className="flex items-center gap-2 pb-4 border-b border-pb-border">
                   <Calculator size={20} className="text-pb-success" />
-                  <h2 className="font-display font-800 text-lg uppercase text-white tracking-wide">
+                  <h2 className="font-display font-800 text-lg uppercase text-av-ivory tracking-wide">
                     Tax Savings Estimator
                   </h2>
                 </div>
@@ -263,7 +266,7 @@ export default function InfoPage({ pageType }) {
                 <div>
                   <div className="flex justify-between items-center text-sm mb-2">
                     <span className="text-pb-silver font-display font-700 uppercase tracking-wider">Package Value (Bike + Safety Gear)</span>
-                    <span className="text-white font-mono font-bold text-xl">£{bikePackageValue.toLocaleString()}</span>
+                    <span className="text-av-ivory font-mono font-light text-xl">£{bikePackageValue.toLocaleString()}</span>
                   </div>
                   <input
                     type="range"
@@ -285,22 +288,22 @@ export default function InfoPage({ pageType }) {
                       onClick={() => setTaxRate(20)}
                       className={`py-3 px-4 rounded-sm text-xs font-display font-700 uppercase border text-left transition-colors ${
                         taxRate === 20
-                          ? 'bg-pb-success/20 border-pb-success text-white'
+                          ? 'bg-pb-success/20 border-pb-success text-av-ivory'
                           : 'bg-pb-black border-pb-border text-pb-silver hover:border-pb-success/40'
                       }`}
                     >
-                      <div className="font-bold">Standard Rate (20%)</div>
+                      <div className="font-light">Standard Rate (20%)</div>
                       <div className="text-[11px] text-pb-muted font-normal">Income under £50,270</div>
                     </button>
                     <button
                       onClick={() => setTaxRate(40)}
                       className={`py-3 px-4 rounded-sm text-xs font-display font-700 uppercase border text-left transition-colors ${
                         taxRate === 40
-                          ? 'bg-pb-success/20 border-pb-success text-white'
+                          ? 'bg-pb-success/20 border-pb-success text-av-ivory'
                           : 'bg-pb-black border-pb-border text-pb-silver hover:border-pb-success/40'
                       }`}
                     >
-                      <div className="font-bold">Higher Rate (40%)</div>
+                      <div className="font-light">Higher Rate (40%)</div>
                       <div className="text-[11px] text-pb-muted font-normal">Income over £50,270</div>
                     </button>
                   </div>
@@ -309,15 +312,15 @@ export default function InfoPage({ pageType }) {
                 <div className="p-5 bg-pb-black rounded border border-pb-border space-y-3">
                   <div className="flex justify-between text-sm text-pb-silver">
                     <span>Retail Value</span>
-                    <span className="font-mono text-white line-through">£{bikePackageValue.toLocaleString()}</span>
+                    <span className="font-mono text-av-ivory line-through">£{bikePackageValue.toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between text-sm text-pb-success font-bold">
+                  <div className="flex justify-between text-sm text-pb-success font-light">
                     <span>Estimated Tax & NI Savings ({taxRate + 2}%)</span>
                     <span className="font-mono">- £{c2wEstimatedSavings.toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between items-baseline pt-3 border-t border-pb-border text-white">
+                  <div className="flex justify-between items-baseline pt-3 border-t border-pb-border text-av-ivory">
                     <span className="font-display font-800 text-base uppercase">Effective Monthly Cost (12 mo)</span>
-                    <span className="text-pb-success font-mono font-bold text-2xl">£{c2wMonthlyDeduction}/mo</span>
+                    <span className="text-pb-success font-mono font-light text-2xl">£{c2wMonthlyDeduction}/mo</span>
                   </div>
                 </div>
 
@@ -332,7 +335,7 @@ export default function InfoPage({ pageType }) {
               {/* Providers & Steps */}
               <div className="lg:col-span-5 space-y-4">
                 <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-3">
-                  <h3 className="font-display font-800 text-sm uppercase text-white tracking-wide">
+                  <h3 className="font-display font-800 text-sm uppercase text-av-ivory tracking-wide">
                     Supported Scheme Providers
                   </h3>
                   <p className="text-xs text-pb-silver font-body leading-relaxed">
@@ -340,7 +343,7 @@ export default function InfoPage({ pageType }) {
                   </p>
                   <div className="grid grid-cols-2 gap-2 pt-2">
                     {['Cyclescheme', 'Bike2Work Scheme', 'Green Commute Initiative', 'Vivup Benefits', 'Halfords Cycle2Work', 'My Benefits World'].map((provider) => (
-                      <div key={provider} className="p-2.5 bg-pb-black rounded border border-pb-border text-xs text-white font-medium text-center">
+                      <div key={provider} className="p-2.5 bg-pb-black rounded border border-pb-border text-xs text-av-ivory font-light text-center">
                         {provider}
                       </div>
                     ))}
@@ -348,13 +351,13 @@ export default function InfoPage({ pageType }) {
                 </div>
 
                 <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-3">
-                  <h3 className="font-display font-800 text-sm uppercase text-white tracking-wide">
+                  <h3 className="font-display font-800 text-sm uppercase text-av-ivory tracking-wide">
                     How to Redeem Your Voucher
                   </h3>
                   <div className="space-y-2 text-xs text-pb-silver font-body">
                     <p>1. Select your bike and note down the exact size and specifications.</p>
                     <p>2. Request a Cycle to Work quote from our sales desk or apply via your employer's scheme portal.</p>
-                    <p>3. Once your employer approves and issues the voucher code, email it to <strong className="text-white">schemes@peakbikes.com</strong>.</p>
+                    <p>3. Once your employer approves and issues the voucher code, email it to <strong className="text-av-ivory">schemes@peakbikes.com</strong>.</p>
                     <p>4. We allocate stock immediately and ship your bike with zero upfront payment required.</p>
                   </div>
                 </div>
@@ -368,7 +371,7 @@ export default function InfoPage({ pageType }) {
           <div className="space-y-10">
             {/* Sizing Table */}
             <div className="bg-pb-black-card border border-pb-border rounded-sm p-6 sm:p-8 space-y-6">
-              <h2 className="font-display font-800 text-xl uppercase text-white tracking-tight flex items-center gap-2">
+              <h2 className="font-display font-800 text-xl uppercase text-av-ivory tracking-tight flex items-center gap-2">
                 <Ruler size={20} className="text-pb-orange" />
                 Mountain Bike Frame Size Chart
               </h2>
@@ -385,28 +388,28 @@ export default function InfoPage({ pageType }) {
                   </thead>
                   <tbody className="divide-y divide-pb-border/50 text-pb-silver">
                     <tr className="hover:bg-white/[0.02]">
-                      <td className="py-3 px-4 font-bold text-white font-mono">Small (S)</td>
+                      <td className="py-3 px-4 font-light text-av-ivory font-mono">Small (S)</td>
                       <td className="py-3 px-4">5'2" – 5'6"</td>
                       <td className="py-3 px-4">157 – 168 cm</td>
                       <td className="py-3 px-4">27" – 30" (68 – 76 cm)</td>
                       <td className="py-3 px-4 font-mono">435 – 450 mm</td>
                     </tr>
                     <tr className="hover:bg-white/[0.02] bg-pb-orange/5">
-                      <td className="py-3 px-4 font-bold text-pb-orange font-mono">Medium (M)</td>
-                      <td className="py-3 px-4 text-white">5'6" – 5'10"</td>
-                      <td className="py-3 px-4 text-white">168 – 178 cm</td>
-                      <td className="py-3 px-4 text-white">30" – 32" (76 – 81 cm)</td>
-                      <td className="py-3 px-4 font-mono text-white">455 – 470 mm</td>
+                      <td className="py-3 px-4 font-light text-pb-orange font-mono">Medium (M)</td>
+                      <td className="py-3 px-4 text-av-ivory">5'6" – 5'10"</td>
+                      <td className="py-3 px-4 text-av-ivory">168 – 178 cm</td>
+                      <td className="py-3 px-4 text-av-ivory">30" – 32" (76 – 81 cm)</td>
+                      <td className="py-3 px-4 font-mono text-av-ivory">455 – 470 mm</td>
                     </tr>
                     <tr className="hover:bg-white/[0.02]">
-                      <td className="py-3 px-4 font-bold text-white font-mono">Large (L)</td>
+                      <td className="py-3 px-4 font-light text-av-ivory font-mono">Large (L)</td>
                       <td className="py-3 px-4">5'10" – 6'2"</td>
                       <td className="py-3 px-4">178 – 188 cm</td>
                       <td className="py-3 px-4">32" – 34" (81 – 86 cm)</td>
                       <td className="py-3 px-4 font-mono">475 – 490 mm</td>
                     </tr>
                     <tr className="hover:bg-white/[0.02]">
-                      <td className="py-3 px-4 font-bold text-white font-mono">X-Large (XL)</td>
+                      <td className="py-3 px-4 font-light text-av-ivory font-mono">X-Large (XL)</td>
                       <td className="py-3 px-4">6'2" – 6'6"</td>
                       <td className="py-3 px-4">188 – 198 cm</td>
                       <td className="py-3 px-4">34" – 36" (86 – 91 cm)</td>
@@ -420,24 +423,24 @@ export default function InfoPage({ pageType }) {
             {/* Geometry Principles Explained */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-3">
-                <span className="text-pb-orange font-mono text-xs font-bold uppercase tracking-widest">01 / STABILITY</span>
-                <h3 className="font-display font-800 text-lg uppercase text-white">Head Tube Angle</h3>
+                <span className="text-pb-orange font-mono text-xs font-light uppercase tracking-widest">01 / STABILITY</span>
+                <h3 className="font-display font-800 text-lg uppercase text-av-ivory">Head Tube Angle</h3>
                 <p className="text-xs text-pb-silver font-body leading-relaxed">
                   Slacker angles (63°–64°) push the front wheel out ahead of you, preventing "over-the-bars" feelings on steep alpine chutes. Steeper angles (65°–67°) deliver quicker steering in tight singletrack.
                 </p>
               </div>
 
               <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-3">
-                <span className="text-pb-orange font-mono text-xs font-bold uppercase tracking-widest">02 / FIT</span>
-                <h3 className="font-display font-800 text-lg uppercase text-white">Reach & Cockpit</h3>
+                <span className="text-pb-orange font-mono text-xs font-light uppercase tracking-widest">02 / FIT</span>
+                <h3 className="font-display font-800 text-lg uppercase text-av-ivory">Reach & Cockpit</h3>
                 <p className="text-xs text-pb-silver font-body leading-relaxed">
                   Reach is the horizontal distance from the bottom bracket to the center of the head tube. It defines how much room you have when standing out of the saddle on descents.
                 </p>
               </div>
 
               <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-3">
-                <span className="text-pb-orange font-mono text-xs font-bold uppercase tracking-widest">03 / POWER</span>
-                <h3 className="font-display font-800 text-lg uppercase text-white">Effective Seat Angle</h3>
+                <span className="text-pb-orange font-mono text-xs font-light uppercase tracking-widest">03 / POWER</span>
+                <h3 className="font-display font-800 text-lg uppercase text-av-ivory">Effective Seat Angle</h3>
                 <p className="text-xs text-pb-silver font-body leading-relaxed">
                   Steeper seat tube angles (77°–79°) place your hips forward above the bottom bracket, keeping your front wheel planted on technical 25%+ gradient climbs.
                 </p>
@@ -453,7 +456,7 @@ export default function InfoPage({ pageType }) {
             <div className="bg-pb-black-card border border-pb-border rounded-sm p-6 sm:p-8 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-pb-border">
                 <div>
-                  <h2 className="font-display font-800 text-xl uppercase text-white tracking-tight flex items-center gap-2">
+                  <h2 className="font-display font-800 text-xl uppercase text-av-ivory tracking-tight flex items-center gap-2">
                     <ShieldCheck size={22} className="text-pb-orange" />
                     42-Point Cytech Workshop Inspection (PDI)
                   </h2>
@@ -468,7 +471,7 @@ export default function InfoPage({ pageType }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-xs text-pb-silver">
                 <div className="space-y-2">
-                  <h3 className="font-display font-700 text-white uppercase text-sm">Suspension & Frame</h3>
+                  <h3 className="font-display font-700 text-av-ivory uppercase text-sm">Suspension & Frame</h3>
                   <p>✓ Fork & rear shock pressure set to rider weight</p>
                   <p>✓ Rebound and compression dampers checked</p>
                   <p>✓ All frame pivot bearings torqued to specification</p>
@@ -476,7 +479,7 @@ export default function InfoPage({ pageType }) {
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="font-display font-700 text-white uppercase text-sm">Wheels & Braking</h3>
+                  <h3 className="font-display font-700 text-av-ivory uppercase text-sm">Wheels & Braking</h3>
                   <p>✓ Spoke tension checked and rims trued within 0.5mm</p>
                   <p>✓ Tubeless rim tape inspected & Peaty's sealant added</p>
                   <p>✓ Hydraulic calipers centered with zero rotor rub</p>
@@ -484,7 +487,7 @@ export default function InfoPage({ pageType }) {
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="font-display font-700 text-white uppercase text-sm">Drivetrain & Safety</h3>
+                  <h3 className="font-display font-700 text-av-ivory uppercase text-sm">Drivetrain & Safety</h3>
                   <p>✓ Derailleur hanger aligned with DAG precision gauge</p>
                   <p>✓ High/low limits and B-tension micro-tuned</p>
                   <p>✓ Crankset and bottom bracket torqued</p>
@@ -497,23 +500,23 @@ export default function InfoPage({ pageType }) {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-2">
                 <Phone size={20} className="text-pb-orange" />
-                <h3 className="font-display font-800 text-white uppercase text-sm">Rider Support Line</h3>
+                <h3 className="font-display font-800 text-av-ivory uppercase text-sm">Rider Support Line</h3>
                 <p className="text-xs text-pb-silver font-body">Talk with a mechanic Monday to Friday 9am–5:30pm.</p>
-                <p className="text-sm font-mono font-bold text-white pt-2">0800 123 4567</p>
+                <p className="text-sm font-mono font-light text-av-ivory pt-2">0800 123 4567</p>
               </div>
 
               <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-2">
                 <Mail size={20} className="text-pb-orange" />
-                <h3 className="font-display font-800 text-white uppercase text-sm">Email Consultation</h3>
+                <h3 className="font-display font-800 text-av-ivory uppercase text-sm">Email Consultation</h3>
                 <p className="text-xs text-pb-silver font-body">Ask geometry, suspension tuning, or sizing questions.</p>
-                <p className="text-sm font-mono font-bold text-white pt-2">support@peakbikes.com</p>
+                <p className="text-sm font-mono font-light text-av-ivory pt-2">support@peakbikes.com</p>
               </div>
 
               <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-2">
                 <Truck size={20} className="text-pb-orange" />
-                <h3 className="font-display font-800 text-white uppercase text-sm">Next Day UK Delivery</h3>
+                <h3 className="font-display font-800 text-av-ivory uppercase text-sm">Next Day UK Delivery</h3>
                 <p className="text-xs text-pb-silver font-body">Custom heavy-duty bike box with tool kit & pedals included.</p>
-                <p className="text-sm font-mono font-bold text-pb-success pt-2">Tracked via DPD Pro</p>
+                <p className="text-sm font-mono font-light text-pb-success pt-2">Tracked via DPD Pro</p>
               </div>
             </div>
           </div>

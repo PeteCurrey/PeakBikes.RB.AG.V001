@@ -1,5 +1,8 @@
+"use client"
+
 import React, { useState, useMemo, useEffect } from 'react'
-import { useParams, useLocation, useSearchParams, Link } from 'react-router-dom'
+import { useParams, usePathname, useSearchParams } from 'next/navigation'
+import { Link } from '@/lib/next-link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { SlidersHorizontal, ChevronDown, Grid2X2, List, X, Check, ArrowRight, RotateCcw, ChevronRight } from 'lucide-react'
 import { products } from '../data/products.js'
@@ -72,10 +75,11 @@ const brandSlugMap = {
   'dt-swiss': 'DT Swiss',
 }
 
-export default function PlpPage({ title: defaultTitle, category: initialCategory, saleOnly = false }) {
-  const { subcat, brandSlug } = useParams()
-  const location = useLocation()
-  const [searchParams] = useSearchParams()
+export default function PlpPage({ title: defaultTitle = undefined, category: initialCategory = undefined, saleOnly = false }) {
+  const { subcat, brandSlug } = useParams() || {}
+  const pathname = usePathname() || ''
+  const searchParams = useSearchParams()
+  const location = { pathname }
 
   // Inferred states from URL and params
   const isSalePath = saleOnly || location.pathname.startsWith('/sale')
@@ -248,18 +252,18 @@ export default function PlpPage({ title: defaultTitle, category: initialCategory
             {subcatInfo && (
               <>
                 <ChevronRight size={12} />
-                <span className="text-white">{subcatInfo.title}</span>
+                <span className="text-av-ivory">{subcatInfo.title}</span>
               </>
             )}
             {matchedBrand && (
               <>
                 <ChevronRight size={12} />
-                <span className="text-white">{matchedBrand}</span>
+                <span className="text-av-ivory">{matchedBrand}</span>
               </>
             )}
           </nav>
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-            <h1 className="pb-title text-white tracking-tight" style={{ fontSize: 'clamp(2.2rem, 4.5vw, 3.5rem)' }}>
+            <h1 className="pb-title text-av-ivory tracking-tight" style={{ fontSize: 'clamp(2.2rem, 4.5vw, 3.5rem)' }}>
               {pageTitle}
             </h1>
             <span className="text-pb-muted font-display font-700 text-xs uppercase tracking-widest">
@@ -284,8 +288,8 @@ export default function PlpPage({ title: defaultTitle, category: initialCategory
                 }}
                 className={`flex-shrink-0 px-3.5 py-1.5 rounded-sm font-display font-700 text-xs uppercase tracking-wider transition-all ${
                   selectedCategory === cat
-                    ? 'bg-pb-orange text-white shadow-sm'
-                    : 'bg-pb-black border border-pb-border text-pb-silver hover:border-pb-orange/40 hover:text-white'
+                    ? 'bg-pb-orange text-av-ivory shadow-sm'
+                    : 'bg-pb-black border border-pb-border text-pb-silver hover:border-pb-orange/40 hover:text-av-ivory'
                 }`}
               >
                 {cat}
@@ -307,7 +311,7 @@ export default function PlpPage({ title: defaultTitle, category: initialCategory
               <SlidersHorizontal size={14} />
               <span>Filters</span>
               {hasActiveFilters && (
-                <span className="w-4 h-4 rounded-full bg-pb-orange text-white text-[9px] flex items-center justify-center font-mono">
+                <span className="w-4 h-4 rounded-full bg-pb-orange text-av-ivory text-[9px] flex items-center justify-center font-mono">
                   {(selectedCategory !== 'All' ? 1 : 0) + selectedWheelSize.length + selectedTravel.length + selectedMaterial.length + selectedBrands.length + (inStockOnly ? 1 : 0)}
                 </span>
               )}
@@ -331,14 +335,14 @@ export default function PlpPage({ title: defaultTitle, category: initialCategory
             <div className="hidden lg:flex items-center border border-pb-border rounded-sm overflow-hidden">
               <button
                 onClick={() => setGridView('grid')}
-                className={`p-1.5 transition-colors ${gridView === 'grid' ? 'bg-pb-orange text-white' : 'bg-pb-black text-pb-muted hover:text-white'}`}
+                className={`p-1.5 transition-colors ${gridView === 'grid' ? 'bg-pb-orange text-av-ivory' : 'bg-pb-black text-pb-muted hover:text-av-ivory'}`}
                 aria-label="Grid view"
               >
                 <Grid2X2 size={16} />
               </button>
               <button
                 onClick={() => setGridView('list')}
-                className={`p-1.5 transition-colors ${gridView === 'list' ? 'bg-pb-orange text-white' : 'bg-pb-black text-pb-muted hover:text-white'}`}
+                className={`p-1.5 transition-colors ${gridView === 'list' ? 'bg-pb-orange text-av-ivory' : 'bg-pb-black text-pb-muted hover:text-av-ivory'}`}
                 aria-label="List view"
               >
                 <List size={16} />
@@ -353,45 +357,45 @@ export default function PlpPage({ title: defaultTitle, category: initialCategory
             <span className="text-[11px] font-display font-700 uppercase tracking-widest text-pb-muted mr-1">Active:</span>
 
             {selectedCategory !== 'All' && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-white">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-av-ivory">
                 {selectedCategory}
-                <button onClick={() => setSelectedCategory('All')} className="text-pb-muted hover:text-white"><X size={12} /></button>
+                <button onClick={() => setSelectedCategory('All')} className="text-pb-muted hover:text-av-ivory"><X size={12} /></button>
               </span>
             )}
             {selectedSubcat && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-white">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-av-ivory">
                 Subcategory: {selectedSubcat}
-                <button onClick={() => setSelectedSubcat(null)} className="text-pb-muted hover:text-white"><X size={12} /></button>
+                <button onClick={() => setSelectedSubcat(null)} className="text-pb-muted hover:text-av-ivory"><X size={12} /></button>
               </span>
             )}
             {selectedWheelSize.map(w => (
-              <span key={w} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-white">
+              <span key={w} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-av-ivory">
                 Wheel: {w}
-                <button onClick={() => toggleItem(selectedWheelSize, setSelectedWheelSize, w)} className="text-pb-muted hover:text-white"><X size={12} /></button>
+                <button onClick={() => toggleItem(selectedWheelSize, setSelectedWheelSize, w)} className="text-pb-muted hover:text-av-ivory"><X size={12} /></button>
               </span>
             ))}
             {selectedTravel.map(t => (
-              <span key={t} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-white">
+              <span key={t} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-av-ivory">
                 Travel: {t}
-                <button onClick={() => toggleItem(selectedTravel, setSelectedTravel, t)} className="text-pb-muted hover:text-white"><X size={12} /></button>
+                <button onClick={() => toggleItem(selectedTravel, setSelectedTravel, t)} className="text-pb-muted hover:text-av-ivory"><X size={12} /></button>
               </span>
             ))}
             {selectedMaterial.map(m => (
-              <span key={m} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-white">
+              <span key={m} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-av-ivory">
                 Frame: {m}
-                <button onClick={() => toggleItem(selectedMaterial, setSelectedMaterial, m)} className="text-pb-muted hover:text-white"><X size={12} /></button>
+                <button onClick={() => toggleItem(selectedMaterial, setSelectedMaterial, m)} className="text-pb-muted hover:text-av-ivory"><X size={12} /></button>
               </span>
             ))}
             {selectedBrands.map(b => (
-              <span key={b} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-white">
+              <span key={b} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-av-ivory">
                 Brand: {b}
-                <button onClick={() => toggleItem(selectedBrands, setSelectedBrands, b)} className="text-pb-muted hover:text-white"><X size={12} /></button>
+                <button onClick={() => toggleItem(selectedBrands, setSelectedBrands, b)} className="text-pb-muted hover:text-av-ivory"><X size={12} /></button>
               </span>
             ))}
             {inStockOnly && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-pb-success">
                 In Stock Only
-                <button onClick={() => setInStockOnly(false)} className="text-pb-muted hover:text-white"><X size={12} /></button>
+                <button onClick={() => setInStockOnly(false)} className="text-pb-muted hover:text-av-ivory"><X size={12} /></button>
               </span>
             )}
 
@@ -412,7 +416,7 @@ export default function PlpPage({ title: defaultTitle, category: initialCategory
           {/* Faceted Filter Sidebar (Desktop or Opened) */}
           <div className={`${mobileFilterOpen ? 'block' : 'hidden lg:block'} w-full lg:w-64 flex-shrink-0 bg-pb-black-card border border-pb-border p-5 rounded-sm space-y-6`}>
             <div className="flex items-center justify-between pb-3 border-b border-pb-border">
-              <h3 className="font-display font-800 text-sm uppercase tracking-wider text-white">
+              <h3 className="font-display font-800 text-sm uppercase tracking-wider text-av-ivory">
                 Filter Mountain Bikes
               </h3>
               {hasActiveFilters && (
@@ -427,8 +431,8 @@ export default function PlpPage({ title: defaultTitle, category: initialCategory
 
             {/* In Stock Toggle */}
             <div className="flex items-center justify-between cursor-pointer" onClick={() => setInStockOnly(!inStockOnly)}>
-              <span className="font-body text-xs text-pb-silver font-semibold">In Stock Only</span>
-              <div className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${inStockOnly ? 'bg-pb-orange border-pb-orange text-white' : 'bg-pb-black border-pb-border'}`}>
+              <span className="font-body text-xs text-pb-silver font-light">In Stock Only</span>
+              <div className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${inStockOnly ? 'bg-pb-orange border-pb-orange text-av-ivory' : 'bg-pb-black border-pb-border'}`}>
                 {inStockOnly && <Check size={13} />}
               </div>
             </div>
@@ -444,7 +448,7 @@ export default function PlpPage({ title: defaultTitle, category: initialCategory
                   return (
                     <label
                       key={size}
-                      className="flex items-center gap-2.5 text-xs text-pb-silver hover:text-white cursor-pointer select-none"
+                      className="flex items-center gap-2.5 text-xs text-pb-silver hover:text-av-ivory cursor-pointer select-none"
                     >
                       <input
                         type="checkbox"
@@ -470,7 +474,7 @@ export default function PlpPage({ title: defaultTitle, category: initialCategory
                   return (
                     <label
                       key={tr}
-                      className="flex items-center gap-2.5 text-xs text-pb-silver hover:text-white cursor-pointer select-none"
+                      className="flex items-center gap-2.5 text-xs text-pb-silver hover:text-av-ivory cursor-pointer select-none"
                     >
                       <input
                         type="checkbox"
@@ -496,7 +500,7 @@ export default function PlpPage({ title: defaultTitle, category: initialCategory
                   return (
                     <label
                       key={mat}
-                      className="flex items-center gap-2.5 text-xs text-pb-silver hover:text-white cursor-pointer select-none"
+                      className="flex items-center gap-2.5 text-xs text-pb-silver hover:text-av-ivory cursor-pointer select-none"
                     >
                       <input
                         type="checkbox"
@@ -522,7 +526,7 @@ export default function PlpPage({ title: defaultTitle, category: initialCategory
                   return (
                     <label
                       key={brand}
-                      className="flex items-center gap-2.5 text-xs text-pb-silver hover:text-white cursor-pointer select-none"
+                      className="flex items-center gap-2.5 text-xs text-pb-silver hover:text-av-ivory cursor-pointer select-none"
                     >
                       <input
                         type="checkbox"
@@ -541,7 +545,7 @@ export default function PlpPage({ title: defaultTitle, category: initialCategory
             <div>
               <div className="flex items-center justify-between text-xs text-pb-muted mb-2">
                 <span className="font-display font-700 uppercase tracking-wider">Max Price</span>
-                <span className="font-mono text-white font-bold">£{maxPrice.toLocaleString()}</span>
+                <span className="font-mono text-av-ivory font-light">£{maxPrice.toLocaleString()}</span>
               </div>
               <input
                 type="range"
@@ -559,7 +563,7 @@ export default function PlpPage({ title: defaultTitle, category: initialCategory
           <div className="flex-1">
             {filteredProducts.length === 0 ? (
               <div className="p-12 text-center bg-pb-black-card border border-pb-border rounded-sm">
-                <h3 className="font-display font-800 text-xl uppercase text-white mb-2">
+                <h3 className="font-display font-800 text-xl uppercase text-av-ivory mb-2">
                   No mountain bike products match your selected filters
                 </h3>
                 <p className="text-pb-muted text-sm font-body max-w-md mx-auto mb-6">

@@ -1,5 +1,7 @@
+"use client"
+
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from "@/lib/next-link"
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ChevronDown, ChevronRight, Truck, CreditCard, PhoneCall, RotateCcw } from 'lucide-react'
 import { navigation } from '../../data/navigation.js'
@@ -36,12 +38,12 @@ export default function MobileDrawer({ isOpen, onClose }) {
           >
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-pb-border flex-shrink-0">
-              <span className="font-display font-900 text-xl text-white uppercase tracking-tight">
+              <span className="font-display font-900 text-xl text-av-ivory uppercase tracking-tight">
                 Peak <span className="text-pb-orange">Bikes</span>
               </span>
               <button
                 onClick={onClose}
-                className="w-9 h-9 rounded-sm bg-pb-black-mid border border-pb-border flex items-center justify-center text-pb-silver hover:text-white hover:border-pb-orange/40 transition-colors"
+                className="w-9 h-9 rounded-sm bg-pb-black-mid border border-pb-border flex items-center justify-center text-pb-silver hover:text-av-ivory hover:border-pb-orange/40 transition-colors"
                 aria-label="Close menu"
               >
                 <X size={18} />
@@ -56,7 +58,7 @@ export default function MobileDrawer({ isOpen, onClose }) {
                     <button
                       onClick={() => toggleExpand(item.id)}
                       className={`w-full flex items-center justify-between px-5 py-4 font-display font-700 text-base uppercase tracking-wide transition-colors ${
-                        item.highlight ? 'text-pb-orange' : 'text-white hover:text-pb-orange'
+                        item.highlight ? 'text-pb-orange' : 'text-av-ivory hover:text-pb-orange'
                       }`}
                     >
                       {item.label}
@@ -84,7 +86,7 @@ export default function MobileDrawer({ isOpen, onClose }) {
                                 className={`flex items-center gap-3 px-3 py-3 rounded-sm text-sm font-body font-500 transition-colors ${
                                   child.highlight
                                     ? 'text-pb-orange hover:bg-pb-orange/10'
-                                    : 'text-pb-silver hover:text-white hover:bg-pb-black-mid'
+                                    : 'text-pb-silver hover:text-av-ivory hover:bg-pb-black-mid'
                                 }`}
                               >
                                 {child.icon && (

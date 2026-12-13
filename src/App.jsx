@@ -1,5 +1,8 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import Lenis from 'lenis'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Header from './components/nav/Header.jsx'
 import Footer from './components/footer/Footer.jsx'
 import CartDrawer from './components/cart/CartDrawer.jsx'
@@ -14,9 +17,43 @@ import InfoPage from './pages/InfoPage.jsx'
 import BrandsPage from './pages/BrandsPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 
+gsap.registerPlugin(ScrollTrigger)
+
 function Layout({ children }) {
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReduced) return
+
+    const lenis = new Lenis({
+      lerp: 0.085,
+      wheelMultiplier: 1,
+      smoothWheel: true,
+    })
+
+    lenis.on('scroll', ScrollTrigger.update)
+
+    const tick = (time) => {
+      lenis.raf(time * 1000)
+    }
+    gsap.ticker.add(tick)
+    gsap.ticker.lagSmoothing(0)
+
+    return () => {
+      gsap.ticker.remove(tick)
+      lenis.destroy()
+    }
+  }, [])
+
   return (
-    <div className="flex flex-col min-h-screen bg-pb-black">
+    <div className="relative flex flex-col min-h-screen bg-av-canvas text-av-ivory font-light">
+      {/* Fixed Avorria abyss-to-canvas environment backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10"
+        style={{
+          background: 'radial-gradient(ellipse 80% 60% at 50% 0%, #0A1020 0%, #060A14 100%)',
+        }}
+      />
       <Header />
       <main className="flex-1">
         {children}

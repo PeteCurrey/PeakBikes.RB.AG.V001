@@ -1,5 +1,8 @@
+"use client"
+
 import React, { useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams } from 'next/navigation'
+import { Link } from '@/lib/next-link'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   ShoppingCart, Heart, Star, ShieldCheck, Truck, RotateCcw,
@@ -66,7 +69,7 @@ export default function PdpPage() {
             <ChevronRight size={12} />
             <span className="text-pb-silver">{product.category}</span>
             <ChevronRight size={12} />
-            <span className="text-white font-medium truncate">{product.name}</span>
+            <span className="text-av-ivory font-light truncate">{product.name}</span>
           </nav>
         </div>
       </div>
@@ -102,7 +105,7 @@ export default function PdpPage() {
               {/* Wishlist Button */}
               <button
                 onClick={() => toggleWishlist(product.id)}
-                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-pb-black/70 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:text-pb-orange transition-colors"
+                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-pb-black/70 backdrop-blur-md border border-white/10 flex items-center justify-center text-av-ivory hover:text-pb-orange transition-colors"
                 aria-label="Save to Wishlist"
               >
                 <Heart size={18} className={wish ? 'fill-pb-orange text-pb-orange' : ''} />
@@ -130,7 +133,7 @@ export default function PdpPage() {
             <div className="p-4 rounded-sm bg-pb-black-card border border-pb-border flex items-start gap-3.5">
               <Wrench size={22} className="text-pb-orange flex-shrink-0 mt-0.5" />
               <div className="text-xs">
-                <h4 className="font-display font-800 text-sm uppercase text-white tracking-wide">
+                <h4 className="font-display font-800 text-sm uppercase text-av-ivory tracking-wide">
                   Free Professional Build & Multi-Point Safety Check
                 </h4>
                 <p className="text-pb-muted font-body mt-0.5 leading-relaxed">
@@ -150,7 +153,7 @@ export default function PdpPage() {
                 <span className="text-xs font-mono text-pb-muted">SKU: PK-{product.id}9027</span>
               </div>
 
-              <h1 className="pb-title text-white tracking-tight leading-tight" style={{ fontSize: 'clamp(1.8rem, 3vw, 2.5rem)' }}>
+              <h1 className="pb-title text-av-ivory tracking-tight leading-tight" style={{ fontSize: 'clamp(1.8rem, 3vw, 2.5rem)' }}>
                 {product.name}
               </h1>
 
@@ -161,7 +164,7 @@ export default function PdpPage() {
                     <Star key={i} size={15} className="fill-amber-400" />
                   ))}
                 </div>
-                <span className="font-display font-700 text-xs text-white">
+                <span className="font-display font-700 text-xs text-av-ivory">
                   {product.rating} / 5.0
                 </span>
                 <span className="text-pb-muted text-xs font-body">
@@ -173,7 +176,7 @@ export default function PdpPage() {
             {/* Price & Savings */}
             <div className="p-4 rounded-sm bg-pb-black-card border border-pb-border/90 space-y-2">
               <div className="flex items-baseline gap-3">
-                <span className="font-display font-900 text-4xl text-white">
+                <span className="font-display font-900 text-4xl text-av-ivory">
                   £{product.price.toLocaleString()}
                 </span>
                 {hasSale && (
@@ -192,7 +195,7 @@ export default function PdpPage() {
               <div className="pt-2 border-t border-pb-border/60 flex items-center justify-between text-xs">
                 <span className="text-pb-silver font-body flex items-center gap-1.5">
                   <Zap size={14} className="text-pb-orange" />
-                  Spread the cost from <strong className="text-white font-mono">£{monthlyFinance12}/mo</strong> at 0% APR
+                  Spread the cost from <strong className="text-av-ivory font-mono">£{monthlyFinance12}/mo</strong> at 0% APR
                 </span>
                 <Link to="/finance" className="text-pb-orange font-display font-700 uppercase tracking-wider hover:underline">
                   Options →
@@ -204,7 +207,7 @@ export default function PdpPage() {
             <div className="space-y-2 text-xs">
               <div className="flex items-center gap-2 text-pb-success font-display font-700 uppercase tracking-wider">
                 <Clock size={15} />
-                <span>{product.leadTime || 'In Stock — Order within 2h 45m for Next Day Delivery'}</span>
+                <span>{product.leadTime || 'In Stock, Order within 2h 45m for Next Day Delivery'}</span>
               </div>
               <p className="text-pb-muted font-body text-xs">
                 Free UK delivery on orders over £50. Free returns within 30 days.
@@ -214,8 +217,8 @@ export default function PdpPage() {
             {/* Frame Size Selector with Size Guide */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="font-display font-700 text-xs uppercase tracking-wider text-white">
-                  Select Frame Size: <span className="text-pb-orange font-bold">{selectedSize}</span>
+                <label className="font-display font-700 text-xs uppercase tracking-wider text-av-ivory">
+                  Select Frame Size: <span className="text-pb-orange font-light">{selectedSize}</span>
                 </label>
                 <button
                   type="button"
@@ -235,8 +238,8 @@ export default function PdpPage() {
                     onClick={() => setSelectedSize(size)}
                     className={`py-3 rounded-sm border font-display font-800 text-sm uppercase transition-all flex flex-col items-center justify-center ${
                       selectedSize === size
-                        ? 'bg-pb-orange border-pb-orange text-white shadow-md'
-                        : 'bg-pb-black border-pb-border text-pb-silver hover:border-pb-orange/50 hover:text-white'
+                        ? 'bg-pb-orange border-pb-orange text-av-ivory shadow-md'
+                        : 'bg-pb-black border-pb-border text-pb-silver hover:border-pb-orange/50 hover:text-av-ivory'
                     }`}
                   >
                     <span>{size}</span>
@@ -258,16 +261,16 @@ export default function PdpPage() {
                 <div className="flex items-center border border-pb-border rounded-sm overflow-hidden bg-pb-black-card flex-shrink-0">
                   <button
                     onClick={() => setQuantity(q => Math.max(1, q - 1))}
-                    className="w-11 h-12 flex items-center justify-center text-pb-silver hover:text-white hover:bg-pb-black-mid text-sm font-bold"
+                    className="w-11 h-12 flex items-center justify-center text-pb-silver hover:text-av-ivory hover:bg-pb-black-mid text-sm font-light"
                   >
                     −
                   </button>
-                  <span className="w-10 h-12 flex items-center justify-center font-mono font-bold text-white text-sm">
+                  <span className="w-10 h-12 flex items-center justify-center font-mono font-light text-av-ivory text-sm">
                     {quantity}
                   </span>
                   <button
                     onClick={() => setQuantity(q => q + 1)}
-                    className="w-11 h-12 flex items-center justify-center text-pb-silver hover:text-white hover:bg-pb-black-mid text-sm font-bold"
+                    className="w-11 h-12 flex items-center justify-center text-pb-silver hover:text-av-ivory hover:bg-pb-black-mid text-sm font-light"
                   >
                     +
                   </button>
@@ -279,8 +282,8 @@ export default function PdpPage() {
                   whileTap={{ scale: 0.98 }}
                   className={`flex-1 flex items-center justify-center gap-2 h-12 rounded-sm font-display font-800 text-sm uppercase tracking-wider transition-all shadow-lg ${
                     addedToCart
-                      ? 'bg-pb-success text-white'
-                      : 'bg-pb-orange hover:bg-pb-orange-dark text-white shadow-pb-orange/20'
+                      ? 'bg-pb-success text-av-ivory'
+                      : 'bg-pb-orange hover:bg-pb-orange-dark text-av-ivory shadow-pb-orange/20'
                   }`}
                 >
                   <ShoppingCart size={17} />
@@ -292,17 +295,17 @@ export default function PdpPage() {
               <div className="grid grid-cols-3 gap-2 pt-3 border-t border-pb-border/70 text-center text-xs">
                 <div className="p-2 rounded bg-pb-black-card border border-pb-border/60">
                   <Truck size={16} className="mx-auto text-pb-orange mb-1" />
-                  <span className="block font-display font-700 uppercase text-[10px] text-white">Free UK Delivery</span>
+                  <span className="block font-display font-700 uppercase text-[10px] text-av-ivory">Free UK Delivery</span>
                   <span className="text-[9px] text-pb-muted">Over £50</span>
                 </div>
                 <div className="p-2 rounded bg-pb-black-card border border-pb-border/60">
                   <ShieldCheck size={16} className="mx-auto text-pb-orange mb-1" />
-                  <span className="block font-display font-700 uppercase text-[10px] text-white">Warranty Included</span>
+                  <span className="block font-display font-700 uppercase text-[10px] text-av-ivory">Warranty Included</span>
                   <span className="text-[9px] text-pb-muted">Lifetime Frame</span>
                 </div>
                 <div className="p-2 rounded bg-pb-black-card border border-pb-border/60">
                   <RotateCcw size={16} className="mx-auto text-pb-orange mb-1" />
-                  <span className="block font-display font-700 uppercase text-[10px] text-white">Free Returns</span>
+                  <span className="block font-display font-700 uppercase text-[10px] text-av-ivory">Free Returns</span>
                   <span className="text-[9px] text-pb-muted">30-Day Window</span>
                 </div>
               </div>
@@ -327,7 +330,7 @@ export default function PdpPage() {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`pb-3.5 font-display font-800 text-sm uppercase tracking-wider relative transition-colors whitespace-nowrap ${
-                  activeTab === tab.id ? 'text-white' : 'text-pb-muted hover:text-pb-silver'
+                  activeTab === tab.id ? 'text-av-ivory' : 'text-pb-muted hover:text-pb-silver'
                 }`}
               >
                 {tab.label}
@@ -344,7 +347,7 @@ export default function PdpPage() {
           {/* Tab 1: Technical Specifications Table */}
           {activeTab === 'specs' && (
             <div className="space-y-4">
-              <h3 className="font-display font-800 text-lg uppercase text-white mb-4">
+              <h3 className="font-display font-800 text-lg uppercase text-av-ivory mb-4">
                 Full Component Specification
               </h3>
               <div className="border border-pb-border rounded-sm overflow-hidden divide-y divide-pb-border/70">
@@ -352,7 +355,7 @@ export default function PdpPage() {
                   Object.entries(product.specs).map(([key, val], i) => (
                     <div key={key} className={`grid grid-cols-1 md:grid-cols-3 p-3.5 text-xs ${i % 2 === 0 ? 'bg-pb-black/50' : 'bg-pb-black-card/50'}`}>
                       <span className="font-display font-700 uppercase text-pb-muted">{key}</span>
-                      <span className="md:col-span-2 text-white font-body font-medium">{val}</span>
+                      <span className="md:col-span-2 text-av-ivory font-body font-light">{val}</span>
                     </div>
                   ))
                 ) : (
@@ -368,7 +371,7 @@ export default function PdpPage() {
           {activeTab === 'overview' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
               <div className="space-y-4">
-                <h3 className="font-display font-800 text-lg uppercase text-white">
+                <h3 className="font-display font-800 text-lg uppercase text-av-ivory">
                   Engineered for the Mountains
                 </h3>
                 <p className="text-pb-silver font-body text-sm leading-relaxed">
@@ -406,7 +409,7 @@ export default function PdpPage() {
           {/* Tab 3: Geometry Chart */}
           {activeTab === 'geometry' && (
             <div className="space-y-4">
-              <h3 className="font-display font-800 text-lg uppercase text-white mb-4">
+              <h3 className="font-display font-800 text-lg uppercase text-av-ivory mb-4">
                 Frame Geometry & Dimensions (Size M)
               </h3>
               <div className="border border-pb-border rounded-sm overflow-hidden divide-y divide-pb-border/70">
@@ -414,7 +417,7 @@ export default function PdpPage() {
                   Object.entries(product.geometry).map(([key, val], i) => (
                     <div key={key} className={`grid grid-cols-2 p-3.5 text-xs ${i % 2 === 0 ? 'bg-pb-black/50' : 'bg-pb-black-card/50'}`}>
                       <span className="font-display font-700 uppercase text-pb-muted">{key}</span>
-                      <span className="text-white font-mono font-bold">{val}</span>
+                      <span className="text-av-ivory font-mono font-light">{val}</span>
                     </div>
                   ))
                 ) : (
@@ -431,7 +434,7 @@ export default function PdpPage() {
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row items-center justify-between p-6 bg-pb-black border border-pb-border rounded-sm gap-6">
                 <div>
-                  <h3 className="font-display font-800 text-3xl text-white">
+                  <h3 className="font-display font-800 text-3xl text-av-ivory">
                     {product.rating} <span className="text-base text-pb-muted font-normal">/ 5.0</span>
                   </h3>
                   <div className="flex items-center text-amber-400 gap-1 mt-1">
@@ -452,14 +455,14 @@ export default function PdpPage() {
               <div className="space-y-4">
                 {[
                   {
-                    author: 'Callum R. — Verified Buyer',
+                    author: 'Callum R., Verified Buyer',
                     rating: 5,
                     title: 'Phenomenal bike on steep technical tracks',
                     comment: 'Took this straight to the Tweed Valley and Glentress. The Fox 38 tracks like a dream through rock gardens and the geometry inspires massive confidence.',
                     date: '3 days ago'
                   },
                   {
-                    author: 'Mark W. — Verified Buyer',
+                    author: 'Mark W., Verified Buyer',
                     rating: 5,
                     title: 'Tredz-level customer service and fast delivery',
                     comment: 'Arrived fully boxed with gears indexed and brakes dialed in. Literally took 10 minutes to bolt on bars and front wheel. Highly recommended.',
@@ -475,7 +478,7 @@ export default function PdpPage() {
                       </div>
                       <span className="text-[10px] text-pb-muted font-mono">{rev.date}</span>
                     </div>
-                    <h5 className="font-display font-700 text-sm text-white uppercase">{rev.title}</h5>
+                    <h5 className="font-display font-700 text-sm text-av-ivory uppercase">{rev.title}</h5>
                     <p className="text-pb-silver font-body text-xs leading-relaxed">{rev.comment}</p>
                     <span className="block text-[11px] text-pb-muted font-body">{rev.author}</span>
                   </div>
@@ -490,7 +493,7 @@ export default function PdpPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 border-t border-pb-border">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="font-display font-900 text-2xl uppercase tracking-tight text-white">
+            <h3 className="font-display font-900 text-2xl uppercase tracking-tight text-av-ivory">
               Recommended MTB Gear & Upgrades
             </h3>
             <p className="text-pb-muted font-body text-xs mt-0.5">
@@ -527,12 +530,12 @@ export default function PdpPage() {
               className="relative w-full max-w-xl bg-pb-black-card border border-pb-border p-6 rounded-sm shadow-2xl z-10 space-y-4"
             >
               <div className="flex items-center justify-between pb-3 border-b border-pb-border">
-                <h3 className="font-display font-800 text-lg uppercase text-white">
+                <h3 className="font-display font-800 text-lg uppercase text-av-ivory">
                   Mountain Bike Frame Size & Rider Height Guide
                 </h3>
                 <button
                   onClick={() => setShowSizeModal(false)}
-                  className="text-pb-muted hover:text-white"
+                  className="text-pb-muted hover:text-av-ivory"
                 >
                   ✕
                 </button>
@@ -554,9 +557,9 @@ export default function PdpPage() {
                   </thead>
                   <tbody className="divide-y divide-pb-border/60">
                     {sizeGuideData.map(row => (
-                      <tr key={row.size} className={selectedSize === row.size ? 'bg-pb-orange/10 font-bold' : ''}>
-                        <td className="p-2.5 text-pb-orange font-mono font-bold">{row.size}</td>
-                        <td className="p-2.5 text-white">{row.heightImperial}</td>
+                      <tr key={row.size} className={selectedSize === row.size ? 'bg-pb-orange/10 font-light' : ''}>
+                        <td className="p-2.5 text-pb-orange font-mono font-light">{row.size}</td>
+                        <td className="p-2.5 text-av-ivory">{row.heightImperial}</td>
                         <td className="p-2.5 text-pb-silver">{row.heightMetric}</td>
                         <td className="p-2.5 text-pb-silver">{row.insideLeg}</td>
                       </tr>

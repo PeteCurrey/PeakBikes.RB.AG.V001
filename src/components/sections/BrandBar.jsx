@@ -1,5 +1,7 @@
+"use client"
+
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from "@/lib/next-link"
 import { motion } from 'framer-motion'
 import { brands } from '../../data/brands.js'
 

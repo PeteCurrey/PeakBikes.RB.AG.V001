@@ -1,5 +1,7 @@
+"use client"
+
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from "@/lib/next-link"
 import { Mountain, Instagram, Facebook, Youtube, Twitter, ArrowRight } from 'lucide-react'
 
 const footerLinks = {
@@ -62,13 +64,13 @@ export default function Footer() {
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2 mb-5 group">
               <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
-                <rect width="36" height="36" rx="3" fill="#0a1612"/>
-                <path d="M18 5 L31 30 H5 Z" fill="#ff5c00" opacity="0.95"/>
-                <path d="M18 13 L27 28 H9 Z" fill="#050d0a"/>
-                <path d="M18 13 L22 20 L14 20 Z" fill="#ff5c00" opacity="0.5"/>
+                <rect width="36" height="36" rx="3" fill="#111A2E"/>
+                <path d="M18 5 L31 30 H5 Z" fill="#5B8CFF" opacity="0.95"/>
+                <path d="M18 13 L27 28 H9 Z" fill="#0A1020"/>
+                <path d="M18 13 L22 20 L14 20 Z" fill="#5B8CFF" opacity="0.5"/>
               </svg>
               <div>
-                <span className="block font-display font-900 text-lg text-white uppercase tracking-tight group-hover:text-pb-orange transition-colors">Peak Bikes</span>
+                <span className="block font-display font-900 text-lg text-av-ivory uppercase tracking-tight group-hover:text-pb-orange transition-colors">Peak Bikes</span>
                 <span className="block font-display font-400 text-[8px] text-pb-muted uppercase tracking-[0.2em]">Ride Further. Go Harder.</span>
               </div>
             </Link>
@@ -82,7 +84,7 @@ export default function Footer() {
                   key={label}
                   href={url}
                   aria-label={label}
-                  className="w-8 h-8 rounded-sm bg-pb-black-card border border-pb-border flex items-center justify-center text-pb-muted hover:text-white hover:border-pb-orange/40 hover:bg-pb-orange/10 transition-all duration-200"
+                  className="w-8 h-8 rounded-sm bg-pb-black-card border border-pb-border flex items-center justify-center text-pb-muted hover:text-av-ivory hover:border-pb-orange/40 hover:bg-pb-orange/10 transition-all duration-200"
                 >
                   <Icon size={14} />
                 </a>
@@ -93,7 +95,7 @@ export default function Footer() {
           {/* Link columns */}
           {Object.values(footerLinks).map((section) => (
             <div key={section.title}>
-              <h3 className="font-display font-700 text-xs uppercase tracking-widest text-white mb-4">
+              <h3 className="font-display font-700 text-xs uppercase tracking-widest text-av-ivory mb-4">
                 {section.title}
               </h3>
               <ul className="space-y-2.5">

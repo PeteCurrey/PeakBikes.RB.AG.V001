@@ -1,5 +1,7 @@
+"use client"
+
 import React, { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from "@/lib/next-link"
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ArrowRight } from 'lucide-react'
 
@@ -40,7 +42,7 @@ export default function SiteWideBanner() {
           className="relative z-50 overflow-hidden bg-pb-orange border-b border-pb-orange-dark/30"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-center text-center relative pr-10 sm:pr-6">
-            <p className="text-white text-xs sm:text-sm font-display font-700 uppercase tracking-wider flex items-center flex-wrap justify-center gap-1.5 sm:gap-2">
+            <p className="text-av-ivory text-xs sm:text-sm font-display font-700 uppercase tracking-wider flex items-center flex-wrap justify-center gap-1.5 sm:gap-2">
               <span className="font-900 tracking-widest bg-black/15 px-2 py-0.5 rounded text-[11px] sm:text-xs">
                 NEW SEASON 2027
               </span>
@@ -52,7 +54,7 @@ export default function SiteWideBanner() {
               </span>
               <Link
                 to="/bikes"
-                className="inline-flex items-center gap-1 text-white underline underline-offset-2 font-display font-800 text-[11px] sm:text-xs tracking-widest uppercase hover:opacity-85 transition-opacity ml-1"
+                className="inline-flex items-center gap-1 text-av-ivory underline underline-offset-2 font-display font-800 text-[11px] sm:text-xs tracking-widest uppercase hover:opacity-85 transition-opacity ml-1"
               >
                 Shop Now <ArrowRight size={12} />
               </Link>
@@ -60,7 +62,7 @@ export default function SiteWideBanner() {
 
             <button
               onClick={dismiss}
-              className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 p-1 text-white/80 hover:text-white hover:bg-black/10 rounded transition-colors"
+              className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 p-1 text-av-ivory/80 hover:text-av-ivory hover:bg-black/10 rounded transition-colors"
               aria-label="Dismiss banner"
             >
               <X size={15} />

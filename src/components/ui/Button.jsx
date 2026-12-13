@@ -1,5 +1,7 @@
+"use client"
+
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from "@/lib/next-link"
 
 export default function Button({
   children,

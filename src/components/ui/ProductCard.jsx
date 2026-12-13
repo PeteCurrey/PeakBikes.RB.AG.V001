@@ -1,5 +1,7 @@
+"use client"
+
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from "@/lib/next-link"
 import { motion } from 'framer-motion'
 import { Heart, ShoppingCart, Eye } from 'lucide-react'
 import Badge from './Badge.jsx'
@@ -70,7 +72,7 @@ export default function ProductCard({ product, className = '' }) {
         >
           <Heart
             size={14}
-            className={wish ? 'fill-pb-orange text-pb-orange' : 'text-white'}
+            className={wish ? 'fill-pb-orange text-pb-orange' : 'text-av-ivory'}
           />
         </button>
 
@@ -78,7 +80,7 @@ export default function ProductCard({ product, className = '' }) {
         <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] px-3 pb-3">
           <button
             onClick={handleQuickView}
-            className="flex items-center justify-center gap-2 w-full py-2 bg-pb-black/80 backdrop-blur-sm border border-white/10 text-white text-xs font-display font-700 tracking-widest uppercase rounded-sm hover:bg-pb-orange/20 hover:border-pb-orange/30 transition-colors duration-150"
+            className="flex items-center justify-center gap-2 w-full py-2 bg-pb-black/80 backdrop-blur-sm border border-white/10 text-av-ivory text-xs font-display font-700 tracking-widest uppercase rounded-sm hover:bg-pb-orange/20 hover:border-pb-orange/30 transition-colors duration-150"
           >
             <Eye size={13} />
             Quick View
@@ -88,12 +90,12 @@ export default function ProductCard({ product, className = '' }) {
 
       {/* Info */}
       <div className="flex flex-col flex-1 p-4">
-        <p className="text-pb-muted text-xs font-display font-semibold tracking-widest uppercase mb-1">
+        <p className="text-pb-muted text-xs font-display font-light tracking-widest uppercase mb-1">
           {product.brand}
         </p>
         <Link
           to={`/products/${product.slug}`}
-          className="font-body font-semibold text-white text-[0.9rem] leading-snug mb-3 hover:text-pb-orange transition-colors line-clamp-2"
+          className="font-body font-light text-av-ivory text-[0.9rem] leading-snug mb-3 hover:text-pb-orange transition-colors line-clamp-2"
         >
           {product.name}
         </Link>
@@ -101,7 +103,7 @@ export default function ProductCard({ product, className = '' }) {
         <div className="mt-auto flex items-center justify-between gap-2">
           {/* Price */}
           <div className="flex items-baseline gap-2">
-            <span className="font-display font-800 text-lg text-white">
+            <span className="font-display font-800 text-lg text-av-ivory">
               £{product.price.toLocaleString()}
             </span>
             {hasSale && (
@@ -116,8 +118,8 @@ export default function ProductCard({ product, className = '' }) {
             onClick={handleAddToCart}
             className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-display font-700 uppercase tracking-wide transition-all duration-200 ${
               addedAnim
-                ? 'bg-pb-success text-white'
-                : 'bg-pb-orange text-white hover:bg-pb-orange-dark'
+                ? 'bg-pb-success text-av-ivory'
+                : 'bg-pb-orange text-av-ivory hover:bg-pb-orange-dark'
             }`}
             whileTap={{ scale: 0.95 }}
             aria-label="Add to basket"

@@ -1,3 +1,5 @@
+"use client"
+
 import React from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ShoppingBag, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck, CreditCard } from 'lucide-react'
@@ -47,13 +49,13 @@ export default function CartDrawer() {
             <div className="flex items-center justify-between px-6 py-5 border-b border-pb-border">
               <div className="flex items-center gap-2">
                 <ShoppingBag size={20} className="text-pb-orange" />
-                <h2 className="font-display font-900 text-lg uppercase tracking-tight text-white">
+                <h2 className="font-display font-900 text-lg uppercase tracking-tight text-av-ivory">
                   Your Basket ({cartCount})
                 </h2>
               </div>
               <button
                 onClick={closeCart}
-                className="w-8 h-8 rounded bg-pb-black-mid border border-pb-border flex items-center justify-center text-pb-silver hover:text-white hover:border-pb-orange/40 transition-colors"
+                className="w-8 h-8 rounded bg-pb-black-mid border border-pb-border flex items-center justify-center text-pb-silver hover:text-av-ivory hover:border-pb-orange/40 transition-colors"
                 aria-label="Close basket"
               >
                 <X size={18} />
@@ -63,7 +65,7 @@ export default function CartDrawer() {
             {/* Free Shipping Meter */}
             <div className="px-6 py-3.5 bg-pb-black border-b border-pb-border">
               <div className="flex items-center justify-between text-xs font-display font-700 uppercase tracking-wider mb-2">
-                <span className="flex items-center gap-1.5 text-white">
+                <span className="flex items-center gap-1.5 text-av-ivory">
                   <Truck size={14} className="text-pb-orange" />
                   {freeShippingUnlocked ? (
                     <span className="text-pb-success">Free UK Delivery Unlocked!</span>
@@ -90,7 +92,7 @@ export default function CartDrawer() {
                   <div className="w-16 h-16 rounded-full bg-pb-black-mid border border-pb-border flex items-center justify-center mb-4 text-pb-muted">
                     <ShoppingBag size={28} />
                   </div>
-                  <h3 className="font-display font-800 text-xl uppercase text-white mb-2">
+                  <h3 className="font-display font-800 text-xl uppercase text-av-ivory mb-2">
                     Your Basket is Empty
                   </h3>
                   <p className="text-pb-muted text-sm font-body max-w-xs mb-6">
@@ -133,7 +135,7 @@ export default function CartDrawer() {
                             <Trash2 size={14} />
                           </button>
                         </div>
-                        <h4 className="font-body font-semibold text-sm text-white truncate">
+                        <h4 className="font-body font-light text-sm text-av-ivory truncate">
                           {item.product.name}
                         </h4>
                         <span className="inline-block px-1.5 py-0.5 rounded bg-pb-black-mid text-[10px] font-mono text-pb-silver mt-1">
@@ -147,17 +149,17 @@ export default function CartDrawer() {
                         <div className="flex items-center border border-pb-border rounded overflow-hidden">
                           <button
                             onClick={() => updateQuantity(item.product.id, item.size, -1)}
-                            className="w-6 h-6 flex items-center justify-center text-pb-silver hover:text-white hover:bg-pb-black-mid transition-colors text-xs"
+                            className="w-6 h-6 flex items-center justify-center text-pb-silver hover:text-av-ivory hover:bg-pb-black-mid transition-colors text-xs"
                             aria-label="Decrease quantity"
                           >
                             <Minus size={11} />
                           </button>
-                          <span className="w-7 h-6 flex items-center justify-center text-xs font-mono font-bold text-white bg-pb-black">
+                          <span className="w-7 h-6 flex items-center justify-center text-xs font-mono font-light text-av-ivory bg-pb-black">
                             {item.quantity}
                           </span>
                           <button
                             onClick={() => updateQuantity(item.product.id, item.size, 1)}
-                            className="w-6 h-6 flex items-center justify-center text-pb-silver hover:text-white hover:bg-pb-black-mid transition-colors text-xs"
+                            className="w-6 h-6 flex items-center justify-center text-pb-silver hover:text-av-ivory hover:bg-pb-black-mid transition-colors text-xs"
                             aria-label="Increase quantity"
                           >
                             <Plus size={11} />
@@ -165,7 +167,7 @@ export default function CartDrawer() {
                         </div>
 
                         {/* Price */}
-                        <span className="font-display font-800 text-sm text-white">
+                        <span className="font-display font-800 text-sm text-av-ivory">
                           £{(item.product.price * item.quantity).toLocaleString()}
                         </span>
                       </div>
@@ -182,7 +184,7 @@ export default function CartDrawer() {
                 <div className="p-2.5 rounded bg-pb-orange/10 border border-pb-orange/20 flex items-center gap-2 text-xs">
                   <CreditCard size={15} className="text-pb-orange flex-shrink-0" />
                   <span className="text-pb-silver">
-                    Or split from <strong className="text-white">£{Math.ceil(cartSubtotal / 12)}/mo</strong> at 0% APR
+                    Or split from <strong className="text-av-ivory">£{Math.ceil(cartSubtotal / 12)}/mo</strong> at 0% APR
                   </span>
                 </div>
 
@@ -190,11 +192,11 @@ export default function CartDrawer() {
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between text-pb-silver">
                     <span>Subtotal</span>
-                    <span className="font-mono text-white">£{cartSubtotal.toLocaleString()}</span>
+                    <span className="font-mono text-av-ivory">£{cartSubtotal.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-pb-silver">
                     <span>UK Delivery</span>
-                    <span className="font-mono text-white">
+                    <span className="font-mono text-av-ivory">
                       {freeShippingUnlocked ? (
                         <span className="text-pb-success">FREE</span>
                       ) : (
@@ -202,7 +204,7 @@ export default function CartDrawer() {
                       )}
                     </span>
                   </div>
-                  <div className="flex justify-between text-white font-display font-800 text-lg pt-2 border-t border-pb-border">
+                  <div className="flex justify-between text-av-ivory font-display font-800 text-lg pt-2 border-t border-pb-border">
                     <span>Total</span>
                     <span className="text-pb-orange font-mono">
                       £{(cartSubtotal + (freeShippingUnlocked ? 0 : 4.99)).toLocaleString()}
@@ -222,7 +224,7 @@ export default function CartDrawer() {
                 <div className="text-center">
                   <button
                     onClick={closeCart}
-                    className="text-xs text-pb-muted hover:text-white transition-colors uppercase font-display font-700 tracking-wider"
+                    className="text-xs text-pb-muted hover:text-av-ivory transition-colors uppercase font-display font-700 tracking-wider"
                   >
                     Continue Shopping
                   </button>

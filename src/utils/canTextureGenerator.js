@@ -30,7 +30,7 @@ export const CAN_FLAVORS = [
     ambientGlow: 'rgba(90, 160, 230, 0.35)',
     glowHex: 0x5599dd,
     lightColor: 0x66bbff,
-    flavorNotes: 'Wiiings without sugar — only 5 calories with same vitalizing effect',
+    flavorNotes: 'Wiiings without sugar, only 5 calories with same vitalizing effect',
     calories: '5 kcal / 250ml',
     caffeine: '80 mg',
   },

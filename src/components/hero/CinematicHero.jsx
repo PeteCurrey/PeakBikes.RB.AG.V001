@@ -1,5 +1,7 @@
+"use client"
+
 import React, { useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from "@/lib/next-link"
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
 import { ChevronDown, ArrowRight, Zap, Mountain } from 'lucide-react'
 
@@ -37,9 +39,9 @@ export default function CinematicHero() {
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 80, damping: 20 })
 
   // Parallax layers at different depths (Red Bull 3D scroll pattern)
-  const bgY           = useTransform(smoothProgress, [0, 1], ['0%', '20%'])     // slowest — deep bg
+  const bgY           = useTransform(smoothProgress, [0, 1], ['0%', '20%'])     // slowest, deep bg
   const midY          = useTransform(smoothProgress, [0, 1], ['0%', '15%'])     // mid layer
-  const textY         = useTransform(smoothProgress, [0, 0.6], ['0%', '-25%'])  // fastest — text scrolls away
+  const textY         = useTransform(smoothProgress, [0, 0.6], ['0%', '-25%'])  // fastest, text scrolls away
   const textOpacity   = useTransform(smoothProgress, [0, 0.45], [1, 0])
   const overlayOpacity= useTransform(smoothProgress, [0, 0.5], [0.25, 0.75])   // darkens on scroll
   const scrollIndicatorOpacity = useTransform(scrollYProgress, [0, 0.1], [1, 0])
@@ -83,7 +85,7 @@ export default function CinematicHero() {
         />
       </motion.div>
 
-      {/* ── LAYER 5: Hero text (fastest — scrolls away first) ── */}
+      {/* ── LAYER 5: Hero text (fastest, scrolls away first) ── */}
       <motion.div
         className="absolute inset-0 flex flex-col justify-center will-change-transform"
         style={{ y: textY, opacity: textOpacity }}
@@ -102,7 +104,7 @@ export default function CinematicHero() {
             </span>
           </motion.div>
 
-          {/* Main headline — staggered word reveal */}
+          {/* Main headline, staggered word reveal */}
           <motion.div
             className="overflow-hidden mb-3"
             variants={containerVariants}
@@ -115,7 +117,7 @@ export default function CinematicHero() {
                   key={word}
                   custom={i}
                   variants={wordVariants}
-                  className="pb-title hero-text-shadow text-white"
+                  className="pb-title hero-text-shadow text-av-ivory"
                   style={{ fontSize: 'clamp(4rem, 11vw, 9rem)', display: 'block' }}
                 >
                   {word}
@@ -132,7 +134,7 @@ export default function CinematicHero() {
                   style={{
                     fontSize: 'clamp(4rem, 11vw, 9rem)',
                     display: 'block',
-                    color: i === 1 ? '#ff5c00' : 'white',
+                    color: i === 1 ? '#5B8CFF' : 'white',
                   }}
                 >
                   {word}
@@ -183,7 +185,7 @@ export default function CinematicHero() {
               { value: '0%', label: 'Finance available' },
             ].map(({ value, label }) => (
               <div key={label} className="border-l-2 border-pb-orange pl-4 first:border-0 first:pl-0">
-                <span className="block font-display font-900 text-2xl text-white leading-none">{value}</span>
+                <span className="block font-display font-900 text-2xl text-av-ivory leading-none">{value}</span>
                 <span className="block text-pb-muted text-xs font-body mt-0.5">{label}</span>
               </div>
             ))}

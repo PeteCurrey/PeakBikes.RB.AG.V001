@@ -1,5 +1,7 @@
+"use client"
+
 import React, { useState, useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from "@/lib/next-link"
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Search, ArrowRight, Tag, Sparkles } from 'lucide-react'
 import { useCart } from '../../context/CartContext.jsx'
@@ -69,19 +71,19 @@ export default function SearchModal() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search bikes, apparel, components, brands..."
-            className="flex-1 bg-transparent text-white text-xl lg:text-2xl font-body font-medium placeholder:text-pb-muted/50 outline-none"
+            className="flex-1 bg-transparent text-av-ivory text-xl lg:text-2xl font-body font-light placeholder:text-pb-muted/50 outline-none"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="p-1.5 text-pb-muted hover:text-white transition-colors text-xs font-mono"
+              className="p-1.5 text-pb-muted hover:text-av-ivory transition-colors text-xs font-mono"
             >
               CLEAR
             </button>
           )}
           <button
             onClick={closeSearch}
-            className="w-10 h-10 rounded-sm bg-pb-black-mid border border-pb-border flex items-center justify-center text-pb-silver hover:text-white hover:border-pb-orange/40 transition-colors"
+            className="w-10 h-10 rounded-sm bg-pb-black-mid border border-pb-border flex items-center justify-center text-pb-silver hover:text-av-ivory hover:border-pb-orange/40 transition-colors"
             aria-label="Close search"
           >
             <X size={20} />
@@ -96,7 +98,7 @@ export default function SearchModal() {
             {query.trim() && (
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-white/60 text-xs font-display font-700 uppercase tracking-widest flex items-center gap-2">
+                  <h3 className="text-av-ivory/60 text-xs font-display font-700 uppercase tracking-widest flex items-center gap-2">
                     <Sparkles size={14} className="text-pb-orange" />
                     Products matching "{query}" ({filteredProducts.length})
                   </h3>
@@ -104,7 +106,7 @@ export default function SearchModal() {
 
                 {filteredProducts.length === 0 ? (
                   <div className="p-8 text-center bg-pb-black-card border border-pb-border rounded-sm">
-                    <p className="font-display font-700 text-lg uppercase text-white mb-1">No products found</p>
+                    <p className="font-display font-700 text-lg uppercase text-av-ivory mb-1">No products found</p>
                     <p className="text-pb-muted text-sm font-body">Try checking for spelling or searching a broader category.</p>
                   </div>
                 ) : (
@@ -121,8 +123,8 @@ export default function SearchModal() {
                         </div>
                         <div className="flex-1 min-w-0 flex flex-col justify-center">
                           <span className="text-[10px] font-display font-700 uppercase text-pb-orange tracking-widest">{p.brand}</span>
-                          <h4 className="font-body text-sm font-semibold text-white group-hover:text-pb-orange transition-colors truncate">{p.name}</h4>
-                          <span className="font-display font-800 text-sm text-white mt-1">£{p.price.toLocaleString()}</span>
+                          <h4 className="font-body text-sm font-light text-av-ivory group-hover:text-pb-orange transition-colors truncate">{p.name}</h4>
+                          <span className="font-display font-800 text-sm text-av-ivory mt-1">£{p.price.toLocaleString()}</span>
                         </div>
                       </Link>
                     ))}
@@ -142,7 +144,7 @@ export default function SearchModal() {
                   <button
                     key={term}
                     onClick={() => setQuery(term)}
-                    className="px-4 py-2 border border-pb-border text-pb-silver hover:text-white hover:border-pb-orange/50 text-xs font-display font-700 uppercase tracking-wide rounded-sm transition-all bg-pb-black-card hover:bg-pb-orange/10"
+                    className="px-4 py-2 border border-pb-border text-pb-silver hover:text-av-ivory hover:border-pb-orange/50 text-xs font-display font-700 uppercase tracking-wide rounded-sm transition-all bg-pb-black-card hover:bg-pb-orange/10"
                   >
                     {term}
                   </button>
@@ -163,7 +165,7 @@ export default function SearchModal() {
                     onClick={closeSearch}
                     className="flex items-center justify-between p-3.5 bg-pb-black-card border border-pb-border rounded-sm hover:border-pb-orange/40 group transition-all"
                   >
-                    <span className="font-display font-700 text-sm uppercase text-white group-hover:text-pb-orange transition-colors">
+                    <span className="font-display font-700 text-sm uppercase text-av-ivory group-hover:text-pb-orange transition-colors">
                       {cat.label}
                     </span>
                     <ArrowRight size={14} className="text-pb-muted group-hover:text-pb-orange group-hover:translate-x-1 transition-all" />

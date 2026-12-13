@@ -1,3 +1,5 @@
+"use client"
+
 import { useEffect, useRef, useState, useMemo } from 'react'
 import * as THREE from 'three'
 import { ArrowRight, Sparkles, Droplets, Zap, ShieldCheck, RefreshCw } from 'lucide-react'
@@ -421,7 +423,7 @@ export default function ThreeDCanScroll() {
     <section
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      className="relative bg-rb-navy text-white selection:bg-rb-red selection:text-white"
+      className="relative bg-rb-navy text-av-ivory selection:bg-rb-red selection:text-av-ivory"
       style={{ height: '380vh' }}
     >
       {/* ── PINNED STICKY VIEWPORT ── */}
@@ -459,12 +461,12 @@ export default function ThreeDCanScroll() {
           <div className="flex items-center justify-between pointer-events-auto">
             <div className="flex items-center gap-3">
               <span className="w-2.5 h-2.5 rounded-full bg-rb-red live-pulse" />
-              <span className="font-mono text-xs uppercase tracking-widest text-white/60">
+              <span className="font-mono text-xs uppercase tracking-widest text-av-ivory/60">
                 3D Interactive Experience • Scroll to Explore
               </span>
             </div>
 
-            <div className="hidden md:flex items-center gap-2 bg-white/8 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 text-xs text-white/70">
+            <div className="hidden md:flex items-center gap-2 bg-white/8 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 text-xs text-av-ivory/70">
               <RefreshCw size={12} className="animate-spin text-rb-yellow" style={{ animationDuration: '4s' }} />
               <span>Drag to rotate 360°</span>
             </div>
@@ -478,12 +480,12 @@ export default function ThreeDCanScroll() {
                 : 'opacity-0 -translate-y-8 pointer-events-none absolute'
             }`}
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-rb-red/20 border border-rb-red/40 text-rb-red font-bold text-xs uppercase tracking-widest mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-rb-red/20 border border-rb-red/40 text-rb-red font-light text-xs uppercase tracking-widest mb-4">
               <Zap size={13} fill="currentColor" />
               Formula for Peak Performance
             </div>
             <h2
-              className="rb-title text-white tracking-tight leading-[0.95] mb-4"
+              className="rb-title text-av-ivory tracking-tight leading-[0.95] mb-4"
               style={{ fontSize: 'clamp(2.5rem, 6vw, 4.8rem)' }}
             >
               VITALIZES <br />
@@ -491,18 +493,18 @@ export default function ThreeDCanScroll() {
                 BODY & MIND.
               </span>
             </h2>
-            <p className="text-white/70 text-base lg:text-lg leading-relaxed mb-6 max-w-md">
+            <p className="text-av-ivory/70 text-base lg:text-lg leading-relaxed mb-6 max-w-md">
               Appreciated worldwide by top athletes, busy professionals, university students, and travelers on long journeys.
             </p>
-            <div className="flex items-center gap-6 text-sm font-semibold">
-              <div className="flex items-center gap-2 text-white/80">
-                <span className="text-rb-yellow font-black text-xl">80mg</span>
-                <span className="text-xs uppercase tracking-wider text-white/50">Caffeine<br />per can</span>
+            <div className="flex items-center gap-6 text-sm font-light">
+              <div className="flex items-center gap-2 text-av-ivory/80">
+                <span className="text-rb-yellow font-light text-xl">80mg</span>
+                <span className="text-xs uppercase tracking-wider text-av-ivory/50">Caffeine<br />per can</span>
               </div>
               <div className="w-px h-8 bg-white/20" />
-              <div className="flex items-center gap-2 text-white/80">
-                <span className="text-white font-black text-xl">100%</span>
-                <span className="text-xs uppercase tracking-wider text-white/50">Recyclable<br />Aluminum</span>
+              <div className="flex items-center gap-2 text-av-ivory/80">
+                <span className="text-av-ivory font-light text-xl">100%</span>
+                <span className="text-xs uppercase tracking-wider text-av-ivory/50">Recyclable<br />Aluminum</span>
               </div>
             </div>
           </div>
@@ -517,7 +519,7 @@ export default function ThreeDCanScroll() {
           >
             <span className="rb-tag mb-3">Formula Breakdown</span>
             <h3
-              className="rb-title text-white text-3xl lg:text-4xl uppercase mb-6"
+              className="rb-title text-av-ivory text-3xl lg:text-4xl uppercase mb-6"
               style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
             >
               What's Inside The Can
@@ -527,10 +529,10 @@ export default function ThreeDCanScroll() {
               {/* Ingredient 1: Caffeine */}
               <div className="p-4 rounded bg-rb-navy-card/80 backdrop-blur-md border border-white/10 hover:border-rb-yellow/50 transition-colors">
                 <div className="flex items-center gap-3 mb-1">
-                  <div className="w-6 h-6 rounded-full bg-rb-yellow/20 flex items-center justify-center text-rb-yellow text-xs font-bold">1</div>
-                  <h4 className="font-bold text-white text-sm uppercase tracking-wide">Caffeine (80 mg)</h4>
+                  <div className="w-6 h-6 rounded-full bg-rb-yellow/20 flex items-center justify-center text-rb-yellow text-xs font-light">1</div>
+                  <h4 className="font-light text-av-ivory text-sm uppercase tracking-wide">Caffeine (80 mg)</h4>
                 </div>
-                <p className="text-white/60 text-xs pl-9 leading-relaxed">
+                <p className="text-av-ivory/60 text-xs pl-9 leading-relaxed">
                   Roughly the same amount as a home-brewed cup of coffee. Promotes alertness and cognitive quickness.
                 </p>
               </div>
@@ -538,10 +540,10 @@ export default function ThreeDCanScroll() {
               {/* Ingredient 2: Taurine */}
               <div className="p-4 rounded bg-rb-navy-card/80 backdrop-blur-md border border-white/10 hover:border-rb-red/50 transition-colors">
                 <div className="flex items-center gap-3 mb-1">
-                  <div className="w-6 h-6 rounded-full bg-rb-red/20 flex items-center justify-center text-rb-red text-xs font-bold">2</div>
-                  <h4 className="font-bold text-white text-sm uppercase tracking-wide">Taurine</h4>
+                  <div className="w-6 h-6 rounded-full bg-rb-red/20 flex items-center justify-center text-rb-red text-xs font-light">2</div>
+                  <h4 className="font-light text-av-ivory text-sm uppercase tracking-wide">Taurine</h4>
                 </div>
-                <p className="text-white/60 text-xs pl-9 leading-relaxed">
+                <p className="text-av-ivory/60 text-xs pl-9 leading-relaxed">
                   An amino acid naturally occurring in the human body and present in daily diets.
                 </p>
               </div>
@@ -549,10 +551,10 @@ export default function ThreeDCanScroll() {
               {/* Ingredient 3: B-Group Vitamins */}
               <div className="p-4 rounded bg-rb-navy-card/80 backdrop-blur-md border border-white/10 hover:border-blue-400/50 transition-colors">
                 <div className="flex items-center gap-3 mb-1">
-                  <div className="w-6 h-6 rounded-full bg-blue-400/20 flex items-center justify-center text-blue-400 text-xs font-bold">3</div>
-                  <h4 className="font-bold text-white text-sm uppercase tracking-wide">B-Group Vitamins</h4>
+                  <div className="w-6 h-6 rounded-full bg-blue-400/20 flex items-center justify-center text-blue-400 text-xs font-light">3</div>
+                  <h4 className="font-light text-av-ivory text-sm uppercase tracking-wide">B-Group Vitamins</h4>
                 </div>
-                <p className="text-white/60 text-xs pl-9 leading-relaxed">
+                <p className="text-av-ivory/60 text-xs pl-9 leading-relaxed">
                   Niacin, pantothenic acid, Vitamin B6 and B12 essential for normal energy metabolism.
                 </p>
               </div>
@@ -560,10 +562,10 @@ export default function ThreeDCanScroll() {
               {/* Ingredient 4: Alpine Water */}
               <div className="p-4 rounded bg-rb-navy-card/80 backdrop-blur-md border border-white/10 hover:border-cyan-400/50 transition-colors">
                 <div className="flex items-center gap-3 mb-1">
-                  <div className="w-6 h-6 rounded-full bg-cyan-400/20 flex items-center justify-center text-cyan-400 text-xs font-bold">4</div>
-                  <h4 className="font-bold text-white text-sm uppercase tracking-wide">Alpine Spring Water</h4>
+                  <div className="w-6 h-6 rounded-full bg-cyan-400/20 flex items-center justify-center text-cyan-400 text-xs font-light">4</div>
+                  <h4 className="font-light text-av-ivory text-sm uppercase tracking-wide">Alpine Spring Water</h4>
                 </div>
-                <p className="text-white/60 text-xs pl-9 leading-relaxed">
+                <p className="text-av-ivory/60 text-xs pl-9 leading-relaxed">
                   Pure water sourced directly from high-altitude springs in the Austrian and Swiss Alps.
                 </p>
               </div>
@@ -580,12 +582,12 @@ export default function ThreeDCanScroll() {
           >
             <span className="rb-tag mb-2">3D Flavour Lab</span>
             <h3
-              className="rb-title text-white text-3xl lg:text-5xl uppercase mb-2"
+              className="rb-title text-av-ivory text-3xl lg:text-5xl uppercase mb-2"
               style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
             >
               {activeFlavor.name}
             </h3>
-            <p className="text-white/65 text-sm max-w-lg mb-6">
+            <p className="text-av-ivory/65 text-sm max-w-lg mb-6">
               {activeFlavor.flavorNotes}
             </p>
 
@@ -595,10 +597,10 @@ export default function ThreeDCanScroll() {
                 <button
                   key={f.id}
                   onClick={() => setCurrentFlavorIndex(idx)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 flex items-center gap-2 ${
+                  className={`px-4 py-2 rounded-full text-xs font-light uppercase tracking-wider transition-all duration-300 flex items-center gap-2 ${
                     currentFlavorIndex === idx
                       ? 'bg-white text-rb-navy shadow-lg scale-105'
-                      : 'text-white/70 hover:text-white hover:bg-white/10'
+                      : 'text-av-ivory/70 hover:text-av-ivory hover:bg-white/10'
                   }`}
                   style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
                 >
@@ -620,18 +622,18 @@ export default function ThreeDCanScroll() {
                 : 'opacity-0 translate-y-8 pointer-events-none absolute left-0 right-0'
             }`}
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-rb-yellow/20 text-rb-yellow font-bold text-xs uppercase tracking-widest mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-rb-yellow/20 text-rb-yellow font-light text-xs uppercase tracking-widest mb-3">
               <Sparkles size={13} />
-              {isOpened ? 'Can Opened — Ready to Drink' : 'Scroll to Pop the Tab'}
+              {isOpened ? 'Can Opened, Ready to Drink' : 'Scroll to Pop the Tab'}
             </div>
 
             <h2
-              className="rb-title text-white tracking-tight leading-none mb-3"
+              className="rb-title text-av-ivory tracking-tight leading-none mb-3"
               style={{ fontSize: 'clamp(2.8rem, 6.5vw, 5.5rem)' }}
             >
               RED BULL GIVES YOU WIIINGS.
             </h2>
-            <p className="text-white/70 text-base max-w-md mb-6">
+            <p className="text-av-ivory/70 text-base max-w-md mb-6">
               Choose your taste, grab a cold can, and elevate every moment.
             </p>
 
@@ -646,7 +648,7 @@ export default function ThreeDCanScroll() {
           </div>
 
           {/* ── BOTTOM PROGRESS SCRUBBER ── */}
-          <div className="w-full flex items-center justify-between text-xs text-white/40 pt-6 border-t border-white/10 pointer-events-auto">
+          <div className="w-full flex items-center justify-between text-xs text-av-ivory/40 pt-6 border-t border-white/10 pointer-events-auto">
             <span className="font-mono">STAGE {Math.min(4, Math.floor(scrollProgress * 4) + 1)} / 4</span>
 
             {/* Stage Step Indicators */}
@@ -656,8 +658,8 @@ export default function ThreeDCanScroll() {
                 return (
                   <span
                     key={label}
-                    className={`text-xs uppercase font-semibold tracking-wider transition-colors ${
-                      isActive ? 'text-white' : 'text-white/30'
+                    className={`text-xs uppercase font-light tracking-wider transition-colors ${
+                      isActive ? 'text-av-ivory' : 'text-av-ivory/30'
                     }`}
                   >
                     {label} {idx < 3 && '•'}

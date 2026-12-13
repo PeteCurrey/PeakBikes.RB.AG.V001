@@ -1,5 +1,7 @@
+"use client"
+
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from "@/lib/next-link"
 import { motion } from 'framer-motion'
 import { Bike, Wrench, Package } from 'lucide-react'
 
@@ -41,7 +43,7 @@ export default function FinanceBanner() {
           <p className="font-display font-700 text-xs uppercase tracking-widest text-pb-orange mb-3">
             Our Services
           </p>
-          <h2 className="pb-section-title text-white">Why Shop with Peak Bikes?</h2>
+          <h2 className="pb-section-title text-av-ivory">Why Shop with Peak Bikes?</h2>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -59,7 +61,7 @@ export default function FinanceBanner() {
                 <Icon size={22} className="text-pb-orange" />
               </div>
 
-              <h3 className="font-display font-900 uppercase text-white text-2xl leading-tight mb-1">
+              <h3 className="font-display font-900 uppercase text-av-ivory text-2xl leading-tight mb-1">
                 {title}
               </h3>
               <p className="font-display font-600 text-pb-orange text-xs uppercase tracking-widest mb-4">
@@ -82,7 +84,7 @@ export default function FinanceBanner() {
                 <div className="absolute bottom-0 right-0 w-0 h-0"
                   style={{
                     borderLeft: '64px solid transparent',
-                    borderBottom: '64px solid #ff5c00',
+                    borderBottom: '64px solid #5B8CFF',
                   }}
                 />
               </div>

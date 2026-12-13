@@ -1,5 +1,7 @@
+"use client"
+
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from "@/lib/next-link"
 import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 
@@ -10,7 +12,7 @@ function BikeOnColourCard({ card, size = 'large' }) {
     <Link
       to={card.cta?.url || '#'}
       className={`group relative flex flex-col justify-end overflow-hidden rounded-sm pb-card-hover ${isLarge ? 'h-full min-h-[380px]' : 'h-full min-h-[180px]'}`}
-      style={{ backgroundColor: card.bgColor || '#0a1612' }}
+      style={{ backgroundColor: card.bgColor || '#111A2E' }}
     >
       {/* Background image */}
       <div className="absolute inset-0 pb-img-zoom">
@@ -47,7 +49,7 @@ function BikeOnColourCard({ card, size = 'large' }) {
             {card.logo}
           </p>
         )}
-        <h3 className={`font-display font-900 uppercase text-white leading-none mb-1 ${isLarge ? 'text-4xl' : 'text-2xl'}`}>
+        <h3 className={`font-display font-900 uppercase text-av-ivory leading-none mb-1 ${isLarge ? 'text-4xl' : 'text-2xl'}`}>
           {card.heading}
         </h3>
         {card.subheading && (
@@ -95,7 +97,7 @@ function SmallCard({ card }) {
             {card.logo}
           </p>
         )}
-        <h4 className="font-display font-900 uppercase text-white text-xl leading-tight group-hover:text-pb-orange transition-colors">
+        <h4 className="font-display font-900 uppercase text-av-ivory text-xl leading-tight group-hover:text-pb-orange transition-colors">
           {card.heading}
         </h4>
         {card.subheading && (

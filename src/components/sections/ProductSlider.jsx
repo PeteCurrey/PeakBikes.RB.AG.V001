@@ -1,5 +1,7 @@
+"use client"
+
 import React, { useRef, useState, useCallback } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from "@/lib/next-link"
 import { motion } from 'framer-motion'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import ProductCard from '../ui/ProductCard.jsx'
@@ -44,20 +46,20 @@ export default function ProductSlider({ title, products, viewAllUrl = '/bikes' }
           transition={{ duration: 0.4 }}
         >
           <div className="pb-accent-line">
-            <h2 className="pb-section-title text-white">{title}</h2>
+            <h2 className="pb-section-title text-av-ivory">{title}</h2>
           </div>
           <div className="flex items-center gap-2">
             {/* Scroll arrows */}
             <button
               onClick={() => scrollBy(-1)}
-              className="w-9 h-9 rounded-sm bg-pb-black-card border border-pb-border flex items-center justify-center text-pb-silver hover:text-white hover:border-pb-orange/40 transition-colors"
+              className="w-9 h-9 rounded-sm bg-pb-black-card border border-pb-border flex items-center justify-center text-pb-silver hover:text-av-ivory hover:border-pb-orange/40 transition-colors"
               aria-label="Scroll left"
             >
               <ChevronLeft size={16} />
             </button>
             <button
               onClick={() => scrollBy(1)}
-              className="w-9 h-9 rounded-sm bg-pb-black-card border border-pb-border flex items-center justify-center text-pb-silver hover:text-white hover:border-pb-orange/40 transition-colors"
+              className="w-9 h-9 rounded-sm bg-pb-black-card border border-pb-border flex items-center justify-center text-pb-silver hover:text-av-ivory hover:border-pb-orange/40 transition-colors"
               aria-label="Scroll right"
             >
               <ChevronRight size={16} />

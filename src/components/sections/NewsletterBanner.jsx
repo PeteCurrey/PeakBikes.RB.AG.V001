@@ -1,3 +1,5 @@
+"use client"
+
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, Mail, CheckCircle } from 'lucide-react'
@@ -30,7 +32,7 @@ export default function NewsletterBanner() {
 
       {/* Orange accent glow */}
       <div className="absolute left-1/4 top-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full opacity-10 blur-3xl pointer-events-none"
-        style={{ background: 'radial-gradient(circle, #ff5c00, transparent 70%)' }}
+        style={{ background: 'radial-gradient(circle, #5B8CFF, transparent 70%)' }}
       />
 
       <div className="relative max-w-7xl mx-auto px-6">
@@ -45,7 +47,7 @@ export default function NewsletterBanner() {
               <Mail size={12} />
               Newsletter
             </p>
-            <h2 className="pb-title text-white mb-2" style={{ fontSize: 'clamp(2.5rem, 6vw, 4rem)' }}>
+            <h2 className="pb-title text-av-ivory mb-2" style={{ fontSize: 'clamp(2.5rem, 6vw, 4rem)' }}>
               Get £5 Off
             </h2>
             <p className="font-body text-pb-silver text-lg mb-2 leading-relaxed">
@@ -73,9 +75,9 @@ export default function NewsletterBanner() {
                     onBlur={() => setFocused(false)}
                     placeholder="Your email address"
                     required
-                    className="w-full h-12 px-4 bg-pb-black-card font-body text-white text-sm placeholder:text-pb-muted outline-none rounded-l-sm"
+                    className="w-full h-12 px-4 bg-pb-black-card font-body text-av-ivory text-sm placeholder:text-pb-muted outline-none rounded-l-sm"
                     style={{
-                      border: `1.5px solid ${focused ? '#ff5c00' : '#1a3020'}`,
+                      border: `1.5px solid ${focused ? '#5B8CFF' : '#1a3020'}`,
                       borderRight: 'none',
                       transition: 'border-color 0.2s ease',
                     }}

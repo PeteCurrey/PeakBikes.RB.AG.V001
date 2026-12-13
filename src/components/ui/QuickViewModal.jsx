@@ -1,5 +1,7 @@
+"use client"
+
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from "@/lib/next-link"
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ShoppingCart, Star, Heart, ArrowRight, ShieldCheck, Zap } from 'lucide-react'
 import { useCart } from '../../context/CartContext.jsx'
@@ -46,7 +48,7 @@ export default function QuickViewModal() {
           {/* Close button */}
           <button
             onClick={closeQuickView}
-            className="absolute top-4 right-4 z-20 w-8 h-8 rounded bg-pb-black-mid/80 backdrop-blur-sm border border-pb-border flex items-center justify-center text-pb-silver hover:text-white hover:border-pb-orange/40 transition-colors"
+            className="absolute top-4 right-4 z-20 w-8 h-8 rounded bg-pb-black-mid/80 backdrop-blur-sm border border-pb-border flex items-center justify-center text-pb-silver hover:text-av-ivory hover:border-pb-orange/40 transition-colors"
             aria-label="Close modal"
           >
             <X size={18} />
@@ -73,7 +75,7 @@ export default function QuickViewModal() {
                 <p className="text-xs font-display font-700 uppercase tracking-widest text-pb-orange mb-1">
                   {p.brand} • {p.category}
                 </p>
-                <h3 className="font-display font-900 text-2xl uppercase text-white leading-tight mb-2">
+                <h3 className="font-display font-900 text-2xl uppercase text-av-ivory leading-tight mb-2">
                   {p.name}
                 </h3>
 
@@ -89,7 +91,7 @@ export default function QuickViewModal() {
 
                 {/* Pricing */}
                 <div className="flex items-baseline gap-3 mb-4">
-                  <span className="font-display font-900 text-3xl text-white">
+                  <span className="font-display font-900 text-3xl text-av-ivory">
                     £{p.price.toLocaleString()}
                   </span>
                   {hasSale && (
@@ -111,7 +113,7 @@ export default function QuickViewModal() {
                 {/* Size Selector */}
                 <div className="mb-6">
                   <label className="block text-xs font-display font-700 uppercase tracking-wider text-pb-muted mb-2">
-                    Select Frame Size: <span className="text-white">{selectedSize}</span>
+                    Select Frame Size: <span className="text-av-ivory">{selectedSize}</span>
                   </label>
                   <div className="flex gap-2">
                     {sizes.map((s) => (
@@ -120,8 +122,8 @@ export default function QuickViewModal() {
                         onClick={() => setSelectedSize(s)}
                         className={`w-10 h-10 rounded-sm font-display font-700 text-xs uppercase border transition-all ${
                           selectedSize === s
-                            ? 'bg-pb-orange border-pb-orange text-white'
-                            : 'bg-pb-black border-pb-border text-pb-silver hover:border-pb-orange/40 hover:text-white'
+                            ? 'bg-pb-orange border-pb-orange text-av-ivory'
+                            : 'bg-pb-black border-pb-border text-pb-silver hover:border-pb-orange/40 hover:text-av-ivory'
                         }`}
                       >
                         {s}

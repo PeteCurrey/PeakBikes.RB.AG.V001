@@ -1,8 +1,10 @@
+"use client"
+
 import { useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+import { usePathname } from 'next/navigation'
 
 export default function ScrollToTop() {
-  const { pathname, search } = useLocation()
+  const pathname = usePathname()
 
   useEffect(() => {
     window.scrollTo({
@@ -10,7 +12,7 @@ export default function ScrollToTop() {
       left: 0,
       behavior: 'instant'
     })
-  }, [pathname, search])
+  }, [pathname])
 
   return null
 }

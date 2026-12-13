@@ -1,3 +1,5 @@
+"use client"
+
 import React from 'react'
 import { motion } from 'framer-motion'
 import { Truck, CreditCard, PhoneCall, RotateCcw, Shield } from 'lucide-react'

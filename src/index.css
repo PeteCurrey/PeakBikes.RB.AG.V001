@@ -3,27 +3,56 @@
 @tailwind utilities;
 
 /* =============================================
-   PEAK BIKES DESIGN SYSTEM — GLOBAL STYLES
+   AVORRIA NOCTURNE DESIGN SYSTEM, PEAK BIKES
    ============================================= */
 
 :root {
-  --pb-black:       #050d0a;
-  --pb-black-deep:  #020804;
-  --pb-black-card:  #0a1612;
-  --pb-orange:      #ff5c00;
-  --pb-orange-dark: #cc4900;
-  --pb-white:       #ffffff;
-  --pb-border:      #1a3020;
-  --pb-muted:       #7a9088;
+  /* Surfaces */
+  --av-abyss:   #060A14;
+  --av-canvas:  #0A1020;
+  --av-panel:   #111A2E;
+  --av-raised:  #17223A;
+  --av-line:    rgba(169, 178, 195, 0.14);
+  --av-line-strong: rgba(169, 178, 195, 0.32);
+
+  /* Text */
+  --av-ivory:    #F2EEE6;
+  --av-mist:     #A9B2C3;
+  --av-graphite: #7C869A;
+
+  /* Accent: Electric Blue (Avorria default) */
+  --av-electric-blue: #5B8CFF;
+  --av-accent: var(--av-electric-blue);
+  --av-accent-soft: rgba(91, 140, 255, 0.22);
+
+  /* Scrim */
+  --av-scrim-rgb: 6, 10, 20;
+
+  /* Motion */
+  --av-ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
+  --av-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --av-dur-fast:   240ms;
+  --av-dur-base:   700ms;
+  --av-dur-slow:   1400ms;
+
+  /* Legacy aliases mapped to Nocturne */
+  --pb-black:       var(--av-canvas);
+  --pb-black-deep:  var(--av-abyss);
+  --pb-black-card:  var(--av-panel);
+  --pb-orange:      var(--av-accent);
+  --pb-orange-dark: #4A78E8;
+  --pb-white:       var(--av-ivory);
+  --pb-border:      var(--av-line);
+  --pb-muted:       var(--av-mist);
   --pb-header-height: 72px;
   --pb-nav-height: 112px;
-  --pb-transition:  cubic-bezier(0.25, 1, 0.5, 1);
+  --pb-transition:  var(--av-ease-out);
 
-  /* Red Bull tokens — required by ThreeDCanScroll (copied verbatim) */
-  --rb-navy:       #000f1e;
-  --rb-navy-deep:  #00162b;
-  --rb-red:        #db0a40;
-  --rb-yellow:     #ffcc00;
+  /* ThreeDCanScroll tokens */
+  --rb-navy:       #060A14;
+  --rb-navy-deep:  #0A1020;
+  --rb-red:        #5B8CFF;
+  --rb-yellow:     #F2EEE6;
 }
 
 *, *::before, *::after {
@@ -32,44 +61,45 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-html {
-  scroll-behavior: smooth;
+strong, b, th {
+  font-weight: 300;
 }
 
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--pb-black);
-  color: white;
-  font-family: 'Barlow', Helvetica, Arial, sans-serif;
+  background-color: var(--av-canvas);
+  color: var(--av-ivory);
+  font-family: 'Work Sans', sans-serif;
+  font-weight: 300;
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.7;
+  letter-spacing: 0.005em;
   overflow-x: hidden;
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: var(--pb-black-deep); }
-::-webkit-scrollbar-thumb { background: #1a3020; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--pb-orange); }
+::-webkit-scrollbar-track { background: var(--av-abyss); }
+::-webkit-scrollbar-thumb { background: var(--av-raised); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--av-accent); }
 
 /* =============================================
-   TYPOGRAPHY
+   TYPOGRAPHY (Work Sans 200 & 300 only)
    ============================================= */
 .pb-title {
-  font-family: 'Barlow Condensed', Arial, sans-serif;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  line-height: 0.95;
+  font-family: 'Work Sans', sans-serif;
+  font-weight: 200;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
 }
 
 .pb-section-title {
-  font-family: 'Barlow Condensed', Arial, sans-serif;
-  font-weight: 800;
-  font-size: clamp(1.8rem, 4vw, 2.5rem);
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
+  font-family: 'Work Sans', sans-serif;
+  font-weight: 300;
+  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 4.25rem);
+  letter-spacing: -0.015em;
+  line-height: 1.08;
 }
 
 /* =============================================
@@ -84,7 +114,7 @@ body {
 }
 
 /* =============================================
-   GLASSMORPHISM NAV
+   GLASSMORPHISM NAV (Avorria A7)
    ============================================= */
 .nav-transparent {
   background: transparent;
@@ -94,28 +124,28 @@ body {
 }
 
 .glass-nav {
-  background: rgba(5, 13, 10, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(10, 16, 32, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--av-line);
 }
 
 .glass-nav-solid {
-  background: rgba(5, 13, 10, 0.95);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-bottom: 1px solid rgba(26, 48, 32, 0.8);
+  background: rgba(10, 16, 32, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--av-line);
 }
 
 /* =============================================
-   CARD HOVER EFFECTS
+   CARD HOVER EFFECTS (No drop shadows)
    ============================================= */
 .pb-card-hover {
-  transition: transform 0.4s var(--pb-transition), box-shadow 0.4s var(--pb-transition);
+  transition: background-color var(--av-dur-fast) var(--av-ease-out), box-shadow var(--av-dur-fast) var(--av-ease-out);
 }
 .pb-card-hover:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255,92,0,0.1);
+  background-color: var(--av-raised);
+  box-shadow: inset 0 0 0 1px var(--av-accent-soft);
 }
 
 .pb-img-zoom img {
@@ -320,7 +350,7 @@ body {
 }
 
 /* =============================================
-   RED BULL COMPONENT CSS — required by ThreeDCanScroll
+   RED BULL COMPONENT CSS, required by ThreeDCanScroll
    Copied verbatim from Red Bull index.css
    ============================================= */
 .rb-title {

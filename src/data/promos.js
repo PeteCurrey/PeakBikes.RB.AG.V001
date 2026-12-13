@@ -1,4 +1,4 @@
-// Mountain Bike Promo lockup data — mirrors Tredz RichPromoLockup pattern
+// Mountain Bike Promo lockup data, mirrors Tredz RichPromoLockup pattern
 // Layouts: 'OneTwo' (1 hero + 2 small) | 'TwoOne' (2 small + 1 hero)
 
 export const promoRows = [
@@ -14,7 +14,7 @@ export const promoRows = [
       image: 'https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=1200&q=80',
       imageAlt: 'Peak Enduro Carbon Pro Mountain Bike',
       bgColor: '#0f2018',
-      accentColor: '#ff5c00',
+      accentColor: '#5B8CFF',
       theme: 'dark',
       cta: { text: 'Shop Enduro', url: '/bikes/full-suspension' },
     },
@@ -54,8 +54,8 @@ export const promoRows = [
       subheading: 'Shimano EP801 (85Nm) · 720Wh Battery',
       image: 'https://images.unsplash.com/photo-1558981852-426c349336fa?w=1200&q=80',
       imageAlt: 'Summit Drive Electric Mountain Bike',
-      bgColor: '#050d0a',
-      accentColor: '#ff5c00',
+      bgColor: '#0A1020',
+      accentColor: '#5B8CFF',
       theme: 'dark',
       cta: { text: 'Discover e-MTB', url: '/bikes/electric' },
     },
@@ -151,14 +151,14 @@ export const lifestyleRows = [
     id: 'ls-2',
     cards: [
       {
-        title: 'Junior Trail Shredders — Kids MTBs',
+        title: 'Junior Trail Shredders, Kids MTBs',
         label: 'Next Generation',
         image: 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=900&q=80',
         imageAlt: 'Kids Mountain Bikes',
         cta: { text: 'Shop Youth MTBs', url: '/bikes/kids' },
       },
       {
-        title: 'Cycle to Work Scheme — Save Up To 47%',
+        title: 'Cycle to Work Scheme, Save Up To 47%',
         label: 'Tax-Free Mountain Bikes',
         image: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=900&q=80',
         imageAlt: 'Cycle to Work MTB Scheme',

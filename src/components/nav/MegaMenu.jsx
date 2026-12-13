@@ -1,5 +1,7 @@
+"use client"
+
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from "@/lib/next-link"
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronRight } from 'lucide-react'
 
@@ -32,7 +34,7 @@ export default function MegaMenu({ item, isOpen, onClose }) {
           >
             <div className="max-w-7xl mx-auto px-6 py-8">
               <div className="grid grid-cols-4 gap-8">
-                {/* Category links — left 3 cols */}
+                {/* Category links, left 3 cols */}
                 <div className="col-span-3">
                   <p className="text-pb-muted text-xs font-display font-700 uppercase tracking-widest mb-5">
                     {item.label}
@@ -46,7 +48,7 @@ export default function MegaMenu({ item, isOpen, onClose }) {
                         className={`group flex items-center gap-3 px-3 py-2.5 rounded-sm transition-colors duration-150 ${
                           child.highlight
                             ? 'text-pb-orange hover:bg-pb-orange/10'
-                            : 'text-pb-silver hover:bg-pb-black-mid hover:text-white'
+                            : 'text-pb-silver hover:bg-pb-black-mid hover:text-av-ivory'
                         }`}
                       >
                         {child.icon && (
@@ -70,7 +72,7 @@ export default function MegaMenu({ item, isOpen, onClose }) {
                   </div>
                 </div>
 
-                {/* Editorial image — right col */}
+                {/* Editorial image, right col */}
                 <div className="col-span-1">
                   {item.image && (
                     <Link to={item.url} onClick={onClose} className="group relative block overflow-hidden rounded-sm aspect-[4/3] pb-img-zoom">
@@ -82,7 +84,7 @@ export default function MegaMenu({ item, isOpen, onClose }) {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-pb-black/80 via-transparent to-transparent" />
                       <div className="absolute bottom-0 left-0 right-0 p-4">
-                        <span className="block text-white font-display font-800 text-lg uppercase leading-tight group-hover:text-pb-orange transition-colors">
+                        <span className="block text-av-ivory font-display font-800 text-lg uppercase leading-tight group-hover:text-pb-orange transition-colors">
                           {item.label}
                         </span>
                         <span className="text-pb-muted text-xs font-body mt-0.5 block">
