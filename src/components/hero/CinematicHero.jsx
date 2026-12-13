@@ -49,7 +49,7 @@ export default function CinematicHero() {
   return (
     <section
       ref={heroRef}
-      className="relative w-full h-screen min-h-[600px] max-h-[1000px] overflow-hidden"
+      className="relative w-full h-[100svh] min-h-screen overflow-hidden"
       aria-label="Hero section"
     >
       {/* ── LAYER 1: Deep background (Peak Bikes hero photography) ── */}
@@ -62,7 +62,7 @@ export default function CinematicHero() {
           alt="Peak Bikes Mountain Cycling"
           role="presentation"
           className="w-full h-full object-cover object-[center_right] sm:object-center"
-          fetchpriority="high"
+          fetchPriority="high"
         />
       </motion.div>
 
