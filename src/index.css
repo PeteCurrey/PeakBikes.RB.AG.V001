@@ -425,3 +425,45 @@ body {
   animation: live-pulse 1.5s ease-in-out infinite;
 }
 
+/* =============================================
+   EXPLORE BUTTON ANIMATION (TAFM pattern)
+   ============================================= */
+@keyframes pbBurgerBar {
+  0%,
+  28% {
+    background-color: #5B8CFF;
+    transform: scaleX(1.12);
+  }
+  36%,
+  92% {
+    background-color: #F2EEE6;
+    transform: scaleX(1);
+  }
+  100% {
+    background-color: #5B8CFF;
+    transform: scaleX(1.12);
+  }
+}
+
+.explore-btn:hover .burger-bar-1 {
+  animation: pbBurgerBar 1.35s ease-in-out infinite 0s;
+}
+
+.explore-btn:hover .burger-bar-2 {
+  animation: pbBurgerBar 1.35s ease-in-out infinite 0.45s;
+}
+
+.explore-btn:hover .burger-bar-3 {
+  animation: pbBurgerBar 1.35s ease-in-out infinite 0.9s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explore-btn:hover .burger-bar-1,
+  .explore-btn:hover .burger-bar-2,
+  .explore-btn:hover .burger-bar-3 {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+
