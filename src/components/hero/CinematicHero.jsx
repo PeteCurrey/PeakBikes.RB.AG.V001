@@ -78,10 +78,10 @@ export default function CinematicHero() {
 
       {/* ── LAYER 3: Mid - floating particle accents ── */}
       <motion.div className="absolute inset-0 pointer-events-none" style={{ y: midY }}>
-        {/* Subtle orange ambient glow */}
+        {/* Subtle electric blue ambient glow */}
         <div
           className="absolute right-[20%] top-1/2 -translate-y-1/2 w-[450px] h-[450px] rounded-full opacity-20 blur-3xl"
-          style={{ background: 'radial-gradient(circle, rgba(255,92,0,0.5), transparent 70%)' }}
+          style={{ background: 'radial-gradient(circle, rgba(91,140,255,0.35), transparent 70%)' }}
         />
       </motion.div>
 
@@ -90,16 +90,16 @@ export default function CinematicHero() {
         className="absolute inset-0 flex flex-col justify-center will-change-transform"
         style={{ y: textY, opacity: textOpacity }}
       >
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 w-full">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 w-full">
           {/* Badge */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2, duration: 0.5 }}
-            className="flex items-center gap-2 mb-6"
+            className="flex items-center gap-2 mb-4"
           >
-            <span className="flex items-center gap-1.5 bg-pb-orange/20 border border-pb-orange/30 rounded-sm px-3 py-1.5 text-pb-orange font-display font-700 text-xs uppercase tracking-widest">
-              <Zap size={11} className="fill-pb-orange" />
+            <span className="flex items-center gap-1.5 bg-av-accent/15 border border-av-accent/30 rounded-[2px] px-2.5 py-1 text-av-accent font-light text-[11px] uppercase tracking-[0.16em]">
+              <Zap size={10} className="fill-av-accent" />
               New Season 2027
             </span>
           </motion.div>
@@ -111,20 +111,20 @@ export default function CinematicHero() {
             initial="hidden"
             animate="visible"
           >
-            <div className="flex flex-wrap gap-x-4 gap-y-0">
+            <div className="flex flex-wrap gap-x-3 gap-y-0">
               {['Ride', 'Further.'].map((word, i) => (
                 <motion.span
                   key={word}
                   custom={i}
                   variants={wordVariants}
                   className="pb-title hero-text-shadow text-av-ivory"
-                  style={{ fontSize: 'clamp(4rem, 11vw, 9rem)', display: 'block' }}
+                  style={{ fontSize: 'clamp(2.75rem, 6.2vw, 5.25rem)', display: 'block', fontWeight: 200 }}
                 >
                   {word}
                 </motion.span>
               ))}
             </div>
-            <div className="flex flex-wrap gap-x-4 gap-y-0 mt-1">
+            <div className="flex flex-wrap gap-x-3 gap-y-0 mt-0.5">
               {['Go', 'Harder.'].map((word, i) => (
                 <motion.span
                   key={word}
@@ -132,9 +132,10 @@ export default function CinematicHero() {
                   variants={wordVariants}
                   className="pb-title hero-text-shadow"
                   style={{
-                    fontSize: 'clamp(4rem, 11vw, 9rem)',
+                    fontSize: 'clamp(2.75rem, 6.2vw, 5.25rem)',
                     display: 'block',
-                    color: i === 1 ? '#5B8CFF' : 'white',
+                    fontWeight: 200,
+                    color: i === 1 ? '#5B8CFF' : '#F2EEE6',
                   }}
                 >
                   {word}
@@ -147,8 +148,8 @@ export default function CinematicHero() {
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 0.6, ease: [0.25, 1, 0.5, 1] }}
-            className="text-pb-silver font-body text-lg max-w-md mb-8 leading-relaxed"
+            transition={{ delay: 0.7, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="text-av-mist font-light text-sm sm:text-base max-w-md mb-6 leading-relaxed"
           >
             Premium mountain bikes, high-performance parts & trail apparel.
             <br />
@@ -159,15 +160,15 @@ export default function CinematicHero() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.9, duration: 0.5, ease: [0.25, 1, 0.5, 1] }}
-            className="flex flex-wrap items-center gap-4"
+            transition={{ delay: 0.9, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-wrap items-center gap-3"
           >
-            <Link to="/bikes" className="pb-btn-primary text-base px-7 py-3.5">
+            <Link to="/bikes" className="pb-btn-primary text-sm px-5 py-2.5">
               Shop Mountain Bikes
-              <ArrowRight size={16} />
+              <ArrowRight size={14} />
             </Link>
-            <Link to="/bikes/electric" className="pb-btn-outline text-base px-7 py-3.5">
-              <Zap size={15} />
+            <Link to="/bikes/electric" className="pb-btn-outline text-sm px-5 py-2.5">
+              <Zap size={13} />
               Electric MTBs
             </Link>
           </motion.div>
@@ -177,16 +178,16 @@ export default function CinematicHero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.2, duration: 0.6 }}
-            className="flex items-center gap-8 mt-12"
+            className="flex items-center gap-6 mt-8"
           >
             {[
               { value: '500+', label: 'Bikes in stock' },
               { value: '50+', label: 'Top brands' },
               { value: '0%', label: 'Finance available' },
             ].map(({ value, label }) => (
-              <div key={label} className="border-l-2 border-pb-orange pl-4 first:border-0 first:pl-0">
-                <span className="block font-display font-900 text-2xl text-av-ivory leading-none">{value}</span>
-                <span className="block text-pb-muted text-xs font-body mt-0.5">{label}</span>
+              <div key={label} className="border-l border-white/15 pl-4 first:border-0 first:pl-0">
+                <span className="block text-lg font-light text-av-ivory leading-none tabular-nums">{value}</span>
+                <span className="block text-av-graphite text-[11px] font-light mt-1">{label}</span>
               </div>
             ))}
           </motion.div>

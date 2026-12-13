@@ -1,22 +1,26 @@
 'use client'
 
-import { ReactLenis, type LenisRef } from 'lenis/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect } from 'react'
+import Lenis from 'lenis'
 import { gsap, ScrollTrigger } from '@/lib/gsap'
 
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
-  const ref = useRef<LenisRef>(null)
-  const [reducedMotion, setReducedMotion] = useState(false)
-
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setReducedMotion(mq.matches)
-    if (mq.matches) return
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReduced) return
 
-    const lenis = ref.current?.lenis
-    lenis?.on('scroll', ScrollTrigger.update)
+    const lenis = new Lenis({
+      lerp: 0.085,
+      wheelMultiplier: 1,
+      smoothWheel: true,
+    })
 
-    const raf = (time: number) => lenis?.raf(time * 1000)
+    lenis.on('scroll', ScrollTrigger.update)
+
+    const raf = (time: number) => {
+      lenis.raf(time * 1000)
+    }
+
     gsap.ticker.add(raf)
     gsap.ticker.lagSmoothing(0)
 
@@ -24,17 +28,10 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
 
     return () => {
       gsap.ticker.remove(raf)
-      lenis?.off('scroll', ScrollTrigger.update)
+      lenis.off('scroll', ScrollTrigger.update)
+      lenis.destroy()
     }
   }, [])
 
-  if (reducedMotion) {
-    return <>{children}</>
-  }
-
-  return (
-    <ReactLenis root ref={ref} options={{ autoRaf: false, lerp: 0.085, smoothWheel: true }}>
-      {children}
-    </ReactLenis>
-  )
+  return <>{children}</>
 }
