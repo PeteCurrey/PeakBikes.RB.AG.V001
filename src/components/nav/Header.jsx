@@ -10,21 +10,12 @@ import { useCart } from '../../context/CartContext.jsx'
 
 function PeakLogo() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 group flex-shrink-0">
-      <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="36" height="36" rx="2" fill="#111A2E" />
-        <path d="M18 5 L31 30 H5 Z" fill="#5B8CFF" opacity="0.95" />
-        <path d="M18 13 L27 28 H9 Z" fill="#0A1020" />
-        <path d="M18 13 L22 20 L14 20 Z" fill="#5B8CFF" opacity="0.5" />
-      </svg>
-      <div className="leading-none">
-        <span className="block text-lg font-light text-av-ivory uppercase tracking-[0.12em] group-hover:text-av-accent transition-colors">
-          Peak
-        </span>
-        <span className="block text-[9px] font-light text-av-graphite uppercase tracking-[0.22em]">
-          Bikes
-        </span>
-      </div>
+    <Link to="/" className="flex items-center group flex-shrink-0" aria-label="Peak Bikes Home">
+      <img
+        src="/peak-bikes-logo.png"
+        alt="Peak Bikes"
+        className="h-9 w-auto object-contain transition-opacity duration-200 group-hover:opacity-85"
+      />
     </Link>
   )
 }

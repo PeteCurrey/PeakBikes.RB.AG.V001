@@ -62,17 +62,12 @@ export default function Footer() {
           {/* Brand column */}
           <div className="col-span-2 md:col-span-1">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-2 mb-5 group">
-              <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
-                <rect width="36" height="36" rx="3" fill="#111A2E"/>
-                <path d="M18 5 L31 30 H5 Z" fill="#5B8CFF" opacity="0.95"/>
-                <path d="M18 13 L27 28 H9 Z" fill="#0A1020"/>
-                <path d="M18 13 L22 20 L14 20 Z" fill="#5B8CFF" opacity="0.5"/>
-              </svg>
-              <div>
-                <span className="block font-display font-900 text-lg text-av-ivory uppercase tracking-tight group-hover:text-pb-orange transition-colors">Peak Bikes</span>
-                <span className="block font-display font-400 text-[8px] text-pb-muted uppercase tracking-[0.2em]">Ride Further. Go Harder.</span>
-              </div>
+            <Link to="/" className="inline-flex items-center mb-5 group" aria-label="Peak Bikes Home">
+              <img
+                src="/peak-bikes-logo.png"
+                alt="Peak Bikes"
+                className="h-9 w-auto object-contain transition-opacity duration-200 group-hover:opacity-85"
+              />
             </Link>
             <p className="font-body text-pb-muted text-sm leading-relaxed mb-5">
               Premium bikes and cycling gear for every rider. Expert advice, fast UK delivery, 0% finance available.
