@@ -60,7 +60,7 @@ function BikeOnColourCard({ card, size = 'large' }) {
         {card.cta && (
           <span className="pb-btn-primary inline-flex text-sm px-5 py-2.5">
             {card.cta.text}
-            <ArrowRight size={13} />
+            <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
           </span>
         )}
       </div>

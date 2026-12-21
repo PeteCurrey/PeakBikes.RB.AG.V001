@@ -75,9 +75,9 @@ export default function ProductSlider({ title, products, viewAllUrl = '/bikes', 
             </button>
             <Link
               to={viewAllUrl}
-              className="hidden sm:flex items-center gap-1.5 ml-2 text-pb-orange font-light text-sm uppercase tracking-wide hover:gap-2.5 transition-all"
+              className="group hidden sm:flex items-center gap-1.5 ml-2 text-pb-orange font-light text-sm uppercase tracking-wide av-link-underline transition-colors"
             >
-              View All <ArrowRight size={14} />
+              View All <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
           </div>
         </motion.div>

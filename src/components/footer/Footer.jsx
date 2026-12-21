@@ -98,7 +98,7 @@ export default function Footer() {
                   <li key={link.label}>
                     <Link
                       to={link.url}
-                      className="font-body text-pb-muted text-sm hover:text-pb-orange transition-colors duration-150"
+                      className="inline-block font-body font-light text-pb-muted text-sm hover:text-av-ivory av-link-underline transition-colors duration-200"
                     >
                       {link.label}
                     </Link>
