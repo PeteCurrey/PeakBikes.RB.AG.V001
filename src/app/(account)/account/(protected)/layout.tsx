@@ -31,6 +31,7 @@ export default async function ProtectedAccountLayout({
         email: ctx.customer.email,
         firstName: ctx.customer.firstName,
         lastName: ctx.customer.lastName,
+        hasAvatar: ctx.customer.hasAvatar,
       }}
     >
       {children}

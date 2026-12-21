@@ -1,8 +1,19 @@
 import React from 'react'
 import Link from 'next/link'
-import { ArrowRight, CheckCircle2, MapPin, Package, ShieldCheck, Truck } from 'lucide-react'
+import {
+  ArrowRight,
+  Bell,
+  FileText,
+  LifeBuoy,
+  MapPin,
+  Package,
+  RotateCcw,
+  ShieldCheck,
+} from 'lucide-react'
 import { requireCustomerSession } from '@/lib/customer/auth'
 import { getCustomerDashboardSummary } from '@/lib/customer/orders'
+import { ACTIVE_RETURN_STATUSES } from '@/lib/customer/services'
+import { createSupabaseServiceClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,6 +24,47 @@ function formatStatusLabel(status: string): string {
 export default async function AccountOverviewPage() {
   const { customer } = await requireCustomerSession()
   const summary = await getCustomerDashboardSummary(customer.id)
+
+  const db = createSupabaseServiceClient()
+  let openReturns: any[] = []
+  let openTickets: any[] = []
+  let recentDocs: any[] = []
+  let notifications: any[] = []
+
+  if (db) {
+    const [retRes, tickRes, docRes, notifRes] = await Promise.all([
+      db
+        .from('order_returns')
+        .select('id, return_number, status, refund_amount_gbp, created_at')
+        .eq('customer_id', customer.id)
+        .order('created_at', { ascending: false })
+        .limit(5),
+      db
+        .from('support_tickets')
+        .select('id, ticket_number, subject, status, updated_at')
+        .eq('customer_id', customer.id)
+        .in('status', ['open', 'in_progress', 'pending_customer'])
+        .order('updated_at', { ascending: false })
+        .limit(5),
+      db
+        .from('order_documents')
+        .select('id, doc_type, file_name, title, created_at')
+        .eq('customer_id', customer.id)
+        .order('created_at', { ascending: false })
+        .limit(4),
+      db
+        .from('customer_notifications')
+        .select('id, title, body, action_url, is_read, created_at')
+        .eq('customer_id', customer.id)
+        .order('created_at', { ascending: false })
+        .limit(5),
+    ])
+
+    openReturns = (retRes.data ?? []).filter((r: any) => ACTIVE_RETURN_STATUSES.has(r.status))
+    openTickets = tickRes.data ?? []
+    recentDocs = docRes.data ?? []
+    notifications = notifRes.data ?? []
+  }
 
   const displayName = customer.firstName || customer.email.split('@')[0]
   const profileIncomplete = !customer.firstName || !customer.lastName || !customer.phone
@@ -30,7 +82,7 @@ export default async function AccountOverviewPage() {
             Welcome back, {displayName}
           </h1>
           <p className="text-sm text-av-mist mt-1">
-            Manage your Peak Bikes orders, delivery tracking, saved addresses and account preferences.
+            Manage your Peak Bikes orders, returns, support conversations, and ownership documents.
           </p>
         </div>
         <Link
@@ -42,7 +94,7 @@ export default async function AccountOverviewPage() {
         </Link>
       </div>
 
-      {/* Account Completion Prompts (only when real data is missing) */}
+      {/* Account Completion Prompts */}
       {(profileIncomplete || needsAddress) && (
         <div className="bg-av-panel border border-av-accent/35 rounded-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
@@ -68,7 +120,7 @@ export default async function AccountOverviewPage() {
       )}
 
       {/* Real Account Summary Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-av-panel border border-pb-border rounded-sm p-5">
           <div className="flex items-center justify-between text-xs uppercase tracking-[0.14em] text-av-graphite mb-3">
             <span>Total Orders</span>
@@ -76,20 +128,33 @@ export default async function AccountOverviewPage() {
           </div>
           <div className="text-2xl font-light text-av-ivory">{summary.totalOrders}</div>
           <Link href="/account/orders" className="inline-flex items-center gap-1 text-xs text-av-accent hover:underline mt-2">
-            <span>View order history</span>
+            <span>View orders</span>
             <ArrowRight size={12} />
           </Link>
         </div>
 
         <div className="bg-av-panel border border-pb-border rounded-sm p-5">
           <div className="flex items-center justify-between text-xs uppercase tracking-[0.14em] text-av-graphite mb-3">
-            <span>Active Deliveries</span>
-            <Truck size={15} className="text-av-accent" />
+            <span>Open Returns</span>
+            <RotateCcw size={15} className="text-av-accent" />
           </div>
-          <div className="text-2xl font-light text-av-ivory">{summary.activeOrdersCount}</div>
-          <div className="text-xs text-av-mist mt-2">
-            {summary.activeOrdersCount > 0 ? 'Orders currently in progress' : 'No active shipments'}
+          <div className="text-2xl font-light text-av-ivory">{openReturns.length}</div>
+          <Link href="/account/returns" className="inline-flex items-center gap-1 text-xs text-av-accent hover:underline mt-2">
+            <span>Returns & refunds</span>
+            <ArrowRight size={12} />
+          </Link>
+        </div>
+
+        <div className="bg-av-panel border border-pb-border rounded-sm p-5">
+          <div className="flex items-center justify-between text-xs uppercase tracking-[0.14em] text-av-graphite mb-3">
+            <span>Open Support</span>
+            <LifeBuoy size={15} className="text-av-accent" />
           </div>
+          <div className="text-2xl font-light text-av-ivory">{openTickets.length}</div>
+          <Link href="/account/support" className="inline-flex items-center gap-1 text-xs text-av-accent hover:underline mt-2">
+            <span>Support Centre</span>
+            <ArrowRight size={12} />
+          </Link>
         </div>
 
         <div className="bg-av-panel border border-pb-border rounded-sm p-5">
@@ -99,7 +164,7 @@ export default async function AccountOverviewPage() {
           </div>
           <div className="text-2xl font-light text-av-ivory">{summary.addressCount}</div>
           <Link href="/account/addresses" className="inline-flex items-center gap-1 text-xs text-av-accent hover:underline mt-2">
-            <span>Manage address book</span>
+            <span>Address book</span>
             <ArrowRight size={12} />
           </Link>
         </div>
@@ -171,6 +236,70 @@ export default async function AccountOverviewPage() {
           </div>
         )}
       </section>
+
+      {/* Activity Notifications & Recent Documents */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section className="bg-av-panel border border-pb-border rounded-sm">
+          <div className="px-6 py-4 border-b border-pb-border flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-av-ivory">
+            <Bell size={14} className="text-av-accent" />
+            <h2>Account Notifications</h2>
+          </div>
+          {notifications.length === 0 ? (
+            <div className="p-6 text-xs text-av-graphite">
+              No account notifications yet. Updates on returns, support replies, and documents will appear here.
+            </div>
+          ) : (
+            <div className="divide-y divide-pb-border">
+              {notifications.map((n) => (
+                <div key={n.id} className="p-4 flex items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="text-xs text-av-ivory">{n.title}</div>
+                    <div className="text-xs text-av-mist">{n.body}</div>
+                  </div>
+                  {n.action_url && (
+                    <Link href={n.action_url} className="text-xs text-av-accent hover:underline shrink-0">
+                      View
+                    </Link>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="bg-av-panel border border-pb-border rounded-sm">
+          <div className="px-6 py-4 border-b border-pb-border flex items-center justify-between">
+            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-av-ivory">
+              <FileText size={14} className="text-av-accent" />
+              <h2>Recent Documents</h2>
+            </div>
+            <Link href="/account/documents" className="text-xs text-av-accent hover:underline">
+              Documents Centre
+            </Link>
+          </div>
+          {recentDocs.length === 0 ? (
+            <div className="p-6 text-xs text-av-graphite">
+              No invoices, receipts, or warranty certificates attached yet.
+            </div>
+          ) : (
+            <div className="divide-y divide-pb-border">
+              {recentDocs.map((d) => (
+                <div key={d.id} className="p-4 flex items-center justify-between gap-3 text-xs">
+                  <div>
+                    <div className="text-av-ivory">{d.title || d.file_name}</div>
+                    <div className="text-av-graphite uppercase tracking-wider text-[10px]">
+                      {formatStatusLabel(d.doc_type)}
+                    </div>
+                  </div>
+                  <Link href="/account/documents" className="text-av-accent hover:underline">
+                    Open
+                  </Link>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
 
       {/* Account Security Notice */}
       <div className="bg-av-panel/60 border border-pb-border rounded-sm p-4 flex items-center justify-between gap-4 text-xs text-av-mist">

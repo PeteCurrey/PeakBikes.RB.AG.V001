@@ -54,6 +54,12 @@
 17. **`202612210016_customer_dashboard_foundation.sql`** *(Depends on `202612210001`–`202612210015`)*
     - Adds `customers.auth_user_id`, `email_verified_at`, `preferred_units`, `customer_addresses` table (with default billing/shipping unique indexes), and `order_fulfilments` tracking fields (`tracking_url`, `estimated_delivery_at`).
     - Adds hardened `public.current_customer_id()` helper and customer-scoped RLS policies across `customers`, `customer_addresses`, `orders`, `order_items`, `order_fulfilments`, `order_fulfilment_items`, `order_documents`, `customer_consents`, and `customer_privacy_requests`.
+18. **`202612210017_customer_services_expansion.sql`** *(Depends on `202612210001`–`202612210016`)*
+    - Extends `order_returns`, `order_return_items`, `support_tickets`, and `order_documents` for full customer-initiated returns, threaded support, and expanded document categories.
+    - Adds `order_return_events`, `order_return_attachments`, `support_ticket_messages` (with `is_internal_note = false` customer RLS), and `customer_notifications` with RLS.
+19. **`202612210018_bike_ownership_lifecycle.sql`** *(Depends on `202612210001`–`202612210017`)*
+    - Adds `customer_bikes`, `bike_ownership_history`, `bike_components`, `bike_warranties`, `bike_service_records`, `maintenance_recommendations`, and `bike_maintenance_tasks` with strict customer/admin RLS and partial unique serial-number index.
+    - Extends `order_documents` (`bike_id`, `warranty_id`, `service_record_id`, `component_id`) and `support_tickets` (`bike_id`) without duplicating storage or support infrastructure.
 
 ---
 

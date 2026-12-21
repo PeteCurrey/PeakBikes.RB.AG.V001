@@ -39,6 +39,7 @@ export const ADMIN_NAVIGATION: AdminNavGroup[] = [
     section: 'CUSTOMERS',
     items: [
       { label: 'Customers', href: '/admin/customers', icon: 'Users', permission: 'customers:read' },
+      { label: 'Bike Ownership', href: '/admin/bikes', icon: 'Bike', permission: 'customers:read' },
       { label: 'Leads', href: '/admin/leads', icon: 'UserPlus', permission: 'leads:read' },
       { label: 'Enquiries', href: '/admin/enquiries', icon: 'Inbox', permission: 'leads:read' },
       { label: 'Customer Support', href: '/admin/support', icon: 'LifeBuoy', permission: 'leads:read' },

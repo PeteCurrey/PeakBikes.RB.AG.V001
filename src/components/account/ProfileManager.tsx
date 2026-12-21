@@ -1,7 +1,9 @@
 'use client'
 
 import React, { useState } from 'react'
-import { AlertCircle, CheckCircle2, KeyRound, Mail, Shield, User } from 'lucide-react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { AlertCircle, Camera, CheckCircle2, KeyRound, Mail, MapPin, Shield, Trash2, User } from 'lucide-react'
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser'
 import type { CustomerProfile } from '@/lib/customer/auth'
 
@@ -33,6 +35,12 @@ export function ProfileManager({
   initialConsents: Record<string, string>
   initialPrivacyRequests: any[]
 }) {
+  const router = useRouter()
+  const [hasAvatar, setHasAvatar] = useState(Boolean(initialProfile.hasAvatar))
+  const [avatarBust, setAvatarBust] = useState(0)
+  const [avatarBusy, setAvatarBusy] = useState(false)
+  const [avatarMsg, setAvatarMsg] = useState<{ ok: boolean; text: string } | null>(null)
+
   const [firstName, setFirstName] = useState(initialProfile.firstName ?? '')
   const [lastName, setLastName] = useState(initialProfile.lastName ?? '')
   const [phone, setPhone] = useState(initialProfile.phone ?? '')
@@ -53,6 +61,38 @@ export function ProfileManager({
   const [consents, setConsents] = useState<Record<string, string>>(initialConsents)
   const [privacyRequests, setPrivacyRequests] = useState<any[]>(initialPrivacyRequests)
   const [privacyMsg, setPrivacyMsg] = useState<string | null>(null)
+
+  const handleUploadAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setAvatarMsg(null)
+    setAvatarBusy(true)
+    const fd = new FormData()
+    fd.append('avatar', file)
+    const res = await fetch('/api/account/avatar', { method: 'POST', body: fd })
+    const data = await res.json()
+    setAvatarBusy(false)
+    if (res.ok && data.ok) {
+      setHasAvatar(true)
+      setAvatarBust(Date.now())
+      setAvatarMsg({ ok: true, text: 'Profile avatar updated.' })
+      router.refresh()
+    } else {
+      setAvatarMsg({ ok: false, text: data.error || 'Could not upload avatar.' })
+    }
+  }
+
+  const handleRemoveAvatar = async () => {
+    setAvatarMsg(null)
+    setAvatarBusy(true)
+    const res = await fetch('/api/account/avatar', { method: 'DELETE' })
+    setAvatarBusy(false)
+    if (res.ok) {
+      setHasAvatar(false)
+      setAvatarMsg({ ok: true, text: 'Profile avatar removed.' })
+      router.refresh()
+    }
+  }
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -137,6 +177,65 @@ export function ProfileManager({
 
   return (
     <div className="space-y-6">
+      {/* Avatar & Quick Address Link */}
+      <div className="bg-av-panel border border-pb-border rounded-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="w-16 h-16 rounded-sm bg-av-obsidian border border-av-accent/40 flex items-center justify-center overflow-hidden text-av-accent text-lg font-medium shrink-0">
+            {hasAvatar ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={`/api/account/avatar?t=${avatarBust}`}
+                alt="Profile avatar"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span>
+                {[firstName?.[0], lastName?.[0]].filter(Boolean).join('').toUpperCase() || 'PB'}
+              </span>
+            )}
+          </div>
+          <div className="space-y-1.5">
+            <div className="text-xs uppercase tracking-[0.14em] text-av-ivory">Profile Avatar</div>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-pb-border text-xs text-av-ivory hover:border-av-accent cursor-pointer">
+                <Camera size={13} />
+                <span>{avatarBusy ? 'Uploading...' : hasAvatar ? 'Change Avatar' : 'Upload Avatar'}</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleUploadAvatar}
+                  disabled={avatarBusy}
+                  className="sr-only"
+                />
+              </label>
+              {hasAvatar && (
+                <button
+                  type="button"
+                  onClick={handleRemoveAvatar}
+                  disabled={avatarBusy}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm border border-pb-border text-xs text-av-mist hover:text-rose-300"
+                >
+                  <Trash2 size={12} />
+                  <span>Remove</span>
+                </button>
+              )}
+            </div>
+            {avatarMsg && (
+              <p className={`text-xs ${avatarMsg.ok ? 'text-emerald-300' : 'text-rose-300'}`}>
+                {avatarMsg.text}
+              </p>
+            )}
+          </div>
+        </div>
+        <Link
+          href="/account/addresses"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-sm border border-pb-border text-xs uppercase tracking-[0.12em] text-av-ivory hover:border-av-accent transition-colors"
+        >
+          <MapPin size={14} className="text-av-accent" />
+          <span>Manage Shipping &amp; Billing Addresses</span>
+        </Link>
+      </div>
+
       {/* Personal Details */}
       <form onSubmit={handleSaveProfile} className="bg-av-panel border border-pb-border rounded-sm p-6 space-y-4">
         <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-av-ivory pb-2 border-b border-pb-border">

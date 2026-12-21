@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { AdminAuthorizationError, requireAdminSession } from '@/lib/admin/auth'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
+import { adminTicketReplySchema } from '@/lib/customer/services'
+import { createCustomerNotification } from '@/lib/customer/notifications'
 import { recordAuditLog } from '@/lib/admin/audit'
 
 const createTicketSchema = z.object({
@@ -13,16 +15,34 @@ const createTicketSchema = z.object({
 
 const updateTicketSchema = z.object({
   ticketId: z.string().uuid(),
-  status: z.enum(['open', 'pending_customer', 'resolved', 'closed']).optional(),
+  status: z.enum(['open', 'in_progress', 'pending_customer', 'resolved', 'closed']).optional(),
   priority: z.enum(['low', 'normal', 'high', 'urgent']).optional(),
   assignedTo: z.string().uuid().nullable().optional(),
 })
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
     await requireAdminSession('leads:read')
     const db = createSupabaseServiceClient()
     if (!db) return NextResponse.json({ ok: false, error: 'Supabase not configured.' }, { status: 503 })
+
+    const { searchParams } = new URL(req.url)
+    const ticketId = searchParams.get('ticketId')?.trim()
+
+    if (ticketId) {
+      const parsedId = z.string().uuid().safeParse(ticketId)
+      if (!parsedId.success) {
+        return NextResponse.json({ ok: false, error: 'Invalid ticketId.' }, { status: 400 })
+      }
+      const { data: messages, error } = await db
+        .from('support_ticket_messages')
+        .select('*')
+        .eq('ticket_id', parsedId.data)
+        .order('created_at', { ascending: true })
+
+      if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 500 })
+      return NextResponse.json({ ok: true, messages: messages ?? [] })
+    }
 
     const { data, error } = await db
       .from('support_tickets')
@@ -46,7 +66,75 @@ export async function POST(req: Request) {
     const db = createSupabaseServiceClient()
     if (!db) return NextResponse.json({ ok: false, error: 'Supabase not configured.' }, { status: 503 })
 
-    const parsed = createTicketSchema.safeParse(await req.json())
+    const body = await req.json().catch(() => null)
+
+    // Staff reply or internal note on an existing ticket
+    if (body?.action === 'reply') {
+      const parsedReply = adminTicketReplySchema.safeParse(body)
+      if (!parsedReply.success) {
+        return NextResponse.json({ ok: false, error: 'Invalid reply payload.' }, { status: 400 })
+      }
+
+      const { data: ticket } = await db
+        .from('support_tickets')
+        .select('id, ticket_number, customer_id, status')
+        .eq('id', parsedReply.data.ticketId)
+        .maybeSingle()
+
+      if (!ticket) {
+        return NextResponse.json({ ok: false, error: 'Ticket not found.' }, { status: 404 })
+      }
+
+      const { data: msg, error: msgErr } = await db
+        .from('support_ticket_messages')
+        .insert({
+          ticket_id: ticket.id,
+          sender_type: 'staff',
+          sender_id: profile.id,
+          body: parsedReply.data.body,
+          is_internal_note: parsedReply.data.isInternalNote,
+        })
+        .select('*')
+        .single()
+
+      if (msgErr || !msg) {
+        return NextResponse.json({ ok: false, error: msgErr?.message ?? 'Failed to post message.' }, { status: 500 })
+      }
+
+      const nextStatus =
+        parsedReply.data.nextStatus ??
+        (parsedReply.data.isInternalNote ? ticket.status : 'pending_customer')
+
+      await db
+        .from('support_tickets')
+        .update({ status: nextStatus, updated_at: new Date().toISOString() })
+        .eq('id', ticket.id)
+
+      if (!parsedReply.data.isInternalNote) {
+        await createCustomerNotification({
+          customerId: ticket.customer_id,
+          eventType: 'support.reply_received',
+          title: `New reply on ticket ${ticket.ticket_number}`,
+          body: 'Peak Bikes Support has responded to your enquiry.',
+          actionUrl: `/account/support/${ticket.id}`,
+          entityType: 'support_ticket',
+          entityId: ticket.id,
+        })
+      }
+
+      await recordAuditLog({
+        actorId: profile.id,
+        actorEmail: profile.email,
+        action: parsedReply.data.isInternalNote ? 'support_ticket.internal_note' : 'support_ticket.replied',
+        entityType: 'support_ticket',
+        entityId: ticket.id,
+        afterData: { nextStatus, isInternalNote: parsedReply.data.isInternalNote },
+      })
+
+      return NextResponse.json({ ok: true, message: msg }, { status: 201 })
+    }
+
+    const parsed = createTicketSchema.safeParse(body)
     if (!parsed.success) return NextResponse.json({ ok: false, error: 'Invalid ticket payload.' }, { status: 400 })
 
     const ticketNumber = `SUP-${Date.now().toString().slice(-6)}`

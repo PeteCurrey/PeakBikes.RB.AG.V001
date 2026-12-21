@@ -29,6 +29,7 @@ export interface CustomerProfile {
   marketingOptIn: boolean
   emailVerifiedAt: string | null
   createdAt: string
+  hasAvatar?: boolean
 }
 
 export interface CustomerSessionContext {
@@ -143,6 +144,20 @@ async function resolveOrLinkVerifiedCustomer(user: User): Promise<{
     return { status: 'account_conflict', customer: null }
   }
 
+  if (decision.action === 'already_linked') {
+    const { data: ownedRow } = await db
+      .from('customers')
+      .select('id, auth_user_id, email, first_name, last_name, phone, preferred_units, marketing_opt_in, email_verified_at, created_at')
+      .eq('id', decision.customer.id)
+      .eq('auth_user_id', user.id)
+      .maybeSingle()
+
+    if (ownedRow) {
+      return { status: 'authenticated', customer: mapCustomerRow(ownedRow) }
+    }
+    return { status: 'account_conflict', customer: null }
+  }
+
   if (decision.action === 'link_existing') {
     const { data: linked, error } = await db
       .from('customers')
@@ -157,14 +172,17 @@ async function resolveOrLinkVerifiedCustomer(user: User): Promise<{
       .single()
 
     if (error || !linked) {
-      // Re-check if a concurrent request for the same auth user (e.g. parallel layout + page render) just linked this row
-      const { data: justLinked } = await db
-        .from('customers')
-        .select('id, auth_user_id, email, first_name, last_name, phone, preferred_units, marketing_opt_in, email_verified_at, created_at')
-        .eq('auth_user_id', user.id)
-        .maybeSingle()
-      if (justLinked) {
-        return { status: 'authenticated', customer: mapCustomerRow(justLinked) }
+      // Re-check if a concurrent request (e.g. router.push + router.refresh) just linked this row
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const { data: justLinked } = await db
+          .from('customers')
+          .select('id, auth_user_id, email, first_name, last_name, phone, preferred_units, marketing_opt_in, email_verified_at, created_at')
+          .eq('auth_user_id', user.id)
+          .maybeSingle()
+        if (justLinked) {
+          return { status: 'authenticated', customer: mapCustomerRow(justLinked) }
+        }
+        await new Promise((r) => setTimeout(r, 50))
       }
       return { status: 'account_conflict', customer: null }
     }
@@ -239,7 +257,12 @@ export const getCustomerSessionContext = cache(async (): Promise<CustomerSession
       email: user.email ?? '',
       emailConfirmedAt: user.email_confirmed_at ?? null,
     },
-    customer: resolved.customer,
+    customer: resolved.customer
+      ? {
+          ...resolved.customer,
+          hasAvatar: Boolean(user.user_metadata?.avatar_path),
+        }
+      : null,
   }
 })
 

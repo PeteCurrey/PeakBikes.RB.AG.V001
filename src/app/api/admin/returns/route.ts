@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server'
 import { AdminAuthorizationError, requireAdminSession } from '@/lib/admin/auth'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { computePaymentStatusAfterRefund, returnOrderSchema } from '@/lib/admin/orders'
+import {
+  adminReturnUpdateSchema,
+  isValidAdminReturnTransition,
+} from '@/lib/customer/services'
+import { createCustomerNotification } from '@/lib/customer/notifications'
 import { recordAuditLog } from '@/lib/admin/audit'
 
 export async function GET() {
@@ -176,5 +181,96 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: err.message, code: err.code }, { status: err.httpStatus })
     }
     return NextResponse.json({ ok: false, error: 'Failed to process return.' }, { status: 500 })
+  }
+}
+
+export async function PATCH(req: Request) {
+  try {
+    const { profile } = await requireAdminSession('orders:refund')
+    const db = createSupabaseServiceClient()
+    if (!db) return NextResponse.json({ ok: false, error: 'Supabase not configured.' }, { status: 503 })
+
+    const parsed = adminReturnUpdateSchema.safeParse(await req.json().catch(() => null))
+    if (!parsed.success) {
+      return NextResponse.json({ ok: false, error: 'Invalid return update payload.' }, { status: 400 })
+    }
+
+    const { data: existing } = await db
+      .from('order_returns')
+      .select('id, order_id, customer_id, return_number, status, orders(customer_id)')
+      .eq('id', parsed.data.returnId)
+      .maybeSingle()
+
+    if (!existing) {
+      return NextResponse.json({ ok: false, error: 'Return not found.' }, { status: 404 })
+    }
+
+    if (!isValidAdminReturnTransition(existing.status, parsed.data.status)) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: `Invalid status transition from ${existing.status} to ${parsed.data.status}.`,
+        },
+        { status: 400 }
+      )
+    }
+
+    const patch: Record<string, unknown> = {
+      status: parsed.data.status,
+      processed_by: profile.id,
+      updated_at: new Date().toISOString(),
+    }
+    if (parsed.data.returnInstructions !== undefined) patch.return_instructions = parsed.data.returnInstructions
+    if (parsed.data.returnCarrier !== undefined) patch.return_carrier = parsed.data.returnCarrier
+    if (parsed.data.returnTrackingNumber !== undefined) patch.return_tracking_number = parsed.data.returnTrackingNumber
+
+    const { data: updated, error } = await db
+      .from('order_returns')
+      .update(patch)
+      .eq('id', existing.id)
+      .select('*')
+      .single()
+
+    if (error || !updated) {
+      return NextResponse.json({ ok: false, error: error?.message ?? 'Update failed.' }, { status: 500 })
+    }
+
+    await db.from('order_return_events').insert({
+      return_id: existing.id,
+      status: parsed.data.status,
+      note: parsed.data.note || `Status updated to ${parsed.data.status.replace(/_/g, ' ')}`,
+      actor_type: 'admin',
+      actor_id: profile.id,
+    })
+
+    const customerId = existing.customer_id ?? (existing.orders as any)?.customer_id ?? null
+    if (customerId) {
+      await createCustomerNotification({
+        customerId,
+        eventType: `return.${parsed.data.status}`,
+        title: `Return ${existing.return_number} updated`,
+        body: `Your return status is now ${parsed.data.status.replace(/_/g, ' ')}.`,
+        actionUrl: `/account/returns/${existing.id}`,
+        entityType: 'order_return',
+        entityId: existing.id,
+      })
+    }
+
+    await recordAuditLog({
+      actorId: profile.id,
+      actorEmail: profile.email,
+      action: 'order_return.status_updated',
+      entityType: 'order_return',
+      entityId: existing.id,
+      beforeData: { status: existing.status },
+      afterData: { status: parsed.data.status },
+    })
+
+    return NextResponse.json({ ok: true, returnRecord: updated })
+  } catch (err) {
+    if (err instanceof AdminAuthorizationError) {
+      return NextResponse.json({ ok: false, error: err.message, code: err.code }, { status: err.httpStatus })
+    }
+    return NextResponse.json({ ok: false, error: 'Failed to update return.' }, { status: 500 })
   }
 }
