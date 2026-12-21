@@ -32,7 +32,7 @@ export default async function AuditLogsPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-7xl">
+    <div className="space-y-6 w-full">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl text-av-ivory tracking-tight">Audit Logs</h1>

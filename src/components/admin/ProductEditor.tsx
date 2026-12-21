@@ -311,7 +311,7 @@ export function ProductEditor({
   ] as const
 
   return (
-    <form onSubmit={handleSave} className="space-y-5 max-w-6xl">
+    <form onSubmit={handleSave} className="space-y-5 w-full">
       {/* Top Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">

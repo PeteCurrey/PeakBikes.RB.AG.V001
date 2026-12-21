@@ -48,7 +48,7 @@ export default async function AdminSeoCentrePage() {
   )
 
   return (
-    <div className="space-y-6 max-w-6xl">
+    <div className="space-y-6 w-full">
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
           <SearchCheck size={18} />

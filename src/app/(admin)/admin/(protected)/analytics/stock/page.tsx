@@ -53,7 +53,7 @@ export default async function StockIntelligencePage() {
   }
 
   return (
-    <div className="space-y-5 max-w-6xl">
+    <div className="space-y-5 w-full">
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
           <PackageSearch size={18} />
