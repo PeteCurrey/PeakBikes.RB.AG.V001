@@ -39,11 +39,11 @@ export default function SiteWideBanner() {
           animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
           transition={{ duration: 0.25, ease: [0.25, 1, 0.5, 1] }}
-          className="relative z-50 overflow-hidden bg-pb-orange border-b border-pb-orange-dark/30"
+          className="relative z-50 overflow-hidden bg-transparent backdrop-blur-sm border-b border-av-accent/70"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-center text-center relative pr-10 sm:pr-6">
-            <p className="text-av-ivory text-xs sm:text-sm font-display font-700 uppercase tracking-wider flex items-center flex-wrap justify-center gap-1.5 sm:gap-2">
-              <span className="font-900 tracking-widest bg-black/15 px-2 py-0.5 rounded text-[11px] sm:text-xs">
+            <p className="text-av-ivory text-xs sm:text-sm font-light uppercase tracking-wider flex items-center flex-wrap justify-center gap-1.5 sm:gap-2">
+              <span className="tracking-widest border border-av-accent/60 px-2 py-0.5 rounded-[2px] text-[11px] sm:text-xs text-av-accent">
                 NEW SEASON 2027
               </span>
               <span className="hidden md:inline font-body normal-case font-500 opacity-95">

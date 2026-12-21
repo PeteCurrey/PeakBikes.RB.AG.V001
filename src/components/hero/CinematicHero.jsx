@@ -163,9 +163,12 @@ export default function CinematicHero() {
             transition={{ delay: 0.9, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-wrap items-center gap-3"
           >
-            <Link to="/bikes" className="pb-btn-primary text-sm px-5 py-2.5">
+            <Link
+              to="/bikes"
+              className="inline-flex items-center gap-2 rounded-[2px] border border-av-accent bg-transparent px-5 py-2.5 text-sm font-light uppercase tracking-[0.08em] text-av-ivory transition-colors duration-200 hover:bg-av-accent/10"
+            >
               Shop Mountain Bikes
-              <ArrowRight size={14} />
+              <ArrowRight size={14} className="text-av-accent" />
             </Link>
             <Link to="/bikes/electric" className="pb-btn-outline text-sm px-5 py-2.5">
               <Zap size={13} />
