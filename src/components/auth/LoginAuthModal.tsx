@@ -7,6 +7,7 @@ import { X, ArrowRight, Eye, EyeOff, AlertCircle } from 'lucide-react'
 import {
   createSupabaseBrowserClient,
   isBrowserSupabaseConfigured,
+  type BrowserSupabaseConfig,
 } from '@/lib/supabase/browser'
 
 export type LoginGroup = 'RIDER' | 'SUPPLIER' | 'STAFF'
@@ -16,6 +17,7 @@ interface LoginAuthModalProps {
   onClose: () => void
   initialError?: string | null
   redirectParam?: string
+  supabaseConfig?: BrowserSupabaseConfig | null
 }
 
 const GROUP_META: Record<
@@ -73,9 +75,10 @@ export function LoginAuthModal({
   onClose,
   initialError,
   redirectParam,
+  supabaseConfig,
 }: LoginAuthModalProps) {
   const router = useRouter()
-  const configured = isBrowserSupabaseConfigured()
+  const configured = isBrowserSupabaseConfigured(supabaseConfig)
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -117,7 +120,7 @@ export function LoginAuthModal({
     e.preventDefault()
     setError(null)
 
-    const supabase = createSupabaseBrowserClient()
+    const supabase = createSupabaseBrowserClient(supabaseConfig)
     if (!supabase) {
       setError('Authentication service is not configured in this environment.')
       return

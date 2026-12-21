@@ -5,13 +5,23 @@ import { cookies } from 'next/headers'
 const PLACEHOLDER_URLS = ['your-project-ref.supabase.co', 'example.supabase.co']
 const PLACEHOLDER_KEYS = ['your-supabase-anon-key', 'your-supabase-service-role-key']
 
+export interface SupabasePublicConfig {
+  url: string
+  anonKey: string
+}
+
+export function getSupabasePublicConfig(): SupabasePublicConfig | null {
+  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL)?.trim()
+  const anonKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY)?.trim()
+  if (!url || !anonKey) return null
+  if (PLACEHOLDER_URLS.some((p) => url.includes(p))) return null
+  if (PLACEHOLDER_KEYS.some((p) => anonKey.includes(p))) return null
+  if (!url.startsWith('https://') && !url.startsWith('http://')) return null
+  return { url, anonKey }
+}
+
 export function isSupabaseConfigured(): boolean {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()
-  if (!url || !anon) return false
-  if (PLACEHOLDER_URLS.some((p) => url.includes(p))) return false
-  if (PLACEHOLDER_KEYS.some((p) => anon.includes(p))) return false
-  return url.startsWith('https://') || url.startsWith('http://')
+  return getSupabasePublicConfig() !== null
 }
 
 export function isServiceRoleConfigured(): boolean {
@@ -23,11 +33,11 @@ export function isServiceRoleConfigured(): boolean {
 }
 
 export async function createSupabaseServerClient(): Promise<SupabaseClient | null> {
-  if (!isSupabaseConfigured()) return null
+  const config = getSupabasePublicConfig()
+  if (!config) return null
 
   const cookieStore = await cookies()
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  const { url, anonKey } = config
 
   return createServerClient(url, anonKey, {
     cookies: {
@@ -56,10 +66,11 @@ export function createSupabaseServiceClient(): SupabaseClient | null {
   if (typeof window !== 'undefined') {
     throw new Error('createSupabaseServiceClient must only be called on the server.')
   }
-  if (!isServiceRoleConfigured()) return null
+  const config = getSupabasePublicConfig()
+  if (!config || !isServiceRoleConfigured()) return null
 
   return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    config.url,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
     {
       auth: {

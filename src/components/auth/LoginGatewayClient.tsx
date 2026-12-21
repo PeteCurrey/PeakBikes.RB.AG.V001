@@ -5,10 +5,12 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowRight } from 'lucide-react'
 import { LoginAuthModal, type LoginGroup } from '@/components/auth/LoginAuthModal'
+import type { BrowserSupabaseConfig } from '@/lib/supabase/browser'
 
 interface LoginGatewayClientProps {
   errorCode: string | null
   redirectParam: string | null
+  supabaseConfig?: BrowserSupabaseConfig | null
 }
 
 const CARDS: {
@@ -61,7 +63,11 @@ const CARDS: {
   },
 ]
 
-export function LoginGatewayClient({ errorCode, redirectParam }: LoginGatewayClientProps) {
+export function LoginGatewayClient({
+  errorCode,
+  redirectParam,
+  supabaseConfig,
+}: LoginGatewayClientProps) {
   const [activeGroup, setActiveGroup] = useState<LoginGroup | null>(
     errorCode === 'inactive'
       ? 'STAFF'
@@ -182,6 +188,7 @@ export function LoginGatewayClient({ errorCode, redirectParam }: LoginGatewayCli
         onClose={() => setActiveGroup(null)}
         initialError={errorCode}
         redirectParam={redirectParam ?? undefined}
+        supabaseConfig={supabaseConfig}
       />
     </div>
   )

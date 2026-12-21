@@ -1,6 +1,7 @@
 import React from 'react'
 import type { Metadata } from 'next'
 import { LoginGatewayClient } from '@/components/auth/LoginGatewayClient'
+import { getSupabasePublicConfig } from '@/lib/supabase/server'
 
 export const metadata: Metadata = {
   title: { absolute: 'Sign In — Peak Bikes' },
@@ -16,6 +17,13 @@ export default async function UnifiedLoginPage({
 }) {
   const { error, next, redirect } = await searchParams
   const redirectParam = next ?? redirect ?? null
+  const supabaseConfig = getSupabasePublicConfig()
 
-  return <LoginGatewayClient errorCode={error ?? null} redirectParam={redirectParam} />
+  return (
+    <LoginGatewayClient
+      errorCode={error ?? null}
+      redirectParam={redirectParam}
+      supabaseConfig={supabaseConfig}
+    />
+  )
 }
