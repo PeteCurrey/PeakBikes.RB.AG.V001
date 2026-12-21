@@ -91,7 +91,7 @@ export async function getAdminSessionContext(): Promise<AdminSessionContext> {
       is_active,
       mfa_required_override,
       mfa_enrolled_at,
-      admin_user_roles (
+      admin_user_roles!admin_user_roles_admin_user_id_fkey (
         roles (
           slug,
           name,

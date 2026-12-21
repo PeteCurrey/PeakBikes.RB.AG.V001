@@ -27,7 +27,7 @@ export default async function UsersAndPermissionsPage() {
         .select(
           `
           id, email, full_name, is_active, mfa_required_override, mfa_enrolled_at, last_login_at,
-          admin_user_roles ( roles ( slug, name, mfa_required ) )
+          admin_user_roles!admin_user_roles_admin_user_id_fkey ( roles ( slug, name, mfa_required ) )
         `
         )
         .order('created_at', { ascending: true })

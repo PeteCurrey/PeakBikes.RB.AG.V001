@@ -33,7 +33,7 @@ export async function GET() {
         mfa_enrolled_at,
         last_login_at,
         created_at,
-        admin_user_roles (
+        admin_user_roles!admin_user_roles_admin_user_id_fkey (
           roles ( slug, name, mfa_required )
         )
       `
