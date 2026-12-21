@@ -3,12 +3,11 @@
 import React, { useState } from 'react'
 import { Link } from "@/lib/next-link"
 import { motion } from 'framer-motion'
-import { brands } from '../../data/brands.js'
-
-// Double the brands for seamless infinite loop
-const allBrands = [...brands, ...brands]
+import { useStorefrontCatalogue } from '../../context/StorefrontCatalogueContext.jsx'
 
 export default function BrandBar() {
+  const { brands } = useStorefrontCatalogue()
+  const allBrands = [...brands, ...brands]
   const [isPaused, setIsPaused] = useState(false)
 
   return (

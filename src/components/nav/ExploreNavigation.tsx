@@ -65,7 +65,7 @@ export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
       {/* Subtle Nocturne ambient glow */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute -top-32 left-1/4 h-[480px] w-[520px] rounded-full bg-[#111A2E]/70 blur-[130px]" />
-        <div className="absolute bottom-0 right-10 h-[360px] w-[420px] rounded-full bg-[#5B8CFF]/10 blur-[140px]" />
+        <div className="absolute bottom-0 right-10 h-[360px] w-[420px] rounded-full bg-[#2DD4BF]/10 blur-[140px]" />
       </div>
 
       {/* Top Bar inside Mega Menu */}

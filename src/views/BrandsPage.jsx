@@ -3,8 +3,7 @@
 import React from 'react'
 import { Link } from "@/lib/next-link"
 import { ChevronRight, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react'
-import { brands } from '../data/brands.js'
-import { products } from '../data/products.js'
+import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
 
 const brandDescriptions = {
   'fox': 'Industry standard suspension forks, rear shocks, full-face helmets and technical trail apparel.',
@@ -22,6 +21,7 @@ const brandDescriptions = {
 }
 
 export default function BrandsPage() {
+  const { brands, products } = useStorefrontCatalogue()
   return (
     <div className="pt-[var(--pb-nav-height,112px)] min-h-screen bg-pb-black">
       {/* Header Banner */}
@@ -60,7 +60,7 @@ export default function BrandsPage() {
                   <div className="flex items-center justify-between mb-4">
                     <span
                       className="inline-block px-3 py-1 text-xs font-display font-900 uppercase tracking-widest rounded-sm text-av-ivory"
-                      style={{ backgroundColor: b.color || '#5B8CFF' }}
+                      style={{ backgroundColor: b.color || '#2DD4BF' }}
                     >
                       {b.initial}
                     </span>

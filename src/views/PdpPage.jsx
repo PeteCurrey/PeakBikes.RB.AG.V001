@@ -8,7 +8,7 @@ import {
   ShoppingCart, Heart, Star, ShieldCheck, Truck, RotateCcw,
   Zap, Wrench, CheckCircle2, ChevronRight, Info, Clock, Ruler, ArrowRight
 } from 'lucide-react'
-import { products } from '../data/products.js'
+import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import ProductCard from '../components/ui/ProductCard.jsx'
 
@@ -20,6 +20,7 @@ const sizeGuideData = [
 ]
 
 export default function PdpPage() {
+  const { products } = useStorefrontCatalogue()
   const { slug } = useParams()
   const { addToCart, toggleWishlist, isWishlisted } = useCart()
 

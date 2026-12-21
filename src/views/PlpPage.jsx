@@ -5,7 +5,7 @@ import { useParams, usePathname, useSearchParams } from 'next/navigation'
 import { Link } from '@/lib/next-link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { SlidersHorizontal, ChevronDown, Grid2X2, List, X, Check, ArrowRight, RotateCcw, ChevronRight } from 'lucide-react'
-import { products } from '../data/products.js'
+import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
 import ProductCard from '../components/ui/ProductCard.jsx'
 
 const categoryOptions = ['All', 'Full Suspension', 'Hardtail', 'Electric MTB', 'Components', 'Clothing', 'Helmets', 'Accessories']
@@ -76,6 +76,7 @@ const brandSlugMap = {
 }
 
 export default function PlpPage({ title: defaultTitle = undefined, category: initialCategory = undefined, saleOnly = false }) {
+  const { products } = useStorefrontCatalogue()
   const { subcat, brandSlug } = useParams() || {}
   const pathname = usePathname() || ''
   const searchParams = useSearchParams()

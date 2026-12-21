@@ -81,7 +81,7 @@ export default function CinematicHero() {
         {/* Subtle electric blue ambient glow */}
         <div
           className="absolute right-[20%] top-1/2 -translate-y-1/2 w-[450px] h-[450px] rounded-full opacity-20 blur-3xl"
-          style={{ background: 'radial-gradient(circle, rgba(91,140,255,0.35), transparent 70%)' }}
+          style={{ background: 'radial-gradient(circle, rgba(45,212,191,0.35), transparent 70%)' }}
         />
       </motion.div>
 
@@ -135,7 +135,7 @@ export default function CinematicHero() {
                     fontSize: 'clamp(2.75rem, 6.2vw, 5.25rem)',
                     display: 'block',
                     fontWeight: 200,
-                    color: i === 1 ? '#5B8CFF' : '#F2EEE6',
+                    color: i === 1 ? '#2DD4BF' : '#F2EEE6',
                   }}
                 >
                   {word}

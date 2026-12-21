@@ -84,7 +84,7 @@ export default function FinanceBanner() {
                 <div className="absolute bottom-0 right-0 w-0 h-0"
                   style={{
                     borderLeft: '64px solid transparent',
-                    borderBottom: '64px solid #5B8CFF',
+                    borderBottom: '64px solid #2DD4BF',
                   }}
                 />
               </div>

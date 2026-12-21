@@ -41,7 +41,7 @@ export default function LegalHubPage() {
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full opacity-20 blur-[120px]"
-          style={{ background: 'radial-gradient(circle, #5B8CFF 0%, transparent 70%)' }}
+          style={{ background: 'radial-gradient(circle, #2DD4BF 0%, transparent 70%)' }}
         />
 
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 relative">

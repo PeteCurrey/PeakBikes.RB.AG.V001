@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { Link } from "@/lib/next-link"
-import { Search, Heart, ShoppingCart, ArrowRight } from 'lucide-react'
+import { Search, Heart, ShoppingCart, ArrowRight, User } from 'lucide-react'
 import { ExploreNavigation } from './ExploreNavigation'
 import SiteWideBanner from './SiteWideBanner.jsx'
 import { useCart } from '../../context/CartContext.jsx'
@@ -25,6 +25,20 @@ export default function Header() {
   const { openCart, openSearch, cartCount, wishlist } = useCart()
   const [scrolled, setScrolled] = useState(false)
   const [exploreOpen, setExploreOpen] = useState(false)
+  const [isCustomerAuthed, setIsCustomerAuthed] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    fetch('/api/account/session')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (active && d?.authenticated) setIsCustomerAuthed(true)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [pathname])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 80)
@@ -88,6 +102,18 @@ export default function Header() {
                   </span>
                 )}
               </button>
+
+              <Link
+                to={isCustomerAuthed ? '/account' : '/login'}
+                className="relative w-10 h-10 flex items-center justify-center text-av-mist hover:text-av-ivory transition-colors"
+                aria-label={isCustomerAuthed ? 'My Account' : 'Sign In'}
+                title={isCustomerAuthed ? 'My Account' : 'Sign In'}
+              >
+                <User size={18} className={isCustomerAuthed ? 'text-av-accent' : ''} />
+                {isCustomerAuthed && (
+                  <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-pb-success" />
+                )}
+              </Link>
 
               {/* TAFM Signature Animated Explore Button */}
               <button

@@ -7,10 +7,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint .",
+    "seed:supabase": "node scripts/seed-supabase.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
@@ -23,14 +25,19 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.26.2",
+    "stripe": "^23.4.0",
     "three": "^0.186.1",
-    "typescript": "^7.0.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.20",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.3",
     "postcss": "^8.4.41",
     "tailwindcss": "^3.4.10",
+    "typescript": "~6.0.3",
     "vite": "^5.4.2"
   }
 }

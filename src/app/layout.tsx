@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { workSans } from './fonts'
-import { Providers } from './providers'
 import '@/index.css'
 
 export const metadata: Metadata = {
@@ -18,7 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={workSans.variable} style={{ background: '#0A1020' }}>
       <body className="font-body bg-av-canvas text-av-ivory font-light antialiased">
-        <Providers>{children}</Providers>
+        {children}
       </body>
     </html>
   )

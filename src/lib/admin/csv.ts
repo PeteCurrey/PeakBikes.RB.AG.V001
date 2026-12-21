@@ -1,4 +1,4 @@
-import { PRODUCT_STATUSES, PRODUCT_TYPES, type ProductStatus, type ProductType } from './catalogue'
+import { PRODUCT_STATUSES, PRODUCT_TYPES, type ProductStatus, type ProductType } from './catalogue.ts'
 
 export interface CsvRowError {
   row: number

@@ -32,7 +32,7 @@ export default function NewsletterBanner() {
 
       {/* Orange accent glow */}
       <div className="absolute left-1/4 top-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full opacity-10 blur-3xl pointer-events-none"
-        style={{ background: 'radial-gradient(circle, #5B8CFF, transparent 70%)' }}
+        style={{ background: 'radial-gradient(circle, #2DD4BF, transparent 70%)' }}
       />
 
       <div className="relative max-w-7xl mx-auto px-6">
@@ -77,7 +77,7 @@ export default function NewsletterBanner() {
                     required
                     className="w-full h-12 px-4 bg-pb-black-card font-body text-av-ivory text-sm placeholder:text-pb-muted outline-none rounded-l-sm"
                     style={{
-                      border: `1.5px solid ${focused ? '#5B8CFF' : '#1a3020'}`,
+                      border: `1.5px solid ${focused ? '#2DD4BF' : '#1a3020'}`,
                       borderRight: 'none',
                       transition: 'border-color 0.2s ease',
                     }}

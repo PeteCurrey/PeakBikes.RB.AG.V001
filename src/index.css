@@ -20,10 +20,10 @@
   --av-mist:     #A9B2C3;
   --av-graphite: #7C869A;
 
-  /* Accent: Electric Blue (Avorria default) */
-  --av-electric-blue: #5B8CFF;
+  /* Accent: Turquoise */
+  --av-electric-blue: #2DD4BF;
   --av-accent: var(--av-electric-blue);
-  --av-accent-soft: rgba(91, 140, 255, 0.22);
+  --av-accent-soft: rgba(45, 212, 191, 0.22);
 
   /* Scrim */
   --av-scrim-rgb: 6, 10, 20;
@@ -40,7 +40,7 @@
   --pb-black-deep:  var(--av-abyss);
   --pb-black-card:  var(--av-panel);
   --pb-orange:      var(--av-accent);
-  --pb-orange-dark: #4A78E8;
+  --pb-orange-dark: #14B8A6;
   --pb-white:       var(--av-ivory);
   --pb-border:      var(--av-line);
   --pb-muted:       var(--av-mist);
@@ -51,7 +51,7 @@
   /* ThreeDCanScroll tokens */
   --rb-navy:       #060A14;
   --rb-navy-deep:  #0A1020;
-  --rb-red:        #5B8CFF;
+  --rb-red:        #2DD4BF;
   --rb-yellow:     #F2EEE6;
 }
 
@@ -159,11 +159,11 @@ body {
    ACCENT GLOW & LINK UNDERLINE (Avorria)
    ============================================= */
 .pb-glow {
-  box-shadow: 0 0 30px rgba(91, 140, 255, 0.28), 0 0 60px rgba(91, 140, 255, 0.12);
+  box-shadow: 0 0 30px rgba(45, 212, 191, 0.28), 0 0 60px rgba(45, 212, 191, 0.12);
 }
 
 .pb-glow-text {
-  text-shadow: 0 0 32px rgba(91, 140, 255, 0.35);
+  text-shadow: 0 0 32px rgba(45, 212, 191, 0.35);
 }
 
 .av-link-underline {
@@ -248,9 +248,9 @@ body {
   transition: opacity 240ms var(--av-ease-out);
 }
 .pb-btn-primary:hover {
-  background: #749EFF;
+  background: #5EEAD4;
   transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(91, 140, 255, 0.25);
+  box-shadow: 0 8px 24px rgba(45, 212, 191, 0.25);
 }
 .pb-btn-primary:hover::before { opacity: 1; }
 
@@ -274,7 +274,7 @@ body {
 }
 .pb-btn-outline:hover {
   border-color: var(--av-accent);
-  background: rgba(91, 140, 255, 0.08);
+  background: rgba(45, 212, 191, 0.08);
   transform: translateY(-1px);
 }
 
@@ -450,7 +450,7 @@ body {
 @keyframes pbBurgerBar {
   0%,
   28% {
-    background-color: #5B8CFF;
+    background-color: #2DD4BF;
     transform: scaleX(1.12);
   }
   36%,
@@ -459,7 +459,7 @@ body {
     transform: scaleX(1);
   }
   100% {
-    background-color: #5B8CFF;
+    background-color: #2DD4BF;
     transform: scaleX(1.12);
   }
 }

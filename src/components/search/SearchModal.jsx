@@ -5,7 +5,7 @@ import { Link } from "@/lib/next-link"
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Search, ArrowRight, Tag, Sparkles } from 'lucide-react'
 import { useCart } from '../../context/CartContext.jsx'
-import { products } from '../../data/products.js'
+import { useStorefrontCatalogue } from '../../context/StorefrontCatalogueContext.jsx'
 
 const popularSearches = [
   'Enduro Carbon', 'Fox 38 Factory', 'Full Suspension', 'Electric MTB',
@@ -22,6 +22,7 @@ const categoryShortcuts = [
 ]
 
 export default function SearchModal() {
+  const { products } = useStorefrontCatalogue()
   const { isSearchOpen, closeSearch } = useCart()
   const [query, setQuery] = useState('')
   const inputRef = useRef(null)
