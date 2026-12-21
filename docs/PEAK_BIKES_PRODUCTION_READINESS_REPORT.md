@@ -18,7 +18,7 @@
   - CRM Leads Pipeline (`LeadsManager` — stage transitions, assignment, tasks, comms, quotation builder), Reviews Moderation (`ReviewsModerationList`), Customers, Enquiries, Support.
   - CMS Pages & Block Builder (`CmsPagesEditor` — desktop/mobile preview, revisions, restore), Authenticated `noindex` Preview (`/admin/website/preview/[id]`), SEO Centre, Redirects, Dynamic Sitemap.
   - Discounts (`DiscountsManager`), Campaigns (`MarketingManager`), BI Analytics Suite (`/admin/analytics/*`), Integrations & Webhooks (`/admin/configuration/integrations`).
-- Consolidated Vercel Hobby 15-minute cron orchestrator (`/api/internal/cron/orchestrator` in `vercel.json`).
+- Consolidated Vercel Hobby daily cron orchestrator (`/api/internal/cron/orchestrator` scheduled at `0 3 * * *` in `vercel.json`; supports more frequent invocation via external scheduler with `CRON_SECRET`).
 
 ### B. Unit-Tested (49/49 Passing)
 - `permissions.test.ts` (4/4): 8 system roles, permission boundaries, mandatory `aal2` MFA policy + per-user overrides.
