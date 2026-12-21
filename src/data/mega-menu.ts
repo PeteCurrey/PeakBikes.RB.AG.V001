@@ -275,11 +275,11 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
       {
-        heading: 'Support & Store',
+        heading: 'Support & Policies',
         links: [
           { label: 'Expert Sizing & Advice', href: '/info/advice', detail: 'Frame sizing, travel & suspension setup' },
-          { label: 'UK Delivery & Returns', href: '/info/delivery', detail: 'Free UK delivery over £50' },
-          { label: 'Contact Peak Bikes', href: '/info/contact', detail: 'Speak with our mechanics & sales team' },
+          { label: 'UK Delivery & Returns', href: '/legal/shipping-delivery', detail: 'Free UK delivery over £50 & 30-day returns' },
+          { label: 'Legal, Ecommerce & AI Centre', href: '/legal', detail: 'All 24 UK GDPR, ecommerce, AI & safety policies' },
         ],
       },
     ],

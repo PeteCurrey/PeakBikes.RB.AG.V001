@@ -33,13 +33,15 @@ const footerLinks = {
     ],
   },
   about: {
-    title: 'About Peak Bikes',
+    title: 'Policies & Legal',
     links: [
-      { label: 'Our Story', url: '/about' },
-      { label: 'Top Brands', url: '/brands' },
-      { label: 'Gift Cards', url: '/gift-cards' },
-      { label: 'Careers', url: '/careers' },
-      { label: 'Press', url: '/press' },
+      { label: 'Legal & Governance Centre', url: '/legal' },
+      { label: 'Terms & Conditions of Sale', url: '/legal/terms-of-sale' },
+      { label: 'Returns & 30-Day Exchanges', url: '/legal/returns-refunds' },
+      { label: 'UK GDPR Privacy Notice', url: '/legal/privacy' },
+      { label: 'Cookie Policy', url: '/legal/cookies' },
+      { label: 'Responsible AI Policy', url: '/legal/ai' },
+      { label: 'E-MTB Battery Safety', url: '/legal/ebike-battery-safety' },
     ],
   },
 }
