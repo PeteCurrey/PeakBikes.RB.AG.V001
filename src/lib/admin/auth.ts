@@ -249,3 +249,13 @@ export async function requireAdminSession(
 
   return { ctx, profile: ctx.profile }
 }
+
+export async function requireAdminPermission(requiredPermission?: PermissionKey) {
+  const { ctx, profile } = await requireAdminSession(requiredPermission)
+  return {
+    userId: profile.id,
+    email: profile.email,
+    ctx,
+    profile,
+  }
+}
