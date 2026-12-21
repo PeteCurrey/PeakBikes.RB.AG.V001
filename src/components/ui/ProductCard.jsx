@@ -7,7 +7,8 @@ import { Heart, ShoppingCart, Eye } from 'lucide-react'
 import Badge from './Badge.jsx'
 import { useCart } from '../../context/CartContext.jsx'
 
-export default function ProductCard({ product, className = '' }) {
+export default function ProductCard({ product, className = '', theme = 'dark' }) {
+  const isLight = theme === 'light'
   const { addToCart, openQuickView, toggleWishlist, isWishlisted } = useCart()
   const [addedAnim, setAddedAnim] = useState(false)
 
@@ -40,14 +41,23 @@ export default function ProductCard({ product, className = '' }) {
 
   return (
     <motion.div
-      className={`group relative flex flex-col bg-pb-black-card border border-pb-border rounded-sm overflow-hidden pb-card-hover scroll-snap-item ${className}`}
+      className={`group relative flex flex-col rounded-sm overflow-hidden scroll-snap-item border transition-all duration-300 ${
+        isLight
+          ? 'bg-white border-[#0A1020]/10 hover:border-av-accent/40 hover:shadow-[0_12px_32px_rgba(10,16,32,0.08)]'
+          : 'bg-pb-black-card border-pb-border pb-card-hover'
+      } ${className}`}
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.4, ease: [0.25, 1, 0.5, 1] }}
     >
       {/* Image */}
-      <Link to={`/products/${product.slug}`} className="relative block overflow-hidden aspect-[4/3] pb-img-zoom bg-pb-black-mid">
+      <Link
+        to={`/products/${product.slug}`}
+        className={`relative block overflow-hidden aspect-[4/3] pb-img-zoom ${
+          isLight ? 'bg-[#E9EDF5]' : 'bg-pb-black-mid'
+        }`}
+      >
         <img
           src={product.image}
           alt={product.name}
@@ -90,12 +100,14 @@ export default function ProductCard({ product, className = '' }) {
 
       {/* Info */}
       <div className="flex flex-col flex-1 p-4">
-        <p className="text-pb-muted text-xs font-display font-light tracking-widest uppercase mb-1">
+        <p className={`text-xs font-light tracking-widest uppercase mb-1 ${isLight ? 'text-[#52607A]' : 'text-pb-muted'}`}>
           {product.brand}
         </p>
         <Link
           to={`/products/${product.slug}`}
-          className="font-body font-light text-av-ivory text-[0.9rem] leading-snug mb-3 hover:text-pb-orange transition-colors line-clamp-2"
+          className={`font-body font-light text-[0.9rem] leading-snug mb-3 transition-colors line-clamp-2 ${
+            isLight ? 'text-[#0A1020] hover:text-av-accent' : 'text-av-ivory hover:text-pb-orange'
+          }`}
         >
           {product.name}
         </Link>
@@ -103,11 +115,11 @@ export default function ProductCard({ product, className = '' }) {
         <div className="mt-auto flex items-center justify-between gap-2">
           {/* Price */}
           <div className="flex items-baseline gap-2">
-            <span className="font-display font-800 text-lg text-av-ivory">
+            <span className={`font-light text-lg tabular-nums ${isLight ? 'text-[#0A1020]' : 'text-av-ivory'}`}>
               £{product.price.toLocaleString()}
             </span>
             {hasSale && (
-              <span className="price-was text-sm">
+              <span className={`text-sm line-through tabular-nums ${isLight ? 'text-[#7C869A]' : 'price-was'}`}>
                 £{product.rrp.toLocaleString()}
               </span>
             )}
@@ -116,10 +128,12 @@ export default function ProductCard({ product, className = '' }) {
           {/* Add to cart */}
           <motion.button
             onClick={handleAddToCart}
-            className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-display font-700 uppercase tracking-wide transition-all duration-200 ${
+            className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-light uppercase tracking-wide transition-all duration-200 ${
               addedAnim
-                ? 'bg-pb-success text-av-ivory'
-                : 'bg-pb-orange text-av-ivory hover:bg-pb-orange-dark'
+                ? 'bg-pb-success text-[#060A14]'
+                : isLight
+                  ? 'bg-[#0A1020] text-[#F2EEE6] hover:bg-av-accent'
+                  : 'bg-pb-orange text-av-ivory hover:bg-pb-orange-dark'
             }`}
             whileTap={{ scale: 0.95 }}
             aria-label="Add to basket"
@@ -131,7 +145,7 @@ export default function ProductCard({ product, className = '' }) {
 
         {/* Save indicator */}
         {hasSale && (
-          <p className="text-pb-sale text-xs font-display font-700 uppercase tracking-wide mt-2">
+          <p className={`text-xs font-light uppercase tracking-wide mt-2 ${isLight ? 'text-av-accent' : 'text-pb-sale'}`}>
             Save £{saveAmount}
           </p>
         )}

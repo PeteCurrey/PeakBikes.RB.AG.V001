@@ -33,11 +33,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. Best Sellers product slider */}
+      {/* 4. Best Sellers product slider (light theme) */}
       <ProductSlider
         title="Best Sellers"
         products={products}
         viewAllUrl="/bikes"
+        theme="light"
       />
 
       {/* 5. Lifestyle card pair 1 */}
@@ -75,11 +76,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 10. Sale slider */}
+      {/* 10. Sale slider (light theme) */}
       <ProductSlider
         title="Current Deals"
         products={[...saleProducts, ...products]}
         viewAllUrl="/sale"
+        theme="light"
       />
 
       {/* 11. USP ribbon */}
