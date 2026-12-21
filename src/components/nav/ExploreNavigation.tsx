@@ -3,31 +3,12 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link } from '@/lib/next-link'
 import { ArrowRight, ArrowUpRight, X } from 'lucide-react'
-import { navigation } from '@/data/navigation.js'
-
-interface NavChild {
-  label: string
-  url: string
-  description?: string
-  highlight?: boolean
-}
-
-interface NavCategory {
-  id: string
-  label: string
-  url: string
-  image: string
-  imageAlt: string
-  highlight?: boolean
-  children: NavChild[]
-}
+import { PEAK_MEGA_MENU } from '@/data/mega-menu'
 
 interface ExploreNavigationProps {
   open: boolean
   onClose: () => void
 }
-
-const CATEGORIES = navigation.main as NavCategory[]
 
 function PeakWordmark() {
   return (
@@ -40,13 +21,13 @@ function PeakWordmark() {
 }
 
 export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
-  const [activeId, setActiveId] = useState<string>(CATEGORIES[0].id)
+  const [activeId, setActiveId] = useState<string>(PEAK_MEGA_MENU[0].id)
   const [mobileExpandedId, setMobileExpandedId] = useState<string | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (open) {
-      setActiveId(CATEGORIES[0].id)
+      setActiveId(PEAK_MEGA_MENU[0].id)
       setMobileExpandedId(null)
       const t = setTimeout(() => closeBtnRef.current?.focus(), 120)
       return () => clearTimeout(t)
@@ -95,12 +76,12 @@ export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
 
         <div className="flex items-center gap-3">
           <Link
-            href="/bikes"
+            href="/info/finance"
             onClick={onClose}
             tabIndex={open ? 0 : -1}
             className="hidden rounded-[2px] border border-white/20 px-4 py-2 text-xs font-light uppercase tracking-[0.14em] text-av-mist transition-colors hover:border-av-accent hover:text-av-ivory sm:inline-flex"
           >
-            Shop All Bikes
+            0% Finance
           </Link>
           <button
             ref={closeBtnRef}
@@ -120,7 +101,7 @@ export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
       <div className="absolute inset-0 overflow-y-auto pt-[72px] lg:hidden">
         <div className="space-y-2 px-5 pb-24 pt-6">
           <div className="divide-y divide-white/10 border-y border-white/10">
-            {CATEGORIES.map((cat) => {
+            {PEAK_MEGA_MENU.map((cat) => {
               const expanded = mobileExpandedId === cat.id
               return (
                 <div key={cat.id} className="py-1">
@@ -140,30 +121,37 @@ export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
                   </button>
 
                   {expanded && (
-                    <div className="space-y-2 pb-5 pl-2">
+                    <div className="space-y-5 pb-5 pl-2">
                       <Link
-                        href={cat.url}
+                        href={cat.href}
                         onClick={onClose}
                         tabIndex={open ? 0 : -1}
-                        className="mb-3 inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-av-accent"
+                        className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-av-accent"
                       >
                         All {cat.label}
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
-                      <ul className="space-y-2">
-                        {cat.children.map((link) => (
-                          <li key={`${link.url}-${link.label}`}>
-                            <Link
-                              href={link.url}
-                              onClick={onClose}
-                              tabIndex={open ? 0 : -1}
-                              className="block py-1 text-sm font-light text-av-mist hover:text-av-ivory"
-                            >
-                              {link.label}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
+                      {cat.columns.map((col) => (
+                        <div key={col.heading}>
+                          <p className="mb-2 text-[11px] font-light uppercase tracking-[0.16em] text-av-graphite">
+                            {col.heading}
+                          </p>
+                          <ul className="space-y-2">
+                            {col.links.map((link) => (
+                              <li key={`${link.href}-${link.label}`}>
+                                <Link
+                                  href={link.href}
+                                  onClick={onClose}
+                                  tabIndex={open ? 0 : -1}
+                                  className="block py-1 text-sm font-light text-av-mist hover:text-av-ivory"
+                                >
+                                  {link.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>
@@ -177,8 +165,8 @@ export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
       <div className="hidden h-[calc(100dvh-72px)] lg:flex">
         {/* Left Category Rail */}
         <aside className="flex w-[280px] shrink-0 flex-col justify-between border-r border-white/10 bg-[#060A14]/60 px-6 py-10 xl:w-[320px] xl:px-8">
-          <nav aria-label="Primary categories" className="space-y-1">
-            {CATEGORIES.map((cat) => {
+          <nav aria-label="Store categories" className="space-y-1">
+            {PEAK_MEGA_MENU.map((cat) => {
               const isActive = cat.id === activeId
               return (
                 <button
@@ -217,9 +205,9 @@ export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
           </div>
         </aside>
 
-        {/* Right Panel: Links + Feature Image Plate */}
+        {/* Right Panel: Multi-Column Links + Feature Image Plate */}
         <div className="relative flex-1 overflow-hidden">
-          {CATEGORIES.map((cat) => {
+          {PEAK_MEGA_MENU.map((cat) => {
             const isActive = cat.id === activeId
             return (
               <div
@@ -239,7 +227,7 @@ export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
                     </span>
                     <div className="mt-2">
                       <Link
-                        href={cat.url}
+                        href={cat.href}
                         onClick={onClose}
                         tabIndex={isActive && open ? 0 : -1}
                         className="group inline-flex items-center gap-2.5 text-2xl font-light text-av-ivory transition-colors hover:text-av-accent xl:text-3xl"
@@ -250,25 +238,43 @@ export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 max-w-3xl">
-                    {cat.children.map((link) => (
-                      <Link
-                        key={`${link.url}-${link.label}`}
-                        href={link.url}
-                        onClick={onClose}
-                        tabIndex={isActive && open ? 0 : -1}
-                        className="group/item block rounded-[2px] border border-transparent px-4 py-3 transition-colors hover:border-white/10 hover:bg-white/[0.05]"
-                      >
-                        <span className="flex items-center justify-between gap-2 text-sm font-light text-av-ivory group-hover/item:text-av-accent">
-                          <span>{link.label}</span>
-                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover/item:opacity-100" />
-                        </span>
-                        {link.description && (
-                          <span className="mt-0.5 block text-xs font-light leading-snug text-av-graphite">
-                            {link.description}
-                          </span>
-                        )}
-                      </Link>
+                  <div
+                    className={`grid gap-8 ${
+                      cat.columns.length >= 3
+                        ? 'grid-cols-2 xl:grid-cols-3'
+                        : cat.columns.length === 2
+                        ? 'grid-cols-2'
+                        : 'grid-cols-1 max-w-md'
+                    }`}
+                  >
+                    {cat.columns.map((col) => (
+                      <div key={col.heading}>
+                        <p className="mb-4 text-[11px] font-light uppercase tracking-[0.16em] text-av-graphite">
+                          {col.heading}
+                        </p>
+                        <ul className="space-y-1">
+                          {col.links.map((link) => (
+                            <li key={`${link.href}-${link.label}`}>
+                              <Link
+                                href={link.href}
+                                onClick={onClose}
+                                tabIndex={isActive && open ? 0 : -1}
+                                className="group/item -mx-3 block rounded-[2px] border border-transparent px-3 py-2 transition-colors hover:border-white/10 hover:bg-white/[0.05]"
+                              >
+                                <span className="flex items-center justify-between gap-2 text-sm font-light text-av-ivory group-hover/item:text-av-accent">
+                                  <span>{link.label}</span>
+                                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover/item:opacity-100" />
+                                </span>
+                                {link.detail && (
+                                  <span className="mt-0.5 block text-xs font-light leading-snug text-av-graphite">
+                                    {link.detail}
+                                  </span>
+                                )}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -276,26 +282,26 @@ export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
                 {/* Right-hand Feature Image Plate */}
                 <div className="relative hidden w-[320px] shrink-0 border-l border-white/10 xl:block 2xl:w-[370px]">
                   <img
-                    src={cat.image}
-                    alt={cat.imageAlt}
+                    src={cat.feature.image}
+                    alt={cat.feature.imageAlt}
                     className="h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#060A14] via-[#060A14]/75 to-[#060A14]/25" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#060A14] via-[#060A14]/80 to-[#060A14]/25" />
                   <div className="absolute inset-x-0 bottom-0 p-8">
                     <span className="text-[11px] font-light uppercase tracking-[0.16em] text-av-accent">
-                      Featured
+                      {cat.feature.eyebrow}
                     </span>
-                    <p className="mt-2 text-xl font-light text-av-ivory">{cat.label}</p>
-                    <p className="mt-2 text-xs font-light leading-relaxed text-av-mist">
-                      {cat.imageAlt}
+                    <p className="mt-2 text-lg font-light text-av-ivory">{cat.feature.title}</p>
+                    <p className="mt-2.5 text-xs font-light leading-relaxed text-av-mist">
+                      {cat.feature.body}
                     </p>
                     <Link
-                      href={cat.url}
+                      href={cat.feature.href}
                       onClick={onClose}
                       tabIndex={isActive && open ? 0 : -1}
                       className="mt-5 inline-flex items-center gap-1.5 text-xs font-light uppercase tracking-[0.14em] text-av-accent hover:underline"
                     >
-                      Explore Range
+                      {cat.feature.cta}
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </div>
