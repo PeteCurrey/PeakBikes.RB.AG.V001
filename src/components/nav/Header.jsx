@@ -88,9 +88,9 @@ export default function Header() {
                 className={`relative w-9 h-9 sm:w-10 sm:h-10 hidden sm:flex items-center justify-center transition-colors ${iconCls}`}
                 aria-label={`Wishlist (${wishlist.length} items)`}
               >
-                <Heart size={18} className={wishlist.length > 0 ? 'text-[#E65B27]' : ''} />
+                <Heart size={18} className={wishlist.length > 0 ? 'text-[#2DD4BF]' : ''} />
                 {wishlist.length > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#E65B27] text-white rounded-full flex items-center justify-center text-[9px] font-semibold">
+                  <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#2DD4BF] text-[#0A1020] rounded-full flex items-center justify-center text-[9px] font-semibold">
                     {wishlist.length}
                   </span>
                 )}
@@ -103,7 +103,7 @@ export default function Header() {
               >
                 <ShoppingCart size={18} />
                 {cartCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#E65B27] rounded-full flex items-center justify-center text-white text-[9px] font-semibold">
+                  <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#2DD4BF] rounded-full flex items-center justify-center text-[#0A1020] text-[9px] font-semibold">
                     {cartCount}
                   </span>
                 )}
@@ -115,7 +115,7 @@ export default function Header() {
                 aria-label={isCustomerAuthed ? 'My Account' : 'Sign In'}
                 title={isCustomerAuthed ? 'My Account' : 'Sign In'}
               >
-                <User size={18} className={isCustomerAuthed ? 'text-[#E65B27]' : ''} />
+                <User size={18} className={isCustomerAuthed ? 'text-[#2DD4BF]' : ''} />
                 {isCustomerAuthed && (
                   <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-emerald-600" />
                 )}
@@ -128,23 +128,23 @@ export default function Header() {
                 aria-expanded={exploreOpen}
                 aria-controls="peak-mega-menu"
                 aria-label="Open full-screen navigation menu"
-                className={`inline-flex h-10 items-center gap-2 rounded-[4px] border px-3 sm:px-3.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors ${
+                className={`explore-btn inline-flex h-10 items-center gap-2 rounded-[4px] border px-3 sm:px-3.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors ${
                   isLightHeader
-                    ? 'border-[#E5E5E2] bg-[#F7F7F5] text-[#17191B] hover:border-[#17191B]'
-                    : 'border-white/25 bg-white/10 text-white hover:border-white'
+                    ? 'border-[#E5E5E2] bg-[#F7F7F5] text-[#17191B] hover:border-[#2DD4BF]'
+                    : 'border-white/25 bg-white/10 text-white hover:border-[#2DD4BF] hover:bg-white/15'
                 }`}
               >
                 <span>Menu</span>
                 <span className="flex w-3.5 flex-col gap-[3.5px]" aria-hidden="true">
-                  <span className={`block h-px ${isLightHeader ? 'bg-[#E65B27]' : 'bg-[#E65B27]'}`} />
-                  <span className={`block h-px ${isLightHeader ? 'bg-[#17191B]' : 'bg-white'}`} />
-                  <span className={`block h-px ${isLightHeader ? 'bg-[#17191B]' : 'bg-white'}`} />
+                  <span className={`burger-bar-1 block h-px origin-left ${isLightHeader ? 'bg-[#14B8A6]' : 'bg-[#2DD4BF]'}`} />
+                  <span className={`burger-bar-2 block h-px origin-left ${isLightHeader ? 'bg-[#17191B]' : 'bg-white'}`} />
+                  <span className={`burger-bar-3 block h-px origin-left ${isLightHeader ? 'bg-[#17191B]' : 'bg-white'}`} />
                 </span>
               </button>
 
               <Link
                 to="/bikes"
-                className="hidden sm:inline-flex h-10 items-center gap-2 rounded-[4px] bg-[#E65B27] px-4 text-[13px] font-medium text-white transition-colors duration-200 hover:bg-[#C94A1B]"
+                className="hidden sm:inline-flex h-10 items-center gap-2 rounded-[4px] bg-[#2DD4BF] px-4 text-[13px] font-medium text-[#0A1020] transition-colors duration-200 hover:bg-[#5EEAD4]"
               >
                 Shop Bikes
                 <ArrowRight className="h-3.5 w-3.5" />

@@ -14,8 +14,8 @@
   --pb-slate:            #373B3E;
   --pb-muted-text:       #74787B;
   --pb-border-light:     #E5E5E2;
-  --pb-trail-orange:     #E65B27;
-  --pb-trail-orange-dark:#C94A1B;
+  --pb-trail-orange:     #2DD4BF;
+  --pb-trail-orange-dark:#14B8A6;
   --pb-sage:             #D9E2D4;
 
   /* Surfaces (Dark Editorial & Admin) */
@@ -102,15 +102,20 @@ body {
 /* =============================================
    TYPOGRAPHY (Work Sans 200 & 300 only)
    ============================================= */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-work), 'Work Sans', sans-serif;
+  font-weight: 300;
+}
+
 .pb-title {
-  font-family: 'Work Sans', sans-serif;
+  font-family: var(--font-work), 'Work Sans', sans-serif;
   font-weight: 200;
   letter-spacing: -0.025em;
   line-height: 1.02;
 }
 
 .pb-section-title {
-  font-family: 'Work Sans', sans-serif;
+  font-family: var(--font-work), 'Work Sans', sans-serif;
   font-weight: 300;
   font-size: clamp(2.25rem, 1.6rem + 2.6vw, 4.25rem);
   letter-spacing: -0.015em;
@@ -388,8 +393,8 @@ body {
    Copied verbatim from Red Bull index.css
    ============================================= */
 .rb-title {
-  font-family: 'Barlow Condensed', Arial, sans-serif;
-  font-weight: 800;
+  font-family: var(--font-work), 'Work Sans', sans-serif;
+  font-weight: 200;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   line-height: 1.0;
@@ -426,7 +431,7 @@ body {
   border: none;
   cursor: pointer;
 }
-.rb-btn-primary:hover { background: #c0082f; }
+.rb-btn-primary:hover { background: #14B8A6; }
 
 .rb-btn-outline {
   display: inline-flex;
@@ -470,7 +475,7 @@ body {
   }
   36%,
   92% {
-    background-color: #F2EEE6;
+    background-color: currentColor;
     transform: scaleX(1);
   }
   100% {
