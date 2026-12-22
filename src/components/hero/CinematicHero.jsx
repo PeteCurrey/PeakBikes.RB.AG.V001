@@ -52,16 +52,15 @@ export default function CinematicHero() {
       className="relative w-full h-[100svh] min-h-screen overflow-hidden"
       aria-label="Hero section"
     >
-      {/* ── LAYER 1: Deep background (Peak Bikes hero photography) ── */}
+      {/* ── LAYER 1: Deep background (Peak Bikes bespoke trail ridge photography) ── */}
       <motion.div
         className="absolute inset-0 will-change-transform"
-        style={{ y: bgY, scale: 1.15 }}
+        style={{ y: bgY, scale: 1.08 }}
       >
         <img
-          src="/peak-bikes-hero.png"
-          alt="Peak Bikes Mountain Cycling"
-          role="presentation"
-          className="w-full h-full object-cover object-[center_right] sm:object-center"
+          src="/images/editorial/hero-trail-line.jpg"
+          alt="Mountain biker carving a Peak District gritstone ridge trail at golden hour"
+          className="w-full h-full object-cover object-[72%_center] sm:object-center"
           fetchPriority="high"
         />
       </motion.div>
@@ -87,7 +86,7 @@ export default function CinematicHero() {
 
       {/* ── LAYER 5: Hero text (fastest, scrolls away first) ── */}
       <motion.div
-        className="absolute inset-0 flex flex-col justify-center will-change-transform"
+        className="absolute inset-0 flex flex-col justify-center pb-16 sm:pb-0 will-change-transform"
         style={{ y: textY, opacity: textOpacity }}
       >
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 w-full">
@@ -112,29 +111,29 @@ export default function CinematicHero() {
             animate="visible"
           >
             <div className="flex flex-wrap gap-x-3 gap-y-0">
-              {['Ride', 'Further.'].map((word, i) => (
+              {['FIND', 'YOUR'].map((word, i) => (
                 <motion.span
                   key={word}
                   custom={i}
                   variants={wordVariants}
-                  className="pb-title hero-text-shadow text-av-ivory"
-                  style={{ fontSize: 'clamp(2.75rem, 6.2vw, 5.25rem)', display: 'block', fontWeight: 200 }}
+                  className="pb-title hero-text-shadow text-white font-semibold"
+                  style={{ fontSize: 'clamp(2.75rem, 6vw, 5rem)', display: 'block', fontWeight: 600 }}
                 >
                   {word}
                 </motion.span>
               ))}
             </div>
             <div className="flex flex-wrap gap-x-3 gap-y-0 mt-0.5">
-              {['Go', 'Harder.'].map((word, i) => (
+              {['NEXT', 'LINE.'].map((word, i) => (
                 <motion.span
                   key={word}
                   custom={i + 2}
                   variants={wordVariants}
-                  className="pb-title hero-text-shadow"
+                  className="pb-title hero-text-shadow font-semibold"
                   style={{
-                    fontSize: 'clamp(2.75rem, 6.2vw, 5.25rem)',
+                    fontSize: 'clamp(2.75rem, 6vw, 5rem)',
                     display: 'block',
-                    fontWeight: 200,
+                    fontWeight: 600,
                     color: i === 1 ? '#E65B27' : '#F7F7F5',
                   }}
                 >
@@ -149,11 +148,9 @@ export default function CinematicHero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.7, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="text-av-mist font-light text-sm sm:text-base max-w-md mb-6 leading-relaxed"
+            className="text-[#E5E5E2] font-normal text-sm sm:text-base max-w-md mb-6 leading-relaxed"
           >
-            Premium mountain bikes, high-performance parts & trail apparel.
-            <br />
-            Built for riders who demand more.
+            Discover the bikes, components and equipment that take your riding further.
           </motion.p>
 
           {/* CTAs */}
@@ -167,15 +164,15 @@ export default function CinematicHero() {
               to="/bikes"
               className="inline-flex items-center gap-2 rounded-[4px] bg-[#E65B27] px-5 py-3 text-sm font-medium uppercase tracking-[0.06em] text-white transition-colors duration-200 hover:bg-[#C94A1B]"
             >
-              Shop Mountain Bikes
+              Shop Bikes
               <ArrowRight size={14} />
             </Link>
-            <Link
-              to="/builder"
+            <a
+              href="#categories"
               className="inline-flex items-center gap-2 rounded-[4px] border border-white/35 bg-white/10 px-5 py-3 text-sm font-medium uppercase tracking-[0.06em] text-white transition-colors duration-200 hover:bg-white/20"
             >
-              Build Your Bike
-            </Link>
+              Explore Peak Bikes
+            </a>
           </motion.div>
 
           {/* Stats strip */}

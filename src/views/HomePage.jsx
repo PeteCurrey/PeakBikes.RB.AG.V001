@@ -1,118 +1,190 @@
 "use client"
 
 import React from 'react'
+import { ArrowRight } from 'lucide-react'
+import { Link } from '@/lib/next-link'
 import CinematicHero from '../components/hero/CinematicHero.jsx'
+import CinematicBikeScroll from '../components/CinematicBikeScroll'
 import BrandBar from '../components/sections/BrandBar.jsx'
-import PromoLockup from '../components/sections/PromoLockup.jsx'
 import ProductSlider from '../components/sections/ProductSlider.jsx'
-import LifestyleCardLockup from '../components/sections/LifestyleCardLockup.jsx'
+import EditorialBannerSection from '../components/sections/EditorialBannerSection'
 import UspRibbon from '../components/sections/UspRibbon.jsx'
 import FinanceBanner from '../components/sections/FinanceBanner.jsx'
 import NewsletterBanner from '../components/sections/NewsletterBanner.jsx'
 import { ScrollReveal } from '../components/motion/ScrollReveal'
-import { promoRows, lifestyleRows } from '../data/promos.js'
 import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
+
+const SHOPPING_CATEGORIES = [
+  {
+    title: 'Mountain Bikes',
+    subtitle: 'Enduro, trail & downhill builds',
+    href: '/bikes/mountain',
+    image: '/images/login/rider-trail.jpg',
+  },
+  {
+    title: 'Electric MTBs',
+    subtitle: 'High-torque trail e-bikes',
+    href: '/bikes/electric',
+    image: '/peak-bikes-hero.png',
+  },
+  {
+    title: 'Components',
+    subtitle: 'Forks, brakes, drivetrains & wheels',
+    href: '/components',
+    image: '/images/editorial/components-detail.jpg',
+  },
+  {
+    title: 'Clothing & Helmets',
+    subtitle: 'Trail apparel & impact protection',
+    href: '/clothing',
+    image: '/images/editorial/riding-experience.jpg',
+  },
+  {
+    title: 'Build Your Bike',
+    subtitle: 'Custom spec & compatibility check',
+    href: '/builder',
+    image: '/images/mobile-workshop/webp/08-lifestyle-cycling-environment.webp',
+  },
+]
 
 export default function HomePage() {
   const { products } = useStorefrontCatalogue()
-  const newProducts = products.filter((p) => (p.tags || []).includes('New Season'))
-  const newArrivalIds = new Set(newProducts.map((p) => p.id))
-  const newArrivalsList = [
-    ...newProducts,
-    ...products.filter((p) => !newArrivalIds.has(p.id)).slice(0, 6),
-  ]
 
-  const saleProducts = products.filter((p) => p.rrp && p.rrp > p.price)
-  const featuredDeals = saleProducts.length > 0 ? saleProducts : products.slice(0, 8)
+  const featuredBikes = products
+    .filter((p) => ['Full Suspension', 'Hardtail', 'Electric MTB'].includes(p.category))
+    .slice(0, 8)
+
+  const componentsAndEssentials = products
+    .filter((p) => ['Components', 'Clothing', 'Helmets', 'Accessories'].includes(p.category))
+    .slice(0, 10)
 
   return (
     <div className="bg-[#F7F7F5] text-[#17191B]">
-      {/* 1. Cinematic dark editorial hero */}
+      {/* 1. Section A — Opening Campaign Hero: FIND YOUR NEXT LINE. */}
       <CinematicHero />
 
-      {/* 2. Brand bar ticker */}
+      {/* 2. Key Shopping Categories */}
+      <section id="categories" className="py-14 sm:py-16 bg-white border-b border-[#E5E5E2]">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E65B27] mb-1.5">
+                Shop by Discipline
+              </p>
+              <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight text-[#17191B]">
+                Built for Every Trail
+              </h2>
+            </div>
+            <Link
+              to="/bikes/all"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#17191B] hover:text-[#E65B27] transition-colors"
+            >
+              View Full Catalogue <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            {SHOPPING_CATEGORIES.map((cat) => (
+              <Link
+                key={cat.title}
+                to={cat.href}
+                className="group relative aspect-[4/5] overflow-hidden bg-[#17191B] flex flex-col justify-end p-4"
+              >
+                <img
+                  src={cat.image}
+                  alt={cat.title}
+                  loading="lazy"
+                  className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 group-hover:opacity-90 transition-all duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#17191B]/90 via-[#17191B]/25 to-transparent" />
+                <div className="relative z-10">
+                  <h3 className="text-base font-semibold text-white group-hover:text-[#E65B27] transition-colors">
+                    {cat.title}
+                  </h3>
+                  <p className="text-xs text-[#E5E5E2]/80 mt-0.5">{cat.subtitle}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Section B — Cinematic 3D Bike Scroll Experience: BUILT FOR THE RIDE. */}
+      <CinematicBikeScroll />
+
+      {/* 4. Featured Bikes / Best Sellers */}
+      <ProductSlider
+        title="Featured Bikes"
+        products={featuredBikes.length > 0 ? featuredBikes : products.slice(0, 8)}
+        viewAllUrl="/bikes/all"
+        theme="light"
+      />
+
+      {/* 5. Section C — Full-Width Riding Experience: MORE THAN THE BIKE. */}
+      <EditorialBannerSection
+        eyebrow="Rider Apparel & Protection"
+        headline="More Than The Bike."
+        copy="The right equipment changes how you ride. Find the kit that works as hard as you do."
+        image="/images/editorial/riding-experience.jpg"
+        imageAlt="Mountain biker riding rooty forest singletrack in technical trail gear"
+        objectPosition="object-center"
+        align="left"
+        ctas={[
+          { label: 'Shop Clothing & Protection', href: '/clothing', variant: 'primary' },
+          { label: 'Explore Helmets', href: '/helmets', variant: 'outline' },
+        ]}
+      />
+
+      {/* 6. Featured Brands */}
       <BrandBar />
 
-      {/* 3. Promo lockup row 1 */}
-      <section className="py-14 sm:py-16">
-        <div className="max-w-7xl mx-auto px-6">
-          <ScrollReveal>
-            <PromoLockup row={promoRows[0]} />
-          </ScrollReveal>
-        </div>
-      </section>
+      {/* 7. Section D — Performance & Technology: EVERY DETAIL MATTERS. */}
+      <EditorialBannerSection
+        eyebrow="Components & Upgrades"
+        headline="Every Detail Matters."
+        copy="Performance starts with the components you trust — suspension, brakes, wheels and drivetrains selected by riders."
+        image="/images/editorial/components-detail.jpg"
+        imageAlt="Close-up of mountain bike suspension fork, hydraulic disc brake rotor, and CNC crankset"
+        objectPosition="object-center"
+        align="right"
+        ctas={[
+          { label: 'Explore Components', href: '/components', variant: 'primary' },
+        ]}
+      />
 
-      {/* 4. Best Sellers product slider */}
+      {/* 8. Selected Components & Riding Essentials */}
       <ProductSlider
-        title="Best Sellers"
-        products={products.slice(0, 10)}
-        viewAllUrl="/bikes/all"
+        title="Components & Riding Essentials"
+        products={componentsAndEssentials.length > 0 ? componentsAndEssentials : products.slice(0, 8)}
+        viewAllUrl="/components"
         theme="light"
       />
 
-      {/* 5. Lifestyle card pair 1 */}
-      <section className="py-14 sm:py-16">
-        <div className="max-w-7xl mx-auto px-6">
-          <ScrollReveal>
-            <LifestyleCardLockup row={lifestyleRows[0]} />
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* 6. Promo lockup row 2 */}
-      <section className="pb-14 sm:pb-16">
-        <div className="max-w-7xl mx-auto px-6">
-          <ScrollReveal>
-            <PromoLockup row={promoRows[1]} />
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* 7. New Arrivals slider */}
-      <ProductSlider
-        title="New Arrivals"
-        products={newArrivalsList}
-        viewAllUrl="/bikes?sort=new"
-        theme="light"
+      {/* 9. Section E — Workshop & Expertise: EXPERTISE BEHIND EVERY RIDE. */}
+      <EditorialBannerSection
+        eyebrow="Chesterfield Workshop & Mobile Van"
+        headline="Expertise Behind Every Ride."
+        copy="From routine servicing to getting your dream build dialled in, our workshop team is here to help."
+        image="/images/mobile-workshop/webp/05-technician-servicing-mtb.webp"
+        imageAlt="Peak Bikes technician servicing a full-suspension mountain bike"
+        objectPosition="object-center"
+        align="left"
+        ctas={[
+          { label: 'Explore Workshop Services', href: '/services', variant: 'primary' },
+          { label: 'Peak Bikes Mobile', href: '/mobile-bike-shop', variant: 'outline' },
+        ]}
       />
 
-      {/* 8. Lifestyle card pair 2 */}
-      <section className="py-14 sm:py-16">
-        <div className="max-w-7xl mx-auto px-6">
-          <ScrollReveal>
-            <LifestyleCardLockup row={lifestyleRows[1]} />
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* 9. Promo lockup row 3 */}
-      <section className="pb-14 sm:pb-16">
-        <div className="max-w-7xl mx-auto px-6">
-          <ScrollReveal>
-            <PromoLockup row={promoRows[2]} />
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* 10. Current Deals / Featured Selection (deduplicated) */}
-      <ProductSlider
-        title={saleProducts.length > 0 ? 'Current Deals' : 'Workshop & Trail Favourites'}
-        products={featuredDeals}
-        viewAllUrl="/bikes/all"
-        theme="light"
-      />
-
-      {/* 11. USP ribbon */}
-      <ScrollReveal>
-        <UspRibbon />
-      </ScrollReveal>
-
-      {/* 12. Why Shop with Peak Bikes */}
+      {/* 10. Workshop / Service & Trust Sections */}
       <ScrollReveal>
         <FinanceBanner />
       </ScrollReveal>
 
-      {/* 13. Newsletter */}
+      <ScrollReveal>
+        <UspRibbon />
+      </ScrollReveal>
+
+      {/* 11. Newsletter */}
       <ScrollReveal>
         <NewsletterBanner />
       </ScrollReveal>
