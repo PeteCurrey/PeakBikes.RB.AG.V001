@@ -2,6 +2,7 @@ import React from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getPublishedBrand } from '@/lib/brands/ecosystem'
+import { getPublishedMerchandisingPage } from '@/lib/storefront/merchandising'
 import { Project01FlagshipView } from '@/components/brands/Project01FlagshipView'
 import { Project01EngineeringView } from '@/components/brands/Project01EngineeringView'
 import { Project01ComponentsView } from '@/components/brands/Project01ComponentsView'
@@ -37,28 +38,30 @@ export async function generateMetadata({
 
   const { brand, view } = resolved
   const project = brand.flagshipProject
+  const cmsSlug = `brands-${brand.slug}-${sections.join('-').toLowerCase()}`
+  const cms = await getPublishedMerchandisingPage(cmsSlug)
   const canonical = `${BASE_URL}/brands/${brand.slug}/${sections.join('/')}`
 
   const metaByView = {
     flagship: {
-      title: `${brand.name} ${project.name} | Pre-Production Development | Peak Bikes`,
-      description: project.summary,
-      image: project.finishes[0].heroImage,
+      title: cms?.seoTitle || `${brand.name} ${project.name} | Pre-Production Development | Peak Bikes`,
+      description: cms?.seoDescription || project.summary,
+      image: cms?.ogImageUrl || project.finishes[0].heroImage,
     },
     engineering: {
-      title: `${brand.name} ${project.name} Engineering (${project.revision}) | Peak Bikes`,
-      description: `R00 engineering baseline, geometry, suspension kinematics, and interface standards for ${brand.name} ${project.name}.`,
-      image: '/images/brands/alkota/project-01/technical-cad-engineering-material.jpg',
+      title: cms?.seoTitle || `${brand.name} ${project.name} Engineering (${project.revision}) | Peak Bikes`,
+      description: cms?.seoDescription || `R00 engineering baseline, geometry, suspension kinematics, and interface standards for ${brand.name} ${project.name}.`,
+      image: cms?.ogImageUrl || '/images/brands/alkota/project-01/technical-cad-engineering-material.jpg',
     },
     components: {
-      title: `${brand.name} ${project.name} Component Architecture | Peak Bikes`,
-      description: `Explore the ${brand.name} ${project.name} R00 component specification and linked in-stock parts on Peak Bikes.`,
-      image: '/images/brands/alkota/project-01/component-fox-38-factory.jpg',
+      title: cms?.seoTitle || `${brand.name} ${project.name} Component Architecture | Peak Bikes`,
+      description: cms?.seoDescription || `Explore the ${brand.name} ${project.name} R00 component specification and linked in-stock parts on Peak Bikes.`,
+      image: cms?.ogImageUrl || '/images/brands/alkota/project-01/component-fox-38-factory.jpg',
     },
     journal: {
-      title: `${brand.name} Development Journal | Peak Bikes`,
-      description: `Published engineering notes and development milestones for ${brand.name} ${project.name}.`,
-      image: '/images/brands/alkota/project-01/pete-currey-workshop-laboratory.jpg',
+      title: cms?.seoTitle || `${brand.name} Development Journal | Peak Bikes`,
+      description: cms?.seoDescription || `Published engineering notes and development milestones for ${brand.name} ${project.name}.`,
+      image: cms?.ogImageUrl || '/images/brands/alkota/project-01/pete-currey-workshop-laboratory.jpg',
     },
   }[view]
 

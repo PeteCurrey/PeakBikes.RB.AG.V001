@@ -1,6 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
+import { trackBrandConversionEvent } from '@/lib/analytics/brand-events'
 
 const CartContext = createContext(null)
 
@@ -63,6 +64,10 @@ export function CartProvider({ children }) {
       } else {
         return [...prev, { product, quantity, size }]
       }
+    })
+    trackBrandConversionEvent('brand_to_cart', {
+      productSlug: product?.slug || String(product?.id || ''),
+      quantity,
     })
     setIsCartOpen(true)
   }

@@ -10,8 +10,48 @@ export type BrandAnalyticsEventName =
   | 'project01_interest_submit'
   | 'brand_product_click'
   | 'brand_to_cart'
+  | 'brand_to_checkout'
 
 const firedKeys = new Set<string>()
+const ATTRIBUTION_KEY = 'pb_brand_attribution'
+const ATTRIBUTION_TTL_MS = 30 * 60 * 1000
+
+export interface BrandAttribution {
+  brand: string
+  sourcePage: string
+  timestamp: number
+}
+
+export function setBrandAttribution(brand: string, sourcePage: string) {
+  if (typeof window === 'undefined') return
+  try {
+    const payload: BrandAttribution = {
+      brand,
+      sourcePage,
+      timestamp: Date.now(),
+    }
+    window.sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(payload))
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getBrandAttribution(): BrandAttribution | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = window.sessionStorage.getItem(ATTRIBUTION_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as BrandAttribution
+    if (!parsed?.brand || typeof parsed.timestamp !== 'number') return null
+    if (Date.now() - parsed.timestamp > ATTRIBUTION_TTL_MS) {
+      window.sessionStorage.removeItem(ATTRIBUTION_KEY)
+      return null
+    }
+    return parsed
+  } catch {
+    return null
+  }
+}
 
 export function trackBrandEvent(
   event: BrandAnalyticsEventName,
@@ -39,4 +79,22 @@ export function trackBrandEvent(
   }
 
   window.dispatchEvent(new CustomEvent('pb:brand-analytics', { detail: record }))
+}
+
+export function trackBrandConversionEvent(
+  event: 'brand_to_cart' | 'brand_to_checkout',
+  payload: Record<string, string | number | boolean> = {},
+  options: { consentGranted?: boolean } = {}
+) {
+  const attribution = getBrandAttribution()
+  if (!attribution) return
+  trackBrandEvent(
+    event,
+    {
+      brand: attribution.brand,
+      sourcePage: attribution.sourcePage,
+      ...payload,
+    },
+    options
+  )
 }

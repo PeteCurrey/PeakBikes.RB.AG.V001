@@ -18,6 +18,8 @@ export interface BrandTechnicalSpec {
   sourceRef: string
 }
 
+export type CatalogueMatchType = 'exact' | 'alternative' | 'not_stocked'
+
 export interface BrandProjectComponent {
   id: string
   category: string
@@ -29,7 +31,9 @@ export interface BrandProjectComponent {
   description: string
   whySelected: string
   technicalData: { label: string; value: string }[]
+  catalogueMatchType: CatalogueMatchType
   peakBikesProductSlug?: string
+  catalogueMatchNote?: string
 }
 
 export interface BrandJournalArticle {
@@ -246,6 +250,8 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
             { label: 'Front / Rear Travel Target', value: '160 mm / 150 mm' },
             { label: 'Wheel Platform', value: '29 / 29 Primary' },
           ],
+          catalogueMatchType: 'not_stocked',
+          catalogueMatchNote: 'Pre-production development chassis — not commercially available.',
         },
         {
           id: 'fork-fox38-factory',
@@ -261,6 +267,7 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
             { label: 'Travel', value: '160 mm' },
             { label: 'Axle', value: '15 × 110 mm Boost' },
           ],
+          catalogueMatchType: 'exact',
           peakBikesProductSlug: 'fox-38-factory-grip2',
         },
         {
@@ -274,6 +281,9 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           description: 'Air-sprung gravity/all-mountain damper with independent 4-way adjustability.',
           whySelected: 'Supports mid-stroke tuning alongside the four-bar leverage curve.',
           technicalData: [{ label: 'System', value: '150 mm Rear Travel Target' }],
+          catalogueMatchType: 'alternative',
+          peakBikesProductSlug: 'rockshox-super-deluxe-ultimate-coil',
+          catalogueMatchNote: 'Related stocked enduro rear shock alternative (RockShox Super Deluxe Ultimate Coil RC2T) — not fitted to Project 01.',
         },
         {
           id: 'brake-front-hope-evov6ti',
@@ -286,6 +296,9 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           description: 'UK-machined hydraulic disc brake specified for high-heat alpine descents.',
           whySelected: 'Consistent lever feel and serviceable UK-manufactured hardware.',
           technicalData: [{ label: 'Origin', value: 'Barnoldswick, UK' }],
+          catalogueMatchType: 'alternative',
+          peakBikesProductSlug: 'shimano-xt-m8120-4-piston-brakes',
+          catalogueMatchNote: 'Related stocked 4-piston hydraulic disc brakeset alternative (Shimano Deore XT M8120) — not fitted to Project 01.',
         },
         {
           id: 'brake-rear-hope-tr4',
@@ -298,6 +311,9 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           description: '4-piston trail/enduro rear brake caliper paired for balanced front-to-rear modulation.',
           whySelected: 'Controlled rear traction modulation on steep, loose terrain.',
           technicalData: [{ label: 'Pistons', value: '4-Piston' }],
+          catalogueMatchType: 'alternative',
+          peakBikesProductSlug: 'shimano-xt-m8120-4-piston-brakes',
+          catalogueMatchNote: 'Related stocked 4-piston hydraulic disc brakeset alternative (Shimano Deore XT M8120) — not fitted to Project 01.',
         },
         {
           id: 'wheels-dt-swiss-exc1200',
@@ -310,6 +326,9 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           description: 'Lightweight carbon enduro wheelset engineered for impact resistance and tracking precision.',
           whySelected: 'Matches the 29/29 primary wheel architecture.',
           technicalData: [{ label: 'Size', value: '29"' }],
+          catalogueMatchType: 'alternative',
+          peakBikesProductSlug: 'dt-swiss-ex-1700-spline-wheelset',
+          catalogueMatchNote: 'Related stocked DT Swiss enduro wheelset alternative (EX 1700 Spline 30 alloy) — not fitted to Project 01.',
         },
         {
           id: 'tyre-front-maxxis-assegai',
@@ -322,6 +341,7 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           description: 'High-grip front trail/enduro tyre with predictable cornering transition.',
           whySelected: 'Benchmark wet-root and loose-rock front traction.',
           technicalData: [{ label: 'Compound', value: '3C MaxxGrip' }],
+          catalogueMatchType: 'exact',
           peakBikesProductSlug: 'maxxis-assegai-29-maxx-grip',
         },
         {
@@ -335,6 +355,8 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           description: 'Rear-specific braking and climbing traction tread pattern.',
           whySelected: 'Complements the front Assegai for balanced braking stability.',
           technicalData: [{ label: 'Position', value: 'Rear' }],
+          catalogueMatchType: 'not_stocked',
+          catalogueMatchNote: 'Not currently stocked in the Peak Bikes catalogue.',
         },
         {
           id: 'drivetrain-sram-xx-eagle-axs',
@@ -347,6 +369,7 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           description: 'Hangerless direct-mount wireless 12-speed drivetrain.',
           whySelected: 'Project 01 R00 chassis integrates the UDH / Full Mount interface.',
           technicalData: [{ label: 'Interface', value: 'Full Mount / T-Type' }],
+          catalogueMatchType: 'exact',
           peakBikesProductSlug: 'sram-xx-eagle-axs-transmission',
         },
         {
@@ -360,6 +383,7 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           description: 'Unidirectional carbon handlebar tuned for front-end damping and steering precision.',
           whySelected: 'Proven stiffness-to-compliance balance.',
           technicalData: [{ label: 'Clamp', value: '35 mm' }],
+          catalogueMatchType: 'exact',
           peakBikesProductSlug: 'renthal-fatbar-carbon-35-handlebar',
         },
         {
@@ -373,6 +397,8 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           description: 'Driver-oriented ergonomic grip supporting natural elbow-out riding posture.',
           whySelected: 'Reduces arm fatigue on long alpine descents.',
           technicalData: [{ label: 'Status', value: 'Planned Specification' }],
+          catalogueMatchType: 'not_stocked',
+          catalogueMatchNote: 'Not currently stocked in the Peak Bikes catalogue.',
         },
       ],
     },
@@ -467,4 +493,65 @@ export function getPublishedBrand(slug: string): BrandEcosystemEntry | null {
 
 export function getAllPublishedEcosystemBrands(): BrandEcosystemEntry[] {
   return Object.values(BRAND_ECOSYSTEM).filter((b) => b.status === 'published')
+}
+
+export interface ProductBrandDiscoveryLink {
+  brandSlug: string
+  brandName: string
+  label: string
+  href: string
+  relationship: 'exact_spec' | 'related_alternative' | 'partner_brand'
+}
+
+export function getBrandDiscoveryLinksForProduct(
+  productSlug: string,
+  productBrand?: string
+): ProductBrandDiscoveryLink[] {
+  const links: ProductBrandDiscoveryLink[] = []
+  const normalizedBrand = (productBrand || '').toLowerCase()
+
+  for (const brand of getAllPublishedEcosystemBrands()) {
+    const exactMatch = brand.flagshipProject.components.find(
+      (c) => c.catalogueMatchType === 'exact' && c.peakBikesProductSlug === productSlug
+    )
+    if (exactMatch) {
+      links.push({
+        brandSlug: brand.slug,
+        brandName: brand.name,
+        label: `Specified on ${brand.name} ${brand.flagshipProject.name} (${exactMatch.category})`,
+        href: `/brands/${brand.slug}/${brand.flagshipProject.slug}/components`,
+        relationship: 'exact_spec',
+      })
+      continue
+    }
+
+    const altMatch = brand.flagshipProject.components.find(
+      (c) => c.catalogueMatchType === 'alternative' && c.peakBikesProductSlug === productSlug
+    )
+    if (altMatch) {
+      links.push({
+        brandSlug: brand.slug,
+        brandName: brand.name,
+        label: `Related component in ${brand.name} ${brand.flagshipProject.name} architecture`,
+        href: `/brands/${brand.slug}/${brand.flagshipProject.slug}/components`,
+        relationship: 'related_alternative',
+      })
+      continue
+    }
+
+    if (
+      normalizedBrand &&
+      brand.relatedCatalogueBrands.some((b) => normalizedBrand.includes(b.toLowerCase()))
+    ) {
+      links.push({
+        brandSlug: brand.slug,
+        brandName: brand.name,
+        label: `Featured partner brand in ${brand.name} ${brand.flagshipProject.name}`,
+        href: `/brands/${brand.slug}`,
+        relationship: 'partner_brand',
+      })
+    }
+  }
+
+  return links
 }

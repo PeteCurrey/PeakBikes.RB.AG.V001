@@ -11,6 +11,7 @@ import {
 import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import ProductCard from '../components/ui/ProductCard.jsx'
+import { getBrandDiscoveryLinksForProduct } from '../lib/brands/ecosystem'
 
 const sizeGuideData = [
   { size: 'S', heightImperial: "5'2\" - 5'6\"", heightMetric: '157 - 168 cm', insideLeg: '27" - 30"' },
@@ -171,6 +172,24 @@ export default function PdpPage() {
               <h1 className="text-2xl sm:text-4xl font-light text-[#17191B] tracking-tight leading-tight">
                 {product.name}
               </h1>
+
+              {(() => {
+                const brandLinks = getBrandDiscoveryLinksForProduct(product.slug, product.brand)
+                if (brandLinks.length === 0) return null
+                const primaryLink = brandLinks[0]
+                return (
+                  <Link
+                    to={primaryLink.href}
+                    className="mt-3 inline-flex items-center gap-2 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2] px-3 py-1.5 text-xs text-[#373B3E] hover:border-[#E65B27] hover:text-[#E65B27] transition-colors"
+                  >
+                    <span className="font-semibold text-[#E65B27] uppercase tracking-wider text-[10px]">
+                      {primaryLink.brandName}
+                    </span>
+                    <span>{primaryLink.label}</span>
+                    <ArrowRight size={12} />
+                  </Link>
+                )
+              })()}
 
               {/* Reviews & Social Proof (only when verified reviews exist) */}
               {product.reviewsCount > 0 && product.rating ? (

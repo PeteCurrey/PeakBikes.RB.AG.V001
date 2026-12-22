@@ -7,6 +7,7 @@ import { EmbeddedCheckout, EmbeddedCheckoutProvider } from '@stripe/react-stripe
 import { ArrowLeft, Lock, ShieldCheck } from 'lucide-react'
 import { useCart } from '@/context/CartContext.jsx'
 import { computeVatBreakdownFromGross } from '@/lib/pricing/vat'
+import { trackBrandConversionEvent } from '@/lib/analytics/brand-events'
 
 const pk = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.trim() || ''
 const stripePromise = pk.startsWith('pk_test_') ? loadStripe(pk) : null
@@ -81,6 +82,9 @@ export function EmbeddedCheckoutClient() {
         return
       }
       setOrderSummary(data.order)
+      trackBrandConversionEvent('brand_to_checkout', {
+        itemCount: items.length,
+      })
       if (data.clientSecret && stripePromise) {
         setClientSecret(data.clientSecret)
       } else {

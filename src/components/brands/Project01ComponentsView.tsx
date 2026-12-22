@@ -1,11 +1,11 @@
 'use client'
 
 import React from 'react'
-import { ArrowRight, ChevronRight, ShoppingBag } from 'lucide-react'
+import { ArrowRight, ChevronRight, ShoppingBag, Repeat } from 'lucide-react'
 import { Link } from '@/lib/next-link'
 import type { BrandEcosystemEntry } from '@/lib/brands/ecosystem'
 import { useStorefrontCatalogue } from '@/context/StorefrontCatalogueContext.jsx'
-import { trackBrandEvent } from '@/lib/analytics/brand-events'
+import { setBrandAttribution, trackBrandEvent } from '@/lib/analytics/brand-events'
 import { useCookieConsent } from '@/context/CookieConsentContext'
 
 export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry }) {
@@ -37,7 +37,7 @@ export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry 
             Project 01 Component Architecture
           </h1>
           <p className="text-base text-[#373B3E] max-w-2xl leading-relaxed">
-            Verified R00 development component selections. Where an equivalent or matching component is stocked by Peak Bikes, live catalogue pricing and availability are linked directly.
+            Verified R00 development component selections. Each module clearly distinguishes exact Peak Bikes catalogue matches, related stocked alternatives (not fitted to Project 01), and non-stocked specifications.
           </p>
         </div>
       </section>
@@ -45,8 +45,10 @@ export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry 
       <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {project.components.map((comp) => {
           const liveProduct = comp.peakBikesProductSlug
-            ? products.find((p: { slug: string }) => p.slug === comp.peakBikesProductSlug)
+            ? products.find((p: { slug: string; name: string; price: number; inStock?: boolean }) => p.slug === comp.peakBikesProductSlug)
             : null
+          const isExact = comp.catalogueMatchType === 'exact' && Boolean(liveProduct)
+          const isAlternative = comp.catalogueMatchType === 'alternative' && Boolean(liveProduct)
 
           return (
             <article
@@ -73,6 +75,17 @@ export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry 
                   <span className="absolute top-3 left-3 px-2 py-0.5 rounded-[3px] bg-[#17191B]/85 text-white text-[10px] font-semibold uppercase tracking-wider">
                     {comp.status}
                   </span>
+                  <span
+                    className={`absolute top-3 right-3 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold uppercase tracking-wider ${
+                      isExact
+                        ? 'bg-emerald-600 text-white'
+                        : isAlternative
+                          ? 'bg-amber-600 text-white'
+                          : 'bg-white/90 text-[#373B3E]'
+                    }`}
+                  >
+                    {isExact ? 'Exact Match' : isAlternative ? 'Related Alternative' : 'Not Stocked'}
+                  </span>
                 </div>
 
                 <div className="p-5 space-y-3">
@@ -95,28 +108,55 @@ export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry 
                 </div>
               </div>
 
-              <div className="p-5 pt-0">
-                {liveProduct ? (
+              <div className="p-5 pt-0 space-y-2">
+                {isExact && liveProduct ? (
                   <Link
                     to={`/products/${liveProduct.slug}`}
-                    onClick={() =>
+                    onClick={() => {
+                      setBrandAttribution(brand.slug, '/brands/alkota/project-01/components')
                       trackBrandEvent(
                         'brand_product_click',
-                        { brand: brand.slug, productSlug: liveProduct.slug },
+                        { brand: brand.slug, productSlug: liveProduct.slug, matchType: 'exact' },
                         { consentGranted }
                       )
-                    }
+                    }}
                     className="w-full inline-flex items-center justify-between rounded-[4px] bg-[#17191B] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#E65B27] transition-colors"
                   >
                     <span className="inline-flex items-center gap-1.5">
                       <ShoppingBag size={13} />
-                      In Peak Bikes Stock · £{liveProduct.price.toLocaleString()}
+                      Exact Match · {liveProduct.inStock ? 'In Stock' : 'Out of Stock'} · £{liveProduct.price.toLocaleString()}
                     </span>
                     <ArrowRight size={13} />
                   </Link>
+                ) : isAlternative && liveProduct ? (
+                  <div className="space-y-2">
+                    <p className="text-[11px] text-[#74787B] leading-snug">
+                      {comp.catalogueMatchNote}
+                    </p>
+                    <Link
+                      to={`/products/${liveProduct.slug}`}
+                      onClick={() => {
+                        setBrandAttribution(brand.slug, '/brands/alkota/project-01/components')
+                        trackBrandEvent(
+                          'brand_product_click',
+                          { brand: brand.slug, productSlug: liveProduct.slug, matchType: 'alternative' },
+                          { consentGranted }
+                        )
+                      }}
+                      className="w-full inline-flex items-center justify-between rounded-[4px] border border-[#17191B] bg-[#F7F7F5] px-4 py-2.5 text-xs font-semibold text-[#17191B] hover:border-[#E65B27] hover:text-[#E65B27] transition-colors"
+                    >
+                      <span className="inline-flex items-center gap-1.5 truncate pr-2">
+                        <Repeat size={13} className="shrink-0" />
+                        <span className="truncate">
+                          Alternative: {liveProduct.name} · £{liveProduct.price.toLocaleString()}
+                        </span>
+                      </span>
+                      <ArrowRight size={13} className="shrink-0" />
+                    </Link>
+                  </div>
                 ) : (
                   <div className="w-full px-4 py-2.5 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2] text-[11px] font-medium text-[#74787B]">
-                    Project 01 R00 Development Specification
+                    {comp.catalogueMatchNote || 'Not currently stocked · R00 Specification Reference'}
                   </div>
                 )}
               </div>

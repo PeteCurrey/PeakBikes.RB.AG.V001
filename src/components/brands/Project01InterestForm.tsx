@@ -39,6 +39,12 @@ export function Project01InterestForm({ brandSlug = 'alkota' }: { brandSlug?: st
           message: `Riding focus: ${ridingStyle}. Marketing updates opted-in: ${
             marketingConsent ? 'Yes' : 'No'
           }. Notes: ${notes.trim() || 'None provided.'}`,
+          source: 'brand_alkota_project01',
+          sourceBrand: brandSlug,
+          project: 'project-01',
+          sourcePage: '/brands/alkota/project-01',
+          enquiryType: 'custom_build',
+          marketingConsent,
           website_hp: honeypot,
         }),
       })

@@ -6,7 +6,7 @@ import { Link } from '@/lib/next-link'
 import type { BrandEcosystemEntry } from '@/lib/brands/ecosystem'
 import { useStorefrontCatalogue } from '@/context/StorefrontCatalogueContext.jsx'
 import ProductCard from '@/components/ui/ProductCard.jsx'
-import { trackBrandEvent } from '@/lib/analytics/brand-events'
+import { setBrandAttribution, trackBrandEvent } from '@/lib/analytics/brand-events'
 import { useCookieConsent } from '@/context/CookieConsentContext'
 
 export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
@@ -287,8 +287,22 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {relatedProducts.map((p: { id: string }) => (
-                <ProductCard key={p.id} product={p} theme="light" />
+              {relatedProducts.map((p: { id: string; slug?: string }) => (
+                <div
+                  key={p.id}
+                  onClick={() => {
+                    setBrandAttribution(brand.slug, `/brands/${brand.slug}`)
+                    if (p.slug) {
+                      trackBrandEvent(
+                        'brand_product_click',
+                        { brand: brand.slug, productSlug: p.slug },
+                        { consentGranted }
+                      )
+                    }
+                  }}
+                >
+                  <ProductCard product={p} theme="light" />
+                </div>
               ))}
             </div>
           </div>

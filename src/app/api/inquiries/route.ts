@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { ENQUIRY_TYPES } from '@/lib/admin/crm'
 
 // In-memory sliding window rate limit per IP (5 requests / 10 minutes)
 const RATE_WINDOW_MS = 10 * 60 * 1000
 const RATE_MAX_REQUESTS = 5
+const DUPLICATE_WINDOW_MS = 5 * 60 * 1000
 const ipBuckets = new Map<string, number[]>()
 
 function isRateLimited(ip: string): boolean {
@@ -41,7 +43,19 @@ export async function POST(req: Request) {
     )
   }
 
-  let body: { name?: string; email?: string; subject?: string; message?: string; website_hp?: string }
+  let body: {
+    name?: string
+    email?: string
+    subject?: string
+    message?: string
+    website_hp?: string
+    source?: string
+    sourceBrand?: string
+    project?: string
+    sourcePage?: string
+    enquiryType?: string
+    marketingConsent?: boolean
+  }
   try {
     body = await req.json()
   } catch {
@@ -64,8 +78,46 @@ export async function POST(req: Request) {
     )
   }
 
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return NextResponse.json(
+      { ok: false, error: 'Please provide a valid email address.' },
+      { status: 400 }
+    )
+  }
+
   const supabase = createClient(url, key)
   const normalizedEmail = email.toLowerCase()
+  const subject = body.subject?.trim() || 'Website Inquiry'
+  const rawSource = body.source?.trim().replace(/[^a-z0-9_-]/gi, '').slice(0, 64)
+  const source = rawSource || 'contact_form'
+  const validEnquiryType = ENQUIRY_TYPES.includes(body.enquiryType as (typeof ENQUIRY_TYPES)[number])
+    ? (body.enquiryType as (typeof ENQUIRY_TYPES)[number])
+    : 'general'
+
+  // Deduplicate identical email + subject submissions within 5 minutes
+  const cutoffIso = new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString()
+  const { data: recentDuplicate } = await supabase
+    .from('inquiries')
+    .select('id')
+    .eq('email', normalizedEmail)
+    .eq('subject', subject)
+    .gte('created_at', cutoffIso)
+    .limit(1)
+    .maybeSingle()
+
+  if (recentDuplicate?.id) {
+    return NextResponse.json({
+      ok: true,
+      deduplicated: true,
+      inquiryId: recentDuplicate.id,
+    })
+  }
+
+  const metadataSuffix =
+    body.sourceBrand || body.project || body.sourcePage
+      ? `\n\n[Metadata] Brand: ${body.sourceBrand || 'n/a'} | Project: ${body.project || 'n/a'} | Page: ${body.sourcePage || 'n/a'} | Marketing Opt-In: ${body.marketingConsent === true ? 'Yes' : 'No'}`
+      : ''
+
   const nameParts = name.split(/\s+/)
 
   // Unauthenticated enquiry: link_unverified_enquiry_customer() never overwrites existing PII
@@ -84,11 +136,11 @@ export async function POST(req: Request) {
     .insert({
       name,
       email: normalizedEmail,
-      subject: body.subject?.trim() || 'Website Inquiry',
-      message,
+      subject,
+      message: `${message}${metadataSuffix}`,
       customer_id: customerId,
       status: 'new',
-      source: 'contact_form',
+      source,
     })
     .select('id')
     .single()
@@ -97,17 +149,26 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: error.message }, { status: 500 })
   }
 
+  let leadNumber: string | null = null
   if (customerId && inquiry?.id) {
-    await supabase.from('leads').insert({
-      lead_number: `LD-${Date.now().toString().slice(-6)}`,
+    const generatedLeadNumber = `LD-${Date.now().toString().slice(-6)}`
+    const { error: leadErr } = await supabase.from('leads').insert({
+      lead_number: generatedLeadNumber,
       customer_id: customerId,
       originating_inquiry_id: inquiry.id,
-      lead_source: 'website_enquiry',
-      enquiry_type: 'general',
+      lead_source: source === 'contact_form' ? 'website_enquiry' : source,
+      enquiry_type: validEnquiryType,
       status: 'new',
       priority: 'normal',
     })
+    if (!leadErr) {
+      leadNumber = generatedLeadNumber
+    }
   }
 
-  return NextResponse.json({ ok: true })
+  return NextResponse.json({
+    ok: true,
+    inquiryId: inquiry?.id ?? null,
+    leadNumber,
+  })
 }
