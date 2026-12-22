@@ -203,7 +203,7 @@ export async function getPublishedStorefrontBrands(): Promise<{
     logo: b.logo_url ?? null,
     url: `/brands/${b.slug}`,
     initial: b.name.slice(0, 4).toUpperCase(),
-    color: b.brand_palette?.accent || '#2DD4BF',
+    color: b.brand_palette?.accent || '#739376',
     description: b.description ?? null,
     tagline: b.tagline ?? null,
     brandKind: b.brand_kind ?? 'manufacturer',

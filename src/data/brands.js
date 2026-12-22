@@ -5,7 +5,7 @@ export const brands = [
     logo: null,
     url: '/brands/fox',
     initial: 'FOX',
-    color: '#2DD4BF',
+    color: '#739376',
   },
   {
     id: 'rockshox',

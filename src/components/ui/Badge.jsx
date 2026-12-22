@@ -5,9 +5,9 @@ import React from 'react'
 export default function Badge({ children, variant = 'new', className = '' }) {
   const variants = {
     new:     'bg-[#17191B] text-white',
-    sale:    'bg-[#2DD4BF] text-[#0A1020]',
+    sale:    'bg-[#739376] text-[#0A1020]',
     limited: 'bg-[#373B3E] text-white',
-    hot:     'bg-[#2DD4BF] text-[#0A1020]',
+    hot:     'bg-[#739376] text-[#0A1020]',
     default: 'bg-[#F7F7F5] text-[#373B3E] border border-[#E5E5E2]',
   }
 

@@ -112,7 +112,7 @@ function CategoryDisciplineModule({
             <div className="lg:col-span-5 flex lg:justify-end">
               <Link
                 href={current.href}
-                className="inline-flex items-center justify-center gap-2.5 rounded-[2px] bg-av-accent px-6 py-3.5 text-xs font-normal uppercase tracking-[0.14em] text-[#060A14] hover:bg-[#5EEAD4] transition-colors min-h-[46px]"
+                className="inline-flex items-center justify-center gap-2.5 rounded-[2px] bg-av-accent px-6 py-3.5 text-xs font-normal uppercase tracking-[0.14em] text-[#060A14] hover:bg-[#87A88A] transition-colors min-h-[46px]"
               >
                 <span>{current.cta}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -345,7 +345,7 @@ export function CategoryLandingView({ slug, cmsOverride = null }: CategoryLandin
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link
                 href={config.catalogueHref}
-                className="inline-flex items-center gap-3 rounded-[2px] bg-av-accent px-7 py-3.5 text-xs font-normal uppercase tracking-[0.16em] text-[#060A14] hover:bg-[#5EEAD4] transition-colors min-h-[46px]"
+                className="inline-flex items-center gap-3 rounded-[2px] bg-av-accent px-7 py-3.5 text-xs font-normal uppercase tracking-[0.16em] text-[#060A14] hover:bg-[#87A88A] transition-colors min-h-[46px]"
               >
                 <span>{config.catalogueCta}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -478,7 +478,7 @@ export function CategoryLandingView({ slug, cmsOverride = null }: CategoryLandin
                 <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
                   <Link
                     href={config.emptyCatalogueNotice.primaryCta.href}
-                    className="inline-flex items-center justify-center gap-2 rounded-[2px] bg-av-accent px-6 py-3.5 text-xs font-normal uppercase tracking-[0.14em] text-[#060A14] hover:bg-[#5EEAD4] transition-colors min-h-[44px]"
+                    className="inline-flex items-center justify-center gap-2 rounded-[2px] bg-av-accent px-6 py-3.5 text-xs font-normal uppercase tracking-[0.14em] text-[#060A14] hover:bg-[#87A88A] transition-colors min-h-[44px]"
                   >
                     <span>{config.emptyCatalogueNotice.primaryCta.label}</span>
                     <ArrowRight className="h-4 w-4" />
@@ -639,7 +639,7 @@ export function CategoryLandingView({ slug, cmsOverride = null }: CategoryLandin
             <div className="flex flex-wrap gap-3">
               <Link
                 href={config.catalogueHref}
-                className="inline-flex items-center justify-center gap-2.5 rounded-[2px] bg-av-accent px-7 py-4 text-xs font-normal uppercase tracking-[0.16em] text-[#060A14] hover:bg-[#5EEAD4] transition-colors min-h-[46px]"
+                className="inline-flex items-center justify-center gap-2.5 rounded-[2px] bg-av-accent px-7 py-4 text-xs font-normal uppercase tracking-[0.16em] text-[#060A14] hover:bg-[#87A88A] transition-colors min-h-[46px]"
               >
                 <span>{config.catalogueCta}</span>
                 <ArrowRight className="h-4 w-4" />

@@ -65,7 +65,7 @@ export default async function WorkshopBookingPage({
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#17191B]/90 via-[#17191B]/75 to-[#17191B]/45" />
           <div className="relative z-10 space-y-3">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#2DD4BF] font-semibold">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#739376] font-semibold">
               Chesterfield Service Centre
             </p>
             <h1 className="pb-title text-3xl sm:text-5xl text-white">

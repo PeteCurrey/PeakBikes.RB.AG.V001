@@ -119,7 +119,7 @@ export function BikesLandingView({
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <a
                 href="#explore-categories"
-                className="inline-flex items-center gap-3 rounded-[2px] bg-av-accent px-7 py-3.5 text-xs font-normal uppercase tracking-[0.16em] text-[#060A14] transition-colors hover:bg-[#5EEAD4] min-h-[46px]"
+                className="inline-flex items-center gap-3 rounded-[2px] bg-av-accent px-7 py-3.5 text-xs font-normal uppercase tracking-[0.16em] text-[#060A14] transition-colors hover:bg-[#87A88A] min-h-[46px]"
               >
                 <span>EXPLORE BIKES</span>
                 <ArrowRight className="h-4 w-4" />
@@ -383,7 +383,7 @@ export function BikesLandingView({
             <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 lg:items-end">
               <Link
                 href="/bikes/all"
-                className="inline-flex items-center justify-center gap-2.5 rounded-[2px] bg-av-accent px-7 py-4 text-xs font-normal uppercase tracking-[0.16em] text-[#060A14] hover:bg-[#5EEAD4] transition-colors min-h-[48px] w-full sm:w-auto lg:w-full"
+                className="inline-flex items-center justify-center gap-2.5 rounded-[2px] bg-av-accent px-7 py-4 text-xs font-normal uppercase tracking-[0.16em] text-[#060A14] hover:bg-[#87A88A] transition-colors min-h-[48px] w-full sm:w-auto lg:w-full"
               >
                 <span>Shop All Bikes</span>
                 <ArrowRight className="h-4 w-4" />

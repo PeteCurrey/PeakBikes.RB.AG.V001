@@ -48,7 +48,7 @@ export function AdminBrandsManager({
   const [summary, setSummary] = useState('')
   const [buyingGuidance, setBuyingGuidance] = useState('')
   const [faqJson, setFaqJson] = useState('[]')
-  const [accentHex, setAccentHex] = useState('#14B8A6')
+  const [accentHex, setAccentHex] = useState('#4A6B4E')
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
 
@@ -60,7 +60,7 @@ export function AdminBrandsManager({
     setSummary(brand.editorial_content?.summary || brand.description || '')
     setBuyingGuidance(brand.editorial_content?.buyingGuidance || '')
     setFaqJson(JSON.stringify(brand.faqs || [], null, 2))
-    setAccentHex(brand.brand_palette?.accent || '#14B8A6')
+    setAccentHex(brand.brand_palette?.accent || '#4A6B4E')
     setMessage(null)
   }
 

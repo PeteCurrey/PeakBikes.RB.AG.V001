@@ -486,7 +486,7 @@ export default function CinematicBikeScroll() {
       >
         <div className="max-w-7xl mx-auto px-6 py-16 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 space-y-5">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#2DD4BF]">
+            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#739376]">
               <Compass size={14} /> Built For The Ride
             </span>
             <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-white leading-[1.06]">
@@ -499,7 +499,7 @@ export default function CinematicBikeScroll() {
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 to="/bikes"
-                className="inline-flex items-center gap-2 rounded-[4px] bg-[#2DD4BF] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#0A1020] hover:bg-[#5EEAD4] transition-colors"
+                className="inline-flex items-center gap-2 rounded-[4px] bg-[#739376] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#0A1020] hover:bg-[#87A88A] transition-colors"
               >
                 Explore Bikes <ArrowRight size={14} />
               </Link>
@@ -550,7 +550,7 @@ export default function CinematicBikeScroll() {
           style={{
             background:
               scrollProgress > 0.65
-                ? 'radial-gradient(circle at 60% 50%, rgba(45,212,191,0.22) 0%, rgba(23,25,27,0.92) 55%, #17191B 100%)'
+                ? 'radial-gradient(circle at 60% 50%, rgba(115, 147, 118,0.22) 0%, rgba(23,25,27,0.92) 55%, #17191B 100%)'
                 : 'radial-gradient(circle at 60% 50%, rgba(217,226,212,0.12) 0%, rgba(23,25,27,0.95) 58%, #17191B 100%)',
           }}
         />
@@ -572,11 +572,11 @@ export default function CinematicBikeScroll() {
         <div className="relative z-20 w-full max-w-7xl mx-auto px-6 lg:px-10 pointer-events-none h-full flex flex-col justify-between py-24">
           {/* Top Bar */}
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2DD4BF]">
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#739376]">
               Peak Bikes · 3D Bike Study
             </span>
             <div className="hidden md:flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-[4px] border border-white/15 text-xs text-[#E5E5E2]">
-              <RefreshCw size={12} className="text-[#2DD4BF]" />
+              <RefreshCw size={12} className="text-[#739376]" />
               <span>Drag to rotate · Scroll to progress</span>
             </div>
           </div>
@@ -585,7 +585,7 @@ export default function CinematicBikeScroll() {
           <div className="max-w-lg space-y-5 pointer-events-auto">
             {stageIndex === 0 && (
               <div className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#2DD4BF]">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#739376]">
                   01 · Introduction
                 </p>
                 <h2 className="text-4xl sm:text-6xl font-light tracking-tight text-white leading-[1.04]">
@@ -599,7 +599,7 @@ export default function CinematicBikeScroll() {
 
             {stageIndex === 1 && (
               <div className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#2DD4BF]">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#739376]">
                   02 · Trail Geometry
                 </p>
                 <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-white leading-[1.06]">
@@ -613,7 +613,7 @@ export default function CinematicBikeScroll() {
 
             {stageIndex === 2 && (
               <div className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#2DD4BF]">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#739376]">
                   03 · Component Architecture
                 </p>
                 <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-white leading-[1.06]">
@@ -621,12 +621,12 @@ export default function CinematicBikeScroll() {
                 </h2>
                 <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
                   <div className="p-3 rounded-[4px] bg-white/5 border border-white/10">
-                    <SlidersHorizontal size={14} className="text-[#2DD4BF] mb-1.5" />
+                    <SlidersHorizontal size={14} className="text-[#739376] mb-1.5" />
                     <div className="font-semibold text-white">160mm Travel</div>
                     <div className="text-[#E5E5E2]/70">Plush small-bump sensitivity</div>
                   </div>
                   <div className="p-3 rounded-[4px] bg-white/5 border border-white/10">
-                    <Wrench size={14} className="text-[#2DD4BF] mb-1.5" />
+                    <Wrench size={14} className="text-[#739376] mb-1.5" />
                     <div className="font-semibold text-white">Workshop Dialled</div>
                     <div className="text-[#E5E5E2]/70">Custom-built to your spec</div>
                   </div>
@@ -636,7 +636,7 @@ export default function CinematicBikeScroll() {
 
             {stageIndex === 3 && (
               <div className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#2DD4BF]">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#739376]">
                   04 · Ready for the Trail
                 </p>
                 <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-white leading-[1.06]">
@@ -650,7 +650,7 @@ export default function CinematicBikeScroll() {
 
             {stageIndex === 4 && (
               <div className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#2DD4BF]">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#739376]">
                   05 · Your Specification
                 </p>
                 <h2 className="text-4xl sm:text-5xl font-light tracking-tight text-white leading-[1.04]">
@@ -662,7 +662,7 @@ export default function CinematicBikeScroll() {
                 <div className="flex flex-wrap gap-3 pt-2">
                   <Link
                     to="/bikes"
-                    className="inline-flex items-center gap-2 rounded-[4px] bg-[#2DD4BF] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#0A1020] hover:bg-[#5EEAD4] transition-colors"
+                    className="inline-flex items-center gap-2 rounded-[4px] bg-[#739376] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#0A1020] hover:bg-[#87A88A] transition-colors"
                   >
                     Explore Bikes <ArrowRight size={14} />
                   </Link>

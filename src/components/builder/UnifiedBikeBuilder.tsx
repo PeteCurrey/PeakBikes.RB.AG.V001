@@ -352,7 +352,7 @@ export default function UnifiedBikeBuilder() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#14B8A6]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#4A6B4E]">
                 Build Your Bike · Custom Workshop Configurator
               </p>
               <h1 className="text-3xl sm:text-5xl font-light tracking-tight text-[#17191B] leading-[1.08]">
@@ -371,7 +371,7 @@ export default function UnifiedBikeBuilder() {
                   type="checkbox"
                   checked={excludeIncompleteSpecs}
                   onChange={(e) => setExcludeIncompleteSpecs(e.target.checked)}
-                  className="accent-[#14B8A6]"
+                  className="accent-[#4A6B4E]"
                 />
                 Hide Incomplete-Spec Parts
               </label>
@@ -398,12 +398,12 @@ export default function UnifiedBikeBuilder() {
               onClick={() => handleSelectJourney('complete')}
               className={`text-left p-5 rounded-[4px] border transition-all ${
                 journey === 'complete'
-                  ? 'bg-[#F7F7F5] border-[#14B8A6] ring-1 ring-[#14B8A6]'
+                  ? 'bg-[#F7F7F5] border-[#4A6B4E] ring-1 ring-[#4A6B4E]'
                   : 'bg-white border-[#E5E5E2] hover:border-[#17191B]/40'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#14B8A6]">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#4A6B4E]">
                   <Bike size={15} /> Complete Build
                 </span>
                 <ChevronRight size={15} className="text-[#74787B]" />
@@ -419,12 +419,12 @@ export default function UnifiedBikeBuilder() {
               onClick={() => handleSelectJourney('upgrade')}
               className={`text-left p-5 rounded-[4px] border transition-all ${
                 journey === 'upgrade'
-                  ? 'bg-[#F7F7F5] border-[#14B8A6] ring-1 ring-[#14B8A6]'
+                  ? 'bg-[#F7F7F5] border-[#4A6B4E] ring-1 ring-[#4A6B4E]'
                   : 'bg-white border-[#E5E5E2] hover:border-[#17191B]/40'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#14B8A6]">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#4A6B4E]">
                   <Wrench size={15} /> Component Upgrades
                 </span>
                 <ChevronRight size={15} className="text-[#74787B]" />
@@ -440,12 +440,12 @@ export default function UnifiedBikeBuilder() {
               onClick={() => handleSelectJourney('choose')}
               className={`text-left p-5 rounded-[4px] border transition-all ${
                 journey === 'choose'
-                  ? 'bg-[#F7F7F5] border-[#14B8A6] ring-1 ring-[#14B8A6]'
+                  ? 'bg-[#F7F7F5] border-[#4A6B4E] ring-1 ring-[#4A6B4E]'
                   : 'bg-white border-[#E5E5E2] hover:border-[#17191B]/40'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#14B8A6]">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#4A6B4E]">
                   <Compass size={15} /> Guided Setup
                 </span>
                 <ChevronRight size={15} className="text-[#74787B]" />
@@ -472,11 +472,11 @@ export default function UnifiedBikeBuilder() {
               onChange={(e) => setPrompt(e.target.value)}
               placeholder='Describe what you ride, e.g. "Capable trail bike around £3,500 in size L"'
               aria-label="Describe your bicycle build requirements"
-              className="flex-1 px-3.5 py-2.5 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2] text-sm text-[#17191B] placeholder:text-[#74787B] focus:outline-none focus:border-[#14B8A6]"
+              className="flex-1 px-3.5 py-2.5 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2] text-sm text-[#17191B] placeholder:text-[#74787B] focus:outline-none focus:border-[#4A6B4E]"
             />
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-[4px] bg-[#2DD4BF] text-[#0A1020] font-semibold text-xs uppercase tracking-wider hover:bg-[#5EEAD4] transition-colors shrink-0"
+              className="px-6 py-2.5 rounded-[4px] bg-[#739376] text-[#0A1020] font-semibold text-xs uppercase tracking-wider hover:bg-[#87A88A] transition-colors shrink-0"
             >
               Start My Build
             </button>
@@ -567,7 +567,7 @@ export default function UnifiedBikeBuilder() {
         {savedBuilds.length > 0 && (
           <div className="rounded-[4px] bg-white border border-[#E5E5E2] p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#17191B]">
-              <Bookmark size={14} className="text-[#14B8A6]" />
+              <Bookmark size={14} className="text-[#4A6B4E]" />
               Saved Builds ({savedBuilds.length})
             </div>
             <div className="flex flex-wrap gap-2">
@@ -576,7 +576,7 @@ export default function UnifiedBikeBuilder() {
                   key={b.id}
                   type="button"
                   onClick={() => handleRestoreBuild(b)}
-                  className="px-3 py-1.5 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2] text-xs font-medium text-[#373B3E] hover:border-[#14B8A6] hover:text-[#17191B] transition-colors"
+                  className="px-3 py-1.5 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2] text-xs font-medium text-[#373B3E] hover:border-[#4A6B4E] hover:text-[#17191B] transition-colors"
                 >
                   Restore: {b.title} (£{Number(b.estimated_total_gbp).toLocaleString()})
                 </button>
@@ -592,7 +592,7 @@ export default function UnifiedBikeBuilder() {
             {/* Base Bike Selector */}
             <div className="rounded-[4px] bg-white border border-[#E5E5E2] p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#14B8A6]">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#4A6B4E]">
                   <SlidersHorizontal size={14} /> 1. Frame &amp; Bike Platform
                 </div>
                 {baseBike && (
@@ -655,7 +655,7 @@ export default function UnifiedBikeBuilder() {
             {/* Component Categories & Compatibility */}
             <div className="rounded-[4px] bg-white border border-[#E5E5E2] p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#14B8A6]">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#4A6B4E]">
                   <Wrench size={14} /> 2. Component Compatibility &amp; Upgrades
                 </div>
                 <span className="text-xs text-[#74787B]">
@@ -888,7 +888,7 @@ export default function UnifiedBikeBuilder() {
                 type="button"
                 disabled={eligibleItemsForBasket.length === 0}
                 onClick={() => setShowConfirmModal(true)}
-                className="w-full py-3 rounded-[4px] bg-[#2DD4BF] text-[#0A1020] font-semibold text-xs uppercase tracking-wider hover:bg-[#5EEAD4] transition-colors flex items-center justify-center gap-2 disabled:opacity-40"
+                className="w-full py-3 rounded-[4px] bg-[#739376] text-[#0A1020] font-semibold text-xs uppercase tracking-wider hover:bg-[#87A88A] transition-colors flex items-center justify-center gap-2 disabled:opacity-40"
               >
                 <ShoppingCart size={15} /> Add Build to Basket ({eligibleItemsForBasket.length})
               </button>
@@ -949,7 +949,7 @@ export default function UnifiedBikeBuilder() {
             type="button"
             disabled={eligibleItemsForBasket.length === 0}
             onClick={() => setShowConfirmModal(true)}
-            className="px-4 py-2 rounded-[4px] bg-[#2DD4BF] text-[#0A1020] text-xs font-semibold uppercase tracking-wider disabled:opacity-40"
+            className="px-4 py-2 rounded-[4px] bg-[#739376] text-[#0A1020] text-xs font-semibold uppercase tracking-wider disabled:opacity-40"
           >
             Add ({eligibleItemsForBasket.length})
           </button>
@@ -992,7 +992,7 @@ export default function UnifiedBikeBuilder() {
               <button
                 type="button"
                 onClick={handleConfirmAddToBasket}
-                className="px-4 py-2 rounded-[4px] bg-[#2DD4BF] text-[#0A1020] font-semibold text-xs uppercase tracking-wider hover:bg-[#5EEAD4]"
+                className="px-4 py-2 rounded-[4px] bg-[#739376] text-[#0A1020] font-semibold text-xs uppercase tracking-wider hover:bg-[#87A88A]"
               >
                 Confirm &amp; Add to Basket
               </button>

@@ -34,7 +34,7 @@ export default async function ServicePlansPage() {
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#17191B]/90 via-[#17191B]/70 to-[#17191B]/40" />
           <div className="relative z-10 space-y-4">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#2DD4BF] font-semibold">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#739376] font-semibold">
               Workshop &amp; Mobile Service Plans
             </p>
             <h1 className="pb-title text-4xl sm:text-5xl lg:text-6xl text-white max-w-3xl">

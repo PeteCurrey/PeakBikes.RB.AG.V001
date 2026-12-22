@@ -81,7 +81,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#14B8A6] mb-1.5">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#4A6B4E] mb-1.5">
                 Shop by Discipline
               </p>
               <h2 className="text-2xl sm:text-4xl font-light tracking-tight text-[#17191B]">
@@ -90,7 +90,7 @@ export default function HomePage() {
             </div>
             <Link
               to="/bikes/all"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#17191B] hover:text-[#14B8A6] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#17191B] hover:text-[#4A6B4E] transition-colors"
             >
               View Full Catalogue <ArrowRight size={14} />
             </Link>
@@ -111,7 +111,7 @@ export default function HomePage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#17191B]/90 via-[#17191B]/25 to-transparent" />
                 <div className="relative z-10">
-                  <h3 className="text-base font-light text-white group-hover:text-[#2DD4BF] transition-colors">
+                  <h3 className="text-base font-light text-white group-hover:text-[#739376] transition-colors">
                     {cat.title}
                   </h3>
                   <p className="text-xs text-[#E5E5E2]/80 mt-0.5">{cat.subtitle}</p>

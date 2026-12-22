@@ -436,14 +436,14 @@ export default function TrailAssistantWidget({
             >
               <div className="flex items-center gap-2 mb-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#14B8A6]">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#4A6B4E]">
                   Peak Bikes Pit Crew
                 </span>
               </div>
               <p className="text-xs sm:text-[13px] leading-relaxed text-[#17191B]">
                 {proactiveNudge.message}
               </p>
-              <span className="inline-flex items-center gap-1 mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#14B8A6] group-hover:translate-x-0.5 transition-transform">
+              <span className="inline-flex items-center gap-1 mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#4A6B4E] group-hover:translate-x-0.5 transition-transform">
                 Ask Pit Crew <ArrowRight size={12} />
               </span>
             </button>
@@ -467,11 +467,11 @@ export default function TrailAssistantWidget({
             {/* Header */}
             <div className="px-4 py-3 bg-[#17191B] text-white border-b border-white/10 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="relative w-9 h-9 rounded-full bg-[#2DD4BF]/20 border border-[#2DD4BF]/50 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                <div className="relative w-9 h-9 rounded-full bg-[#739376]/20 border border-[#739376]/50 flex items-center justify-center flex-shrink-0 overflow-hidden">
                   {avatarUrl ? (
                     <img src={avatarUrl} alt={assistantName} className="w-full h-full object-cover" />
                   ) : (
-                    <Wrench size={16} className="text-[#2DD4BF]" />
+                    <Wrench size={16} className="text-[#739376]" />
                   )}
                   <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#17191B]" />
                 </div>
@@ -482,7 +482,7 @@ export default function TrailAssistantWidget({
                     </h3>
                   </div>
                   <div className="flex items-center gap-1 text-[11px] text-[#E5E5E2]/80 truncate">
-                    <Compass size={11} className="text-[#2DD4BF] flex-shrink-0" />
+                    <Compass size={11} className="text-[#739376] flex-shrink-0" />
                     <span className="truncate">{assistantRole} · {pageContext.pageLabel}</span>
                   </div>
                 </div>
@@ -546,7 +546,7 @@ export default function TrailAssistantWidget({
                 <Link
                   to="/builder"
                   onClick={() => setIsOpen(false)}
-                  className="ml-auto text-[11px] font-semibold text-[#14B8A6] hover:underline shrink-0"
+                  className="ml-auto text-[11px] font-semibold text-[#4A6B4E] hover:underline shrink-0"
                 >
                   Bike Builder →
                 </Link>
@@ -657,7 +657,7 @@ export default function TrailAssistantWidget({
                             key={prod.slug}
                             to={`/products/${prod.slug}`}
                             onClick={() => setIsOpen(false)}
-                            className="flex items-center gap-3 p-2 rounded-[4px] bg-white border border-[#E5E5E2] hover:border-[#14B8A6] transition-colors group"
+                            className="flex items-center gap-3 p-2 rounded-[4px] bg-white border border-[#E5E5E2] hover:border-[#4A6B4E] transition-colors group"
                           >
                             <img
                               src={prod.image}
@@ -665,10 +665,10 @@ export default function TrailAssistantWidget({
                               className="w-14 h-12 object-cover rounded-[3px] bg-[#F7F7F5] flex-shrink-0"
                             />
                             <div className="min-w-0 flex-1">
-                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#14B8A6] truncate">
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#4A6B4E] truncate">
                                 {prod.brand} · {prod.category}
                               </p>
-                              <p className="text-xs font-medium text-[#17191B] truncate group-hover:text-[#14B8A6] transition-colors">
+                              <p className="text-xs font-medium text-[#17191B] truncate group-hover:text-[#4A6B4E] transition-colors">
                                 {prod.name}
                               </p>
                               <div className="flex items-center gap-2 mt-0.5">
@@ -689,7 +689,7 @@ export default function TrailAssistantWidget({
                             </div>
                             <ArrowRight
                               size={14}
-                              className="text-[#74787B] group-hover:text-[#14B8A6] group-hover:translate-x-0.5 transition-all flex-shrink-0"
+                              className="text-[#74787B] group-hover:text-[#4A6B4E] group-hover:translate-x-0.5 transition-all flex-shrink-0"
                             />
                           </Link>
                         ))}
@@ -780,7 +780,7 @@ export default function TrailAssistantWidget({
                             key={chip}
                             type="button"
                             onClick={() => sendMessage(chip)}
-                            className="px-2.5 py-1 rounded-full bg-white border border-[#E5E5E2] hover:border-[#14B8A6] hover:text-[#17191B] text-[11px] font-medium text-[#373B3E] transition-colors"
+                            className="px-2.5 py-1 rounded-full bg-white border border-[#E5E5E2] hover:border-[#4A6B4E] hover:text-[#17191B] text-[11px] font-medium text-[#373B3E] transition-colors"
                           >
                             {chip}
                           </button>
@@ -818,12 +818,12 @@ export default function TrailAssistantWidget({
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask about bikes, sizing, compatibility..."
-                className="flex-1 bg-[#F7F7F5] border border-[#E5E5E2] rounded-[4px] px-3 py-2 text-xs sm:text-[13px] text-[#17191B] placeholder:text-[#74787B] focus:outline-none focus:border-[#14B8A6] transition-colors"
+                className="flex-1 bg-[#F7F7F5] border border-[#E5E5E2] rounded-[4px] px-3 py-2 text-xs sm:text-[13px] text-[#17191B] placeholder:text-[#74787B] focus:outline-none focus:border-[#4A6B4E] transition-colors"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || isTyping}
-                className="w-9 h-9 rounded-[4px] bg-[#2DD4BF] text-[#0A1020] flex items-center justify-center hover:bg-[#5EEAD4] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
+                className="w-9 h-9 rounded-[4px] bg-[#739376] text-[#0A1020] flex items-center justify-center hover:bg-[#87A88A] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
                 aria-label="Send message"
               >
                 <Send size={15} />
@@ -839,20 +839,20 @@ export default function TrailAssistantWidget({
         onClick={() => (isOpen ? setIsOpen(false) : openChat(false))}
         whileHover={{ scale: 1.03 }}
         whileTap={{ scale: 0.97 }}
-        className="pointer-events-auto relative flex items-center gap-2.5 h-12 px-4 rounded-full bg-[#17191B] border border-white/15 text-white shadow-[0_12px_30px_rgba(23,25,27,0.28)] hover:border-[#2DD4BF] transition-colors"
+        className="pointer-events-auto relative flex items-center gap-2.5 h-12 px-4 rounded-full bg-[#17191B] border border-white/15 text-white shadow-[0_12px_30px_rgba(23,25,27,0.28)] hover:border-[#739376] transition-colors"
         aria-label={isOpen ? 'Close Peak Bikes Pit Crew' : 'Open Peak Bikes Pit Crew'}
       >
         <span className="relative flex items-center justify-center">
           {isOpen ? (
-            <X size={18} className="text-[#2DD4BF]" />
+            <X size={18} className="text-[#739376]" />
           ) : avatarUrl ? (
             <img
               src={avatarUrl}
               alt={assistantName}
-              className="w-6 h-6 rounded-full object-cover border border-[#2DD4BF]/50"
+              className="w-6 h-6 rounded-full object-cover border border-[#739376]/50"
             />
           ) : (
-            <MessageCircle size={18} className="text-[#2DD4BF]" />
+            <MessageCircle size={18} className="text-[#739376]" />
           )}
           {!isOpen && proactiveNudge && (
             <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[#17191B]" />

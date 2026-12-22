@@ -81,9 +81,9 @@ export default function PdpPage() {
       <div className="bg-white border-b border-[#E5E5E2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3">
           <nav className="flex items-center gap-2 text-xs text-[#74787B] overflow-x-auto whitespace-nowrap">
-            <Link to="/" className="hover:text-[#14B8A6] transition-colors">Home</Link>
+            <Link to="/" className="hover:text-[#4A6B4E] transition-colors">Home</Link>
             <ChevronRight size={12} />
-            <Link to="/bikes" className="hover:text-[#14B8A6] transition-colors">Mountain Bikes</Link>
+            <Link to="/bikes" className="hover:text-[#4A6B4E] transition-colors">Mountain Bikes</Link>
             <ChevronRight size={12} />
             <span className="text-[#373B3E]">{product.category}</span>
             <ChevronRight size={12} />
@@ -109,7 +109,7 @@ export default function PdpPage() {
               {/* Badges */}
               <div className="absolute top-4 left-4 flex flex-col gap-2">
                 {product.badge && (
-                  <span className="inline-block bg-[#2DD4BF] text-[#0A1020] text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-[3px]">
+                  <span className="inline-block bg-[#739376] text-[#0A1020] text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-[3px]">
                     {product.badge}
                   </span>
                 )}
@@ -123,10 +123,10 @@ export default function PdpPage() {
               {/* Wishlist Button */}
               <button
                 onClick={() => toggleWishlist(product.id)}
-                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 border border-[#E5E5E2] flex items-center justify-center text-[#373B3E] hover:text-[#14B8A6] transition-colors"
+                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 border border-[#E5E5E2] flex items-center justify-center text-[#373B3E] hover:text-[#4A6B4E] transition-colors"
                 aria-label="Save to Wishlist"
               >
-                <Heart size={18} className={wish ? 'fill-[#2DD4BF] text-[#2DD4BF]' : ''} />
+                <Heart size={18} className={wish ? 'fill-[#739376] text-[#739376]' : ''} />
               </button>
             </div>
 
@@ -138,7 +138,7 @@ export default function PdpPage() {
                   onClick={() => setSelectedImage(idx)}
                   className={`relative aspect-[4/3] rounded-[4px] border overflow-hidden bg-white transition-all ${
                     selectedImage === idx
-                      ? 'border-[#14B8A6] ring-1 ring-[#14B8A6]'
+                      ? 'border-[#4A6B4E] ring-1 ring-[#4A6B4E]'
                       : 'border-[#E5E5E2] hover:border-[#17191B]/40 opacity-75 hover:opacity-100'
                   }`}
                 >
@@ -149,7 +149,7 @@ export default function PdpPage() {
 
             {/* Workshop Preparation Box */}
             <div className="p-4 rounded-[4px] bg-white border border-[#E5E5E2] flex items-start gap-3.5">
-              <Wrench size={20} className="text-[#14B8A6] flex-shrink-0 mt-0.5" />
+              <Wrench size={20} className="text-[#4A6B4E] flex-shrink-0 mt-0.5" />
               <div className="text-xs">
                 <h4 className="font-light text-sm text-[#17191B]">
                   Workshop Pre-Delivery Inspection
@@ -165,7 +165,7 @@ export default function PdpPage() {
           <div className="lg:col-span-5 space-y-6">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold uppercase tracking-widest text-[#14B8A6]">
+                <span className="text-xs font-semibold uppercase tracking-widest text-[#4A6B4E]">
                   {product.brand} · {product.category}
                 </span>
                 <span className="text-xs font-mono text-[#74787B]">SKU: PK-{product.id}9027</span>
@@ -226,7 +226,7 @@ export default function PdpPage() {
                     <span className="text-[#74787B] text-lg line-through tabular-nums">
                       £{product.rrp.toLocaleString()}
                     </span>
-                    <span className="text-[#14B8A6] text-xs font-semibold uppercase tracking-wider">
+                    <span className="text-[#4A6B4E] text-xs font-semibold uppercase tracking-wider">
                       Save £{saveAmount}
                     </span>
                   </>
@@ -237,7 +237,7 @@ export default function PdpPage() {
                 <span className="text-[#373B3E]">
                   Includes UK VAT · Free UK delivery over £50
                 </span>
-                <Link to="/info/finance" className="text-[#14B8A6] font-semibold uppercase tracking-wider hover:underline">
+                <Link to="/info/finance" className="text-[#4A6B4E] font-semibold uppercase tracking-wider hover:underline">
                   Payment &amp; Finance Info →
                 </Link>
               </div>
@@ -266,12 +266,12 @@ export default function PdpPage() {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="font-semibold text-xs uppercase tracking-wider text-[#17191B]">
-                  Select Frame Size: <span className="text-[#14B8A6]">{selectedSize}</span>
+                  Select Frame Size: <span className="text-[#4A6B4E]">{selectedSize}</span>
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowSizeModal(true)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold uppercase text-[#14B8A6] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold uppercase text-[#4A6B4E] hover:underline"
                 >
                   <Ruler size={13} />
                   Size &amp; Rider Height Guide
@@ -334,7 +334,7 @@ export default function PdpPage() {
                       ? 'bg-[#E5E5E2] border border-[#E5E5E2] text-[#74787B] cursor-not-allowed'
                       : addedToCart
                         ? 'bg-emerald-700 text-white'
-                        : 'bg-[#2DD4BF] hover:bg-[#5EEAD4] text-[#0A1020]'
+                        : 'bg-[#739376] hover:bg-[#87A88A] text-[#0A1020]'
                   }`}
                 >
                   <ShoppingCart size={17} />
@@ -345,17 +345,17 @@ export default function PdpPage() {
               {/* 3 Core Trust Badges */}
               <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#E5E5E2] text-center text-xs">
                 <div className="p-2.5 rounded-[4px] bg-white border border-[#E5E5E2]">
-                  <Truck size={16} className="mx-auto text-[#14B8A6] mb-1" />
+                  <Truck size={16} className="mx-auto text-[#4A6B4E] mb-1" />
                   <span className="block font-semibold uppercase text-[10px] text-[#17191B]">Free UK Delivery</span>
                   <span className="text-[10px] text-[#74787B]">Over £50</span>
                 </div>
                 <div className="p-2.5 rounded-[4px] bg-white border border-[#E5E5E2]">
-                  <ShieldCheck size={16} className="mx-auto text-[#14B8A6] mb-1" />
+                  <ShieldCheck size={16} className="mx-auto text-[#4A6B4E] mb-1" />
                   <span className="block font-semibold uppercase text-[10px] text-[#17191B]">Warranty Included</span>
                   <span className="text-[10px] text-[#74787B]">Manufacturer</span>
                 </div>
                 <div className="p-2.5 rounded-[4px] bg-white border border-[#E5E5E2]">
-                  <RotateCcw size={16} className="mx-auto text-[#14B8A6] mb-1" />
+                  <RotateCcw size={16} className="mx-auto text-[#4A6B4E] mb-1" />
                   <span className="block font-semibold uppercase text-[10px] text-[#17191B]">30-Day Returns</span>
                   <span className="text-[10px] text-[#74787B]">UK Policy</span>
                 </div>
@@ -388,7 +388,7 @@ export default function PdpPage() {
                 {activeTab === tab.id && (
                   <motion.div
                     layoutId="activeTabUnderline"
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#2DD4BF]"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#739376]"
                   />
                 )}
               </button>
@@ -429,7 +429,7 @@ export default function PdpPage() {
                   {product.description}
                 </p>
                 <div className="p-4 bg-[#F7F7F5] border border-[#E5E5E2] rounded-[4px] space-y-2 mt-4">
-                  <h4 className="font-light text-xs uppercase tracking-wider text-[#14B8A6]">
+                  <h4 className="font-light text-xs uppercase tracking-wider text-[#4A6B4E]">
                     Performance Highlights
                   </h4>
                   <ul className="space-y-2">
@@ -439,7 +439,7 @@ export default function PdpPage() {
                       'Boost 148 hub spacing with maximum tyre clearance'
                     ]).map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2 text-xs text-[#373B3E]">
-                        <CheckCircle2 size={14} className="text-[#14B8A6] flex-shrink-0 mt-0.5" />
+                        <CheckCircle2 size={14} className="text-[#4A6B4E] flex-shrink-0 mt-0.5" />
                         <span>{item}</span>
                       </li>
                     ))}

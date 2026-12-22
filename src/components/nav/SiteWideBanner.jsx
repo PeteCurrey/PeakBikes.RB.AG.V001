@@ -49,7 +49,7 @@ export default function SiteWideBanner() {
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-center text-center relative pr-10 sm:pr-6">
             <p className="text-[#F7F7F5] text-xs sm:text-sm font-normal flex items-center flex-wrap justify-center gap-1.5 sm:gap-2">
-              <span className="tracking-widest uppercase border border-[#2DD4BF]/70 bg-[#2DD4BF]/15 px-2 py-0.5 rounded-[2px] text-[10px] sm:text-[11px] font-semibold text-[#F7F7F5]">
+              <span className="tracking-widest uppercase border border-[#739376]/70 bg-[#739376]/15 px-2 py-0.5 rounded-[2px] text-[10px] sm:text-[11px] font-semibold text-[#F7F7F5]">
                 NEW SEASON
               </span>
               <span className="hidden md:inline text-[#E5E5E2]">
@@ -60,7 +60,7 @@ export default function SiteWideBanner() {
               </span>
               <Link
                 to="/bikes"
-                className="inline-flex items-center gap-1 text-[#F7F7F5] underline underline-offset-2 font-semibold text-[11px] sm:text-xs tracking-wide uppercase hover:text-[#2DD4BF] transition-colors ml-1"
+                className="inline-flex items-center gap-1 text-[#F7F7F5] underline underline-offset-2 font-semibold text-[11px] sm:text-xs tracking-wide uppercase hover:text-[#739376] transition-colors ml-1"
               >
                 Shop Now <ArrowRight size={12} />
               </Link>

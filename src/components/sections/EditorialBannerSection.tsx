@@ -68,7 +68,7 @@ export default function EditorialBannerSection({
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 py-16 sm:py-24">
         <div className={`max-w-xl flex flex-col gap-4 ${alignClasses}`}>
           {eyebrow && (
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2DD4BF]">
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#739376]">
               {eyebrow}
             </span>
           )}
@@ -92,7 +92,7 @@ export default function EditorialBannerSection({
                 <Link
                   key={cta.label}
                   to={cta.href}
-                  className="inline-flex items-center gap-2 rounded-[4px] bg-[#2DD4BF] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#0A1020] hover:bg-[#5EEAD4] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-[4px] bg-[#739376] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#0A1020] hover:bg-[#87A88A] transition-colors"
                 >
                   {cta.label} <ArrowRight size={14} />
                 </Link>

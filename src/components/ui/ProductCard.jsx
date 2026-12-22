@@ -80,14 +80,14 @@ export default function ProductCard({ product, className = '', theme = 'light' }
           onClick={handleWishlist}
           className={`absolute top-3 right-3 w-8 h-8 rounded-full border flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 ${
             isLight
-              ? 'bg-white/90 border-[#E5E5E2] hover:border-[#14B8A6]'
+              ? 'bg-white/90 border-[#E5E5E2] hover:border-[#4A6B4E]'
               : 'bg-pb-black/60 backdrop-blur-sm border-white/10 hover:bg-pb-orange/20 hover:border-pb-orange/40'
           }`}
           aria-label={wish ? 'Remove from wishlist' : 'Add to wishlist'}
         >
           <Heart
             size={14}
-            className={wish ? 'fill-[#2DD4BF] text-[#2DD4BF]' : isLight ? 'text-[#373B3E]' : 'text-av-ivory'}
+            className={wish ? 'fill-[#739376] text-[#739376]' : isLight ? 'text-[#373B3E]' : 'text-av-ivory'}
           />
         </button>
 
@@ -128,7 +128,7 @@ export default function ProductCard({ product, className = '', theme = 'light' }
         <Link
           to={`/products/${product.slug}`}
           className={`font-medium text-[0.95rem] leading-snug mb-3 transition-colors line-clamp-2 ${
-            isLight ? 'text-[#17191B] hover:text-[#14B8A6]' : 'text-av-ivory hover:text-pb-orange'
+            isLight ? 'text-[#17191B] hover:text-[#4A6B4E]' : 'text-av-ivory hover:text-pb-orange'
           }`}
         >
           {product.name}
@@ -159,7 +159,7 @@ export default function ProductCard({ product, className = '', theme = 'light' }
                 : addedAnim
                   ? 'bg-emerald-700 text-white'
                   : isLight
-                    ? 'bg-[#17191B] text-white hover:bg-[#2DD4BF] hover:text-[#0A1020]'
+                    ? 'bg-[#17191B] text-white hover:bg-[#739376] hover:text-[#0A1020]'
                     : 'bg-pb-orange text-av-ivory hover:bg-pb-orange-dark'
             }`}
             whileTap={product.inStock === false ? undefined : { scale: 0.96 }}

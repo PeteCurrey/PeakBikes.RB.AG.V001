@@ -271,7 +271,7 @@ export async function getPublishedCatalogueBrandPageData(
   const palette: BrandPalette =
     brandRow.brand_palette && typeof brandRow.brand_palette === 'object' && brandRow.brand_palette.accent
       ? (brandRow.brand_palette as BrandPalette)
-      : fallback?.palette || { primary: '#17191B', accent: '#14B8A6', surface: '#F7F7F5', text: '#17191B' }
+      : fallback?.palette || { primary: '#17191B', accent: '#4A6B4E', surface: '#F7F7F5', text: '#17191B' }
 
   return {
     id: brandRow.id,

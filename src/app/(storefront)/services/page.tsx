@@ -67,7 +67,7 @@ export default async function ServicesLandingPage() {
         />
 
         <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-32 pb-20 w-full">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#2DD4BF] mb-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#739376] mb-4">
             Peak Bikes Workshop &amp; Mobile Servicing
           </p>
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extralight tracking-tight text-white max-w-3xl leading-[1.04]">
@@ -80,7 +80,7 @@ export default async function ServicesLandingPage() {
           <div className="mt-8 flex flex-wrap gap-3.5">
             <Link
               href="/services/workshop-booking"
-              className="inline-flex items-center gap-2.5 rounded-[4px] bg-[#2DD4BF] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0A1020] hover:bg-[#5EEAD4] transition-colors"
+              className="inline-flex items-center gap-2.5 rounded-[4px] bg-[#739376] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0A1020] hover:bg-[#87A88A] transition-colors"
             >
               Book a Workshop Service
               <ArrowRight className="h-4 w-4" />
@@ -99,7 +99,7 @@ export default async function ServicesLandingPage() {
       {/* Two Clear Destinations: Workshop vs Mobile */}
       <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-20">
         <div className="mb-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#14B8A6] mb-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#4A6B4E] mb-2">
             Choose Your Service Operation
           </p>
           <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#17191B]">
@@ -120,7 +120,7 @@ export default async function ServicesLandingPage() {
                 />
               </div>
               <div className="p-7 sm:p-8 space-y-4">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#14B8A6]">
+                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4A6B4E]">
                   <Wrench className="h-4 w-4" />
                   In-Store Service Centre
                 </div>
@@ -132,15 +132,15 @@ export default async function ServicesLandingPage() {
                 </p>
                 <ul className="space-y-2 text-sm text-[#373B3E] pt-2">
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-[#14B8A6] shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 text-[#4A6B4E] shrink-0" />
                     Full workshop tooling for complex frame &amp; bearing work
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-[#14B8A6] shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 text-[#4A6B4E] shrink-0" />
                     All 4 service tiers including Premium Overhaul
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-[#14B8A6] shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 text-[#4A6B4E] shrink-0" />
                     Direct service history sync to your Peak Bikes Garage
                   </li>
                 </ul>
@@ -149,7 +149,7 @@ export default async function ServicesLandingPage() {
             <div className="px-7 sm:px-8 pb-7 sm:pb-8 flex flex-wrap gap-3">
               <Link
                 href="/services/workshop-booking"
-                className="inline-flex items-center gap-2 rounded-[4px] bg-[#2DD4BF] px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#0A1020] hover:bg-[#5EEAD4] transition-colors"
+                className="inline-flex items-center gap-2 rounded-[4px] bg-[#739376] px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#0A1020] hover:bg-[#87A88A] transition-colors"
               >
                 Book Workshop
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -175,7 +175,7 @@ export default async function ServicesLandingPage() {
                 />
               </div>
               <div className="p-7 sm:p-8 space-y-4">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#14B8A6]">
+                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4A6B4E]">
                   <MapPin className="h-4 w-4" />
                   Mobile Bike Shop
                 </div>
@@ -187,15 +187,15 @@ export default async function ServicesLandingPage() {
                 </p>
                 <ul className="space-y-2 text-sm text-[#373B3E] pt-2">
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-[#14B8A6] shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 text-[#4A6B4E] shrink-0" />
                     Zero bike transport or shop drop-off queues
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-[#14B8A6] shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 text-[#4A6B4E] shrink-0" />
                     Postcode-verified coverage across S40–S45, DE4 &amp; DE45
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-[#14B8A6] shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 text-[#4A6B4E] shrink-0" />
                     Transparent separation of mobile-capable vs workshop-only jobs
                   </li>
                 </ul>
@@ -255,7 +255,7 @@ export default async function ServicesLandingPage() {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#14B8A6] mb-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#4A6B4E] mb-2">
                 What We Maintain
               </p>
               <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#17191B]">
@@ -264,7 +264,7 @@ export default async function ServicesLandingPage() {
             </div>
             <Link
               href="/services/repairs"
-              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#14B8A6] hover:text-[#0D9488] transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4A6B4E] hover:text-[#3B573F] transition-colors"
             >
               Browse Full Repairs Directory
               <ArrowRight className="h-3.5 w-3.5" />
@@ -314,7 +314,7 @@ export default async function ServicesLandingPage() {
       <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-20">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#14B8A6] mb-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#4A6B4E] mb-2">
               Structured Maintenance
             </p>
             <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#17191B]">
@@ -323,7 +323,7 @@ export default async function ServicesLandingPage() {
           </div>
           <Link
             href="/services/plans"
-            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#14B8A6] hover:text-[#0D9488] transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4A6B4E] hover:text-[#3B573F] transition-colors"
           >
             Compare All Plans &amp; Inclusions
             <ArrowRight className="h-3.5 w-3.5" />
@@ -337,7 +337,7 @@ export default async function ServicesLandingPage() {
               className="rounded-[4px] border border-[#E5E5E2] bg-white p-6 flex flex-col justify-between gap-6"
             >
               <div className="space-y-3">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#14B8A6]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4A6B4E]">
                   Workshop Plan
                 </p>
                 <h3 className="text-xl font-light text-[#17191B]">{plan.name}</h3>
@@ -345,7 +345,7 @@ export default async function ServicesLandingPage() {
                 <ul className="space-y-1.5 pt-2 border-t border-[#E5E5E2]">
                   {plan.inclusions.slice(0, 4).map((inc) => (
                     <li key={inc} className="text-xs text-[#373B3E] flex items-start gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#14B8A6] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#4A6B4E] shrink-0 mt-0.5" />
                       <span>{inc}</span>
                     </li>
                   ))}
@@ -353,7 +353,7 @@ export default async function ServicesLandingPage() {
               </div>
               <Link
                 href={`/services/workshop-booking?plan=${encodeURIComponent(plan.slug)}`}
-                className="inline-flex items-center justify-between rounded-[4px] border border-[#E5E5E2] bg-[#F7F7F5] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#17191B] hover:border-[#14B8A6] hover:text-[#14B8A6] transition-colors"
+                className="inline-flex items-center justify-between rounded-[4px] border border-[#E5E5E2] bg-[#F7F7F5] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#17191B] hover:border-[#4A6B4E] hover:text-[#4A6B4E] transition-colors"
               >
                 Book {plan.name}
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -367,7 +367,7 @@ export default async function ServicesLandingPage() {
       <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
         <div className="rounded-[4px] border border-[#E5E5E2] bg-white p-8 sm:p-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="flex items-start gap-4">
-            <ShieldCheck className="h-6 w-6 text-[#14B8A6] shrink-0 mt-0.5" />
+            <ShieldCheck className="h-6 w-6 text-[#4A6B4E] shrink-0 mt-0.5" />
             <div>
               <h3 className="text-base font-light text-[#17191B]">Transparent Parts Approval</h3>
               <p className="text-xs text-[#373B3E] mt-1.5 leading-relaxed">
@@ -376,7 +376,7 @@ export default async function ServicesLandingPage() {
             </div>
           </div>
           <div className="flex items-start gap-4">
-            <Calendar className="h-6 w-6 text-[#14B8A6] shrink-0 mt-0.5" />
+            <Calendar className="h-6 w-6 text-[#4A6B4E] shrink-0 mt-0.5" />
             <div>
               <h3 className="text-base font-light text-[#17191B]">Permanent Bike Service Dossier</h3>
               <p className="text-xs text-[#373B3E] mt-1.5 leading-relaxed">
@@ -385,7 +385,7 @@ export default async function ServicesLandingPage() {
             </div>
           </div>
           <div className="flex items-start gap-4">
-            <Wrench className="h-6 w-6 text-[#14B8A6] shrink-0 mt-0.5" />
+            <Wrench className="h-6 w-6 text-[#4A6B4E] shrink-0 mt-0.5" />
             <div>
               <h3 className="text-base font-light text-[#17191B]">Specialist Pit Crew Support</h3>
               <p className="text-xs text-[#373B3E] mt-1.5 leading-relaxed">

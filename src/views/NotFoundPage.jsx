@@ -11,10 +11,10 @@ export default function NotFoundPage() {
   return (
     <div className="pt-[var(--pb-nav-height,112px)] min-h-[80vh] flex items-center justify-center px-4 bg-[#F7F7F5] text-[#17191B]">
       <div className="max-w-md w-full text-center py-16">
-        <div className="w-16 h-16 rounded-full bg-[#2DD4BF]/15 border border-[#2DD4BF]/35 flex items-center justify-center mx-auto mb-6 text-[#14B8A6]">
+        <div className="w-16 h-16 rounded-full bg-[#739376]/15 border border-[#739376]/35 flex items-center justify-center mx-auto mb-6 text-[#4A6B4E]">
           <Compass size={32} />
         </div>
-        <span className="font-mono text-[#14B8A6] text-xs font-semibold uppercase tracking-widest">
+        <span className="font-mono text-[#4A6B4E] text-xs font-semibold uppercase tracking-widest">
           404 Error, Off Trail
         </span>
         <h1 className="text-3xl sm:text-4xl font-light text-[#17191B] mt-2 mb-3">
@@ -27,7 +27,7 @@ export default function NotFoundPage() {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             to="/bikes"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#2DD4BF] hover:bg-[#5EEAD4] text-[#0A1020] font-semibold text-xs uppercase tracking-wider py-3 px-6 transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#739376] hover:bg-[#87A88A] text-[#0A1020] font-semibold text-xs uppercase tracking-wider py-3 px-6 transition-colors"
           >
             <ArrowLeft size={14} /> Back to Mountain Bikes
           </Link>

@@ -58,7 +58,7 @@ function BikeOnColourCard({ card, size = 'large' }) {
           </p>
         )}
         {card.cta && (
-          <span className="inline-flex items-center gap-2 bg-[#2DD4BF] text-[#0A1020] font-medium text-xs uppercase tracking-wider px-4 py-2.5 rounded-[4px] group-hover:bg-[#5EEAD4] transition-colors">
+          <span className="inline-flex items-center gap-2 bg-[#739376] text-[#0A1020] font-medium text-xs uppercase tracking-wider px-4 py-2.5 rounded-[4px] group-hover:bg-[#87A88A] transition-colors">
             {card.cta.text}
             <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
           </span>
@@ -88,7 +88,7 @@ function SmallCard({ card }) {
       {/* Content */}
       <div className="relative z-10 p-4">
         {card.label && (
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#2DD4BF] mb-1">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#739376] mb-1">
             {card.label}
           </p>
         )}
@@ -97,13 +97,13 @@ function SmallCard({ card }) {
             {card.logo}
           </p>
         )}
-        <h4 className="font-light text-white text-xl leading-tight group-hover:text-[#2DD4BF] transition-colors">
+        <h4 className="font-light text-white text-xl leading-tight group-hover:text-[#739376] transition-colors">
           {card.heading}
         </h4>
         {card.subheading && (
           <p className="text-[#E5E5E2]/80 text-xs mt-1">{card.subheading}</p>
         )}
-        <div className="mt-3 flex items-center gap-1 text-[#2DD4BF] text-xs font-semibold uppercase tracking-wide opacity-0 group-hover:opacity-100 translate-x-0 group-hover:translate-x-1 transition-all duration-200">
+        <div className="mt-3 flex items-center gap-1 text-[#739376] text-xs font-semibold uppercase tracking-wide opacity-0 group-hover:opacity-100 translate-x-0 group-hover:translate-x-1 transition-all duration-200">
           Shop Now <ArrowRight size={12} />
         </div>
       </div>

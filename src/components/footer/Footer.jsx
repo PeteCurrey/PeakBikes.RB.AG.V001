@@ -81,7 +81,7 @@ export default function Footer() {
                   key={label}
                   href={url}
                   aria-label={label}
-                  className="w-8 h-8 rounded-sm bg-white/5 border border-white/15 flex items-center justify-center text-[#E5E5E2]/70 hover:text-white hover:border-[#2DD4BF] hover:bg-[#2DD4BF]/15 transition-all duration-200"
+                  className="w-8 h-8 rounded-sm bg-white/5 border border-white/15 flex items-center justify-center text-[#E5E5E2]/70 hover:text-white hover:border-[#739376] hover:bg-[#739376]/15 transition-all duration-200"
                 >
                   <Icon size={14} />
                 </a>

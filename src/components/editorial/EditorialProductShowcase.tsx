@@ -147,7 +147,7 @@ export function EditorialProductShowcase({
                 </button>
                 <Link
                   href={`/products/${leadProduct.slug}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-[2px] bg-av-accent px-5 py-2.5 text-xs font-normal uppercase tracking-[0.12em] text-[#060A14] hover:bg-[#5EEAD4] transition-colors min-h-[44px]"
+                  className="inline-flex items-center justify-center gap-2 rounded-[2px] bg-av-accent px-5 py-2.5 text-xs font-normal uppercase tracking-[0.12em] text-[#060A14] hover:bg-[#87A88A] transition-colors min-h-[44px]"
                 >
                   <span>Explore Build</span>
                   <ArrowRight className="h-3.5 w-3.5" />

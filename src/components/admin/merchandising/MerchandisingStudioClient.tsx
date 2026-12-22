@@ -841,7 +841,7 @@ export function MerchandisingStudioClient({
                     type="button"
                     disabled={saving}
                     onClick={() => savePage('published')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-av-accent text-xs font-medium text-av-abyss hover:bg-[#5EEAD4]"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-av-accent text-xs font-medium text-av-abyss hover:bg-[#87A88A]"
                   >
                     <Send size={13} /> Publish Live
                   </button>
@@ -876,7 +876,7 @@ export function MerchandisingStudioClient({
                 />
               </div>
               <div className="md:col-span-2">
-                <label className="inline-flex items-center gap-2 px-4 py-2 rounded bg-av-accent text-av-abyss text-xs font-medium cursor-pointer hover:bg-[#5EEAD4]">
+                <label className="inline-flex items-center gap-2 px-4 py-2 rounded bg-av-accent text-av-abyss text-xs font-medium cursor-pointer hover:bg-[#87A88A]">
                   <Upload size={14} />
                   <span>Upload Image or Video (JPEG/PNG/WebP/AVIF/MP4/WebM)</span>
                   <input type="file" accept="image/*,video/mp4,video/webm" onChange={handleMediaUpload} className="hidden" />
@@ -1010,7 +1010,7 @@ export function MerchandisingStudioClient({
               type="button"
               disabled={saving}
               onClick={saveMerchandisingConfig}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-av-accent text-av-abyss text-xs font-medium hover:bg-[#5EEAD4]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-av-accent text-av-abyss text-xs font-medium hover:bg-[#87A88A]"
             >
               <Save size={14} /> Save Merchandising Priorities
             </button>

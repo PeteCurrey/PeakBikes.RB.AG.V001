@@ -37,7 +37,7 @@ const GROUP_META: Record<
     label: 'Rider / Customer',
     eyebrow: 'RIDER ACCOUNT',
     placeholder: 'rider@example.com',
-    accentColor: 'text-[#2DD4BF]',
+    accentColor: 'text-[#739376]',
     defaultDestination: '/account',
     forgotHref: '/account/forgot-password',
     registerHref: '/account/register',
@@ -56,7 +56,7 @@ const GROUP_META: Record<
     label: 'Peak Bikes Staff',
     eyebrow: 'STORE & ADMIN',
     placeholder: 'name@peakbikes.co.uk',
-    accentColor: 'text-[#2DD4BF]',
+    accentColor: 'text-[#739376]',
     defaultDestination: '/admin',
     forgotHref: '/account/forgot-password',
     hint: 'Access catalogue, inventory, fulfilment, CRM and store operations (MFA aal2 enforced for privileged roles).',
@@ -167,7 +167,7 @@ export function LoginAuthModal({
             type="button"
             onClick={onClose}
             aria-label="Close sign in"
-            className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-white/15 text-[#A9B2C3] transition-colors hover:border-[#2DD4BF] hover:text-white"
+            className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-white/15 text-[#A9B2C3] transition-colors hover:border-[#739376] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -207,7 +207,7 @@ export function LoginAuthModal({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={meta.placeholder}
-              className="w-full rounded-[2px] border border-white/15 bg-[#0A1020] px-3.5 py-2.5 text-sm text-[#F2EEE6] placeholder:text-[#7C869A]/60 transition-colors focus:border-[#2DD4BF] focus:outline-none"
+              className="w-full rounded-[2px] border border-white/15 bg-[#0A1020] px-3.5 py-2.5 text-sm text-[#F2EEE6] placeholder:text-[#7C869A]/60 transition-colors focus:border-[#739376] focus:outline-none"
             />
           </div>
 
@@ -219,7 +219,7 @@ export function LoginAuthModal({
               >
                 Password
               </label>
-              <Link href={meta.forgotHref} className="text-[11px] text-[#2DD4BF] hover:underline">
+              <Link href={meta.forgotHref} className="text-[11px] text-[#739376] hover:underline">
                 Forgot password?
               </Link>
             </div>
@@ -232,7 +232,7 @@ export function LoginAuthModal({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full rounded-[2px] border border-white/15 bg-[#0A1020] px-3.5 py-2.5 pr-10 text-sm text-[#F2EEE6] placeholder:text-[#7C869A]/60 transition-colors focus:border-[#2DD4BF] focus:outline-none"
+                className="w-full rounded-[2px] border border-white/15 bg-[#0A1020] px-3.5 py-2.5 pr-10 text-sm text-[#F2EEE6] placeholder:text-[#7C869A]/60 transition-colors focus:border-[#739376] focus:outline-none"
               />
               <button
                 type="button"
@@ -248,7 +248,7 @@ export function LoginAuthModal({
           <button
             type="submit"
             disabled={submitting || !configured}
-            className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#2DD4BF] py-2.5 text-sm font-normal text-[#060A14] transition-colors hover:bg-[#5EEAD4] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-[2px] bg-[#739376] py-2.5 text-sm font-normal text-[#060A14] transition-colors hover:bg-[#87A88A] disabled:opacity-60"
           >
             <span>{submitting ? 'Signing in...' : `Continue as ${meta.label}`}</span>
             <ArrowRight className="h-4 w-4" />
@@ -259,7 +259,7 @@ export function LoginAuthModal({
           {meta.registerHref && (
             <div className="border-t border-white/10 pt-4 text-center text-xs text-[#A9B2C3]">
               New to Peak Bikes?{' '}
-              <Link href={meta.registerHref} className="text-[#2DD4BF] hover:underline">
+              <Link href={meta.registerHref} className="text-[#739376] hover:underline">
                 Create a Rider account
               </Link>
             </div>

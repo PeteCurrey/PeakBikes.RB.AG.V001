@@ -232,7 +232,7 @@ export function ChatbotSettingsManager({
                 checked={form.enabled}
                 disabled={!canManage}
                 onChange={(e) => setForm((prev) => ({ ...prev, enabled: e.target.checked }))}
-                className="h-4 w-4 accent-[#2DD4BF]"
+                className="h-4 w-4 accent-[#739376]"
               />
             </label>
 
@@ -248,7 +248,7 @@ export function ChatbotSettingsManager({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, proactiveNudgesEnabled: e.target.checked }))
                 }
-                className="h-4 w-4 accent-[#2DD4BF]"
+                className="h-4 w-4 accent-[#739376]"
               />
             </label>
 
@@ -264,7 +264,7 @@ export function ChatbotSettingsManager({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, externalResearchEnabled: e.target.checked }))
                 }
-                className="h-4 w-4 accent-[#2DD4BF]"
+                className="h-4 w-4 accent-[#739376]"
               />
             </label>
 
@@ -280,7 +280,7 @@ export function ChatbotSettingsManager({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, trailAssistantEnabled: e.target.checked }))
                 }
-                className="h-4 w-4 accent-[#2DD4BF]"
+                className="h-4 w-4 accent-[#739376]"
               />
             </label>
 
@@ -296,7 +296,7 @@ export function ChatbotSettingsManager({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, bikeBuilderEnabled: e.target.checked }))
                 }
-                className="h-4 w-4 accent-[#2DD4BF]"
+                className="h-4 w-4 accent-[#739376]"
               />
             </label>
 
@@ -312,7 +312,7 @@ export function ChatbotSettingsManager({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, pitCrewEnabled: e.target.checked }))
                 }
-                className="h-4 w-4 accent-[#2DD4BF]"
+                className="h-4 w-4 accent-[#739376]"
               />
             </label>
           </div>

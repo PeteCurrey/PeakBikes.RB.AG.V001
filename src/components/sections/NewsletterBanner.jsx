@@ -38,7 +38,7 @@ export default function NewsletterBanner() {
             viewport={{ once: true }}
             transition={{ duration: 0.45 }}
           >
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#2DD4BF] mb-3 flex items-center gap-2">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#739376] mb-3 flex items-center gap-2">
               <Mail size={13} />
               Newsletter
             </p>
@@ -70,7 +70,7 @@ export default function NewsletterBanner() {
                     required
                     className="w-full h-12 px-4 bg-white text-[#17191B] text-sm placeholder:text-[#74787B] outline-none rounded-l-[4px]"
                     style={{
-                      border: `1.5px solid ${focused ? '#2DD4BF' : '#E5E5E2'}`,
+                      border: `1.5px solid ${focused ? '#739376' : '#E5E5E2'}`,
                       borderRight: 'none',
                       transition: 'border-color 0.2s ease',
                     }}
@@ -78,7 +78,7 @@ export default function NewsletterBanner() {
                 </div>
                 <button
                   type="submit"
-                  className="bg-[#2DD4BF] hover:bg-[#5EEAD4] text-[#0A1020] font-medium text-sm uppercase tracking-wider rounded-r-[4px] h-12 px-5 flex items-center gap-2 flex-shrink-0 transition-colors"
+                  className="bg-[#739376] hover:bg-[#87A88A] text-[#0A1020] font-medium text-sm uppercase tracking-wider rounded-r-[4px] h-12 px-5 flex items-center gap-2 flex-shrink-0 transition-colors"
                 >
                   Sign Up
                   <ArrowRight size={14} />

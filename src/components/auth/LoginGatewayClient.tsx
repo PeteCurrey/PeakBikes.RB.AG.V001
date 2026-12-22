@@ -34,8 +34,8 @@ const CARDS: {
     imageSrc: '/images/login/rider-trail.jpg',
     imageAlt: 'Mountain biker descending an alpine forest trail at dusk',
     objectPosition: 'center center',
-    accentText: 'text-[#2DD4BF]',
-    accentBorder: 'border-[#2DD4BF]/45 group-hover:border-[#2DD4BF]',
+    accentText: 'text-[#739376]',
+    accentBorder: 'border-[#739376]/45 group-hover:border-[#739376]',
   },
   {
     group: 'SUPPLIER',
@@ -47,7 +47,7 @@ const CARDS: {
     imageAlt: 'Precision mountain bike suspension forks and carbon components',
     objectPosition: 'center 35%',
     accentText: 'text-[#A9B2C3]',
-    accentBorder: 'border-white/30 group-hover:border-[#2DD4BF]',
+    accentBorder: 'border-white/30 group-hover:border-[#739376]',
   },
   {
     group: 'STAFF',
@@ -58,8 +58,8 @@ const CARDS: {
     imageSrc: '/images/login/staff-operations.jpg',
     imageAlt: 'Peak Bikes workshop mechanic inspecting a carbon mountain bike',
     objectPosition: 'center 35%',
-    accentText: 'text-[#2DD4BF]',
-    accentBorder: 'border-[#2DD4BF]/45 group-hover:border-[#2DD4BF]',
+    accentText: 'text-[#739376]',
+    accentBorder: 'border-[#739376]/45 group-hover:border-[#739376]',
   },
 ]
 
@@ -93,7 +93,7 @@ export function LoginGatewayClient({
         </Link>
         <Link
           href="/"
-          className="rounded-[2px] border border-white/15 bg-[#060A14]/50 px-3.5 py-1.5 text-xs tracking-[0.06em] text-[#A9B2C3] backdrop-blur-sm transition-colors hover:border-[#2DD4BF] hover:text-[#F2EEE6]"
+          className="rounded-[2px] border border-white/15 bg-[#060A14]/50 px-3.5 py-1.5 text-xs tracking-[0.06em] text-[#A9B2C3] backdrop-blur-sm transition-colors hover:border-[#739376] hover:text-[#F2EEE6]"
         >
           ← Back to Storefront
         </Link>
@@ -112,7 +112,7 @@ export function LoginGatewayClient({
               onMouseEnter={() => setHoveredGroup(card.group)}
               onMouseLeave={() => setHoveredGroup(null)}
               aria-label={`Sign in as ${card.label}`}
-              className="group relative flex flex-1 flex-col justify-end overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2DD4BF]"
+              className="group relative flex flex-1 flex-col justify-end overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#739376]"
               style={{ minHeight: '33.333vh' }}
             >
               <Image

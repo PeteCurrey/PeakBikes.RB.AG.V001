@@ -31,7 +31,7 @@ export default async function RepairsDirectoryPage() {
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#17191B]/90 via-[#17191B]/75 to-[#17191B]/50" />
           <div className="relative z-10 space-y-4">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#2DD4BF] font-semibold">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#739376] font-semibold">
               Repairs &amp; Maintenance
             </p>
             <h1 className="pb-title text-4xl sm:text-5xl lg:text-6xl text-white max-w-3xl">
@@ -44,7 +44,7 @@ export default async function RepairsDirectoryPage() {
           <div className="relative z-10 flex flex-wrap gap-3 shrink-0">
             <Link
               href="/services/workshop-booking"
-              className="inline-flex items-center gap-2 rounded-[4px] bg-[#2DD4BF] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#0A1020] hover:bg-[#5EEAD4] transition-colors"
+              className="inline-flex items-center gap-2 rounded-[4px] bg-[#739376] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#0A1020] hover:bg-[#87A88A] transition-colors"
             >
               Book Workshop
               <ArrowRight className="h-3.5 w-3.5" />

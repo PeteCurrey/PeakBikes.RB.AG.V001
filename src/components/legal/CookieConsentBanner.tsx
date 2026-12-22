@@ -127,7 +127,7 @@ export function CookieConsentBanner() {
                   type="checkbox"
                   checked={aiPersonalisation}
                   onChange={(e) => setAiPersonalisation(e.target.checked)}
-                  className="h-4 w-4 accent-[#2DD4BF]"
+                  className="h-4 w-4 accent-[#739376]"
                 />
               </label>
 
@@ -140,7 +140,7 @@ export function CookieConsentBanner() {
                   type="checkbox"
                   checked={functional}
                   onChange={(e) => setFunctional(e.target.checked)}
-                  className="h-4 w-4 accent-[#2DD4BF]"
+                  className="h-4 w-4 accent-[#739376]"
                 />
               </label>
 
@@ -153,7 +153,7 @@ export function CookieConsentBanner() {
                   type="checkbox"
                   checked={analytics}
                   onChange={(e) => setAnalytics(e.target.checked)}
-                  className="h-4 w-4 accent-[#2DD4BF]"
+                  className="h-4 w-4 accent-[#739376]"
                 />
               </label>
             </div>

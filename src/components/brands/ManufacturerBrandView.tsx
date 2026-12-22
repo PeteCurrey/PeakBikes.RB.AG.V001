@@ -253,7 +253,7 @@ export function ManufacturerBrandView({ brand }: { brand: CatalogueBrandPageData
             </p>
             <Link
               to="/services/workshop-booking"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#14B8A6] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#4A6B4E] hover:underline"
             >
               Book Workshop Inspection <ArrowRight size={13} />
             </Link>
@@ -298,7 +298,7 @@ export function ManufacturerBrandView({ brand }: { brand: CatalogueBrandPageData
                           : 'Out of Stock'}
                       </span>
                     </div>
-                    <h3 className="text-base font-semibold text-[#17191B] group-hover:text-[#14B8A6] transition-colors">
+                    <h3 className="text-base font-semibold text-[#17191B] group-hover:text-[#4A6B4E] transition-colors">
                       {product.name}
                     </h3>
                     {product.description && (
@@ -339,7 +339,7 @@ export function ManufacturerBrandView({ brand }: { brand: CatalogueBrandPageData
               <Link
                 key={cat.slug}
                 to={cat.href}
-                className="px-3 py-1 rounded-[3px] bg-white border border-[#E5E5E2] hover:border-[#14B8A6] hover:text-[#14B8A6] transition-colors"
+                className="px-3 py-1 rounded-[3px] bg-white border border-[#E5E5E2] hover:border-[#4A6B4E] hover:text-[#4A6B4E] transition-colors"
               >
                 {brand.name} in {cat.name}
               </Link>
@@ -405,7 +405,7 @@ export function ManufacturerBrandView({ brand }: { brand: CatalogueBrandPageData
 
             {brand.editorial.workshopNote && (
               <div className="p-6 rounded-[4px] bg-[#17191B] text-white space-y-3">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2DD4BF]">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#739376]">
                   <Wrench size={15} />
                   Chesterfield Workshop &amp; Fitting
                 </div>
@@ -414,7 +414,7 @@ export function ManufacturerBrandView({ brand }: { brand: CatalogueBrandPageData
                 </p>
                 <Link
                   to="/services/workshop-booking"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#2DD4BF] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#739376] hover:underline"
                 >
                   Book Workshop Support <ArrowRight size={13} />
                 </Link>
@@ -475,13 +475,13 @@ export function ManufacturerBrandView({ brand }: { brand: CatalogueBrandPageData
               <Link
                 key={rel.slug}
                 to={`/brands/${rel.slug}`}
-                className="p-4 rounded-[4px] bg-white border border-[#E5E5E2] hover:border-[#14B8A6] transition-colors flex flex-col justify-between gap-3"
+                className="p-4 rounded-[4px] bg-white border border-[#E5E5E2] hover:border-[#4A6B4E] transition-colors flex flex-col justify-between gap-3"
               >
                 <div>
                   <h3 className="text-sm font-semibold text-[#17191B]">{rel.name}</h3>
                   {rel.tagline && <p className="text-xs text-[#373B3E] mt-1">{rel.tagline}</p>}
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#14B8A6]">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#4A6B4E]">
                   Explore {rel.name} <ArrowRight size={12} />
                 </span>
               </Link>
