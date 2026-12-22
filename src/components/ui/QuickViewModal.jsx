@@ -84,7 +84,7 @@ export default function QuickViewModal() {
                 <p className="text-xs font-display font-700 uppercase tracking-widest text-pb-orange mb-1">
                   {p.brand} • {p.category}
                 </p>
-                <h3 className="font-display font-900 text-2xl uppercase text-av-ivory leading-tight mb-2">
+                <h3 className="font-display font-light text-2xl uppercase text-av-ivory leading-tight mb-2">
                   {p.name}
                 </h3>
 

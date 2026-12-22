@@ -203,7 +203,7 @@ export function ChatbotSettingsManager({
                 <Bot size={16} />
               </div>
               <div>
-                <h2 className="text-sm font-medium text-av-ivory">AI Shopping Assistant Configuration</h2>
+                <h2 className="text-sm font-light text-av-ivory">AI Shopping Assistant Configuration</h2>
                 <p className="text-xs text-av-graphite">
                   Identity, avatar, AI provider, research domains & guardrails ({storageSource})
                 </p>

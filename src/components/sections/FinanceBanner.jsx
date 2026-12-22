@@ -40,10 +40,10 @@ export default function FinanceBanner() {
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#E65B27] mb-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#14B8A6] mb-2">
             Our Services
           </p>
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#17191B]">
+          <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#17191B]">
             Why Shop with Peak Bikes?
           </h2>
         </motion.div>
@@ -59,14 +59,14 @@ export default function FinanceBanner() {
               transition={{ delay: i * 0.1, duration: 0.45, ease: [0.25, 1, 0.5, 1] }}
             >
               {/* Icon */}
-              <div className="w-11 h-11 rounded-[4px] bg-[#E65B27]/10 border border-[#E65B27]/20 flex items-center justify-center mb-5">
-                <Icon size={20} className="text-[#E65B27]" />
+              <div className="w-11 h-11 rounded-[4px] bg-[#2DD4BF]/10 border border-[#2DD4BF]/25 flex items-center justify-center mb-5">
+                <Icon size={20} className="text-[#14B8A6]" />
               </div>
 
-              <h3 className="text-xl font-semibold text-[#17191B] leading-tight mb-1">
+              <h3 className="text-xl font-light text-[#17191B] leading-tight mb-1">
                 {title}
               </h3>
-              <p className="text-[#E65B27] font-semibold text-xs uppercase tracking-wider mb-3">
+              <p className="text-[#14B8A6] font-semibold text-xs uppercase tracking-wider mb-3">
                 {subtitle}
               </p>
               <p className="text-[#373B3E] text-sm leading-relaxed flex-1">
@@ -75,7 +75,7 @@ export default function FinanceBanner() {
               {cta && (
                 <Link
                   to={cta.url}
-                  className="mt-5 text-sm font-semibold text-[#17191B] hover:text-[#E65B27] transition-colors"
+                  className="mt-5 text-sm font-semibold text-[#17191B] hover:text-[#14B8A6] transition-colors"
                 >
                   {cta.text} →
                 </Link>

@@ -68,11 +68,11 @@ export default function EditorialBannerSection({
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 py-16 sm:py-24">
         <div className={`max-w-xl flex flex-col gap-4 ${alignClasses}`}>
           {eyebrow && (
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E65B27]">
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2DD4BF]">
               {eyebrow}
             </span>
           )}
-          <h2 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold tracking-tight text-white leading-[1.06]">
+          <h2 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-light tracking-tight text-white leading-[1.06]">
             {headline}
           </h2>
           <p className="text-base sm:text-lg text-[#E5E5E2] leading-relaxed">
@@ -92,7 +92,7 @@ export default function EditorialBannerSection({
                 <Link
                   key={cta.label}
                   to={cta.href}
-                  className="inline-flex items-center gap-2 rounded-[4px] bg-[#E65B27] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#C94A1B] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-[4px] bg-[#2DD4BF] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#0A1020] hover:bg-[#5EEAD4] transition-colors"
                 >
                   {cta.label} <ArrowRight size={14} />
                 </Link>

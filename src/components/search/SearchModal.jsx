@@ -99,7 +99,7 @@ export default function SearchModal() {
             {query.trim() && (
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-av-ivory/60 text-xs font-display font-700 uppercase tracking-widest flex items-center gap-2">
+                  <h3 className="text-av-ivory/60 text-xs font-display font-light uppercase tracking-widest flex items-center gap-2">
                     <Sparkles size={14} className="text-pb-orange" />
                     Products matching "{query}" ({filteredProducts.length})
                   </h3>
@@ -136,7 +136,7 @@ export default function SearchModal() {
 
             {/* Popular Searches */}
             <div>
-              <h3 className="text-pb-muted text-xs font-display font-700 uppercase tracking-widest mb-4 flex items-center gap-2">
+              <h3 className="text-pb-muted text-xs font-display font-light uppercase tracking-widest mb-4 flex items-center gap-2">
                 <Tag size={13} className="text-pb-orange" />
                 Trending Searches
               </h3>
@@ -155,7 +155,7 @@ export default function SearchModal() {
 
             {/* Quick Categories */}
             <div>
-              <h3 className="text-pb-muted text-xs font-display font-700 uppercase tracking-widest mb-4">
+              <h3 className="text-pb-muted text-xs font-display font-light uppercase tracking-widest mb-4">
                 Explore Categories
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">

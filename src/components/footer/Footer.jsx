@@ -81,7 +81,7 @@ export default function Footer() {
                   key={label}
                   href={url}
                   aria-label={label}
-                  className="w-8 h-8 rounded-sm bg-white/5 border border-white/15 flex items-center justify-center text-[#E5E5E2]/70 hover:text-white hover:border-[#E65B27] hover:bg-[#E65B27]/15 transition-all duration-200"
+                  className="w-8 h-8 rounded-sm bg-white/5 border border-white/15 flex items-center justify-center text-[#E5E5E2]/70 hover:text-white hover:border-[#2DD4BF] hover:bg-[#2DD4BF]/15 transition-all duration-200"
                 >
                   <Icon size={14} />
                 </a>
@@ -92,7 +92,7 @@ export default function Footer() {
           {/* Link columns */}
           {Object.values(footerLinks).map((section) => (
             <div key={section.title}>
-              <h3 className="text-xs font-semibold uppercase tracking-widest text-white mb-4">
+              <h3 className="text-xs font-light uppercase tracking-widest text-white mb-4">
                 {section.title}
               </h3>
               <ul className="space-y-2.5">

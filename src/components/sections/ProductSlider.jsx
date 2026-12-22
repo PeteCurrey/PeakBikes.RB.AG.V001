@@ -47,8 +47,8 @@ export default function ProductSlider({ title, products, viewAllUrl = '/bikes', 
           transition={{ duration: 0.4 }}
         >
           <div>
-            <div className="w-10 h-0.5 bg-[#E65B27] mb-3" />
-            <h2 className={`text-2xl sm:text-3xl font-semibold tracking-tight ${isLight ? 'text-[#17191B]' : 'text-white'}`}>{title}</h2>
+            <div className="w-10 h-0.5 bg-[#2DD4BF] mb-3" />
+            <h2 className={`text-2xl sm:text-3xl font-light tracking-tight ${isLight ? 'text-[#17191B]' : 'text-white'}`}>{title}</h2>
           </div>
           <div className="flex items-center gap-2">
             {/* Scroll arrows */}
@@ -76,7 +76,7 @@ export default function ProductSlider({ title, products, viewAllUrl = '/bikes', 
             </button>
             <Link
               to={viewAllUrl}
-              className="group hidden sm:flex items-center gap-1.5 ml-2 text-[#E65B27] hover:text-[#C94A1B] font-medium text-sm uppercase tracking-wide transition-colors"
+              className={`group hidden sm:flex items-center gap-1.5 ml-2 font-medium text-sm uppercase tracking-wide transition-colors ${isLight ? 'text-[#14B8A6] hover:text-[#0D9488]' : 'text-[#2DD4BF] hover:text-[#5EEAD4]'}`}
             >
               View All <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>

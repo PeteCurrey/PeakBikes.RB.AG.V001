@@ -80,7 +80,7 @@ export default function CinematicHero() {
       <motion.div className="absolute inset-0 pointer-events-none" style={{ y: midY }}>
         <div
           className="absolute right-[20%] top-1/2 -translate-y-1/2 w-[450px] h-[450px] rounded-full opacity-15 blur-3xl"
-          style={{ background: 'radial-gradient(circle, rgba(230,91,39,0.28), transparent 70%)' }}
+          style={{ background: 'radial-gradient(circle, rgba(45,212,191,0.28), transparent 70%)' }}
         />
       </motion.div>
 
@@ -97,8 +97,8 @@ export default function CinematicHero() {
             transition={{ delay: 0.2, duration: 0.5 }}
             className="flex items-center gap-2 mb-4"
           >
-            <span className="flex items-center gap-1.5 bg-[#E65B27]/20 border border-[#E65B27]/45 rounded-[2px] px-2.5 py-1 text-white font-medium text-[11px] uppercase tracking-[0.16em]">
-              <Zap size={10} className="fill-[#E65B27] text-[#E65B27]" />
+            <span className="flex items-center gap-1.5 bg-[#2DD4BF]/20 border border-[#2DD4BF]/45 rounded-[2px] px-2.5 py-1 text-white font-medium text-[11px] uppercase tracking-[0.16em]">
+              <Zap size={10} className="fill-[#2DD4BF] text-[#2DD4BF]" />
               New Season 2027
             </span>
           </motion.div>
@@ -116,8 +116,8 @@ export default function CinematicHero() {
                   key={word}
                   custom={i}
                   variants={wordVariants}
-                  className="pb-title hero-text-shadow text-white font-semibold"
-                  style={{ fontSize: 'clamp(2.75rem, 6vw, 5rem)', display: 'block', fontWeight: 600 }}
+                  className="pb-title hero-text-shadow text-white font-extralight"
+                  style={{ fontSize: 'clamp(2.75rem, 6vw, 5rem)', display: 'block', fontWeight: 200 }}
                 >
                   {word}
                 </motion.span>
@@ -129,12 +129,12 @@ export default function CinematicHero() {
                   key={word}
                   custom={i + 2}
                   variants={wordVariants}
-                  className="pb-title hero-text-shadow font-semibold"
+                  className="pb-title hero-text-shadow font-extralight"
                   style={{
                     fontSize: 'clamp(2.75rem, 6vw, 5rem)',
                     display: 'block',
-                    fontWeight: 600,
-                    color: i === 1 ? '#E65B27' : '#F7F7F5',
+                    fontWeight: 200,
+                    color: i === 1 ? '#2DD4BF' : '#F7F7F5',
                   }}
                 >
                   {word}
@@ -162,7 +162,7 @@ export default function CinematicHero() {
           >
             <Link
               to="/bikes"
-              className="inline-flex items-center gap-2 rounded-[4px] bg-[#E65B27] px-5 py-3 text-sm font-medium uppercase tracking-[0.06em] text-white transition-colors duration-200 hover:bg-[#C94A1B]"
+              className="inline-flex items-center gap-2 rounded-[4px] bg-[#2DD4BF] px-5 py-3 text-sm font-medium uppercase tracking-[0.06em] text-[#0A1020] transition-colors duration-200 hover:bg-[#5EEAD4]"
             >
               Shop Bikes
               <ArrowRight size={14} />
@@ -209,7 +209,7 @@ export default function CinematicHero() {
           animate={{ y: [0, 6, 0] }}
           transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
         >
-          <ChevronDown size={18} className="text-[#E65B27]" />
+          <ChevronDown size={18} className="text-[#2DD4BF]" />
         </motion.div>
       </motion.div>
 

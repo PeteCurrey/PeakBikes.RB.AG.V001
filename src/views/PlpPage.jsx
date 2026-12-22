@@ -248,9 +248,9 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
       <div className="bg-white border-b border-[#E5E5E2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
           <nav className="flex items-center gap-2 text-xs text-[#74787B] mb-3">
-            <Link to="/" className="hover:text-[#E65B27] transition-colors">Home</Link>
+            <Link to="/" className="hover:text-[#14B8A6] transition-colors">Home</Link>
             <ChevronRight size={12} />
-            <Link to="/bikes" className="hover:text-[#E65B27] transition-colors">Bikes</Link>
+            <Link to="/bikes" className="hover:text-[#14B8A6] transition-colors">Bikes</Link>
             {selectedCategory !== 'All' && (
               <>
                 <ChevronRight size={12} />
@@ -271,7 +271,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
             )}
           </nav>
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-            <h1 className="text-3xl sm:text-5xl font-semibold text-[#17191B] tracking-tight">
+            <h1 className="text-3xl sm:text-5xl font-light text-[#17191B] tracking-tight">
               {pageTitle}
             </h1>
             <span className="text-[#74787B] font-semibold text-xs uppercase tracking-widest">
@@ -296,7 +296,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
                 }}
                 className={`flex-shrink-0 px-3.5 py-1.5 rounded-[4px] font-medium text-xs uppercase tracking-wider transition-all ${
                   selectedCategory === cat
-                    ? 'bg-[#E65B27] text-white'
+                    ? 'bg-[#2DD4BF] text-[#0A1020]'
                     : 'bg-[#F7F7F5] border border-[#E5E5E2] text-[#373B3E] hover:border-[#17191B] hover:text-[#17191B]'
                 }`}
               >
@@ -311,14 +311,14 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
               onClick={() => setMobileFilterOpen(prev => !prev)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] font-medium text-xs uppercase tracking-wider border transition-colors ${
                 hasActiveFilters
-                  ? 'bg-[#E65B27]/10 border-[#E65B27] text-[#E65B27]'
+                  ? 'bg-[#2DD4BF]/15 border-[#14B8A6] text-[#14B8A6]'
                   : 'bg-[#F7F7F5] border-[#E5E5E2] text-[#373B3E] hover:border-[#17191B]'
               }`}
             >
               <SlidersHorizontal size={14} />
               <span>Filters</span>
               {hasActiveFilters && (
-                <span className="w-4 h-4 rounded-full bg-[#E65B27] text-white text-[9px] flex items-center justify-center font-mono">
+                <span className="w-4 h-4 rounded-full bg-[#2DD4BF] text-[#0A1020] text-[9px] flex items-center justify-center font-mono">
                   {(selectedCategory !== 'All' ? 1 : 0) + selectedWheelSize.length + selectedTravel.length + selectedMaterial.length + selectedBrands.length + (inStockOnly ? 1 : 0)}
                 </span>
               )}
@@ -328,7 +328,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="appearance-none bg-[#F7F7F5] border border-[#E5E5E2] text-[#17191B] font-medium text-xs uppercase tracking-wide px-3 py-1.5 pr-8 rounded-[4px] cursor-pointer hover:border-[#17191B] focus:outline-none focus:border-[#E65B27]"
+                className="appearance-none bg-[#F7F7F5] border border-[#E5E5E2] text-[#17191B] font-medium text-xs uppercase tracking-wide px-3 py-1.5 pr-8 rounded-[4px] cursor-pointer hover:border-[#17191B] focus:outline-none focus:border-[#14B8A6]"
               >
                 {sortOptions.map(opt => (
                   <option key={opt} value={opt}>{opt}</option>
@@ -421,13 +421,13 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
           {/* Faceted Filter Sidebar (Desktop or Opened) */}
           <div className={`${mobileFilterOpen ? 'block' : 'hidden lg:block'} w-full lg:w-64 flex-shrink-0 bg-white border border-[#E5E5E2] p-5 rounded-[4px] space-y-6`}>
             <div className="flex items-center justify-between pb-3 border-b border-[#E5E5E2]">
-              <h3 className="font-semibold text-sm uppercase tracking-wider text-[#17191B]">
+              <h3 className="font-light text-sm uppercase tracking-wider text-[#17191B]">
                 {bikesOnly ? 'Filter Bikes' : 'Filter Mountain Bikes'}
               </h3>
               {hasActiveFilters && (
                 <button
                   onClick={clearAllFilters}
-                  className="text-xs text-[#E65B27] hover:underline font-medium"
+                  className="text-xs text-[#14B8A6] hover:underline font-medium"
                 >
                   Reset
                 </button>
@@ -437,14 +437,14 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
             {/* In Stock Toggle */}
             <div className="flex items-center justify-between cursor-pointer" onClick={() => setInStockOnly(!inStockOnly)}>
               <span className="text-xs text-[#373B3E] font-medium">In Stock Only</span>
-              <div className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${inStockOnly ? 'bg-[#E65B27] border-[#E65B27] text-white' : 'bg-[#F7F7F5] border-[#E5E5E2]'}`}>
+              <div className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${inStockOnly ? 'bg-[#2DD4BF] border-[#2DD4BF] text-[#0A1020]' : 'bg-[#F7F7F5] border-[#E5E5E2]'}`}>
                 {inStockOnly && <Check size={13} />}
               </div>
             </div>
 
             {/* Wheel Size */}
             <div>
-              <h4 className="font-display font-700 text-xs uppercase tracking-wider text-pb-muted mb-3">
+              <h4 className="font-display font-light text-xs uppercase tracking-wider text-pb-muted mb-3">
                 Wheel Size
               </h4>
               <div className="space-y-2">
@@ -459,7 +459,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
                         type="checkbox"
                         checked={active}
                         onChange={() => toggleItem(selectedWheelSize, setSelectedWheelSize, size)}
-                        className="rounded border-[#E5E5E2] accent-[#E65B27]"
+                        className="rounded border-[#E5E5E2] accent-[#14B8A6]"
                       />
                       <span>{size}</span>
                     </label>
@@ -470,7 +470,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
 
             {/* Suspension Travel */}
             <div>
-              <h4 className="font-semibold text-xs uppercase tracking-wider text-[#74787B] mb-3">
+              <h4 className="font-light text-xs uppercase tracking-wider text-[#74787B] mb-3">
                 Suspension Travel
               </h4>
               <div className="space-y-2">
@@ -485,7 +485,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
                         type="checkbox"
                         checked={active}
                         onChange={() => toggleItem(selectedTravel, setSelectedTravel, tr)}
-                        className="rounded border-[#E5E5E2] accent-[#E65B27]"
+                        className="rounded border-[#E5E5E2] accent-[#14B8A6]"
                       />
                       <span>{tr}</span>
                     </label>
@@ -496,7 +496,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
 
             {/* Frame Material */}
             <div>
-              <h4 className="font-semibold text-xs uppercase tracking-wider text-[#74787B] mb-3">
+              <h4 className="font-light text-xs uppercase tracking-wider text-[#74787B] mb-3">
                 Frame Material
               </h4>
               <div className="space-y-2">
@@ -511,7 +511,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
                         type="checkbox"
                         checked={active}
                         onChange={() => toggleItem(selectedMaterial, setSelectedMaterial, mat)}
-                        className="rounded border-[#E5E5E2] accent-[#E65B27]"
+                        className="rounded border-[#E5E5E2] accent-[#14B8A6]"
                       />
                       <span>{mat}</span>
                     </label>
@@ -522,7 +522,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
 
             {/* Brand Filter */}
             <div>
-              <h4 className="font-semibold text-xs uppercase tracking-wider text-[#74787B] mb-3">
+              <h4 className="font-light text-xs uppercase tracking-wider text-[#74787B] mb-3">
                 Brand
               </h4>
               <div className="space-y-2">
@@ -537,7 +537,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
                         type="checkbox"
                         checked={active}
                         onChange={() => toggleItem(selectedBrands, setSelectedBrands, brand)}
-                        className="rounded border-[#E5E5E2] accent-[#E65B27]"
+                        className="rounded border-[#E5E5E2] accent-[#14B8A6]"
                       />
                       <span>{brand}</span>
                     </label>
@@ -559,7 +559,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
                 step="20"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="w-full accent-[#E65B27] cursor-pointer"
+                className="w-full accent-[#14B8A6] cursor-pointer"
               />
             </div>
           </div>
@@ -568,7 +568,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
           <div className="flex-1">
             {filteredProducts.length === 0 ? (
               <div className="p-12 text-center bg-white border border-[#E5E5E2] rounded-[4px]">
-                <h3 className="font-semibold text-xl text-[#17191B] mb-2">
+                <h3 className="font-light text-xl text-[#17191B] mb-2">
                   No mountain bike products match your selected filters
                 </h3>
                 <p className="text-[#373B3E] text-sm max-w-md mx-auto mb-6">
@@ -576,7 +576,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
                 </p>
                 <button
                   onClick={clearAllFilters}
-                  className="bg-[#E65B27] hover:bg-[#C94A1B] text-white font-semibold text-xs uppercase tracking-wider rounded-[4px] px-5 py-2.5 inline-flex items-center gap-2 transition-colors"
+                  className="bg-[#2DD4BF] hover:bg-[#5EEAD4] text-[#0A1020] font-semibold text-xs uppercase tracking-wider rounded-[4px] px-5 py-2.5 inline-flex items-center gap-2 transition-colors"
                 >
                   <RotateCcw size={14} />
                   Reset All Filters

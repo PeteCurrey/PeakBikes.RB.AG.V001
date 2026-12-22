@@ -17,7 +17,7 @@ export default function BrandBar() {
         <div className="flex-shrink-0 hidden md:block">
           <Link
             to="/brands"
-            className="text-xs font-semibold uppercase tracking-[0.14em] text-[#74787B] hover:text-[#E65B27] transition-colors whitespace-nowrap"
+            className="text-xs font-semibold uppercase tracking-[0.14em] text-[#74787B] hover:text-[#14B8A6] transition-colors whitespace-nowrap"
           >
             Top Brands →
           </Link>
@@ -53,7 +53,7 @@ export default function BrandBar() {
                 aria-hidden={idx >= brands.length}
               >
                 <span
-                  className="font-semibold text-lg uppercase tracking-tight text-[#373B3E]/70 group-hover:text-[#E65B27] transition-colors duration-200 whitespace-nowrap"
+                  className="font-semibold text-lg uppercase tracking-tight text-[#373B3E]/70 group-hover:text-[#14B8A6] transition-colors duration-200 whitespace-nowrap"
                   style={{ letterSpacing: '-0.02em' }}
                 >
                   {brand.name}

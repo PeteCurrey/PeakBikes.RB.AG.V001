@@ -14,8 +14,8 @@ export default {
         'retail-slate':      '#373B3E',
         'retail-muted':      '#74787B',
         'retail-border':     '#E5E5E2',
-        'trail-orange':      '#E65B27',
-        'trail-orange-dark': '#C94A1B',
+        'trail-orange':      '#2DD4BF',
+        'trail-orange-dark': '#14B8A6',
         'trail-sage':        '#D9E2D4',
         // Avorria Nocturne Tokens (Dark Editorial & Admin)
         'av-abyss':       '#060A14',
@@ -60,8 +60,8 @@ export default {
         'rb-muted':       '#7C869A',
       },
       fontFamily: {
-        'display': ['"Work Sans"', 'sans-serif'],
-        'body':    ['"Work Sans"', 'sans-serif'],
+        'display': ['var(--font-work)', '"Work Sans"', 'sans-serif'],
+        'body':    ['var(--font-work)', '"Work Sans"', 'sans-serif'],
       },
       backgroundImage: {
         'pb-gradient':      'linear-gradient(to bottom, rgba(6,10,20,0) 0%, rgba(6,10,20,0.6) 60%, rgba(10,16,32,1) 100%)',
@@ -115,8 +115,8 @@ export default {
           '50%':      { transform: 'translateY(-12px)' },
         },
         'glow-pulse': {
-          '0%, 100%': { boxShadow: '0 0 20px rgba(255,92,0,0.3)' },
-          '50%':      { boxShadow: '0 0 40px rgba(255,92,0,0.6)' },
+          '0%, 100%': { boxShadow: '0 0 20px rgba(45,212,191,0.3)' },
+          '50%':      { boxShadow: '0 0 40px rgba(45,212,191,0.6)' },
         },
       },
       transitionTimingFunction: {

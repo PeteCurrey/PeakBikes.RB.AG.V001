@@ -28,14 +28,14 @@ export default function BrandsPage() {
       <div className="bg-white border-b border-[#E5E5E2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
           <nav className="flex items-center gap-2 text-xs text-[#74787B] mb-4">
-            <Link to="/" className="hover:text-[#E65B27] transition-colors">Home</Link>
+            <Link to="/" className="hover:text-[#14B8A6] transition-colors">Home</Link>
             <ChevronRight size={12} />
             <span className="text-[#17191B] font-medium">Brands</span>
           </nav>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[3px] bg-[#E65B27]/10 border border-[#E65B27]/25 text-xs font-semibold text-[#E65B27] uppercase tracking-wider mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[3px] bg-[#2DD4BF]/15 border border-[#2DD4BF]/35 text-xs font-semibold text-[#14B8A6] uppercase tracking-wider mb-3">
             <ShieldCheck size={14} /> Specialist Brand Stockist
           </div>
-          <h1 className="text-3xl sm:text-5xl font-semibold text-[#17191B] tracking-tight">
+          <h1 className="text-3xl sm:text-5xl font-light text-[#17191B] tracking-tight">
             World Class MTB Brands
           </h1>
           <p className="text-[#373B3E] max-w-2xl text-base mt-2">
@@ -54,7 +54,7 @@ export default function BrandsPage() {
               <Link
                 key={b.id}
                 to={b.url}
-                className="group p-6 bg-white border border-[#E5E5E2] rounded-[4px] hover:border-[#E65B27] transition-all flex flex-col justify-between"
+                className="group p-6 bg-white border border-[#E5E5E2] rounded-[4px] hover:border-[#14B8A6] transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
@@ -68,7 +68,7 @@ export default function BrandsPage() {
                     </span>
                   </div>
 
-                  <h2 className="font-semibold text-xl text-[#17191B] group-hover:text-[#E65B27] transition-colors">
+                  <h2 className="font-light text-xl text-[#17191B] group-hover:text-[#14B8A6] transition-colors">
                     {b.name}
                   </h2>
                   <p className="text-xs text-[#373B3E] mt-2 leading-relaxed">
@@ -76,7 +76,7 @@ export default function BrandsPage() {
                   </p>
                 </div>
 
-                <div className="pt-6 mt-6 border-t border-[#E5E5E2] flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#E65B27] group-hover:translate-x-1 transition-transform">
+                <div className="pt-6 mt-6 border-t border-[#E5E5E2] flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#14B8A6] group-hover:translate-x-1 transition-transform">
                   <span>Shop {b.name}</span>
                   <ArrowRight size={14} />
                 </div>

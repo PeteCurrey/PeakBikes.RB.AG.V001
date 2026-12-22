@@ -57,7 +57,7 @@ interface BikesHubClientProps {
 const VERIFICATION_BADGES: Record<string, string> = {
   verified: 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10',
   pending: 'border-amber-500/40 text-amber-300 bg-amber-500/10',
-  requires_info: 'border-orange-500/40 text-orange-300 bg-orange-500/10',
+  requires_info: 'border-teal-500/40 text-teal-300 bg-teal-500/10',
   rejected: 'border-red-500/40 text-red-300 bg-red-500/10',
 }
 

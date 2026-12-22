@@ -41,7 +41,7 @@ function LifestyleCard({ card, index }) {
               {card.label}
             </p>
           )}
-          <h3 className="font-display font-900 uppercase text-av-ivory text-3xl leading-tight mb-3 group-hover:pb-glow-text transition-all duration-300">
+          <h3 className="font-display font-light uppercase text-av-ivory text-3xl leading-tight mb-3 group-hover:pb-glow-text transition-all duration-300">
             {card.title}
           </h3>
           {card.cta && (

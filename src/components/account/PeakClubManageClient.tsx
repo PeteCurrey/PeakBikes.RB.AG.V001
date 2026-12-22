@@ -105,7 +105,7 @@ export function PeakClubManageClient({
               <div className="text-xs uppercase tracking-[0.14em] text-av-accent">
                 {initialTier === 'plus' ? 'Peak Club Plus Active' : 'Peak Club Free (Subscription Inactive)'}
               </div>
-              <h2 className="text-lg text-av-ivory font-medium mt-1">
+              <h2 className="text-lg text-av-ivory font-light mt-1">
                 {initialSub.membership_plans?.name ?? 'Peak Club Plus'}
               </h2>
               <p className="text-xs text-av-mist mt-1">

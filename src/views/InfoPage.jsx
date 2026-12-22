@@ -109,7 +109,7 @@ export default function InfoPage({ pageType }) {
               <div className="lg:col-span-7 bg-pb-black-card border border-pb-border p-6 sm:p-8 rounded-sm space-y-6">
                 <div className="flex items-center gap-2 pb-4 border-b border-pb-border">
                   <Calculator size={20} className="text-pb-orange" />
-                  <h2 className="font-display font-800 text-lg uppercase text-av-ivory tracking-wide">
+                  <h2 className="font-display font-light text-lg uppercase text-av-ivory tracking-wide">
                     0% APR Finance Calculator
                   </h2>
                 </div>
@@ -210,7 +210,7 @@ export default function InfoPage({ pageType }) {
               {/* Explanatory Trust Cards */}
               <div className="lg:col-span-5 space-y-4">
                 <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-3">
-                  <h3 className="font-display font-800 text-sm uppercase text-av-ivory tracking-wide flex items-center gap-2">
+                  <h3 className="font-display font-light text-sm uppercase text-av-ivory tracking-wide flex items-center gap-2">
                     <ShieldCheck size={18} className="text-pb-orange" />
                     How It Works
                   </h3>
@@ -235,7 +235,7 @@ export default function InfoPage({ pageType }) {
                 </div>
 
                 <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-3">
-                  <h3 className="font-display font-800 text-sm uppercase text-av-ivory tracking-wide">
+                  <h3 className="font-display font-light text-sm uppercase text-av-ivory tracking-wide">
                     Eligibility Criteria
                   </h3>
                   <div className="space-y-1.5 text-xs text-pb-silver font-body">
@@ -258,7 +258,7 @@ export default function InfoPage({ pageType }) {
               <div className="lg:col-span-7 bg-pb-black-card border border-pb-border p-6 sm:p-8 rounded-sm space-y-6">
                 <div className="flex items-center gap-2 pb-4 border-b border-pb-border">
                   <Calculator size={20} className="text-pb-success" />
-                  <h2 className="font-display font-800 text-lg uppercase text-av-ivory tracking-wide">
+                  <h2 className="font-display font-light text-lg uppercase text-av-ivory tracking-wide">
                     Tax Savings Estimator
                   </h2>
                 </div>
@@ -335,7 +335,7 @@ export default function InfoPage({ pageType }) {
               {/* Providers & Steps */}
               <div className="lg:col-span-5 space-y-4">
                 <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-3">
-                  <h3 className="font-display font-800 text-sm uppercase text-av-ivory tracking-wide">
+                  <h3 className="font-display font-light text-sm uppercase text-av-ivory tracking-wide">
                     Supported Scheme Providers
                   </h3>
                   <p className="text-xs text-pb-silver font-body leading-relaxed">
@@ -351,7 +351,7 @@ export default function InfoPage({ pageType }) {
                 </div>
 
                 <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-3">
-                  <h3 className="font-display font-800 text-sm uppercase text-av-ivory tracking-wide">
+                  <h3 className="font-display font-light text-sm uppercase text-av-ivory tracking-wide">
                     How to Redeem Your Voucher
                   </h3>
                   <div className="space-y-2 text-xs text-pb-silver font-body">
@@ -371,7 +371,7 @@ export default function InfoPage({ pageType }) {
           <div className="space-y-10">
             {/* Sizing Table */}
             <div className="bg-pb-black-card border border-pb-border rounded-sm p-6 sm:p-8 space-y-6">
-              <h2 className="font-display font-800 text-xl uppercase text-av-ivory tracking-tight flex items-center gap-2">
+              <h2 className="font-display font-light text-xl uppercase text-av-ivory tracking-tight flex items-center gap-2">
                 <Ruler size={20} className="text-pb-orange" />
                 Mountain Bike Frame Size Chart
               </h2>
@@ -424,7 +424,7 @@ export default function InfoPage({ pageType }) {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-3">
                 <span className="text-pb-orange font-mono text-xs font-light uppercase tracking-widest">01 / STABILITY</span>
-                <h3 className="font-display font-800 text-lg uppercase text-av-ivory">Head Tube Angle</h3>
+                <h3 className="font-display font-light text-lg uppercase text-av-ivory">Head Tube Angle</h3>
                 <p className="text-xs text-pb-silver font-body leading-relaxed">
                   Slacker angles (63°–64°) push the front wheel out ahead of you, preventing "over-the-bars" feelings on steep alpine chutes. Steeper angles (65°–67°) deliver quicker steering in tight singletrack.
                 </p>
@@ -432,7 +432,7 @@ export default function InfoPage({ pageType }) {
 
               <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-3">
                 <span className="text-pb-orange font-mono text-xs font-light uppercase tracking-widest">02 / FIT</span>
-                <h3 className="font-display font-800 text-lg uppercase text-av-ivory">Reach & Cockpit</h3>
+                <h3 className="font-display font-light text-lg uppercase text-av-ivory">Reach & Cockpit</h3>
                 <p className="text-xs text-pb-silver font-body leading-relaxed">
                   Reach is the horizontal distance from the bottom bracket to the center of the head tube. It defines how much room you have when standing out of the saddle on descents.
                 </p>
@@ -440,7 +440,7 @@ export default function InfoPage({ pageType }) {
 
               <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-3">
                 <span className="text-pb-orange font-mono text-xs font-light uppercase tracking-widest">03 / POWER</span>
-                <h3 className="font-display font-800 text-lg uppercase text-av-ivory">Effective Seat Angle</h3>
+                <h3 className="font-display font-light text-lg uppercase text-av-ivory">Effective Seat Angle</h3>
                 <p className="text-xs text-pb-silver font-body leading-relaxed">
                   Steeper seat tube angles (77°–79°) place your hips forward above the bottom bracket, keeping your front wheel planted on technical 25%+ gradient climbs.
                 </p>
@@ -456,7 +456,7 @@ export default function InfoPage({ pageType }) {
             <div className="bg-pb-black-card border border-pb-border rounded-sm p-6 sm:p-8 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-pb-border">
                 <div>
-                  <h2 className="font-display font-800 text-xl uppercase text-av-ivory tracking-tight flex items-center gap-2">
+                  <h2 className="font-display font-light text-xl uppercase text-av-ivory tracking-tight flex items-center gap-2">
                     <ShieldCheck size={22} className="text-pb-orange" />
                     42-Point Cytech Workshop Inspection (PDI)
                   </h2>
@@ -471,7 +471,7 @@ export default function InfoPage({ pageType }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-xs text-pb-silver">
                 <div className="space-y-2">
-                  <h3 className="font-display font-700 text-av-ivory uppercase text-sm">Suspension & Frame</h3>
+                  <h3 className="font-display font-light text-av-ivory uppercase text-sm">Suspension & Frame</h3>
                   <p>✓ Fork & rear shock pressure set to rider weight</p>
                   <p>✓ Rebound and compression dampers checked</p>
                   <p>✓ All frame pivot bearings torqued to specification</p>
@@ -479,7 +479,7 @@ export default function InfoPage({ pageType }) {
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="font-display font-700 text-av-ivory uppercase text-sm">Wheels & Braking</h3>
+                  <h3 className="font-display font-light text-av-ivory uppercase text-sm">Wheels & Braking</h3>
                   <p>✓ Spoke tension checked and rims trued within 0.5mm</p>
                   <p>✓ Tubeless rim tape inspected & Peaty's sealant added</p>
                   <p>✓ Hydraulic calipers centered with zero rotor rub</p>
@@ -487,7 +487,7 @@ export default function InfoPage({ pageType }) {
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="font-display font-700 text-av-ivory uppercase text-sm">Drivetrain & Safety</h3>
+                  <h3 className="font-display font-light text-av-ivory uppercase text-sm">Drivetrain & Safety</h3>
                   <p>✓ Derailleur hanger aligned with DAG precision gauge</p>
                   <p>✓ High/low limits and B-tension micro-tuned</p>
                   <p>✓ Crankset and bottom bracket torqued</p>
@@ -500,21 +500,21 @@ export default function InfoPage({ pageType }) {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-2">
                 <Phone size={20} className="text-pb-orange" />
-                <h3 className="font-display font-800 text-av-ivory uppercase text-sm">Rider Support Line</h3>
+                <h3 className="font-display font-light text-av-ivory uppercase text-sm">Rider Support Line</h3>
                 <p className="text-xs text-pb-silver font-body">Talk with a mechanic Monday to Friday 9am–5:30pm.</p>
                 <p className="text-sm font-mono font-light text-av-ivory pt-2">0800 123 4567</p>
               </div>
 
               <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-2">
                 <Mail size={20} className="text-pb-orange" />
-                <h3 className="font-display font-800 text-av-ivory uppercase text-sm">Email Consultation</h3>
+                <h3 className="font-display font-light text-av-ivory uppercase text-sm">Email Consultation</h3>
                 <p className="text-xs text-pb-silver font-body">Ask geometry, suspension tuning, or sizing questions.</p>
                 <p className="text-sm font-mono font-light text-av-ivory pt-2">support@peakbikes.com</p>
               </div>
 
               <div className="p-6 bg-pb-black-card border border-pb-border rounded-sm space-y-2">
                 <Truck size={20} className="text-pb-orange" />
-                <h3 className="font-display font-800 text-av-ivory uppercase text-sm">Next Day UK Delivery</h3>
+                <h3 className="font-display font-light text-av-ivory uppercase text-sm">Next Day UK Delivery</h3>
                 <p className="text-xs text-pb-silver font-body">Custom heavy-duty bike box with tool kit & pedals included.</p>
                 <p className="text-sm font-mono font-light text-pb-success pt-2">Tracked via DPD Pro</p>
               </div>

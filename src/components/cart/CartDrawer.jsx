@@ -50,7 +50,7 @@ export default function CartDrawer() {
             <div className="flex items-center justify-between px-6 py-5 border-b border-pb-border">
               <div className="flex items-center gap-2">
                 <ShoppingBag size={20} className="text-pb-orange" />
-                <h2 className="font-display font-900 text-lg uppercase tracking-tight text-av-ivory">
+                <h2 className="font-display font-light text-lg uppercase tracking-tight text-av-ivory">
                   Your Basket ({cartCount})
                 </h2>
               </div>
@@ -93,7 +93,7 @@ export default function CartDrawer() {
                   <div className="w-16 h-16 rounded-full bg-pb-black-mid border border-pb-border flex items-center justify-center mb-4 text-pb-muted">
                     <ShoppingBag size={28} />
                   </div>
-                  <h3 className="font-display font-800 text-xl uppercase text-av-ivory mb-2">
+                  <h3 className="font-display font-light text-xl uppercase text-av-ivory mb-2">
                     Your Basket is Empty
                   </h3>
                   <p className="text-pb-muted text-sm font-body max-w-xs mb-6">

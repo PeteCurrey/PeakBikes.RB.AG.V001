@@ -35,7 +35,7 @@ export default function UspRibbon() {
             key={i}
             className="flex items-center gap-2 px-8 border-r border-[#17191B]/10 flex-shrink-0"
           >
-            <Icon size={14} className="text-[#E65B27] flex-shrink-0" />
+            <Icon size={14} className="text-[#14B8A6] flex-shrink-0" />
             <span className="text-xs font-semibold uppercase tracking-widest text-[#17191B]">
               {text}
             </span>

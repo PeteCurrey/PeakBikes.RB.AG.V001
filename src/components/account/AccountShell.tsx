@@ -102,11 +102,11 @@ export function AccountShell({ customer, children }: AccountShellProps) {
                 onClick={onNavigate}
                 className={`flex items-center gap-3 px-4 py-2.5 rounded-[4px] text-xs font-medium uppercase tracking-[0.1em] transition-colors border ${
                   active
-                    ? 'bg-white border-[#E65B27]/50 text-[#17191B] shadow-sm'
+                    ? 'bg-white border-[#14B8A6]/50 text-[#17191B] shadow-sm'
                     : 'border-transparent text-[#373B3E] hover:text-[#17191B] hover:bg-white/70'
                 }`}
               >
-                <Icon size={15} className={active ? 'text-[#E65B27]' : 'text-[#74787B]'} />
+                <Icon size={15} className={active ? 'text-[#14B8A6]' : 'text-[#74787B]'} />
                 <span>{item.label}</span>
               </Link>
             )
@@ -124,7 +124,7 @@ export function AccountShell({ customer, children }: AccountShellProps) {
           className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-[4px] text-xs font-medium uppercase tracking-[0.1em] text-[#373B3E] hover:text-[#17191B] hover:bg-white/70 transition-colors"
         >
           <span className="inline-flex items-center gap-3">
-            <Sparkles size={15} className="text-[#E65B27]" />
+            <Sparkles size={15} className="text-[#14B8A6]" />
             <span>Build Your Bike</span>
           </span>
         </Link>
@@ -160,7 +160,7 @@ export function AccountShell({ customer, children }: AccountShellProps) {
           <div className="flex items-center gap-3 sm:gap-5">
             <Link
               href="/bikes"
-              className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.1em] text-[#373B3E] hover:text-[#E65B27] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.1em] text-[#373B3E] hover:text-[#14B8A6] transition-colors"
             >
               <ArrowLeft size={13} />
               <span className="hidden sm:inline">Back to Storefront</span>
@@ -170,7 +170,7 @@ export function AccountShell({ customer, children }: AccountShellProps) {
             <div className="h-4 w-px bg-[#E5E5E2]" />
 
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-[4px] bg-[#E65B27]/10 border border-[#E65B27]/30 text-[#E65B27] text-xs font-semibold flex items-center justify-center overflow-hidden">
+              <div className="w-8 h-8 rounded-[4px] bg-[#2DD4BF]/15 border border-[#2DD4BF]/35 text-[#14B8A6] text-xs font-semibold flex items-center justify-center overflow-hidden">
                 {customer.hasAvatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img

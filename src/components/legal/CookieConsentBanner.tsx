@@ -37,7 +37,7 @@ export function CookieConsentBanner() {
             </div>
             <div className="space-y-2.5 flex-1">
               <div>
-                <h2 className="text-xs font-display font-700 uppercase tracking-wider text-av-ivory">
+                <h2 className="text-xs font-display font-light uppercase tracking-wider text-av-ivory">
                   Your Privacy & Cookie Choices
                 </h2>
                 <p className="text-xs text-av-mist leading-relaxed mt-1">
@@ -93,7 +93,7 @@ export function CookieConsentBanner() {
             <div className="flex items-center justify-between border-b border-pb-border pb-3">
               <div className="flex items-center gap-2">
                 <ShieldCheck size={16} className="text-av-accent" />
-                <h3 className="text-sm font-display font-700 uppercase tracking-wider text-av-ivory">
+                <h3 className="text-sm font-display font-light uppercase tracking-wider text-av-ivory">
                   Privacy Preferences
                 </h3>
               </div>
