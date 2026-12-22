@@ -10,6 +10,7 @@ import UspRibbon from '../components/sections/UspRibbon.jsx'
 import FinanceBanner from '../components/sections/FinanceBanner.jsx'
 import NewsletterBanner from '../components/sections/NewsletterBanner.jsx'
 import { EditorialProductShowcase } from '../components/editorial/EditorialProductShowcase'
+import { EditorialImageCard } from '../components/editorial/EditorialImageCard'
 import { EmptyCatalogueState } from '../components/ui/EmptyCatalogueState'
 import { ScrollReveal } from '../components/motion/ScrollReveal'
 import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
@@ -18,64 +19,76 @@ import { MEDIA_REGISTRY } from '../data/media'
 const RIDING_DISCIPLINES = [
   {
     title: 'Mountain Bikes',
-    subtitle: 'Enduro, trail & downhill platforms',
+    eyebrow: 'Flagship Discipline',
+    subtitle: 'Enduro, trail, and gravity platforms engineered for technical UK singletrack and alpine descents.',
     href: '/bikes/mountain',
     media: MEDIA_REGISTRY.riderTrail,
   },
   {
-    title: 'Road Bikes',
-    subtitle: 'Endurance, climbing & aero geometry',
-    href: '/bikes/road',
-    media: MEDIA_REGISTRY.heroTrailLine,
-  },
-  {
-    title: 'Gravel Bikes',
-    subtitle: 'All-road & Peak District bridleways',
-    href: '/bikes/gravel',
-    media: MEDIA_REGISTRY.lifestyleEnvironment,
-  },
-  {
-    title: 'Electric Bikes',
-    subtitle: 'High-torque trail e-MTB systems',
+    title: 'Electric Mountain Bikes',
+    eyebrow: 'Assisted Climbing',
+    subtitle: 'High-torque trail e-MTB systems built for bigger elevation and longer backcountry loops.',
     href: '/bikes/electric',
     media: MEDIA_REGISTRY.heroMain,
   },
   {
-    title: "Kids' Bikes",
-    subtitle: 'Youth trail & progression sizing',
-    href: '/bikes/kids',
+    title: 'Components & Upgrades',
+    eyebrow: 'Technical Hardware',
+    subtitle: 'Suspension forks, 4-piston brakes, drivetrains, and wheelsets selected by mechanics.',
+    href: '/components',
+    media: MEDIA_REGISTRY.componentsDetail,
+  },
+  {
+    title: 'Clothing & Protection',
+    eyebrow: 'Rider Kit',
+    subtitle: 'MIPS helmets, D3O impact armour, waterproof shells, and trail footwear.',
+    href: '/clothing',
     media: MEDIA_REGISTRY.ridingExperience,
+  },
+  {
+    title: 'Build Your Bike',
+    eyebrow: 'Workshop Configured',
+    subtitle: 'Configure your custom specification with verified frame and component compatibility.',
+    href: '/builder',
+    media: MEDIA_REGISTRY.supplierWorkshop,
   },
 ]
 
 const MTB_CATEGORIES = [
   {
-    title: 'Full Suspension',
-    eyebrow: '140mm–170mm Travel',
-    description: 'Progressive linkage platforms built for technical descents, bike parks, and all-day mountain epics.',
+    title: 'Trail & Enduro',
+    eyebrow: '140mm–170mm Full Suspension',
+    description: 'Progressive linkage chassis tuned for technical climbs, steep descents, and all-day mountain riding.',
     href: '/bikes/full-suspension',
-    image: '/images/brands/alkota/project-01/project01-glacier-white-hero.jpg',
-  },
-  {
-    title: 'Hardtail MTBs',
-    eyebrow: '120mm–140mm Travel',
-    description: 'Direct trail feedback, lower maintenance, and responsive handling for year-round UK singletrack.',
-    href: '/bikes/hardtail',
-    image: '/images/login/rider-trail.jpg',
+    media: MEDIA_REGISTRY.platformEnduro,
   },
   {
     title: 'Downhill & Gravity',
     eyebrow: '200mm Dual-Crown',
-    description: 'Uplift-ready chassis geometry engineered for steep chutes, timed runs, and high-speed stability.',
+    description: 'Uplift-ready downhill platforms engineered for bike parks, rocky chutes, and high-speed stability.',
     href: '/bikes/downhill',
-    image: '/images/brands/alkota/project-01/alkota-racing-hero-action.jpg',
+    media: MEDIA_REGISTRY.platformGravity,
   },
   {
-    title: 'Dirt Jump & 4X',
-    eyebrow: '26" Pumptrack',
-    description: 'Short-chainstay alloy frames built for pumptracks, dirt jumps, and skatepark sessions.',
-    href: '/bikes/dirt-jump',
-    image: '/images/editorial/hero-trail-line.jpg',
+    title: 'Electric Mountain Bikes',
+    eyebrow: 'Bosch & Shimano Drive',
+    description: 'Balanced e-MTB geometry combining full-power climb assistance with composed descending manners.',
+    href: '/bikes/electric',
+    media: MEDIA_REGISTRY.lifestyleEnvironment,
+  },
+  {
+    title: 'Road & Gravel',
+    eyebrow: 'Endurance & Bridleway',
+    description: 'Drop-bar speed and mixed-surface versatility for Peak District lanes, climbs, and long-distance tracks.',
+    href: '/bikes/gravel',
+    media: MEDIA_REGISTRY.platformSantaCruz,
+  },
+  {
+    title: "Kids' Cycling",
+    eyebrow: '20"–26" Youth Sizing',
+    description: 'Lightweight frames and proportional braking ergonomics designed to build young rider confidence.',
+    href: '/bikes/kids',
+    media: MEDIA_REGISTRY.platformFoxGravity,
   },
 ]
 
@@ -136,15 +149,15 @@ export default function HomePage() {
       {/* 1. Premium Peak Bikes Hero Experience */}
       <CinematicHero />
 
-      {/* 2. Shop by Riding Discipline */}
-      <section id="categories" className="py-16 sm:py-20 bg-white border-b border-[#E5E5E2]">
+      {/* 2. Shop by Riding Discipline — Asymmetrical Editorial Grid */}
+      <section id="categories" className="py-16 sm:py-24 bg-white border-b border-[#E5E5E2]">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 pb-6 border-b border-[#E5E5E2]">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#4A6B4E] mb-1.5">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#4A6B4E] mb-2">
                 Shop by Riding Discipline
               </p>
-              <h2 className="text-2xl sm:text-4xl font-light tracking-tight text-[#17191B]">
+              <h2 className="text-3xl sm:text-5xl font-extralight tracking-tight text-[#17191B]">
                 Built for Every Trail
               </h2>
             </div>
@@ -156,43 +169,47 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {RIDING_DISCIPLINES.map((cat) => (
-              <Link
-                key={cat.title}
-                to={cat.href}
-                className="group relative aspect-[4/5] overflow-hidden rounded-[4px] bg-[#17191B] flex flex-col justify-end p-5"
-              >
-                <img
-                  src={cat.media.src}
-                  alt={cat.media.alt}
-                  width={cat.media.width}
-                  height={cat.media.height}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 group-hover:opacity-90 transition-all duration-500"
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {/* Dominant Feature Card */}
+            <div className="lg:col-span-6">
+              <EditorialImageCard
+                variant="overlay-feature"
+                eyebrow={RIDING_DISCIPLINES[0].eyebrow}
+                title={RIDING_DISCIPLINES[0].title}
+                description={RIDING_DISCIPLINES[0].subtitle}
+                href={RIDING_DISCIPLINES[0].href}
+                media={RIDING_DISCIPLINES[0].media}
+                className="h-full"
+              />
+            </div>
+
+            {/* Secondary 2x2 Large Landscape Grid */}
+            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {RIDING_DISCIPLINES.slice(1).map((cat) => (
+                <EditorialImageCard
+                  key={cat.title}
+                  variant="overlay-landscape"
+                  eyebrow={cat.eyebrow}
+                  title={cat.title}
+                  description={cat.subtitle}
+                  href={cat.href}
+                  media={cat.media}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#17191B]/90 via-[#17191B]/30 to-transparent" />
-                <div className="relative z-10">
-                  <h3 className="text-lg font-light text-white group-hover:text-[#739376] transition-colors">
-                    {cat.title}
-                  </h3>
-                  <p className="text-xs text-[#E5E5E2]/85 mt-1 leading-relaxed">{cat.subtitle}</p>
-                </div>
-              </Link>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 3. Mountain Bike Categories */}
-      <section className="py-16 sm:py-20 bg-[#F7F7F5] border-b border-[#E5E5E2]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      {/* 3. Choose Your Platform — Split Editorial Rhythm */}
+      <section className="py-16 sm:py-24 bg-[#F7F7F5] border-b border-[#E5E5E2]">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E5E5E2]">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#4A6B4E] mb-1.5">
-                Mountain Bike Categories
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#4A6B4E] mb-2">
+                Platform Architecture
               </p>
-              <h2 className="text-2xl sm:text-4xl font-light tracking-tight text-[#17191B]">
+              <h2 className="text-3xl sm:text-5xl font-extralight tracking-tight text-[#17191B]">
                 Choose Your Platform
               </h2>
             </div>
@@ -204,38 +221,33 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {MTB_CATEGORIES.map((item) => (
-              <Link
+          {/* Top Row: 2 Wide Split Cards */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {MTB_CATEGORIES.slice(0, 2).map((item) => (
+              <EditorialImageCard
                 key={item.title}
-                to={item.href}
-                className="group relative overflow-hidden bg-white border border-[#E5E5E2] rounded-[4px] p-6 flex flex-col justify-between hover:border-[#4A6B4E] transition-colors min-h-[240px]"
-              >
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover object-center opacity-15 group-hover:opacity-35 group-hover:scale-105 transition-all duration-500"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-white/95 via-white/80 to-white/60 group-hover:from-white/90 group-hover:via-white/65 group-hover:to-white/40 transition-all duration-500"
-                />
-                <div className="relative z-10">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4A6B4E] mb-2">
-                    {item.eyebrow}
-                  </p>
-                  <h3 className="text-xl font-light text-[#17191B] group-hover:text-[#4A6B4E] transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm text-[#373B3E] leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-                <span className="relative z-10 mt-6 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#17191B] group-hover:text-[#4A6B4E]">
-                  Explore <ArrowRight size={13} />
-                </span>
-              </Link>
+                variant="split-editorial"
+                eyebrow={item.eyebrow}
+                title={item.title}
+                description={item.description}
+                href={item.href}
+                media={item.media}
+              />
+            ))}
+          </div>
+
+          {/* Bottom Row: 3 Editorial Platform Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {MTB_CATEGORIES.slice(2).map((item) => (
+              <EditorialImageCard
+                key={item.title}
+                variant="split-editorial"
+                eyebrow={item.eyebrow}
+                title={item.title}
+                description={item.description}
+                href={item.href}
+                media={item.media}
+              />
             ))}
           </div>
         </div>
