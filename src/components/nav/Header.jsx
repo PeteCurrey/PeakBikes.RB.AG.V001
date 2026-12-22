@@ -73,46 +73,6 @@ export default function Header() {
             {/* Logo */}
             <PeakLogo lightSurface={isLightHeader} />
 
-            {/* Desktop Primary Retail Links */}
-            <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-6 text-sm font-medium">
-              <Link
-                to="/bikes"
-                className={`transition-colors ${isLightHeader ? 'text-[#373B3E] hover:text-[#E65B27]' : 'text-white/90 hover:text-white'}`}
-              >
-                Bikes
-              </Link>
-              <Link
-                to="/components"
-                className={`transition-colors ${isLightHeader ? 'text-[#373B3E] hover:text-[#E65B27]' : 'text-white/90 hover:text-white'}`}
-              >
-                Components
-              </Link>
-              <Link
-                to="/clothing"
-                className={`transition-colors ${isLightHeader ? 'text-[#373B3E] hover:text-[#E65B27]' : 'text-white/90 hover:text-white'}`}
-              >
-                Clothing
-              </Link>
-              <Link
-                to="/builder"
-                className={`transition-colors ${isLightHeader ? 'text-[#373B3E] hover:text-[#E65B27]' : 'text-white/90 hover:text-white'}`}
-              >
-                Build Your Bike
-              </Link>
-              <Link
-                to="/services"
-                className={`transition-colors ${isLightHeader ? 'text-[#373B3E] hover:text-[#E65B27]' : 'text-white/90 hover:text-white'}`}
-              >
-                Workshop
-              </Link>
-              <Link
-                to="/mobile-bike-shop"
-                className={`transition-colors ${isLightHeader ? 'text-[#373B3E] hover:text-[#E65B27]' : 'text-white/90 hover:text-white'}`}
-              >
-                Mobile Servicing
-              </Link>
-            </nav>
-
             {/* Right Actions */}
             <div className="flex items-center gap-1 sm:gap-2.5 min-w-0">
               <button
