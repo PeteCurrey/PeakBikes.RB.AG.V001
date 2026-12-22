@@ -45,7 +45,7 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
   return (
     <section
       aria-label="ALKOTA Project 01 Visual Presentation"
-      className="relative bg-[#17191B] text-[#F7F7F5] min-h-[78vh] w-full overflow-hidden flex items-center"
+      className="relative bg-[#17191B] text-[#F7F7F5] min-h-[82vh] w-full overflow-hidden flex flex-col justify-between"
     >
       {/* Static bike-only photographic background */}
       <div className="absolute inset-0 bg-[#17191B]">
@@ -57,19 +57,19 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#17191B]/90 via-[#17191B]/50 to-[#17191B]/15"
+          className="absolute inset-0 bg-gradient-to-r from-[#17191B]/90 via-[#17191B]/45 to-[#17191B]/15"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#17191B]/80 via-transparent to-[#17191B]/40"
+          className="absolute inset-0 bg-gradient-to-t from-[#17191B]/85 via-transparent to-[#17191B]/45"
         />
       </div>
 
-      {/* Foreground Content */}
-      <div className="relative z-20 w-full max-w-7xl mx-auto px-6 lg:px-10 py-16 sm:py-24 flex flex-col justify-between gap-12">
+      {/* Foreground Content — Full-width editorial spacing */}
+      <div className="relative z-20 w-full flex-1 px-6 sm:px-12 lg:px-16 py-12 sm:py-16 lg:py-20 flex flex-col justify-between gap-16 sm:gap-24">
         {/* Top Bar: Status + Finish Selector */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#E65B27]">
+        <div className="w-full flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.18em] text-[#E65B27]">
             <Layers size={14} />
             <span>{project.codeName} · {project.programmeStatus}</span>
           </div>
@@ -83,7 +83,7 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
                 key={f.id}
                 type="button"
                 onClick={() => handleFinishChange(f.id)}
-                className={`px-3 py-1.5 rounded-[3px] text-xs font-semibold transition-colors ${
+                className={`px-3 py-1.5 rounded-[3px] text-xs font-medium transition-colors ${
                   selectedFinish === f.id
                     ? 'bg-[#E65B27] text-white'
                     : 'text-[#E5E5E2] hover:bg-white/10'
@@ -95,50 +95,54 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
           </div>
         </div>
 
-        {/* Narrative & CTAs */}
-        <div className="max-w-xl space-y-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E65B27]">
-            ALKOTA · {activeFinish.label}
-          </p>
-          <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-[1.06]">
-            Project 01 — R00 Platform
-          </h2>
-          <p className="text-base sm:text-lg text-[#E5E5E2] leading-relaxed">
-            Full-carbon all-mountain chassis engineered around 160 mm front and 150 mm rear travel targets, a low-pivot four-bar layout, and 63.8° head angle.
-          </p>
-
-          <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
-            <div className="p-3.5 rounded-[4px] bg-white/10 backdrop-blur-sm border border-white/15">
-              <SlidersHorizontal size={14} className="text-[#E65B27] mb-1.5" />
-              <div className="font-semibold text-white">160 mm / 150 mm</div>
-              <div className="text-[#E5E5E2]/75">R00 Development Targets</div>
-            </div>
-            <div className="p-3.5 rounded-[4px] bg-white/10 backdrop-blur-sm border border-white/15">
-              <ShieldCheck size={14} className="text-[#E65B27] mb-1.5" />
-              <div className="font-semibold text-white">Four-Bar Horst</div>
-              <div className="text-[#E5E5E2]/75">Low-pivot kinematics</div>
-            </div>
+        {/* Bottom Editorial Row: Narrative left, Specs & CTAs spaced cleanly */}
+        <div className="w-full flex flex-col lg:flex-row lg:items-end justify-between gap-10 lg:gap-16">
+          <div className="max-w-2xl space-y-5">
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#E65B27]">
+              ALKOTA · {activeFinish.label}
+            </p>
+            <h2 className="font-sans text-4xl sm:text-5xl lg:text-6xl font-extralight tracking-tight text-white leading-[1.04]">
+              Project 01 — R00 Platform
+            </h2>
+            <p className="font-sans text-base sm:text-lg font-extralight text-[#E5E5E2] leading-relaxed max-w-xl">
+              Full-carbon all-mountain chassis engineered around 160 mm front and 150 mm rear travel targets, a low-pivot four-bar layout, and 63.8° head angle.
+            </p>
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Link
-              to="/brands/alkota/project-01/engineering"
-              onClick={() =>
-                trackBrandEvent('brand_cta_click', { brand: brand.slug, target: 'engineering' }, { consentGranted })
-              }
-              className="inline-flex items-center gap-2 rounded-[4px] bg-[#E65B27] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#C94A1B] transition-colors"
-            >
-              Explore Engineering <ArrowRight size={14} />
-            </Link>
-            <Link
-              to="/brands/alkota/project-01/components"
-              onClick={() =>
-                trackBrandEvent('brand_cta_click', { brand: brand.slug, target: 'components' }, { consentGranted })
-              }
-              className="inline-flex items-center gap-2 rounded-[4px] border border-white/30 bg-white/10 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white hover:bg-white/20 transition-colors"
-            >
-              <Wrench size={14} /> Component Architecture
-            </Link>
+          <div className="flex flex-col gap-5 lg:items-end shrink-0">
+            <div className="grid grid-cols-2 gap-4 text-xs w-full sm:w-auto sm:min-w-[340px]">
+              <div className="p-4 rounded-[4px] bg-white/10 backdrop-blur-sm border border-white/15">
+                <SlidersHorizontal size={14} className="text-[#E65B27] mb-2" />
+                <div className="font-light text-sm text-white">160 mm / 150 mm</div>
+                <div className="text-[#E5E5E2]/75 mt-0.5">R00 Development Targets</div>
+              </div>
+              <div className="p-4 rounded-[4px] bg-white/10 backdrop-blur-sm border border-white/15">
+                <ShieldCheck size={14} className="text-[#E65B27] mb-2" />
+                <div className="font-light text-sm text-white">Four-Bar Horst</div>
+                <div className="text-[#E5E5E2]/75 mt-0.5">Low-pivot kinematics</div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to="/brands/alkota/project-01/engineering"
+                onClick={() =>
+                  trackBrandEvent('brand_cta_click', { brand: brand.slug, target: 'engineering' }, { consentGranted })
+                }
+                className="inline-flex items-center gap-2 rounded-[4px] bg-[#E65B27] px-6 py-3.5 text-xs font-medium uppercase tracking-wider text-white hover:bg-[#C94A1B] transition-colors"
+              >
+                Explore Engineering <ArrowRight size={14} />
+              </Link>
+              <Link
+                to="/brands/alkota/project-01/components"
+                onClick={() =>
+                  trackBrandEvent('brand_cta_click', { brand: brand.slug, target: 'components' }, { consentGranted })
+                }
+                className="inline-flex items-center gap-2 rounded-[4px] border border-white/30 bg-white/10 px-6 py-3.5 text-xs font-medium uppercase tracking-wider text-white hover:bg-white/20 transition-colors"
+              >
+                <Wrench size={14} /> Component Architecture
+              </Link>
+            </div>
           </div>
         </div>
       </div>
