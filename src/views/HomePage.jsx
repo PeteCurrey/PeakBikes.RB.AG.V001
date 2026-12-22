@@ -54,6 +54,16 @@ export default function HomePage() {
     .filter((p) => ['Full Suspension', 'Hardtail', 'Electric MTB'].includes(p.category))
     .slice(0, 8)
 
+  const newProducts = products.filter((p) => (p.tags || []).includes('New Season'))
+  const newArrivalIds = new Set(newProducts.map((p) => p.id))
+  const newArrivalsList = [
+    ...newProducts,
+    ...products.filter((p) => !newArrivalIds.has(p.id)).slice(0, 8),
+  ]
+
+  const saleProducts = products.filter((p) => p.rrp && p.rrp > p.price)
+  const currentDealsList = saleProducts.length > 0 ? saleProducts : featuredBikes
+
   const componentsAndEssentials = products
     .filter((p) => ['Components', 'Clothing', 'Helmets', 'Accessories'].includes(p.category))
     .slice(0, 10)
@@ -68,16 +78,16 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E65B27] mb-1.5">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#14B8A6] mb-1.5">
                 Shop by Discipline
               </p>
-              <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight text-[#17191B]">
+              <h2 className="text-2xl sm:text-4xl font-light tracking-tight text-[#17191B]">
                 Built for Every Trail
               </h2>
             </div>
             <Link
               to="/bikes/all"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#17191B] hover:text-[#E65B27] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#17191B] hover:text-[#14B8A6] transition-colors"
             >
               View Full Catalogue <ArrowRight size={14} />
             </Link>
@@ -98,7 +108,7 @@ export default function HomePage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#17191B]/90 via-[#17191B]/25 to-transparent" />
                 <div className="relative z-10">
-                  <h3 className="text-base font-semibold text-white group-hover:text-[#E65B27] transition-colors">
+                  <h3 className="text-base font-light text-white group-hover:text-[#2DD4BF] transition-colors">
                     {cat.title}
                   </h3>
                   <p className="text-xs text-[#E5E5E2]/80 mt-0.5">{cat.subtitle}</p>
@@ -112,10 +122,10 @@ export default function HomePage() {
       {/* 3. Section B — Cinematic 3D Bike Scroll Experience: BUILT FOR THE RIDE. */}
       <CinematicBikeScroll />
 
-      {/* 4. Featured Bikes / Best Sellers */}
+      {/* 4. Best Sellers */}
       <ProductSlider
-        title="Featured Bikes"
-        products={featuredBikes.length > 0 ? featuredBikes : products.slice(0, 8)}
+        title="Best Sellers"
+        products={products.slice(0, 10)}
         viewAllUrl="/bikes/all"
         theme="light"
       />
@@ -135,10 +145,18 @@ export default function HomePage() {
         ]}
       />
 
-      {/* 6. Featured Brands */}
+      {/* 6. New Arrivals */}
+      <ProductSlider
+        title="New Arrivals"
+        products={newArrivalsList}
+        viewAllUrl="/bikes?sort=new"
+        theme="light"
+      />
+
+      {/* 7. Featured Brands */}
       <BrandBar />
 
-      {/* 7. Section D — Performance & Technology: EVERY DETAIL MATTERS. */}
+      {/* 8. Section D — Performance & Technology: EVERY DETAIL MATTERS. */}
       <EditorialBannerSection
         eyebrow="Components & Upgrades"
         headline="Every Detail Matters."
@@ -152,11 +170,19 @@ export default function HomePage() {
         ]}
       />
 
-      {/* 8. Selected Components & Riding Essentials */}
+      {/* 9. Selected Components & Riding Essentials */}
       <ProductSlider
         title="Components & Riding Essentials"
         products={componentsAndEssentials.length > 0 ? componentsAndEssentials : products.slice(0, 8)}
         viewAllUrl="/components"
+        theme="light"
+      />
+
+      {/* 10. Current Deals / Featured Bikes */}
+      <ProductSlider
+        title={saleProducts.length > 0 ? 'Current Deals' : 'Featured Bikes'}
+        products={currentDealsList}
+        viewAllUrl="/bikes/all"
         theme="light"
       />
 
