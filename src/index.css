@@ -7,7 +7,18 @@
    ============================================= */
 
 :root {
-  /* Surfaces */
+  /* Directive 016 Specialist Retail Light Tokens */
+  --pb-bg:               #F7F7F5;
+  --pb-surface:          #FFFFFF;
+  --pb-graphite:         #17191B;
+  --pb-slate:            #373B3E;
+  --pb-muted-text:       #74787B;
+  --pb-border-light:     #E5E5E2;
+  --pb-trail-orange:     #E65B27;
+  --pb-trail-orange-dark:#C94A1B;
+  --pb-sage:             #D9E2D4;
+
+  /* Surfaces (Dark Editorial & Admin) */
   --av-abyss:   #060A14;
   --av-canvas:  #0A1020;
   --av-panel:   #111A2E;
@@ -62,7 +73,7 @@
 }
 
 strong, b, th {
-  font-weight: 300;
+  font-weight: 600;
 }
 
 html {
@@ -72,13 +83,13 @@ html {
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--av-canvas);
-  color: var(--av-ivory);
-  font-family: 'Work Sans', sans-serif;
-  font-weight: 300;
+  background-color: var(--pb-bg);
+  color: var(--pb-graphite);
+  font-family: var(--font-work), 'Work Sans', sans-serif;
+  font-weight: 400;
   font-size: 16px;
-  line-height: 1.7;
-  letter-spacing: 0.005em;
+  line-height: 1.65;
+  letter-spacing: 0.002em;
   overflow-x: hidden;
 }
 

@@ -38,15 +38,7 @@ export function Providers({
       <CartProvider>
       <VisitorBehaviorProvider proactiveNudgesEnabled={initialChatbotSettings.proactiveNudgesEnabled}>
       <SmoothScroll>
-        <div className="relative flex flex-col min-h-screen overflow-x-clip bg-av-canvas text-av-ivory font-light">
-          {/* Fixed Avorria abyss-to-canvas environment backdrop */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 -z-10"
-            style={{
-              background: 'radial-gradient(ellipse 80% 60% at 50% 0%, #0A1020 0%, #060A14 100%)',
-            }}
-          />
+        <div className="relative flex flex-col min-h-screen overflow-x-clip bg-[#F7F7F5] text-[#17191B] font-normal">
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />

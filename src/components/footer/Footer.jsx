@@ -15,21 +15,21 @@ const footerLinks = {
       { label: 'Electric Bikes', url: '/bikes/electric' },
       { label: "Kids' Bikes", url: '/bikes/kids' },
       { label: 'All Bikes Catalogue', url: '/bikes/all' },
-      { label: 'Forks & Rear Shocks', url: '/components/forks' },
+      { label: 'MTB Components', url: '/components' },
       { label: 'Full Face & Trail Helmets', url: '/helmets' },
     ],
   },
   help: {
-    title: 'Help & Services',
+    title: 'Workshop & Services',
     links: [
-      { label: 'Expert Advice', url: '/advice' },
-      { label: '0% Finance', url: '/finance' },
-      { label: 'Cycle to Work', url: '/cycle-to-work' },
-      { label: 'Delivery Information', url: '/delivery' },
-      { label: 'Returns & Exchanges', url: '/returns' },
-      { label: 'Price Match', url: '/price-match' },
-      { label: 'Contact Us', url: '/contact' },
-      { label: 'FAQs', url: '/faq' },
+      { label: 'Servicing Overview', url: '/services' },
+      { label: 'Workshop Service Plans', url: '/services/plans' },
+      { label: 'Repairs & Maintenance', url: '/services/repairs' },
+      { label: 'Book Workshop Service', url: '/services/workshop-booking' },
+      { label: 'Peak Bikes Mobile', url: '/mobile-bike-shop' },
+      { label: 'Mobile Coverage Areas', url: '/mobile-bike-shop/areas' },
+      { label: 'Book Mobile Service', url: '/mobile-bike-shop/book' },
+      { label: 'Mobile FAQs', url: '/mobile-bike-shop/faq' },
     ],
   },
   about: {
@@ -53,11 +53,11 @@ const socials = [
   { icon: Twitter,   label: 'X / Twitter', url: '#' },
 ]
 
-const trustBadges = ['PayPal', 'Klarna', 'Visa', 'Mastercard', 'Amex']
+const trustBadges = ['Visa', 'Mastercard', 'Amex', 'Stripe Checkout']
 
 export default function Footer() {
   return (
-    <footer className="bg-pb-black border-t border-pb-border">
+    <footer className="bg-[#17191B] text-[#F7F7F5] border-t border-[#E5E5E2]/15">
       {/* Main footer */}
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-12">
@@ -71,8 +71,8 @@ export default function Footer() {
                 className="h-9 w-auto object-contain transition-opacity duration-200 group-hover:opacity-85"
               />
             </Link>
-            <p className="font-body text-pb-muted text-sm leading-relaxed mb-5">
-              Premium bikes and cycling gear for every rider. Expert advice, fast UK delivery, 0% finance available.
+            <p className="font-body text-[#E5E5E2]/80 text-sm leading-relaxed mb-5">
+              Specialist mountain bikes, components, and workshop servicing in Chesterfield. Free UK delivery on orders over £50.
             </p>
             {/* Socials */}
             <div className="flex items-center gap-2">
@@ -81,7 +81,7 @@ export default function Footer() {
                   key={label}
                   href={url}
                   aria-label={label}
-                  className="w-8 h-8 rounded-sm bg-pb-black-card border border-pb-border flex items-center justify-center text-pb-muted hover:text-av-ivory hover:border-pb-orange/40 hover:bg-pb-orange/10 transition-all duration-200"
+                  className="w-8 h-8 rounded-sm bg-white/5 border border-white/15 flex items-center justify-center text-[#E5E5E2]/70 hover:text-white hover:border-[#E65B27] hover:bg-[#E65B27]/15 transition-all duration-200"
                 >
                   <Icon size={14} />
                 </a>
@@ -92,7 +92,7 @@ export default function Footer() {
           {/* Link columns */}
           {Object.values(footerLinks).map((section) => (
             <div key={section.title}>
-              <h3 className="font-display font-700 text-xs uppercase tracking-widest text-av-ivory mb-4">
+              <h3 className="text-xs font-semibold uppercase tracking-widest text-white mb-4">
                 {section.title}
               </h3>
               <ul className="space-y-2.5">
@@ -100,7 +100,7 @@ export default function Footer() {
                   <li key={link.label}>
                     <Link
                       to={link.url}
-                      className="inline-block font-body font-light text-pb-muted text-sm hover:text-av-ivory av-link-underline transition-colors duration-200"
+                      className="inline-block font-body font-normal text-[#E5E5E2]/75 text-sm hover:text-white transition-colors duration-200"
                     >
                       {link.label}
                     </Link>
@@ -113,26 +113,25 @@ export default function Footer() {
       </div>
 
       {/* Bottom strip */}
-      <div className="border-t border-pb-border">
+      <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="font-body text-pb-muted text-xs text-center sm:text-left">
-            © {new Date().getFullYear()} Peak Bikes Ltd. All Rights Reserved. Company No. 12345678 | VAT No. 123 4567 89
+          <p className="font-body text-[#E5E5E2]/70 text-xs text-center sm:text-left">
+            © {new Date().getFullYear()} Peak Bikes. All Rights Reserved.
           </p>
-          <div className="flex items-center gap-4">
-            {/* Payment icons as text badges (replace with SVG icons) */}
+          <div className="flex items-center gap-3 flex-wrap justify-center">
             {trustBadges.map((badge) => (
               <span
                 key={badge}
-                className="font-display font-700 text-[9px] uppercase tracking-wider text-pb-muted/50 border border-pb-border/50 rounded px-2 py-0.5"
+                className="text-[10px] font-medium uppercase tracking-wider text-[#E5E5E2]/70 border border-white/15 rounded px-2 py-0.5"
               >
                 {badge}
               </span>
             ))}
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-6 pb-4">
-          <p className="font-body text-pb-muted/50 text-[10px] leading-relaxed">
-            Peak Bikes Ltd is authorised and regulated by the Financial Conduct Authority. Finance provided by Novuna Personal Finance and PayPal. Registered office: 1 Peak Street, Sheffield, S1 1AA.
+        <div className="max-w-7xl mx-auto px-6 pb-5">
+          <p className="font-body text-[#E5E5E2]/60 text-[11px] leading-relaxed">
+            Peak Bikes · Unit 2 Old Brick Works Lane, Chesterfield, S41 7JD, United Kingdom.
           </p>
         </div>
       </div>

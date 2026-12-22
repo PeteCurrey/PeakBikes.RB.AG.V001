@@ -17,7 +17,7 @@ export default function NewsletterBanner() {
   }
 
   return (
-    <section className="relative pb-section overflow-hidden">
+    <section className="relative py-16 sm:py-20 bg-[#17191B] text-[#F7F7F5] overflow-hidden">
       {/* Background image */}
       <div className="absolute inset-0">
         <img
@@ -27,42 +27,34 @@ export default function NewsletterBanner() {
           className="w-full h-full object-cover opacity-20"
           loading="lazy"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-pb-black via-pb-black/95 to-pb-black/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#17191B] via-[#17191B]/95 to-[#17191B]/80" />
       </div>
-
-      {/* Orange accent glow */}
-      <div className="absolute left-1/4 top-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full opacity-10 blur-3xl pointer-events-none"
-        style={{ background: 'radial-gradient(circle, #2DD4BF, transparent 70%)' }}
-      />
 
       <div className="relative max-w-7xl mx-auto px-6">
         <div className="max-w-xl">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.45 }}
           >
-            <p className="font-display font-700 text-xs uppercase tracking-widest text-pb-orange mb-4 flex items-center gap-2">
-              <Mail size={12} />
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#E65B27] mb-3 flex items-center gap-2">
+              <Mail size={13} />
               Newsletter
             </p>
-            <h2 className="pb-title text-av-ivory mb-2" style={{ fontSize: 'clamp(2.5rem, 6vw, 4rem)' }}>
-              Get £5 Off
+            <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight text-white mb-3">
+              Trail Notes &amp; Stock Drops
             </h2>
-            <p className="font-body text-pb-silver text-lg mb-2 leading-relaxed">
-              Your first order when you spend £50 or more.
-            </p>
-            <p className="font-body text-pb-muted text-sm mb-8">
-              Plus be first to hear about new arrivals, exclusive deals, and expert riding advice.
+            <p className="text-[#E5E5E2] text-base mb-6 leading-relaxed">
+              Be first to hear about new bike arrivals, seasonal workshop offers, and technical riding guides from our Chesterfield team.
             </p>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
+            transition={{ duration: 0.45, delay: 0.15 }}
           >
             {!submitted ? (
               <form onSubmit={handleSubmit} className="flex gap-0 max-w-md">
@@ -74,10 +66,11 @@ export default function NewsletterBanner() {
                     onFocus={() => setFocused(true)}
                     onBlur={() => setFocused(false)}
                     placeholder="Your email address"
+                    aria-label="Email address"
                     required
-                    className="w-full h-12 px-4 bg-pb-black-card font-body text-av-ivory text-sm placeholder:text-pb-muted outline-none rounded-l-sm"
+                    className="w-full h-12 px-4 bg-white text-[#17191B] text-sm placeholder:text-[#74787B] outline-none rounded-l-[4px]"
                     style={{
-                      border: `1.5px solid ${focused ? '#2DD4BF' : '#1a3020'}`,
+                      border: `1.5px solid ${focused ? '#E65B27' : '#E5E5E2'}`,
                       borderRight: 'none',
                       transition: 'border-color 0.2s ease',
                     }}
@@ -85,7 +78,7 @@ export default function NewsletterBanner() {
                 </div>
                 <button
                   type="submit"
-                  className="pb-btn-primary rounded-l-none h-12 px-5 text-sm flex-shrink-0"
+                  className="bg-[#E65B27] hover:bg-[#C94A1B] text-white font-medium text-sm uppercase tracking-wider rounded-r-[4px] h-12 px-5 flex items-center gap-2 flex-shrink-0 transition-colors"
                 >
                   Sign Up
                   <ArrowRight size={14} />
@@ -95,14 +88,14 @@ export default function NewsletterBanner() {
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="flex items-center gap-3 text-pb-success font-display font-700 uppercase tracking-wide"
+                className="flex items-center gap-3 text-emerald-400 font-medium"
               >
                 <CheckCircle size={20} className="flex-shrink-0" />
-                Check your email for your £5 voucher code!
+                Thanks for subscribing to Peak Bikes updates.
               </motion.div>
             )}
 
-            <p className="mt-3 text-pb-muted text-xs font-body">
+            <p className="mt-3 text-[#E5E5E2]/65 text-xs">
               By signing up you agree to our Privacy Policy. Unsubscribe at any time.
             </p>
           </motion.div>

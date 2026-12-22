@@ -48,6 +48,7 @@ const NAV_GROUPS = [
     label: 'My Ownership',
     items: [
       { href: '/account/bikes', label: 'My Bikes', icon: Bike, exact: false },
+      { href: '/account/services', label: 'Service Bookings', icon: FileText, exact: false },
       { href: '/account/documents', label: 'Documents', icon: FileText, exact: false },
       { href: '/account/returns', label: 'Returns & Refunds', icon: RotateCcw, exact: false },
       { href: '/account/support', label: 'Support Centre', icon: LifeBuoy, exact: false },
@@ -88,7 +89,7 @@ export function AccountShell({ customer, children }: AccountShellProps) {
     <div className="space-y-6">
       {NAV_GROUPS.map((group) => (
         <div key={group.label} className="space-y-1">
-          <div className="px-4 pb-1 text-[10px] uppercase tracking-[0.18em] text-av-graphite">
+          <div className="px-4 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#74787B]">
             {group.label}
           </div>
           {group.items.map((item) => {
@@ -99,13 +100,13 @@ export function AccountShell({ customer, children }: AccountShellProps) {
                 key={item.href}
                 href={item.href}
                 onClick={onNavigate}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-sm text-xs uppercase tracking-[0.13em] transition-colors border ${
+                className={`flex items-center gap-3 px-4 py-2.5 rounded-[4px] text-xs font-medium uppercase tracking-[0.1em] transition-colors border ${
                   active
-                    ? 'bg-av-panel border-av-accent/50 text-av-ivory'
-                    : 'border-transparent text-av-mist hover:text-av-ivory hover:bg-av-panel/60'
+                    ? 'bg-white border-[#E65B27]/50 text-[#17191B] shadow-sm'
+                    : 'border-transparent text-[#373B3E] hover:text-[#17191B] hover:bg-white/70'
                 }`}
               >
-                <Icon size={15} className={active ? 'text-av-accent' : 'text-av-graphite'} />
+                <Icon size={15} className={active ? 'text-[#E65B27]' : 'text-[#74787B]'} />
                 <span>{item.label}</span>
               </Link>
             )
@@ -113,36 +114,34 @@ export function AccountShell({ customer, children }: AccountShellProps) {
         </div>
       ))}
 
-      <div className="space-y-1 pt-2 border-t border-pb-border/60">
-        <div className="px-4 pb-1 text-[10px] uppercase tracking-[0.18em] text-av-graphite">
-          Future
+      <div className="space-y-1 pt-2 border-t border-[#E5E5E2]">
+        <div className="px-4 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#74787B]">
+          Workshop Support
         </div>
-        <div
-          className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-sm text-xs uppercase tracking-[0.13em] text-av-graphite border border-transparent opacity-80"
-          aria-disabled="true"
+        <Link
+          href="/builder"
+          onClick={onNavigate}
+          className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-[4px] text-xs font-medium uppercase tracking-[0.1em] text-[#373B3E] hover:text-[#17191B] hover:bg-white/70 transition-colors"
         >
           <span className="inline-flex items-center gap-3">
-            <Sparkles size={15} className="text-av-accent/70" />
-            <span>AI Pit Crew</span>
+            <Sparkles size={15} className="text-[#E65B27]" />
+            <span>Build Your Bike</span>
           </span>
-          <span className="px-1.5 py-0.5 rounded-sm bg-av-panel border border-pb-border text-[9px] tracking-[0.1em] text-av-accent">
-            Planned
-          </span>
-        </div>
+        </Link>
       </div>
     </div>
   )
 
   return (
-    <div className="min-h-screen bg-av-canvas text-av-ivory flex flex-col">
+    <div className="min-h-screen bg-[#F7F7F5] text-[#17191B] flex flex-col">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 h-16 border-b border-pb-border bg-av-abyss/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 h-16 border-b border-[#E5E5E2] bg-white/95 backdrop-blur-md">
         <div className="max-w-[1440px] mx-auto h-full px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              className="lg:hidden w-10 h-10 flex items-center justify-center border border-pb-border rounded-sm text-av-mist hover:text-av-ivory"
+              className="lg:hidden w-10 h-10 flex items-center justify-center border border-[#E5E5E2] rounded-[4px] text-[#373B3E] hover:text-[#17191B]"
               aria-label="Toggle account navigation"
               aria-expanded={mobileOpen}
             >
@@ -150,10 +149,10 @@ export function AccountShell({ customer, children }: AccountShellProps) {
             </button>
 
             <Link href="/" className="flex items-center gap-3 hover:opacity-85 transition-opacity">
-              <Image src="/peak-bikes-logo.png" alt="Peak Bikes" width={120} height={32} className="h-8 w-auto object-contain" priority />
-              <span className="hidden sm:inline-block h-4 w-px bg-pb-border" />
-              <span className="hidden sm:inline-block text-[11px] uppercase tracking-[0.18em] text-av-mist">
-                Rider Portal
+              <Image src="/peak-bikes-logo.png" alt="Peak Bikes" width={120} height={32} className="h-8 w-auto object-contain brightness-0" priority />
+              <span className="hidden sm:inline-block h-4 w-px bg-[#E5E5E2]" />
+              <span className="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#74787B]">
+                Rider Account
               </span>
             </Link>
           </div>
@@ -161,17 +160,17 @@ export function AccountShell({ customer, children }: AccountShellProps) {
           <div className="flex items-center gap-3 sm:gap-5">
             <Link
               href="/bikes"
-              className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] text-av-mist hover:text-av-ivory transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.1em] text-[#373B3E] hover:text-[#E65B27] transition-colors"
             >
               <ArrowLeft size={13} />
               <span className="hidden sm:inline">Back to Storefront</span>
               <span className="sm:hidden">Store</span>
             </Link>
 
-            <div className="h-4 w-px bg-pb-border" />
+            <div className="h-4 w-px bg-[#E5E5E2]" />
 
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-sm bg-av-accent/15 border border-av-accent/40 text-av-accent text-xs flex items-center justify-center overflow-hidden">
+              <div className="w-8 h-8 rounded-[4px] bg-[#E65B27]/10 border border-[#E65B27]/30 text-[#E65B27] text-xs font-semibold flex items-center justify-center overflow-hidden">
                 {customer.hasAvatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img

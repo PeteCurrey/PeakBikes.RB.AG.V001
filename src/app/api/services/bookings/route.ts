@@ -196,7 +196,7 @@ export async function POST(req: Request) {
     .from('service_bookings')
     .select('booking_reference')
     .eq('duplicate_guard_key', duplicateGuardKey)
-    .not('status', 'in', '(cancelled,completed)')
+    .not('status', 'in', '(cancelled,completed,rejected)')
     .maybeSingle()
 
   if (existingDup) {

@@ -4,15 +4,15 @@ import React from 'react'
 
 export default function Badge({ children, variant = 'new', className = '' }) {
   const variants = {
-    new:     'bg-pb-orange text-av-ivory',
-    sale:    'bg-pb-sale text-av-ivory',
-    limited: 'bg-purple-600 text-av-ivory',
-    hot:     'bg-amber-500 text-av-ivory',
-    default: 'bg-pb-black-mid text-pb-silver border border-pb-border',
+    new:     'bg-[#17191B] text-white',
+    sale:    'bg-[#E65B27] text-white',
+    limited: 'bg-[#373B3E] text-white',
+    hot:     'bg-[#E65B27] text-white',
+    default: 'bg-[#F7F7F5] text-[#373B3E] border border-[#E5E5E2]',
   }
 
   return (
-    <span className={`pb-tag ${variants[variant] || variants.default} ${className}`}>
+    <span className={`inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-[2px] ${variants[variant] || variants.default} ${className}`}>
       {children}
     </span>
   )

@@ -77,11 +77,11 @@ export default function CinematicHero() {
       <div className="absolute inset-0 bg-gradient-to-r from-pb-black/90 via-pb-black/40 to-transparent pointer-events-none" />
 
       {/* ── LAYER 3: Mid - floating particle accents ── */}
+      {/* ── LAYER 3: Mid - subtle warm trail accent ── */}
       <motion.div className="absolute inset-0 pointer-events-none" style={{ y: midY }}>
-        {/* Subtle electric blue ambient glow */}
         <div
-          className="absolute right-[20%] top-1/2 -translate-y-1/2 w-[450px] h-[450px] rounded-full opacity-20 blur-3xl"
-          style={{ background: 'radial-gradient(circle, rgba(45,212,191,0.35), transparent 70%)' }}
+          className="absolute right-[20%] top-1/2 -translate-y-1/2 w-[450px] h-[450px] rounded-full opacity-15 blur-3xl"
+          style={{ background: 'radial-gradient(circle, rgba(230,91,39,0.28), transparent 70%)' }}
         />
       </motion.div>
 
@@ -98,8 +98,8 @@ export default function CinematicHero() {
             transition={{ delay: 0.2, duration: 0.5 }}
             className="flex items-center gap-2 mb-4"
           >
-            <span className="flex items-center gap-1.5 bg-av-accent/15 border border-av-accent/30 rounded-[2px] px-2.5 py-1 text-av-accent font-light text-[11px] uppercase tracking-[0.16em]">
-              <Zap size={10} className="fill-av-accent" />
+            <span className="flex items-center gap-1.5 bg-[#E65B27]/20 border border-[#E65B27]/45 rounded-[2px] px-2.5 py-1 text-white font-medium text-[11px] uppercase tracking-[0.16em]">
+              <Zap size={10} className="fill-[#E65B27] text-[#E65B27]" />
               New Season 2027
             </span>
           </motion.div>
@@ -135,7 +135,7 @@ export default function CinematicHero() {
                     fontSize: 'clamp(2.75rem, 6.2vw, 5.25rem)',
                     display: 'block',
                     fontWeight: 200,
-                    color: i === 1 ? '#2DD4BF' : '#F2EEE6',
+                    color: i === 1 ? '#E65B27' : '#F7F7F5',
                   }}
                 >
                   {word}
@@ -165,14 +165,16 @@ export default function CinematicHero() {
           >
             <Link
               to="/bikes"
-              className="inline-flex items-center gap-2 rounded-[2px] border border-av-accent bg-transparent px-5 py-2.5 text-sm font-light uppercase tracking-[0.08em] text-av-ivory transition-colors duration-200 hover:bg-av-accent/10"
+              className="inline-flex items-center gap-2 rounded-[4px] bg-[#E65B27] px-5 py-3 text-sm font-medium uppercase tracking-[0.06em] text-white transition-colors duration-200 hover:bg-[#C94A1B]"
             >
               Shop Mountain Bikes
-              <ArrowRight size={14} className="text-av-accent" />
+              <ArrowRight size={14} />
             </Link>
-            <Link to="/bikes/electric" className="pb-btn-outline text-sm px-5 py-2.5">
-              <Zap size={13} />
-              Electric MTBs
+            <Link
+              to="/builder"
+              className="inline-flex items-center gap-2 rounded-[4px] border border-white/35 bg-white/10 px-5 py-3 text-sm font-medium uppercase tracking-[0.06em] text-white transition-colors duration-200 hover:bg-white/20"
+            >
+              Build Your Bike
             </Link>
           </motion.div>
 
@@ -184,13 +186,13 @@ export default function CinematicHero() {
             className="flex items-center gap-6 mt-8"
           >
             {[
-              { value: '500+', label: 'Bikes in stock' },
-              { value: '50+', label: 'Top brands' },
-              { value: '0%', label: 'Finance available' },
+              { value: 'Chesterfield', label: 'Workshop & Showroom' },
+              { value: 'Mobile Van', label: 'S40–S45, DE4 & DE45' },
+              { value: 'Free UK', label: 'Delivery over £50' },
             ].map(({ value, label }) => (
-              <div key={label} className="border-l border-white/15 pl-4 first:border-0 first:pl-0">
-                <span className="block text-lg font-light text-av-ivory leading-none tabular-nums">{value}</span>
-                <span className="block text-av-graphite text-[11px] font-light mt-1">{label}</span>
+              <div key={label} className="border-l border-white/20 pl-4 first:border-0 first:pl-0">
+                <span className="block text-base sm:text-lg font-medium text-white leading-none">{value}</span>
+                <span className="block text-[#E5E5E2]/75 text-[11px] font-normal mt-1">{label}</span>
               </div>
             ))}
           </motion.div>
@@ -205,17 +207,17 @@ export default function CinematicHero() {
         animate={{ opacity: 1 }}
         transition={{ delay: 1.5 }}
       >
-        <span className="text-pb-muted text-[10px] font-display font-700 uppercase tracking-widest">Scroll</span>
+        <span className="text-[#E5E5E2]/80 text-[10px] font-semibold uppercase tracking-widest">Scroll</span>
         <motion.div
           animate={{ y: [0, 6, 0] }}
           transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
         >
-          <ChevronDown size={18} className="text-pb-orange" />
+          <ChevronDown size={18} className="text-[#E65B27]" />
         </motion.div>
       </motion.div>
 
       {/* Bottom gradient bleed into next section */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-pb-black to-transparent pointer-events-none" />
+      <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-[#17191B] to-transparent pointer-events-none" />
     </section>
   )
 }

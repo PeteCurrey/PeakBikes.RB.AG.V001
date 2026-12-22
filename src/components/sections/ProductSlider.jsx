@@ -6,7 +6,7 @@ import { motion } from 'framer-motion'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import ProductCard from '../ui/ProductCard.jsx'
 
-export default function ProductSlider({ title, products, viewAllUrl = '/bikes', theme = 'dark' }) {
+export default function ProductSlider({ title, products, viewAllUrl = '/bikes', theme = 'light' }) {
   const isLight = theme === 'light'
   const railRef = useRef(null)
   const [isDragging, setIsDragging] = useState(false)
@@ -36,7 +36,7 @@ export default function ProductSlider({ title, products, viewAllUrl = '/bikes', 
   }
 
   return (
-    <section className={`pb-section ${isLight ? 'bg-[#F4F6FA] text-[#0A1020] border-y border-[#0A1020]/10' : ''}`}>
+    <section className={`pb-section ${isLight ? 'bg-[#F7F7F5] text-[#17191B] border-y border-[#E5E5E2]' : 'bg-[#17191B] text-[#F7F7F5]'}`}>
       <div className="max-w-7xl mx-auto px-6">
         {/* Header */}
         <motion.div
@@ -46,16 +46,17 @@ export default function ProductSlider({ title, products, viewAllUrl = '/bikes', 
           viewport={{ once: true }}
           transition={{ duration: 0.4 }}
         >
-          <div className="pb-accent-line">
-            <h2 className={`pb-section-title ${isLight ? 'text-[#0A1020]' : 'text-av-ivory'}`}>{title}</h2>
+          <div>
+            <div className="w-10 h-0.5 bg-[#E65B27] mb-3" />
+            <h2 className={`text-2xl sm:text-3xl font-semibold tracking-tight ${isLight ? 'text-[#17191B]' : 'text-white'}`}>{title}</h2>
           </div>
           <div className="flex items-center gap-2">
             {/* Scroll arrows */}
             <button
               onClick={() => scrollBy(-1)}
-              className={`w-9 h-9 rounded-sm border flex items-center justify-center transition-colors ${
+              className={`w-9 h-9 rounded-[4px] border flex items-center justify-center transition-colors ${
                 isLight
-                  ? 'bg-white border-[#0A1020]/15 text-[#0A1020]/70 hover:text-[#0A1020] hover:border-av-accent'
+                  ? 'bg-white border-[#E5E5E2] text-[#373B3E] hover:text-[#17191B] hover:border-[#17191B]'
                   : 'bg-pb-black-card border-pb-border text-pb-silver hover:text-av-ivory hover:border-pb-orange/40'
               }`}
               aria-label="Scroll left"
@@ -64,9 +65,9 @@ export default function ProductSlider({ title, products, viewAllUrl = '/bikes', 
             </button>
             <button
               onClick={() => scrollBy(1)}
-              className={`w-9 h-9 rounded-sm border flex items-center justify-center transition-colors ${
+              className={`w-9 h-9 rounded-[4px] border flex items-center justify-center transition-colors ${
                 isLight
-                  ? 'bg-white border-[#0A1020]/15 text-[#0A1020]/70 hover:text-[#0A1020] hover:border-av-accent'
+                  ? 'bg-white border-[#E5E5E2] text-[#373B3E] hover:text-[#17191B] hover:border-[#17191B]'
                   : 'bg-pb-black-card border-pb-border text-pb-silver hover:text-av-ivory hover:border-pb-orange/40'
               }`}
               aria-label="Scroll right"
@@ -75,7 +76,7 @@ export default function ProductSlider({ title, products, viewAllUrl = '/bikes', 
             </button>
             <Link
               to={viewAllUrl}
-              className="group hidden sm:flex items-center gap-1.5 ml-2 text-pb-orange font-light text-sm uppercase tracking-wide av-link-underline transition-colors"
+              className="group hidden sm:flex items-center gap-1.5 ml-2 text-[#E65B27] hover:text-[#C94A1B] font-medium text-sm uppercase tracking-wide transition-colors"
             >
               View All <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>

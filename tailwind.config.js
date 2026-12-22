@@ -7,7 +7,17 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Avorria Nocturne Tokens
+        // Directive 016: Peak Bikes Specialist Retail Palette
+        'retail-bg':         '#F7F7F5',
+        'retail-surface':    '#FFFFFF',
+        'retail-graphite':   '#17191B',
+        'retail-slate':      '#373B3E',
+        'retail-muted':      '#74787B',
+        'retail-border':     '#E5E5E2',
+        'trail-orange':      '#E65B27',
+        'trail-orange-dark': '#C94A1B',
+        'trail-sage':        '#D9E2D4',
+        // Avorria Nocturne Tokens (Dark Editorial & Admin)
         'av-abyss':       '#060A14',
         'av-canvas':      '#0A1020',
         'av-panel':       '#111A2E',

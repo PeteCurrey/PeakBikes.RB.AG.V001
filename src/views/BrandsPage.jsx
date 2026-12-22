@@ -23,23 +23,23 @@ const brandDescriptions = {
 export default function BrandsPage() {
   const { brands, products } = useStorefrontCatalogue()
   return (
-    <div className="pt-[var(--pb-nav-height,112px)] min-h-screen bg-pb-black">
+    <div className="pt-[var(--pb-nav-height,112px)] min-h-screen bg-[#F7F7F5] text-[#17191B]">
       {/* Header Banner */}
-      <div className="bg-pb-black-card border-b border-pb-border">
+      <div className="bg-white border-b border-[#E5E5E2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-          <nav className="flex items-center gap-2 text-xs font-body text-pb-muted mb-4">
-            <Link to="/" className="hover:text-pb-orange transition-colors">Home</Link>
+          <nav className="flex items-center gap-2 text-xs text-[#74787B] mb-4">
+            <Link to="/" className="hover:text-[#E65B27] transition-colors">Home</Link>
             <ChevronRight size={12} />
-            <span className="text-av-ivory">Brands</span>
+            <span className="text-[#17191B] font-medium">Brands</span>
           </nav>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-pb-orange/15 border border-pb-orange/30 text-xs font-display font-700 text-pb-orange uppercase tracking-wider mb-3">
-            <Sparkles size={14} /> Official Authorized Dealer
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[3px] bg-[#E65B27]/10 border border-[#E65B27]/25 text-xs font-semibold text-[#E65B27] uppercase tracking-wider mb-3">
+            <ShieldCheck size={14} /> Specialist Brand Stockist
           </div>
-          <h1 className="pb-title text-av-ivory tracking-tight" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.5rem)' }}>
+          <h1 className="text-3xl sm:text-5xl font-semibold text-[#17191B] tracking-tight">
             World Class MTB Brands
           </h1>
-          <p className="text-pb-silver max-w-2xl text-base mt-2 font-body">
-            We partner directly with the cycling industry's most progressive manufacturers. All components and bikes carry full manufacturer warranty and Cytech workshop backing.
+          <p className="text-[#373B3E] max-w-2xl text-base mt-2">
+            We partner with the cycling industry&apos;s leading frame, suspension, drivetrain, and protection manufacturers, backed by our Chesterfield workshop.
           </p>
         </div>
       </div>
@@ -54,30 +54,29 @@ export default function BrandsPage() {
               <Link
                 key={b.id}
                 to={b.url}
-                className="group p-6 bg-pb-black-card border border-pb-border rounded-sm hover:border-pb-orange/50 transition-all flex flex-col justify-between"
+                className="group p-6 bg-white border border-[#E5E5E2] rounded-[4px] hover:border-[#E65B27] transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <span
-                      className="inline-block px-3 py-1 text-xs font-display font-900 uppercase tracking-widest rounded-sm text-av-ivory"
-                      style={{ backgroundColor: b.color || '#2DD4BF' }}
+                      className="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-widest rounded-[3px] bg-[#17191B] text-white"
                     >
                       {b.initial}
                     </span>
-                    <span className="text-[11px] font-display font-700 text-pb-muted uppercase tracking-wider">
-                      {productCount > 0 ? `${productCount} Products` : 'Authorized Partner'}
+                    <span className="text-[11px] font-semibold text-[#74787B] uppercase tracking-wider">
+                      {productCount > 0 ? `${productCount} Products` : 'Stockist'}
                     </span>
                   </div>
 
-                  <h2 className="font-display font-800 text-xl text-av-ivory uppercase group-hover:text-pb-orange transition-colors">
+                  <h2 className="font-semibold text-xl text-[#17191B] group-hover:text-[#E65B27] transition-colors">
                     {b.name}
                   </h2>
-                  <p className="text-xs text-pb-silver font-body mt-2 leading-relaxed">
+                  <p className="text-xs text-[#373B3E] mt-2 leading-relaxed">
                     {brandDescriptions[b.id] || 'High performance mountain bike components, bikes, and rider protection.'}
                   </p>
                 </div>
 
-                <div className="pt-6 mt-6 border-t border-pb-border/60 flex items-center justify-between text-xs font-display font-700 uppercase tracking-wider text-pb-orange group-hover:translate-x-1 transition-transform">
+                <div className="pt-6 mt-6 border-t border-[#E5E5E2] flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#E65B27] group-hover:translate-x-1 transition-transform">
                   <span>Shop {b.name}</span>
                   <ArrowRight size={14} />
                 </div>

@@ -7,7 +7,7 @@ import { Heart, ShoppingCart, Eye } from 'lucide-react'
 import Badge from './Badge.jsx'
 import { useCart } from '../../context/CartContext.jsx'
 
-export default function ProductCard({ product, className = '', theme = 'dark' }) {
+export default function ProductCard({ product, className = '', theme = 'light' }) {
   const isLight = theme === 'light'
   const { addToCart, openQuickView, toggleWishlist, isWishlisted } = useCart()
   const [addedAnim, setAddedAnim] = useState(false)
@@ -41,21 +41,21 @@ export default function ProductCard({ product, className = '', theme = 'dark' })
 
   return (
     <motion.div
-      className={`group relative flex flex-col rounded-sm overflow-hidden scroll-snap-item border transition-all duration-300 ${
+      className={`group relative flex flex-col rounded-[4px] overflow-hidden scroll-snap-item border transition-all duration-300 ${
         isLight
-          ? 'bg-white border-[#0A1020]/10 hover:border-av-accent/40 hover:shadow-[0_12px_32px_rgba(10,16,32,0.08)]'
+          ? 'bg-white border-[#E5E5E2] hover:border-[#17191B]/30 hover:shadow-[0_10px_28px_rgba(23,25,27,0.06)]'
           : 'bg-pb-black-card border-pb-border pb-card-hover'
       } ${className}`}
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: 0.4, ease: [0.25, 1, 0.5, 1] }}
+      transition={{ duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
     >
       {/* Image */}
       <Link
         to={`/products/${product.slug}`}
         className={`relative block overflow-hidden aspect-[4/3] pb-img-zoom ${
-          isLight ? 'bg-[#E9EDF5]' : 'bg-pb-black-mid'
+          isLight ? 'bg-[#F7F7F5]' : 'bg-pb-black-mid'
         }`}
       >
         <img
@@ -64,8 +64,9 @@ export default function ProductCard({ product, className = '', theme = 'dark' })
           className="w-full h-full object-cover"
           loading="lazy"
         />
-        {/* Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-t from-pb-black/40 to-transparent pointer-events-none" />
+        {!isLight && (
+          <div className="absolute inset-0 bg-gradient-to-t from-pb-black/40 to-transparent pointer-events-none" />
+        )}
 
         {/* Badge */}
         {badgeVariant && (
@@ -77,12 +78,16 @@ export default function ProductCard({ product, className = '', theme = 'dark' })
         {/* Wishlist */}
         <button
           onClick={handleWishlist}
-          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-pb-black/60 backdrop-blur-sm border border-white/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:bg-pb-orange/20 hover:border-pb-orange/40"
+          className={`absolute top-3 right-3 w-8 h-8 rounded-full border flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 ${
+            isLight
+              ? 'bg-white/90 border-[#E5E5E2] hover:border-[#E65B27]'
+              : 'bg-pb-black/60 backdrop-blur-sm border-white/10 hover:bg-pb-orange/20 hover:border-pb-orange/40'
+          }`}
           aria-label={wish ? 'Remove from wishlist' : 'Add to wishlist'}
         >
           <Heart
             size={14}
-            className={wish ? 'fill-pb-orange text-pb-orange' : 'text-av-ivory'}
+            className={wish ? 'fill-[#E65B27] text-[#E65B27]' : isLight ? 'text-[#373B3E]' : 'text-av-ivory'}
           />
         </button>
 
@@ -90,7 +95,11 @@ export default function ProductCard({ product, className = '', theme = 'dark' })
         <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] px-3 pb-3">
           <button
             onClick={handleQuickView}
-            className="flex items-center justify-center gap-2 w-full py-2 bg-pb-black/80 backdrop-blur-sm border border-white/10 text-av-ivory text-xs font-display font-700 tracking-widest uppercase rounded-sm hover:bg-pb-orange/20 hover:border-pb-orange/30 transition-colors duration-150"
+            className={`flex items-center justify-center gap-2 w-full py-2 text-xs font-medium tracking-wider uppercase rounded-[3px] transition-colors duration-150 ${
+              isLight
+                ? 'bg-[#17191B]/90 text-white hover:bg-[#17191B]'
+                : 'bg-pb-black/80 backdrop-blur-sm border border-white/10 text-av-ivory hover:bg-pb-orange/20'
+            }`}
           >
             <Eye size={13} />
             Quick View
@@ -100,26 +109,39 @@ export default function ProductCard({ product, className = '', theme = 'dark' })
 
       {/* Info */}
       <div className="flex flex-col flex-1 p-4">
-        <p className={`text-xs font-light tracking-widest uppercase mb-1 ${isLight ? 'text-[#52607A]' : 'text-pb-muted'}`}>
-          {product.brand}
-        </p>
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <p className={`text-[11px] font-semibold tracking-wider uppercase ${isLight ? 'text-[#74787B]' : 'text-pb-muted'}`}>
+            {product.brand}
+          </p>
+          <span
+            className={`text-[11px] font-medium ${
+              product.inStock === false
+                ? 'text-red-700'
+                : isLight
+                  ? 'text-emerald-700'
+                  : 'text-emerald-400'
+            }`}
+          >
+            {product.inStock === false ? 'Out of Stock' : 'In Stock'}
+          </span>
+        </div>
         <Link
           to={`/products/${product.slug}`}
-          className={`font-body font-light text-[0.9rem] leading-snug mb-3 transition-colors line-clamp-2 ${
-            isLight ? 'text-[#0A1020] hover:text-av-accent' : 'text-av-ivory hover:text-pb-orange'
+          className={`font-medium text-[0.95rem] leading-snug mb-3 transition-colors line-clamp-2 ${
+            isLight ? 'text-[#17191B] hover:text-[#E65B27]' : 'text-av-ivory hover:text-pb-orange'
           }`}
         >
           {product.name}
         </Link>
 
-        <div className="mt-auto flex items-center justify-between gap-2">
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2 border-t border-[#E5E5E2]/60">
           {/* Price */}
           <div className="flex items-baseline gap-2">
-            <span className={`font-light text-lg tabular-nums ${isLight ? 'text-[#0A1020]' : 'text-av-ivory'}`}>
+            <span className={`font-semibold text-lg tabular-nums ${isLight ? 'text-[#17191B]' : 'text-av-ivory'}`}>
               £{product.price.toLocaleString()}
             </span>
             {hasSale && (
-              <span className={`text-sm line-through tabular-nums ${isLight ? 'text-[#7C869A]' : 'price-was'}`}>
+              <span className={`text-sm line-through tabular-nums ${isLight ? 'text-[#74787B]' : 'price-was'}`}>
                 £{product.rrp.toLocaleString()}
               </span>
             )}
@@ -129,20 +151,22 @@ export default function ProductCard({ product, className = '', theme = 'dark' })
           <motion.button
             onClick={handleAddToCart}
             disabled={product.inStock === false}
-            className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-light uppercase tracking-wide transition-all duration-200 ${
+            className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-[4px] text-xs font-medium uppercase tracking-wide transition-colors duration-200 ${
               product.inStock === false
-                ? 'bg-pb-black-mid border border-pb-border text-pb-muted cursor-not-allowed'
+                ? isLight
+                  ? 'bg-[#F7F7F5] border border-[#E5E5E2] text-[#74787B] cursor-not-allowed'
+                  : 'bg-pb-black-mid border border-pb-border text-pb-muted cursor-not-allowed'
                 : addedAnim
-                  ? 'bg-pb-success text-[#060A14]'
+                  ? 'bg-emerald-700 text-white'
                   : isLight
-                    ? 'bg-[#0A1020] text-[#F2EEE6] hover:bg-av-accent'
+                    ? 'bg-[#17191B] text-white hover:bg-[#E65B27]'
                     : 'bg-pb-orange text-av-ivory hover:bg-pb-orange-dark'
             }`}
-            whileTap={product.inStock === false ? undefined : { scale: 0.95 }}
+            whileTap={product.inStock === false ? undefined : { scale: 0.96 }}
             aria-label={product.inStock === false ? 'Out of stock' : 'Add to basket'}
           >
             <ShoppingCart size={13} />
-            {product.inStock === false ? 'Out of Stock' : addedAnim ? 'Added!' : 'Add'}
+            {product.inStock === false ? 'Unavailable' : addedAnim ? 'Added' : 'Add'}
           </motion.button>
         </div>
 

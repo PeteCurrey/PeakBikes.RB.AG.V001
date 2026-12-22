@@ -85,9 +85,9 @@ export default function LegalHubPage() {
           <div className="flex items-start gap-2.5">
             <Lock className="h-4 w-4 shrink-0 text-av-accent mt-0.5" />
             <div>
-              <span className="text-av-ivory block">Company & VAT</span>
+              <span className="text-av-ivory block">Business Address</span>
               <span>
-                No. {LEGAL_CONFIG.companyNumber} · VAT {LEGAL_CONFIG.vatNumber}
+                {LEGAL_CONFIG.registeredOffice.addressLines[1]}, {LEGAL_CONFIG.registeredOffice.city}, {LEGAL_CONFIG.registeredOffice.postcode}
               </span>
             </div>
           </div>
@@ -106,8 +106,8 @@ export default function LegalHubPage() {
           <div className="flex items-start gap-2.5">
             <ShieldCheck className="h-4 w-4 shrink-0 text-av-accent mt-0.5" />
             <div>
-              <span className="text-av-ivory block">FCA Credit Broking</span>
-              <span>Novuna Personal Finance & PayPal</span>
+              <span className="text-av-ivory block">Payments &amp; Checkout</span>
+              <span>Stripe Checkout (Card &amp; Wallet)</span>
             </div>
           </div>
         </div>

@@ -12,7 +12,7 @@ const categoryOptions = ['All', 'Full Suspension', 'Hardtail', 'Electric MTB', '
 const wheelSizeOptions = ['29"', '27.5"', 'Mullet (29/27.5")', '26"', '24"']
 const travelOptions = ['100mm', '140mm', '160mm', '170mm', '200mm']
 const materialOptions = ['Carbon', 'Alloy']
-const brandOptions = ['Peak Bikes', 'Fox Racing', 'RockShox', 'Shimano', 'SRAM', 'Endura', 'Five Ten', "Peaty's", 'Hope Tech', 'Renthal', 'DT Swiss', 'Maxxis']
+const brandOptions = ['Peak Bikes', 'Fox Racing', 'RockShox', 'Shimano', 'SRAM', 'Endura', 'Five Ten', "Peaty's", 'Hope Tech', 'Renthal', 'DT Swiss', 'Maxxis', '100%', 'EVOC', 'Exposure Lights', 'Crankbrothers', 'RRP']
 const sortOptions = ['Recommended', 'Price: Low to High', 'Price: High to Low', 'Top Customer Rated', 'Newest First']
 
 // Mapping from route slug to display title & category config
@@ -243,38 +243,38 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
   }, [isSalePath, selectedCategory, selectedSubcat, selectedWheelSize, selectedTravel, selectedMaterial, selectedBrands, inStockOnly, maxPrice, sortBy])
 
   return (
-    <div className="pt-[var(--pb-nav-height,112px)] min-h-screen bg-pb-black">
+    <div className="pt-[var(--pb-nav-height,112px)] min-h-screen bg-[#F7F7F5] text-[#17191B]">
       {/* Page Header Banner */}
-      <div className="bg-pb-black-card border-b border-pb-border">
+      <div className="bg-white border-b border-[#E5E5E2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-          <nav className="flex items-center gap-2 text-xs font-body text-pb-muted mb-3">
-            <Link to="/" className="hover:text-pb-orange transition-colors">Home</Link>
+          <nav className="flex items-center gap-2 text-xs text-[#74787B] mb-3">
+            <Link to="/" className="hover:text-[#E65B27] transition-colors">Home</Link>
             <ChevronRight size={12} />
-            <Link to="/bikes" className="hover:text-pb-orange transition-colors">Bikes</Link>
+            <Link to="/bikes" className="hover:text-[#E65B27] transition-colors">Bikes</Link>
             {selectedCategory !== 'All' && (
               <>
                 <ChevronRight size={12} />
-                <span className="text-pb-silver">{selectedCategory}</span>
+                <span className="text-[#373B3E]">{selectedCategory}</span>
               </>
             )}
             {subcatInfo && (
               <>
                 <ChevronRight size={12} />
-                <span className="text-av-ivory">{subcatInfo.title}</span>
+                <span className="text-[#17191B] font-medium">{subcatInfo.title}</span>
               </>
             )}
             {matchedBrand && (
               <>
                 <ChevronRight size={12} />
-                <span className="text-av-ivory">{matchedBrand}</span>
+                <span className="text-[#17191B] font-medium">{matchedBrand}</span>
               </>
             )}
           </nav>
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-            <h1 className="pb-title text-av-ivory tracking-tight" style={{ fontSize: 'clamp(2.2rem, 4.5vw, 3.5rem)' }}>
+            <h1 className="text-3xl sm:text-5xl font-semibold text-[#17191B] tracking-tight">
               {pageTitle}
             </h1>
-            <span className="text-pb-muted font-display font-700 text-xs uppercase tracking-widest">
+            <span className="text-[#74787B] font-semibold text-xs uppercase tracking-widest">
               Showing {filteredProducts.length} of {products.length} Products
             </span>
           </div>
@@ -282,7 +282,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
       </div>
 
       {/* Top Filter Bar (Sticky) */}
-      <div className="bg-pb-black-card/95 backdrop-blur-md border-b border-pb-border sticky top-[var(--pb-nav-height,112px)] z-20">
+      <div className="bg-white/95 backdrop-blur-md border-b border-[#E5E5E2] sticky top-[var(--pb-nav-height,112px)] z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
 
           {/* Category Chips Scroller */}
@@ -294,10 +294,10 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
                   setSelectedCategory(cat)
                   setSelectedSubcat(null)
                 }}
-                className={`flex-shrink-0 px-3.5 py-1.5 rounded-sm font-display font-700 text-xs uppercase tracking-wider transition-all ${
+                className={`flex-shrink-0 px-3.5 py-1.5 rounded-[4px] font-medium text-xs uppercase tracking-wider transition-all ${
                   selectedCategory === cat
-                    ? 'bg-pb-orange text-av-ivory shadow-sm'
-                    : 'bg-pb-black border border-pb-border text-pb-silver hover:border-pb-orange/40 hover:text-av-ivory'
+                    ? 'bg-[#E65B27] text-white'
+                    : 'bg-[#F7F7F5] border border-[#E5E5E2] text-[#373B3E] hover:border-[#17191B] hover:text-[#17191B]'
                 }`}
               >
                 {cat}
@@ -307,50 +307,47 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
 
           {/* Controls: Filter Button & Sort */}
           <div className="flex items-center gap-2.5 flex-shrink-0">
-            {/* Filter Toggle Button (Desktop & Mobile) */}
             <button
               onClick={() => setMobileFilterOpen(prev => !prev)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-display font-700 text-xs uppercase tracking-wider border transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] font-medium text-xs uppercase tracking-wider border transition-colors ${
                 hasActiveFilters
-                  ? 'bg-pb-orange/15 border-pb-orange text-pb-orange'
-                  : 'bg-pb-black border-pb-border text-pb-silver hover:border-pb-orange/40'
+                  ? 'bg-[#E65B27]/10 border-[#E65B27] text-[#E65B27]'
+                  : 'bg-[#F7F7F5] border-[#E5E5E2] text-[#373B3E] hover:border-[#17191B]'
               }`}
             >
               <SlidersHorizontal size={14} />
               <span>Filters</span>
               {hasActiveFilters && (
-                <span className="w-4 h-4 rounded-full bg-pb-orange text-av-ivory text-[9px] flex items-center justify-center font-mono">
+                <span className="w-4 h-4 rounded-full bg-[#E65B27] text-white text-[9px] flex items-center justify-center font-mono">
                   {(selectedCategory !== 'All' ? 1 : 0) + selectedWheelSize.length + selectedTravel.length + selectedMaterial.length + selectedBrands.length + (inStockOnly ? 1 : 0)}
                 </span>
               )}
             </button>
 
-            {/* Sort Select */}
             <div className="relative hidden sm:block">
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="appearance-none bg-pb-black border border-pb-border text-pb-silver font-display font-700 text-xs uppercase tracking-wide px-3 py-1.5 pr-8 rounded-sm cursor-pointer hover:border-pb-orange/40 focus:outline-none focus:border-pb-orange"
+                className="appearance-none bg-[#F7F7F5] border border-[#E5E5E2] text-[#17191B] font-medium text-xs uppercase tracking-wide px-3 py-1.5 pr-8 rounded-[4px] cursor-pointer hover:border-[#17191B] focus:outline-none focus:border-[#E65B27]"
               >
                 {sortOptions.map(opt => (
                   <option key={opt} value={opt}>{opt}</option>
                 ))}
               </select>
-              <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-pb-muted pointer-events-none" />
+              <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#74787B] pointer-events-none" />
             </div>
 
-            {/* View Mode Toggle */}
-            <div className="hidden lg:flex items-center border border-pb-border rounded-sm overflow-hidden">
+            <div className="hidden lg:flex items-center border border-[#E5E5E2] rounded-[4px] overflow-hidden">
               <button
                 onClick={() => setGridView('grid')}
-                className={`p-1.5 transition-colors ${gridView === 'grid' ? 'bg-pb-orange text-av-ivory' : 'bg-pb-black text-pb-muted hover:text-av-ivory'}`}
+                className={`p-1.5 transition-colors ${gridView === 'grid' ? 'bg-[#17191B] text-white' : 'bg-white text-[#74787B] hover:text-[#17191B]'}`}
                 aria-label="Grid view"
               >
                 <Grid2X2 size={16} />
               </button>
               <button
                 onClick={() => setGridView('list')}
-                className={`p-1.5 transition-colors ${gridView === 'list' ? 'bg-pb-orange text-av-ivory' : 'bg-pb-black text-pb-muted hover:text-av-ivory'}`}
+                className={`p-1.5 transition-colors ${gridView === 'list' ? 'bg-[#17191B] text-white' : 'bg-white text-[#74787B] hover:text-[#17191B]'}`}
                 aria-label="List view"
               >
                 <List size={16} />
@@ -422,15 +419,15 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
         <div className="flex gap-8 items-start">
 
           {/* Faceted Filter Sidebar (Desktop or Opened) */}
-          <div className={`${mobileFilterOpen ? 'block' : 'hidden lg:block'} w-full lg:w-64 flex-shrink-0 bg-pb-black-card border border-pb-border p-5 rounded-sm space-y-6`}>
-            <div className="flex items-center justify-between pb-3 border-b border-pb-border">
-              <h3 className="font-display font-800 text-sm uppercase tracking-wider text-av-ivory">
+          <div className={`${mobileFilterOpen ? 'block' : 'hidden lg:block'} w-full lg:w-64 flex-shrink-0 bg-white border border-[#E5E5E2] p-5 rounded-[4px] space-y-6`}>
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5E5E2]">
+              <h3 className="font-semibold text-sm uppercase tracking-wider text-[#17191B]">
                 {bikesOnly ? 'Filter Bikes' : 'Filter Mountain Bikes'}
               </h3>
               {hasActiveFilters && (
                 <button
                   onClick={clearAllFilters}
-                  className="text-xs text-pb-orange hover:underline font-body"
+                  className="text-xs text-[#E65B27] hover:underline font-medium"
                 >
                   Reset
                 </button>
@@ -439,8 +436,8 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
 
             {/* In Stock Toggle */}
             <div className="flex items-center justify-between cursor-pointer" onClick={() => setInStockOnly(!inStockOnly)}>
-              <span className="font-body text-xs text-pb-silver font-light">In Stock Only</span>
-              <div className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${inStockOnly ? 'bg-pb-orange border-pb-orange text-av-ivory' : 'bg-pb-black border-pb-border'}`}>
+              <span className="text-xs text-[#373B3E] font-medium">In Stock Only</span>
+              <div className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${inStockOnly ? 'bg-[#E65B27] border-[#E65B27] text-white' : 'bg-[#F7F7F5] border-[#E5E5E2]'}`}>
                 {inStockOnly && <Check size={13} />}
               </div>
             </div>
@@ -456,13 +453,13 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
                   return (
                     <label
                       key={size}
-                      className="flex items-center gap-2.5 text-xs text-pb-silver hover:text-av-ivory cursor-pointer select-none"
+                      className="flex items-center gap-2.5 text-xs text-[#373B3E] hover:text-[#17191B] cursor-pointer select-none"
                     >
                       <input
                         type="checkbox"
                         checked={active}
                         onChange={() => toggleItem(selectedWheelSize, setSelectedWheelSize, size)}
-                        className="rounded border-pb-border text-pb-orange bg-pb-black focus:ring-0 focus:ring-offset-0"
+                        className="rounded border-[#E5E5E2] accent-[#E65B27]"
                       />
                       <span>{size}</span>
                     </label>
@@ -473,7 +470,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
 
             {/* Suspension Travel */}
             <div>
-              <h4 className="font-display font-700 text-xs uppercase tracking-wider text-pb-muted mb-3">
+              <h4 className="font-semibold text-xs uppercase tracking-wider text-[#74787B] mb-3">
                 Suspension Travel
               </h4>
               <div className="space-y-2">
@@ -482,13 +479,13 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
                   return (
                     <label
                       key={tr}
-                      className="flex items-center gap-2.5 text-xs text-pb-silver hover:text-av-ivory cursor-pointer select-none"
+                      className="flex items-center gap-2.5 text-xs text-[#373B3E] hover:text-[#17191B] cursor-pointer select-none"
                     >
                       <input
                         type="checkbox"
                         checked={active}
                         onChange={() => toggleItem(selectedTravel, setSelectedTravel, tr)}
-                        className="rounded border-pb-border text-pb-orange bg-pb-black focus:ring-0 focus:ring-offset-0"
+                        className="rounded border-[#E5E5E2] accent-[#E65B27]"
                       />
                       <span>{tr}</span>
                     </label>
@@ -499,7 +496,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
 
             {/* Frame Material */}
             <div>
-              <h4 className="font-display font-700 text-xs uppercase tracking-wider text-pb-muted mb-3">
+              <h4 className="font-semibold text-xs uppercase tracking-wider text-[#74787B] mb-3">
                 Frame Material
               </h4>
               <div className="space-y-2">
@@ -508,13 +505,13 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
                   return (
                     <label
                       key={mat}
-                      className="flex items-center gap-2.5 text-xs text-pb-silver hover:text-av-ivory cursor-pointer select-none"
+                      className="flex items-center gap-2.5 text-xs text-[#373B3E] hover:text-[#17191B] cursor-pointer select-none"
                     >
                       <input
                         type="checkbox"
                         checked={active}
                         onChange={() => toggleItem(selectedMaterial, setSelectedMaterial, mat)}
-                        className="rounded border-pb-border text-pb-orange bg-pb-black focus:ring-0 focus:ring-offset-0"
+                        className="rounded border-[#E5E5E2] accent-[#E65B27]"
                       />
                       <span>{mat}</span>
                     </label>
@@ -525,7 +522,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
 
             {/* Brand Filter */}
             <div>
-              <h4 className="font-display font-700 text-xs uppercase tracking-wider text-pb-muted mb-3">
+              <h4 className="font-semibold text-xs uppercase tracking-wider text-[#74787B] mb-3">
                 Brand
               </h4>
               <div className="space-y-2">
@@ -534,13 +531,13 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
                   return (
                     <label
                       key={brand}
-                      className="flex items-center gap-2.5 text-xs text-pb-silver hover:text-av-ivory cursor-pointer select-none"
+                      className="flex items-center gap-2.5 text-xs text-[#373B3E] hover:text-[#17191B] cursor-pointer select-none"
                     >
                       <input
                         type="checkbox"
                         checked={active}
                         onChange={() => toggleItem(selectedBrands, setSelectedBrands, brand)}
-                        className="rounded border-pb-border text-pb-orange bg-pb-black focus:ring-0 focus:ring-offset-0"
+                        className="rounded border-[#E5E5E2] accent-[#E65B27]"
                       />
                       <span>{brand}</span>
                     </label>
@@ -551,9 +548,9 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
 
             {/* Price Slider */}
             <div>
-              <div className="flex items-center justify-between text-xs text-pb-muted mb-2">
-                <span className="font-display font-700 uppercase tracking-wider">Max Price</span>
-                <span className="font-mono text-av-ivory font-light">£{maxPrice.toLocaleString()}</span>
+              <div className="flex items-center justify-between text-xs text-[#74787B] mb-2">
+                <span className="font-semibold uppercase tracking-wider">Max Price</span>
+                <span className="font-mono text-[#17191B] font-semibold">£{maxPrice.toLocaleString()}</span>
               </div>
               <input
                 type="range"
@@ -562,7 +559,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
                 step="20"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="w-full accent-pb-orange cursor-pointer"
+                className="w-full accent-[#E65B27] cursor-pointer"
               />
             </div>
           </div>
@@ -570,16 +567,16 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
           {/* Product Grid / List Results */}
           <div className="flex-1">
             {filteredProducts.length === 0 ? (
-              <div className="p-12 text-center bg-pb-black-card border border-pb-border rounded-sm">
-                <h3 className="font-display font-800 text-xl uppercase text-av-ivory mb-2">
+              <div className="p-12 text-center bg-white border border-[#E5E5E2] rounded-[4px]">
+                <h3 className="font-semibold text-xl text-[#17191B] mb-2">
                   No mountain bike products match your selected filters
                 </h3>
-                <p className="text-pb-muted text-sm font-body max-w-md mx-auto mb-6">
-                  Try clearing some filter options or reset all filters to view our full mountain bike lineup.
+                <p className="text-[#373B3E] text-sm max-w-md mx-auto mb-6">
+                  Try clearing some filter options or reset all filters to view our full mountain bike catalogue.
                 </p>
                 <button
                   onClick={clearAllFilters}
-                  className="pb-btn-primary text-xs px-5 py-2.5 inline-flex items-center gap-2"
+                  className="bg-[#E65B27] hover:bg-[#C94A1B] text-white font-semibold text-xs uppercase tracking-wider rounded-[4px] px-5 py-2.5 inline-flex items-center gap-2 transition-colors"
                 >
                   <RotateCcw size={14} />
                   Reset All Filters

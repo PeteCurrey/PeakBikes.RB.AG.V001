@@ -14,11 +14,12 @@ import {
 } from 'lucide-react'
 import {
   SERVICE_BIKE_TYPES,
+  PREFERRED_WINDOWS,
   formatServicePrice,
+  type AvailableServiceSlot,
   type ServiceCatalogItem,
   type ServicePlan,
-} from '@/lib/services/catalog'
-import { PREFERRED_WINDOWS, type AvailableServiceSlot } from '@/lib/services/bookings'
+} from '@/lib/services/shared'
 
 export interface CustomerGarageBikeOption {
   id: string
@@ -494,7 +495,7 @@ export function ServiceBookingFlow({
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm text-av-ivory">{plan.name}</span>
                       <span className="text-xs text-av-accent">
-                        {formatServicePrice(plan.priceGbp, plan.isPriceConfirmed)}
+                        {formatServicePrice(plan.priceGbp, plan.isPriceConfirmed, plan.pricingMode)}
                       </span>
                     </div>
                     <p className="text-xs text-av-mist mt-1.5">{plan.tagline}</p>
@@ -502,7 +503,7 @@ export function ServiceBookingFlow({
                 )
               })}
             </div>
-          ) : (
+          ) : services.length > 0 ? (
             <div>
               <label className="block text-[11px] uppercase tracking-[0.14em] text-av-mist mb-1.5">
                 Select Repair or Maintenance Item *
@@ -519,6 +520,10 @@ export function ServiceBookingFlow({
                 ))}
               </select>
             </div>
+          ) : (
+            <p className="text-xs text-av-mist">
+              Describe the individual repair or diagnostic work you need in the description box below.
+            </p>
           )}
 
           <div>

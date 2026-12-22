@@ -73,18 +73,18 @@ export default function PdpPage() {
   const monthlyFinance24 = Math.ceil(product.price / 24)
 
   return (
-    <div className="pt-[var(--pb-nav-height,112px)] min-h-screen bg-pb-black">
+    <div className="pt-[var(--pb-nav-height,112px)] min-h-screen bg-[#F7F7F5] text-[#17191B]">
       {/* Breadcrumb Bar */}
-      <div className="bg-pb-black-card border-b border-pb-border/70">
+      <div className="bg-white border-b border-[#E5E5E2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3">
-          <nav className="flex items-center gap-2 text-xs font-body text-pb-muted overflow-x-auto whitespace-nowrap">
-            <Link to="/" className="hover:text-pb-orange transition-colors">Home</Link>
+          <nav className="flex items-center gap-2 text-xs text-[#74787B] overflow-x-auto whitespace-nowrap">
+            <Link to="/" className="hover:text-[#E65B27] transition-colors">Home</Link>
             <ChevronRight size={12} />
-            <Link to="/bikes" className="hover:text-pb-orange transition-colors">Mountain Bikes</Link>
+            <Link to="/bikes" className="hover:text-[#E65B27] transition-colors">Mountain Bikes</Link>
             <ChevronRight size={12} />
-            <span className="text-pb-silver">{product.category}</span>
+            <span className="text-[#373B3E]">{product.category}</span>
             <ChevronRight size={12} />
-            <span className="text-av-ivory font-light truncate">{product.name}</span>
+            <span className="text-[#17191B] font-medium truncate">{product.name}</span>
           </nav>
         </div>
       </div>
@@ -96,7 +96,7 @@ export default function PdpPage() {
           {/* Left Column: Visual Gallery (7 cols) */}
           <div className="lg:col-span-7 space-y-4">
             {/* Primary Main Image Frame */}
-            <div className="relative aspect-[4/3] rounded-sm bg-pb-black-card border border-pb-border overflow-hidden pb-img-zoom group">
+            <div className="relative aspect-[4/3] rounded-[4px] bg-white border border-[#E5E5E2] overflow-hidden pb-img-zoom group">
               <img
                 src={images[selectedImage]}
                 alt={product.name}
@@ -106,12 +106,12 @@ export default function PdpPage() {
               {/* Badges */}
               <div className="absolute top-4 left-4 flex flex-col gap-2">
                 {product.badge && (
-                  <span className="pb-tag pb-tag-sale text-xs tracking-wider">
+                  <span className="inline-block bg-[#E65B27] text-white text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-[3px]">
                     {product.badge}
                   </span>
                 )}
                 {product.inStock && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-pb-black/80 backdrop-blur-md border border-pb-success/40 text-[11px] font-display font-700 text-pb-success uppercase tracking-widest">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] bg-white/95 border border-emerald-300 text-[11px] font-semibold text-emerald-800 uppercase tracking-wider">
                     <CheckCircle2 size={12} /> In Stock
                   </span>
                 )}
@@ -120,10 +120,10 @@ export default function PdpPage() {
               {/* Wishlist Button */}
               <button
                 onClick={() => toggleWishlist(product.id)}
-                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-pb-black/70 backdrop-blur-md border border-white/10 flex items-center justify-center text-av-ivory hover:text-pb-orange transition-colors"
+                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 border border-[#E5E5E2] flex items-center justify-center text-[#373B3E] hover:text-[#E65B27] transition-colors"
                 aria-label="Save to Wishlist"
               >
-                <Heart size={18} className={wish ? 'fill-pb-orange text-pb-orange' : ''} />
+                <Heart size={18} className={wish ? 'fill-[#E65B27] text-[#E65B27]' : ''} />
               </button>
             </div>
 
@@ -133,10 +133,10 @@ export default function PdpPage() {
                 <button
                   key={idx}
                   onClick={() => setSelectedImage(idx)}
-                  className={`relative aspect-[4/3] rounded-sm border overflow-hidden bg-pb-black-mid transition-all ${
+                  className={`relative aspect-[4/3] rounded-[4px] border overflow-hidden bg-white transition-all ${
                     selectedImage === idx
-                      ? 'border-pb-orange ring-1 ring-pb-orange'
-                      : 'border-pb-border hover:border-pb-orange/50 opacity-70 hover:opacity-100'
+                      ? 'border-[#E65B27] ring-1 ring-[#E65B27]'
+                      : 'border-[#E5E5E2] hover:border-[#17191B]/40 opacity-75 hover:opacity-100'
                   }`}
                 >
                   <img src={img} alt={`Angle ${idx + 1}`} className="w-full h-full object-cover" />
@@ -144,15 +144,15 @@ export default function PdpPage() {
               ))}
             </div>
 
-            {/* Cytech Workshop Guarantee Box */}
-            <div className="p-4 rounded-sm bg-pb-black-card border border-pb-border flex items-start gap-3.5">
-              <Wrench size={22} className="text-pb-orange flex-shrink-0 mt-0.5" />
+            {/* Workshop Preparation Box */}
+            <div className="p-4 rounded-[4px] bg-white border border-[#E5E5E2] flex items-start gap-3.5">
+              <Wrench size={20} className="text-[#E65B27] flex-shrink-0 mt-0.5" />
               <div className="text-xs">
-                <h4 className="font-display font-800 text-sm uppercase text-av-ivory tracking-wide">
-                  Free Professional Build & Multi-Point Safety Check
+                <h4 className="font-semibold text-sm text-[#17191B]">
+                  Workshop Pre-Delivery Inspection
                 </h4>
-                <p className="text-pb-muted font-body mt-0.5 leading-relaxed">
-                  Every complete mountain bike is unboxed, built, indexed, and test-checked by our Cytech-certified master technicians before being safely packed in our custom heavy-duty bike box.
+                <p className="text-[#373B3E] mt-0.5 leading-relaxed">
+                  Every complete mountain bike is unboxed, built, indexed, and safety-checked by our Chesterfield workshop team before dispatch in protective bike packaging.
                 </p>
               </div>
             </div>
@@ -162,32 +162,32 @@ export default function PdpPage() {
           <div className="lg:col-span-5 space-y-6">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="font-display font-700 text-xs uppercase tracking-widest text-pb-orange">
+                <span className="text-xs font-semibold uppercase tracking-widest text-[#E65B27]">
                   {product.brand} · {product.category}
                 </span>
-                <span className="text-xs font-mono text-pb-muted">SKU: PK-{product.id}9027</span>
+                <span className="text-xs font-mono text-[#74787B]">SKU: PK-{product.id}9027</span>
               </div>
 
-              <h1 className="pb-title text-av-ivory tracking-tight leading-tight" style={{ fontSize: 'clamp(1.8rem, 3vw, 2.5rem)' }}>
+              <h1 className="text-2xl sm:text-4xl font-semibold text-[#17191B] tracking-tight leading-tight">
                 {product.name}
               </h1>
 
               {/* Reviews & Social Proof (only when verified reviews exist) */}
               {product.reviewsCount > 0 && product.rating ? (
                 <div className="flex items-center gap-3 mt-3">
-                  <div className="flex items-center text-amber-400">
+                  <div className="flex items-center text-amber-500">
                     {[...Array(5)].map((_, i) => (
                       <Star
                         key={i}
                         size={15}
-                        className={i < Math.round(product.rating) ? 'fill-amber-400' : 'text-pb-border'}
+                        className={i < Math.round(product.rating) ? 'fill-amber-500' : 'text-[#E5E5E2]'}
                       />
                     ))}
                   </div>
-                  <span className="font-display font-700 text-xs text-av-ivory">
+                  <span className="font-semibold text-xs text-[#17191B]">
                     {Number(product.rating).toFixed(1)} / 5.0
                   </span>
-                  <span className="text-pb-muted text-xs font-body">
+                  <span className="text-[#74787B] text-xs">
                     ({product.reviewsCount} Verified Rider Reviews)
                   </span>
                 </div>
@@ -195,67 +195,65 @@ export default function PdpPage() {
             </div>
 
             {/* Price & Savings */}
-            <div className="p-4 rounded-sm bg-pb-black-card border border-pb-border/90 space-y-2">
+            <div className="p-4 rounded-[4px] bg-white border border-[#E5E5E2] space-y-2">
               <div className="flex items-baseline gap-3">
-                <span className="font-display font-900 text-4xl text-av-ivory">
+                <span className="font-semibold text-3xl sm:text-4xl text-[#17191B] tabular-nums">
                   £{product.price.toLocaleString()}
                 </span>
                 {hasSale && (
                   <>
-                    <span className="text-pb-muted text-lg line-through font-body">
+                    <span className="text-[#74787B] text-lg line-through tabular-nums">
                       £{product.rrp.toLocaleString()}
                     </span>
-                    <span className="text-pb-sale text-xs font-display font-800 uppercase tracking-wider">
+                    <span className="text-[#E65B27] text-xs font-semibold uppercase tracking-wider">
                       Save £{saveAmount}
                     </span>
                   </>
                 )}
               </div>
 
-              {/* 0% APR Finance Teaser */}
-              <div className="pt-2 border-t border-pb-border/60 flex items-center justify-between text-xs">
-                <span className="text-pb-silver font-body flex items-center gap-1.5">
-                  <Zap size={14} className="text-pb-orange" />
-                  Spread the cost from <strong className="text-av-ivory font-mono">£{monthlyFinance12}/mo</strong> at 0% APR
+              <div className="pt-2 border-t border-[#E5E5E2] flex items-center justify-between text-xs">
+                <span className="text-[#373B3E]">
+                  Includes UK VAT · Free UK delivery over £50
                 </span>
-                <Link to="/finance" className="text-pb-orange font-display font-700 uppercase tracking-wider hover:underline">
-                  Options →
+                <Link to="/info/finance" className="text-[#E65B27] font-semibold uppercase tracking-wider hover:underline">
+                  Payment &amp; Finance Info →
                 </Link>
               </div>
             </div>
 
             {/* Stock & Dispatch Status */}
-            <div className="space-y-2 text-xs">
+            <div className="space-y-1.5 text-xs">
               <div
-                className={`flex items-center gap-2 font-display font-700 uppercase tracking-wider ${
-                  product.inStock ? 'text-pb-success' : 'text-rose-400'
+                className={`flex items-center gap-2 font-semibold uppercase tracking-wider ${
+                  product.inStock ? 'text-emerald-700' : 'text-red-700'
                 }`}
               >
                 <Clock size={15} />
                 <span>
                   {product.inStock
-                    ? product.leadTime || 'In stock — workshop dispatch available'
+                    ? 'In stock — workshop dispatch available'
                     : 'Currently out of stock'}
                 </span>
               </div>
-              <p className="text-pb-muted font-body text-xs">
-                Free UK delivery on orders over £50. Free returns within 30 days.
+              <p className="text-[#74787B] text-xs">
+                30-day returns policy · Full manufacturer warranty
               </p>
             </div>
 
             {/* Frame Size Selector with Size Guide */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="font-display font-700 text-xs uppercase tracking-wider text-av-ivory">
-                  Select Frame Size: <span className="text-pb-orange font-light">{selectedSize}</span>
+                <label className="font-semibold text-xs uppercase tracking-wider text-[#17191B]">
+                  Select Frame Size: <span className="text-[#E65B27]">{selectedSize}</span>
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowSizeModal(true)}
-                  className="inline-flex items-center gap-1 text-xs font-display font-700 uppercase text-pb-orange hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold uppercase text-[#E65B27] hover:underline"
                 >
                   <Ruler size={13} />
-                  Size & Rider Height Guide
+                  Size &amp; Rider Height Guide
                 </button>
               </div>
 
@@ -265,14 +263,14 @@ export default function PdpPage() {
                     key={size}
                     type="button"
                     onClick={() => setSelectedSize(size)}
-                    className={`py-3 rounded-sm border font-display font-800 text-sm uppercase transition-all flex flex-col items-center justify-center ${
+                    className={`py-3 rounded-[4px] border font-semibold text-sm uppercase transition-all flex flex-col items-center justify-center ${
                       selectedSize === size
-                        ? 'bg-pb-orange border-pb-orange text-av-ivory shadow-md'
-                        : 'bg-pb-black border-pb-border text-pb-silver hover:border-pb-orange/50 hover:text-av-ivory'
+                        ? 'bg-[#17191B] border-[#17191B] text-white'
+                        : 'bg-white border-[#E5E5E2] text-[#373B3E] hover:border-[#17191B] hover:text-[#17191B]'
                     }`}
                   >
                     <span>{size}</span>
-                    <span className="text-[9px] opacity-75 font-body font-normal normal-case">
+                    <span className="text-[9px] opacity-75 font-normal normal-case">
                       {size === 'S' && "5'2\"-5'6\""}
                       {size === 'M' && "5'6\"-5'10\""}
                       {size === 'L' && "5'10\"-6'2\""}
@@ -287,19 +285,19 @@ export default function PdpPage() {
             <div className="space-y-3 pt-2">
               <div className="flex gap-3">
                 {/* Quantity Spinner */}
-                <div className="flex items-center border border-pb-border rounded-sm overflow-hidden bg-pb-black-card flex-shrink-0">
+                <div className="flex items-center border border-[#E5E5E2] rounded-[4px] overflow-hidden bg-white flex-shrink-0">
                   <button
                     onClick={() => setQuantity(q => Math.max(1, q - 1))}
-                    className="w-11 h-12 flex items-center justify-center text-pb-silver hover:text-av-ivory hover:bg-pb-black-mid text-sm font-light"
+                    className="w-11 h-12 flex items-center justify-center text-[#373B3E] hover:text-[#17191B] hover:bg-[#F7F7F5] text-sm font-medium"
                   >
                     −
                   </button>
-                  <span className="w-10 h-12 flex items-center justify-center font-mono font-light text-av-ivory text-sm">
+                  <span className="w-10 h-12 flex items-center justify-center font-mono font-medium text-[#17191B] text-sm">
                     {quantity}
                   </span>
                   <button
                     onClick={() => setQuantity(q => q + 1)}
-                    className="w-11 h-12 flex items-center justify-center text-pb-silver hover:text-av-ivory hover:bg-pb-black-mid text-sm font-light"
+                    className="w-11 h-12 flex items-center justify-center text-[#373B3E] hover:text-[#17191B] hover:bg-[#F7F7F5] text-sm font-medium"
                   >
                     +
                   </button>
@@ -310,12 +308,12 @@ export default function PdpPage() {
                   onClick={handleAddToCart}
                   disabled={!product.inStock}
                   whileTap={product.inStock ? { scale: 0.98 } : undefined}
-                  className={`flex-1 flex items-center justify-center gap-2 h-12 rounded-sm font-display font-800 text-sm uppercase tracking-wider transition-all shadow-lg ${
+                  className={`flex-1 flex items-center justify-center gap-2 h-12 rounded-[4px] font-semibold text-sm uppercase tracking-wider transition-colors ${
                     !product.inStock
-                      ? 'bg-pb-black-mid border border-pb-border text-pb-muted cursor-not-allowed shadow-none'
+                      ? 'bg-[#E5E5E2] border border-[#E5E5E2] text-[#74787B] cursor-not-allowed'
                       : addedToCart
-                        ? 'bg-pb-success text-av-ivory'
-                        : 'bg-pb-orange hover:bg-pb-orange-dark text-av-ivory shadow-pb-orange/20'
+                        ? 'bg-emerald-700 text-white'
+                        : 'bg-[#E65B27] hover:bg-[#C94A1B] text-white'
                   }`}
                 >
                   <ShoppingCart size={17} />
@@ -324,21 +322,21 @@ export default function PdpPage() {
               </div>
 
               {/* 3 Core Trust Badges */}
-              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-pb-border/70 text-center text-xs">
-                <div className="p-2 rounded bg-pb-black-card border border-pb-border/60">
-                  <Truck size={16} className="mx-auto text-pb-orange mb-1" />
-                  <span className="block font-display font-700 uppercase text-[10px] text-av-ivory">Free UK Delivery</span>
-                  <span className="text-[9px] text-pb-muted">Over £50</span>
+              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#E5E5E2] text-center text-xs">
+                <div className="p-2.5 rounded-[4px] bg-white border border-[#E5E5E2]">
+                  <Truck size={16} className="mx-auto text-[#E65B27] mb-1" />
+                  <span className="block font-semibold uppercase text-[10px] text-[#17191B]">Free UK Delivery</span>
+                  <span className="text-[10px] text-[#74787B]">Over £50</span>
                 </div>
-                <div className="p-2 rounded bg-pb-black-card border border-pb-border/60">
-                  <ShieldCheck size={16} className="mx-auto text-pb-orange mb-1" />
-                  <span className="block font-display font-700 uppercase text-[10px] text-av-ivory">Warranty Included</span>
-                  <span className="text-[9px] text-pb-muted">Lifetime Frame</span>
+                <div className="p-2.5 rounded-[4px] bg-white border border-[#E5E5E2]">
+                  <ShieldCheck size={16} className="mx-auto text-[#E65B27] mb-1" />
+                  <span className="block font-semibold uppercase text-[10px] text-[#17191B]">Warranty Included</span>
+                  <span className="text-[10px] text-[#74787B]">Manufacturer</span>
                 </div>
-                <div className="p-2 rounded bg-pb-black-card border border-pb-border/60">
-                  <RotateCcw size={16} className="mx-auto text-pb-orange mb-1" />
-                  <span className="block font-display font-700 uppercase text-[10px] text-av-ivory">Free Returns</span>
-                  <span className="text-[9px] text-pb-muted">30-Day Window</span>
+                <div className="p-2.5 rounded-[4px] bg-white border border-[#E5E5E2]">
+                  <RotateCcw size={16} className="mx-auto text-[#E65B27] mb-1" />
+                  <span className="block font-semibold uppercase text-[10px] text-[#17191B]">30-Day Returns</span>
+                  <span className="text-[10px] text-[#74787B]">UK Policy</span>
                 </div>
               </div>
             </div>
@@ -348,10 +346,10 @@ export default function PdpPage() {
       </div>
 
       {/* Deep-Dive Technical Tabs (Overview, Full Specs, Geometry, Reviews) */}
-      <div className="border-t border-pb-border bg-pb-black-card/40 mt-10">
+      <div className="border-t border-[#E5E5E2] bg-white mt-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
           {/* Tab Navigation */}
-          <div className="flex border-b border-pb-border gap-6 overflow-x-auto hide-scrollbar mb-8">
+          <div className="flex border-b border-[#E5E5E2] gap-6 overflow-x-auto hide-scrollbar mb-8">
             {[
               { id: 'specs', label: 'Technical Specifications' },
               { id: 'overview', label: 'Overview & Highlights' },
@@ -361,15 +359,15 @@ export default function PdpPage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`pb-3.5 font-display font-800 text-sm uppercase tracking-wider relative transition-colors whitespace-nowrap ${
-                  activeTab === tab.id ? 'text-av-ivory' : 'text-pb-muted hover:text-pb-silver'
+                className={`pb-3.5 font-semibold text-sm uppercase tracking-wider relative transition-colors whitespace-nowrap ${
+                  activeTab === tab.id ? 'text-[#17191B]' : 'text-[#74787B] hover:text-[#17191B]'
                 }`}
               >
                 {tab.label}
                 {activeTab === tab.id && (
                   <motion.div
                     layoutId="activeTabUnderline"
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-pb-orange"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#E65B27]"
                   />
                 )}
               </button>
@@ -379,19 +377,19 @@ export default function PdpPage() {
           {/* Tab 1: Technical Specifications Table */}
           {activeTab === 'specs' && (
             <div className="space-y-4">
-              <h3 className="font-display font-800 text-lg uppercase text-av-ivory mb-4">
+              <h3 className="font-semibold text-lg text-[#17191B] mb-4">
                 Full Component Specification
               </h3>
-              <div className="border border-pb-border rounded-sm overflow-hidden divide-y divide-pb-border/70">
+              <div className="border border-[#E5E5E2] rounded-[4px] overflow-hidden divide-y divide-[#E5E5E2]">
                 {product.specs ? (
                   Object.entries(product.specs).map(([key, val], i) => (
-                    <div key={key} className={`grid grid-cols-1 md:grid-cols-3 p-3.5 text-xs ${i % 2 === 0 ? 'bg-pb-black/50' : 'bg-pb-black-card/50'}`}>
-                      <span className="font-display font-700 uppercase text-pb-muted">{key}</span>
-                      <span className="md:col-span-2 text-av-ivory font-body font-light">{val}</span>
+                    <div key={key} className={`grid grid-cols-1 md:grid-cols-3 p-3.5 text-xs ${i % 2 === 0 ? 'bg-[#F7F7F5]' : 'bg-white'}`}>
+                      <span className="font-semibold uppercase text-[#74787B]">{key}</span>
+                      <span className="md:col-span-2 text-[#17191B]">{val}</span>
                     </div>
                   ))
                 ) : (
-                  <div className="p-6 text-center text-pb-muted text-sm">
+                  <div className="p-6 text-center text-[#74787B] text-sm">
                     Detailed component specifications are available for complete builds.
                   </div>
                 )}
@@ -403,14 +401,14 @@ export default function PdpPage() {
           {activeTab === 'overview' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
               <div className="space-y-4">
-                <h3 className="font-display font-800 text-lg uppercase text-av-ivory">
+                <h3 className="font-semibold text-lg text-[#17191B]">
                   Engineered for the Mountains
                 </h3>
-                <p className="text-pb-silver font-body text-sm leading-relaxed">
+                <p className="text-[#373B3E] text-sm leading-relaxed">
                   {product.description}
                 </p>
-                <div className="p-4 bg-pb-black border border-pb-border rounded-sm space-y-2 mt-4">
-                  <h4 className="font-display font-700 text-xs uppercase tracking-wider text-pb-orange">
+                <div className="p-4 bg-[#F7F7F5] border border-[#E5E5E2] rounded-[4px] space-y-2 mt-4">
+                  <h4 className="font-semibold text-xs uppercase tracking-wider text-[#E65B27]">
                     Performance Highlights
                   </h4>
                   <ul className="space-y-2">
@@ -419,8 +417,8 @@ export default function PdpPage() {
                       'Progressive enduro kinematics',
                       'Boost 148 hub spacing with maximum tyre clearance'
                     ]).map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-xs text-pb-silver font-body">
-                        <CheckCircle2 size={14} className="text-pb-orange flex-shrink-0 mt-0.5" />
+                      <li key={idx} className="flex items-start gap-2 text-xs text-[#373B3E]">
+                        <CheckCircle2 size={14} className="text-[#E65B27] flex-shrink-0 mt-0.5" />
                         <span>{item}</span>
                       </li>
                     ))}

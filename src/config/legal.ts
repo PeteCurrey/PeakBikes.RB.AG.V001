@@ -53,23 +53,23 @@ export interface LegalCategory {
 }
 
 export const LEGAL_CONFIG: LegalEntityConfig = {
-  legalName: 'Peak Bikes Ltd',
+  legalName: 'Peak Bikes',
   brandName: 'Peak Bikes',
-  tradingStatement: 'Peak Bikes Ltd (trading as Peak Bikes)',
-  companyNumber: '12345678',
-  vatNumber: 'GB 123 4567 89',
+  tradingStatement: 'Peak Bikes (Unit 2 Old Brick Works Lane, Chesterfield)',
+  companyNumber: 'Pending owner verification',
+  vatNumber: 'Pending owner verification',
   fcaStatement:
-    'Peak Bikes Ltd acts as a credit broker, not a lender, and is authorised and regulated by the Financial Conduct Authority. Finance is provided by Novuna Personal Finance and PayPal, subject to status and affordability.',
+    'Any retail finance or Cycle to Work options are subject to provider confirmation and eligibility checks.',
   registeredOffice: {
-    addressLines: ['Peak Bikes Ltd', '1 Peak Street'],
-    city: 'Sheffield',
-    postcode: 'S1 1AA',
+    addressLines: ['Peak Bikes', 'Unit 2 Old Brick Works Lane'],
+    city: 'Chesterfield',
+    postcode: 'S41 7JD',
     country: 'United Kingdom',
   },
   dataProtectionOfficer: {
     title: 'Data Protection Lead',
     email: 'privacy@peakbikes.co.uk',
-    postalAddress: 'Data Protection Lead, Peak Bikes Ltd, 1 Peak Street, Sheffield, S1 1AA',
+    postalAddress: 'Data Protection Lead, Peak Bikes, Unit 2 Old Brick Works Lane, Chesterfield, S41 7JD',
   },
   customerSupportEmail: 'support@peakbikes.co.uk',
   statutoryJurisdiction: 'England and Wales',

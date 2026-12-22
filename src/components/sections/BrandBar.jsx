@@ -11,20 +11,20 @@ export default function BrandBar() {
   const [isPaused, setIsPaused] = useState(false)
 
   return (
-    <section className="relative bg-pb-black-card border-y border-pb-border overflow-hidden">
+    <section className="relative bg-white border-y border-[#E5E5E2] overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 py-5 flex items-center gap-6">
         {/* Label */}
         <div className="flex-shrink-0 hidden md:block">
           <Link
             to="/brands"
-            className="font-display font-700 text-xs uppercase tracking-[0.15em] text-pb-muted hover:text-pb-orange transition-colors whitespace-nowrap"
+            className="text-xs font-semibold uppercase tracking-[0.14em] text-[#74787B] hover:text-[#E65B27] transition-colors whitespace-nowrap"
           >
             Top Brands →
           </Link>
         </div>
 
         {/* Divider */}
-        <div className="hidden md:block w-px h-6 bg-pb-border flex-shrink-0" />
+        <div className="hidden md:block w-px h-6 bg-[#E5E5E2] flex-shrink-0" />
 
         {/* Scrolling brand strip */}
         <div
@@ -52,9 +52,8 @@ export default function BrandBar() {
                 tabIndex={idx >= brands.length ? -1 : 0}
                 aria-hidden={idx >= brands.length}
               >
-                {/* Brand name as styled text */}
                 <span
-                  className="font-display font-900 text-xl uppercase tracking-tight text-pb-muted/50 group-hover:text-pb-orange transition-all duration-300 group-hover:scale-110 whitespace-nowrap"
+                  className="font-semibold text-lg uppercase tracking-tight text-[#373B3E]/70 group-hover:text-[#E65B27] transition-colors duration-200 whitespace-nowrap"
                   style={{ letterSpacing: '-0.02em' }}
                 >
                   {brand.name}

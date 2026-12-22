@@ -19,79 +19,6 @@ export interface PostcodeCheckResult {
   message: string
 }
 
-export const BASELINE_MOBILE_AREAS: MobileServiceArea[] = [
-  {
-    id: 'area-s40',
-    postcodePrefix: 'S40',
-    zoneName: 'Chesterfield Central & West',
-    townsCovered: 'Chesterfield, Brampton, Walton',
-    travelSurchargeGbp: 0,
-    minimumBookingGbp: null,
-    isActive: true,
-    notes: 'Primary Chesterfield mobile workshop zone.',
-  },
-  {
-    id: 'area-s41',
-    postcodePrefix: 'S41',
-    zoneName: 'Chesterfield North & Hasland',
-    townsCovered: 'Chesterfield, Hasland, Old Whittington',
-    travelSurchargeGbp: 0,
-    minimumBookingGbp: null,
-    isActive: true,
-    notes: 'Home base zone near Unit 2 Old Brick Works Lane.',
-  },
-  {
-    id: 'area-s42',
-    postcodePrefix: 'S42',
-    zoneName: 'Chesterfield South & Clay Cross',
-    townsCovered: 'Wingerworth, Clay Cross, Tupton, Holymoorside',
-    travelSurchargeGbp: 0,
-    minimumBookingGbp: null,
-    isActive: true,
-    notes: 'Core mobile coverage area.',
-  },
-  {
-    id: 'area-s43',
-    postcodePrefix: 'S43',
-    zoneName: 'Staveley & Barlborough',
-    townsCovered: 'Staveley, Clowne, Barlborough, Eckington',
-    travelSurchargeGbp: 0,
-    minimumBookingGbp: null,
-    isActive: true,
-    notes: 'Core mobile coverage area.',
-  },
-  {
-    id: 'area-s45',
-    postcodePrefix: 'S45',
-    zoneName: 'Dronfield & North Derbyshire',
-    townsCovered: 'Dronfield, Coal Aston, Holmesfield',
-    travelSurchargeGbp: 0,
-    minimumBookingGbp: null,
-    isActive: true,
-    notes: 'Core mobile coverage area.',
-  },
-  {
-    id: 'area-de4',
-    postcodePrefix: 'DE4',
-    zoneName: 'Matlock & Peak Edge',
-    townsCovered: 'Matlock, Darley Dale, Wirksworth',
-    travelSurchargeGbp: 0,
-    minimumBookingGbp: null,
-    isActive: true,
-    notes: 'Peak District edge mobile coverage zone.',
-  },
-  {
-    id: 'area-de45',
-    postcodePrefix: 'DE45',
-    zoneName: 'Bakewell & Chatsworth',
-    townsCovered: 'Bakewell, Baslow, Hathersage edge',
-    travelSurchargeGbp: 0,
-    minimumBookingGbp: null,
-    isActive: true,
-    notes: 'Peak District edge mobile coverage zone.',
-  },
-]
-
 export function normalizeUkPostcode(raw: string): string {
   return raw.trim().toUpperCase().replace(/\s+/g, ' ')
 }
@@ -108,7 +35,10 @@ export function extractOutwardPrefix(raw: string): string {
 
 export async function getMobileServiceAreas(): Promise<MobileServiceArea[]> {
   const db = createSupabaseServiceClient()
-  if (!db) return BASELINE_MOBILE_AREAS
+  if (!db) {
+    console.warn('[services] Supabase service client unavailable for getMobileServiceAreas().')
+    return []
+  }
 
   const { data, error } = await db
     .from('mobile_service_areas')
@@ -116,11 +46,12 @@ export async function getMobileServiceAreas(): Promise<MobileServiceArea[]> {
     .eq('is_active', true)
     .order('postcode_prefix', { ascending: true })
 
-  if (error || !data || data.length === 0) {
-    return BASELINE_MOBILE_AREAS
+  if (error) {
+    console.warn('[services] Failed to query mobile_service_areas:', error.message)
+    return []
   }
 
-  return data.map((r: any) => ({
+  return (data ?? []).map((r: any) => ({
     id: String(r.id),
     postcodePrefix: String(r.postcode_prefix).toUpperCase(),
     zoneName: String(r.zone_name),

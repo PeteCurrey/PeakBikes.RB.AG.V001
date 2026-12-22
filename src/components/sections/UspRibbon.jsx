@@ -2,29 +2,29 @@
 
 import React from 'react'
 import { motion } from 'framer-motion'
-import { Truck, CreditCard, PhoneCall, RotateCcw, Shield } from 'lucide-react'
+import { Truck, Wrench, PhoneCall, RotateCcw, ShieldCheck } from 'lucide-react'
 
 const usps = [
-  { icon: Truck,      text: 'Free UK Delivery over £50' },
-  { icon: CreditCard, text: '0% Finance Available' },
-  { icon: PhoneCall,  text: 'Expert Advice' },
-  { icon: RotateCcw,  text: 'Free Returns' },
-  { icon: Shield,     text: 'Price Match Guarantee' },
-  { icon: Truck,      text: 'Free UK Delivery over £50' },
-  { icon: CreditCard, text: '0% Finance Available' },
-  { icon: PhoneCall,  text: 'Expert Advice' },
-  { icon: RotateCcw,  text: 'Free Returns' },
-  { icon: Shield,     text: 'Price Match Guarantee' },
+  { icon: Truck,       text: 'Free UK Delivery over £50' },
+  { icon: Wrench,      text: 'Chesterfield Workshop & Mobile Servicing' },
+  { icon: PhoneCall,   text: 'Specialist Rider Advice' },
+  { icon: RotateCcw,   text: '30-Day Returns Policy' },
+  { icon: ShieldCheck, text: 'Workshop-Checked Builds' },
+  { icon: Truck,       text: 'Free UK Delivery over £50' },
+  { icon: Wrench,      text: 'Chesterfield Workshop & Mobile Servicing' },
+  { icon: PhoneCall,   text: 'Specialist Rider Advice' },
+  { icon: RotateCcw,   text: '30-Day Returns Policy' },
+  { icon: ShieldCheck, text: 'Workshop-Checked Builds' },
 ]
 
 export default function UspRibbon() {
   return (
-    <section className="bg-pb-black-card border-y border-pb-border overflow-hidden py-4">
+    <section className="bg-[#D9E2D4]/45 border-y border-[#E5E5E2] overflow-hidden py-4">
       <motion.div
         className="flex items-center gap-0 whitespace-nowrap"
         animate={{ x: ['0%', '-50%'] }}
         transition={{
-          duration: 22,
+          duration: 24,
           ease: 'linear',
           repeat: Infinity,
           repeatType: 'loop',
@@ -33,10 +33,10 @@ export default function UspRibbon() {
         {usps.map(({ icon: Icon, text }, i) => (
           <div
             key={i}
-            className="flex items-center gap-2 px-8 border-r border-pb-border/50 flex-shrink-0"
+            className="flex items-center gap-2 px-8 border-r border-[#17191B]/10 flex-shrink-0"
           >
-            <Icon size={14} className="text-pb-orange flex-shrink-0" />
-            <span className="font-display font-700 text-xs uppercase tracking-widest text-pb-silver">
+            <Icon size={14} className="text-[#E65B27] flex-shrink-0" />
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#17191B]">
               {text}
             </span>
           </div>

@@ -40,3 +40,6 @@ yarn-error.log*
 tsconfig.tsbuildinfo
 supabase/.temp/
 test-results/
+.tmp-cd010-screenshots/
+.vercel
+.env*

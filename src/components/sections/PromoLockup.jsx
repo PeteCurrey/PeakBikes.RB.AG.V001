@@ -58,7 +58,7 @@ function BikeOnColourCard({ card, size = 'large' }) {
           </p>
         )}
         {card.cta && (
-          <span className="pb-btn-primary inline-flex text-sm px-5 py-2.5">
+          <span className="inline-flex items-center gap-2 bg-[#E65B27] text-white font-medium text-xs uppercase tracking-wider px-4 py-2.5 rounded-[4px] group-hover:bg-[#C94A1B] transition-colors">
             {card.cta.text}
             <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
           </span>
@@ -88,22 +88,22 @@ function SmallCard({ card }) {
       {/* Content */}
       <div className="relative z-10 p-4">
         {card.label && (
-          <p className="font-display font-700 text-xs uppercase tracking-widest text-pb-orange mb-1">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#E65B27] mb-1">
             {card.label}
           </p>
         )}
         {card.logo && (
-          <p className="font-display font-700 text-xs uppercase tracking-widest text-pb-muted mb-1">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#E5E5E2]/70 mb-1">
             {card.logo}
           </p>
         )}
-        <h4 className="font-display font-900 uppercase text-av-ivory text-xl leading-tight group-hover:text-pb-orange transition-colors">
+        <h4 className="font-semibold text-white text-xl leading-tight group-hover:text-[#E65B27] transition-colors">
           {card.heading}
         </h4>
         {card.subheading && (
-          <p className="text-pb-silver text-xs font-body mt-1">{card.subheading}</p>
+          <p className="text-[#E5E5E2]/80 text-xs mt-1">{card.subheading}</p>
         )}
-        <div className="mt-3 flex items-center gap-1 text-pb-orange text-xs font-display font-700 uppercase tracking-wide opacity-0 group-hover:opacity-100 translate-x-0 group-hover:translate-x-1 transition-all duration-200">
+        <div className="mt-3 flex items-center gap-1 text-[#E65B27] text-xs font-semibold uppercase tracking-wide opacity-0 group-hover:opacity-100 translate-x-0 group-hover:translate-x-1 transition-all duration-200">
           Shop Now <ArrowRight size={12} />
         </div>
       </div>

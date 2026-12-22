@@ -44,7 +44,7 @@ export const LEGAL_POLICIES: Record<string, LegalPolicy> = {
       {
         id: 'about-these-terms',
         heading: '1. About These Terms',
-        body: 'This website is operated by Peak Bikes Ltd, registered in England and Wales under company number 12345678, with registered office at 1 Peak Street, Sheffield, S1 1AA. By accessing or browsing our storefront, you agree to comply with these Website Terms of Use.',
+        body: 'This website is operated by Peak Bikes, Unit 2 Old Brick Works Lane, Chesterfield, S41 7JD, United Kingdom. By accessing or browsing our storefront, you agree to comply with these Website Terms of Use.',
       },
       {
         id: 'product-information',
@@ -257,7 +257,7 @@ export const LEGAL_POLICIES: Record<string, LegalPolicy> = {
       {
         id: 'refunds',
         heading: '3. Refund Processing',
-        body: 'Approved refunds are issued within 5 working days of receipt at our Sheffield warehouse. Finance and Cycle to Work cancellations are settled directly with Novuna or your scheme provider.',
+        body: 'Approved refunds are issued within 5 working days of receipt at our Chesterfield workshop. Where finance or Cycle to Work is used, cancellations are settled in accordance with the applicable scheme provider terms.',
       },
     ],
     relatedSlugs: ['terms-of-sale', 'warranty-crash-replacement', 'finance-cycle-to-work'],
@@ -300,29 +300,29 @@ export const LEGAL_POLICIES: Record<string, LegalPolicy> = {
 
   'finance-cycle-to-work': {
     slug: 'finance-cycle-to-work',
-    title: '0% APR Finance & Cycle to Work Disclosures',
+    title: 'Retail Finance & Cycle to Work Information',
     eyebrow: 'Ecommerce & Consumer Rights',
     categorySlug: 'ecommerce-orders',
     categoryTitle: 'Ecommerce, Orders & Consumer Rights',
-    metaDescription: 'FCA credit broking disclosures, 0% APR finance eligibility, and Cycle to Work voucher redemption rules.',
-    summary: 'Regulatory disclosures for Novuna Personal Finance, PayPal/Klarna instalments, and Cycle to Work schemes.',
+    metaDescription: 'Information on retail finance availability and Cycle to Work scheme enquiries at Peak Bikes.',
+    summary: 'Current status of retail finance and Cycle to Work options at Peak Bikes.',
     effectiveDate: '1 December 2026',
-    version: '2.0',
+    version: '2.1',
     keyTakeaways: [
-      'Peak Bikes Ltd acts as a credit broker, not a lender, authorised and regulated by the FCA.',
-      '0% APR finance is available on orders over £500 (10% minimum deposit, 12–36 month terms), subject to status.',
-      'Cycle to Work vouchers are accepted from Cyclescheme, Green Commute Initiative, Bike2Work, and Vivup.',
+      'Retail finance and Cycle to Work options are subject to provider confirmation and eligibility.',
+      'Online card and wallet payments are processed securely via Stripe Checkout.',
+      'Contact our Chesterfield team for current Cycle to Work and payment enquiries.',
     ],
     sections: [
       {
         id: 'fca-disclosure',
-        heading: '1. FCA Credit Broking Disclosure',
-        body: 'Peak Bikes Ltd is authorised and regulated by the Financial Conduct Authority. We act as a credit broker introducing customers to Novuna Personal Finance (a trading style of Mitsubishi HC Capital UK PLC) and PayPal. Credit is available to UK residents aged 18+ subject to status and affordability checks.',
+        heading: '1. Retail Finance Availability',
+        body: 'Retail finance options (including any 0% APR or instalment plans) are not automatically available on all orders and are subject to active provider agreements, status, and affordability checks.',
       },
       {
         id: 'cycle-to-work',
         heading: '2. Cycle to Work Schemes',
-        body: 'Tax savings depend on your marginal income tax and National Insurance band. Salary sacrifice agreements are between you and your employer/scheme administrator; bikes must be used primarily for commuting.',
+        body: 'Tax savings depend on your marginal income tax and National Insurance band. Salary sacrifice agreements are between you and your employer or scheme administrator.',
       },
     ],
     relatedSlugs: ['terms-of-sale', 'pricing-promotions', 'complaints'],

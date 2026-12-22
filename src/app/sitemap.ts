@@ -21,6 +21,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/clothing',
     '/helmets',
     '/brands',
+    '/services',
+    '/services/plans',
+    '/services/repairs',
+    '/services/workshop-booking',
+    '/mobile-bike-shop',
+    '/mobile-bike-shop/services',
+    '/mobile-bike-shop/service-plans',
+    '/mobile-bike-shop/areas',
+    '/mobile-bike-shop/how-it-works',
+    '/mobile-bike-shop/book',
+    '/mobile-bike-shop/faq',
     '/legal',
   ]
   const policyRoutes = Object.keys(LEGAL_POLICIES).map((slug) => `/legal/${slug}`)

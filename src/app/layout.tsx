@@ -20,8 +20,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={workSans.variable} style={{ background: '#0A1020' }}>
-      <body className="font-body bg-av-canvas text-av-ivory font-light antialiased">
+    <html lang="en" className={workSans.variable}>
+      <body className="font-body antialiased">
         {children}
       </body>
     </html>
