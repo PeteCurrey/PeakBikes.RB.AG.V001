@@ -46,13 +46,23 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
   const activeFinish =
     project.finishes.find((f) => f.id === selectedFinish) || project.finishes[0]
 
+  const bikeOnlyPrimary =
+    selectedFinish === 'carbon'
+      ? '/images/brands/alkota/project-01/project01-naked-carbon-hero.jpg'
+      : '/images/brands/alkota/project-01/project01-glacier-white-hero.jpg'
+
+  const bikeOnlyAlternate =
+    selectedFinish === 'carbon'
+      ? '/images/brands/alkota/project-01/project01-naked-carbon-hero.jpg'
+      : '/images/brands/alkota/project-01/project01-glacier-white.jpg'
+
   const stages: StageConfig[] = [
     {
       id: 'introduction',
       eyebrow: '01 · Introduction',
       title: 'Project 01 — R00 Platform',
       body: 'Full-carbon all-mountain chassis engineered around 160 mm front and 150 mm rear travel targets.',
-      image: activeFinish.heroImage,
+      image: bikeOnlyPrimary,
       imageAlt: `${activeFinish.alt} — full side profile`,
       scale: 1,
       translateX: '0%',
@@ -63,10 +73,10 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
       eyebrow: '02 · Frame & Silhouette',
       title: 'Balanced Proportions',
       body: 'Low-pivot four-bar / Horst-style layout with 63.8° head angle and 485 mm reach on the R00 Large Master.',
-      image: activeFinish.standaloneImage,
+      image: bikeOnlyAlternate,
       imageAlt: `${activeFinish.alt} — studio silhouette`,
-      scale: 1.06,
-      translateX: '2%',
+      scale: 1.08,
+      translateX: '1%',
       objectPosition: 'object-center',
     },
     {
@@ -74,10 +84,10 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
       eyebrow: '03 · Suspension Architecture',
       title: 'Mid-Stroke Support',
       body: 'Linear-progressive leverage curve calibrated for high-speed alpine terrain and neutral braking isolation.',
-      image: '/images/brands/alkota/project-01/workshop-chassis-assembly.jpg',
-      imageAlt: 'ALKOTA Project 01 workshop chassis and suspension linkage assembly',
-      scale: 1.04,
-      translateX: '0%',
+      image: bikeOnlyPrimary,
+      imageAlt: `${activeFinish.alt} — suspension linkage and shock detail`,
+      scale: 1.32,
+      translateX: '8%',
       objectPosition: 'object-center',
     },
     {
@@ -85,10 +95,10 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
       eyebrow: '04 · Component Architecture',
       title: 'Integrated Build Envelope',
       body: 'Planned R00 baseline pairing FOX Factory suspension, Hope Technology brakes, DT Swiss carbon wheels, and SRAM Transmission.',
-      image: activeFinish.studioImage,
-      imageAlt: `${activeFinish.alt} — component and finish presentation`,
-      scale: 1.08,
-      translateX: '-2%',
+      image: bikeOnlyAlternate,
+      imageAlt: `${activeFinish.alt} — drivetrain, fork, and wheel specification`,
+      scale: 1.24,
+      translateX: '-6%',
       objectPosition: 'object-center',
     },
     {
@@ -96,7 +106,7 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
       eyebrow: '05 · Complete System',
       title: 'Pre-Production Development',
       body: 'Engineering development in progress ahead of planned 2027 race programme and 2028 production launch.',
-      image: activeFinish.heroImage,
+      image: bikeOnlyPrimary,
       imageAlt: `${activeFinish.alt} — complete development presentation`,
       scale: 1,
       translateX: '0%',
