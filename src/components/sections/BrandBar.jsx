@@ -52,12 +52,21 @@ export default function BrandBar() {
                 tabIndex={idx >= brands.length ? -1 : 0}
                 aria-hidden={idx >= brands.length}
               >
-                <span
-                  className="font-semibold text-lg uppercase tracking-tight text-[#373B3E]/70 group-hover:text-[#4A6B4E] transition-colors duration-200 whitespace-nowrap"
-                  style={{ letterSpacing: '-0.02em' }}
-                >
-                  {brand.name}
-                </span>
+                {brand.logo ? (
+                  <img
+                    src={brand.logo}
+                    alt={`${brand.name} logo`}
+                    loading="lazy"
+                    className="h-7 w-auto max-w-[130px] object-contain opacity-80 group-hover:opacity-100 transition-opacity duration-200"
+                  />
+                ) : (
+                  <span
+                    className="font-semibold text-lg uppercase tracking-tight text-[#373B3E]/70 group-hover:text-[#4A6B4E] transition-colors duration-200 whitespace-nowrap"
+                    style={{ letterSpacing: '-0.02em' }}
+                  >
+                    {brand.name}
+                  </span>
+                )}
               </Link>
             ))}
           </motion.div>

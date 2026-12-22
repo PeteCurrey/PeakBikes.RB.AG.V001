@@ -313,9 +313,20 @@ export function BikesLandingView({
                 href={brand.url || `/brands/${brand.slug || brand.id}`}
                 className="group flex flex-col justify-between p-5 rounded-[2px] border border-white/10 bg-[#111A2E]/50 hover:border-av-accent/50 hover:bg-[#111A2E] transition-colors min-h-[104px]"
               >
-                <span className="text-[11px] font-light uppercase tracking-[0.18em] text-av-graphite group-hover:text-av-accent transition-colors">
-                  {brand.initial || brand.name.slice(0, 3).toUpperCase()}
-                </span>
+                {brand.logo ? (
+                  <div className="h-7 flex items-center">
+                    <img
+                      src={brand.logo}
+                      alt={`${brand.name} logo`}
+                      loading="lazy"
+                      className="max-h-7 w-auto max-w-[120px] object-contain opacity-90 group-hover:opacity-100 transition-opacity"
+                    />
+                  </div>
+                ) : (
+                  <span className="text-[11px] font-light uppercase tracking-[0.18em] text-av-graphite group-hover:text-av-accent transition-colors">
+                    {brand.initial || brand.name.slice(0, 3).toUpperCase()}
+                  </span>
+                )}
                 <div className="flex items-center justify-between gap-2 mt-4">
                   <span className="text-sm font-light text-av-ivory">{brand.name}</span>
                   <ArrowUpRight className="h-3.5 w-3.5 text-av-graphite opacity-0 group-hover:opacity-100 group-hover:text-av-accent transition-opacity" />
