@@ -101,10 +101,10 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#E65B27]">
               ALKOTA · {activeFinish.label}
             </p>
-            <h2 className="font-sans text-4xl sm:text-5xl lg:text-6xl font-extralight tracking-tight text-white leading-[1.04]">
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extralight tracking-tight text-white leading-[1.04]">
               Project 01 — R00 Platform
             </h2>
-            <p className="font-sans text-base sm:text-lg font-extralight text-[#E5E5E2] leading-relaxed max-w-xl">
+            <p className="font-body text-base sm:text-lg font-extralight text-[#E5E5E2] leading-relaxed max-w-xl">
               Full-carbon all-mountain chassis engineered around 160 mm front and 150 mm rear travel targets, a low-pivot four-bar layout, and 63.8° head angle.
             </p>
           </div>
