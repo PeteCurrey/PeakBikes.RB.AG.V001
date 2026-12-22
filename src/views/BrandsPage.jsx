@@ -2,8 +2,9 @@
 
 import React from 'react'
 import { Link } from "@/lib/next-link"
-import { ChevronRight, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react'
+import { ChevronRight, ArrowRight, ShieldCheck, Compass } from 'lucide-react'
 import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
+import { getAllPublishedEcosystemBrands } from '../lib/brands/ecosystem'
 
 const brandDescriptions = {
   'fox': 'Industry standard suspension forks, rear shocks, full-face helmets and technical trail apparel.',
@@ -22,6 +23,7 @@ const brandDescriptions = {
 
 export default function BrandsPage() {
   const { brands, products } = useStorefrontCatalogue()
+  const ecosystemBrands = getAllPublishedEcosystemBrands()
   return (
     <div className="pt-[var(--pb-nav-height,112px)] min-h-screen bg-[#F7F7F5] text-[#17191B]">
       {/* Header Banner */}
@@ -43,6 +45,62 @@ export default function BrandsPage() {
           </p>
         </div>
       </div>
+
+      {/* Brand Ecosystem Flagship Hubs */}
+      {ecosystemBrands.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
+          <div className="mb-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E65B27] mb-1">
+              Featured Brand Worlds
+            </p>
+            <h2 className="text-2xl font-semibold text-[#17191B]">
+              Engineering &amp; Flagship Stories
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 gap-6">
+            {ecosystemBrands.map((eb) => (
+              <Link
+                key={eb.slug}
+                to={`/brands/${eb.slug}`}
+                className="group rounded-[4px] bg-white border border-[#E5E5E2] overflow-hidden grid grid-cols-1 lg:grid-cols-12 hover:border-[#E65B27] transition-colors"
+              >
+                <div className="lg:col-span-6 relative aspect-[16/9] lg:aspect-auto bg-[#17191B] overflow-hidden">
+                  <img
+                    src={eb.heroImage}
+                    alt={eb.heroAlt}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+                <div className="lg:col-span-6 p-7 sm:p-9 flex flex-col justify-between gap-5">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <img
+                        src={eb.logoDark}
+                        alt={eb.name}
+                        className="h-7 w-auto object-contain"
+                      />
+                      <span className="px-2.5 py-0.5 rounded-[3px] bg-[#F7F7F5] border border-[#E5E5E2] text-[10px] font-semibold uppercase tracking-wider text-[#E65B27]">
+                        {eb.flagshipProject.programmeStatus}
+                      </span>
+                    </div>
+                    <h3 className="text-2xl font-semibold text-[#17191B] group-hover:text-[#E65B27] transition-colors">
+                      {eb.name} — {eb.flagshipProject.name}
+                    </h3>
+                    <p className="text-sm text-[#373B3E] leading-relaxed">{eb.intro}</p>
+                  </div>
+                  <div className="flex items-center justify-between pt-4 border-t border-[#E5E5E2] text-xs font-semibold uppercase tracking-wider text-[#E65B27]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Compass size={14} /> Explore {eb.name} Brand Hub
+                    </span>
+                    <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Brand Grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">

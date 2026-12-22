@@ -1,0 +1,128 @@
+import React from 'react'
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { getPublishedBrand } from '@/lib/brands/ecosystem'
+import { Project01FlagshipView } from '@/components/brands/Project01FlagshipView'
+import { Project01EngineeringView } from '@/components/brands/Project01EngineeringView'
+import { Project01ComponentsView } from '@/components/brands/Project01ComponentsView'
+import { BrandJournalView } from '@/components/brands/BrandJournalView'
+
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://peakbikes.co.uk'
+
+function resolveBrandSection(slug: string, sections: string[]) {
+  const brand = getPublishedBrand(slug)
+  if (!brand) return null
+
+  const path = sections.join('/').toLowerCase()
+  if (path === 'project-01') return { brand, view: 'flagship' as const }
+  if (path === 'project-01/engineering') return { brand, view: 'engineering' as const }
+  if (path === 'project-01/components') return { brand, view: 'components' as const }
+  if (path === 'journal') return { brand, view: 'journal' as const }
+  return null
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; sections: string[] }>
+}): Promise<Metadata> {
+  const { slug, sections } = await params
+  const resolved = resolveBrandSection(slug, sections)
+  if (!resolved) {
+    return {
+      title: 'Page Not Found | Peak Bikes',
+      robots: { index: false, follow: false },
+    }
+  }
+
+  const { brand, view } = resolved
+  const project = brand.flagshipProject
+  const canonical = `${BASE_URL}/brands/${brand.slug}/${sections.join('/')}`
+
+  const metaByView = {
+    flagship: {
+      title: `${brand.name} ${project.name} | Pre-Production Development | Peak Bikes`,
+      description: project.summary,
+      image: project.finishes[0].heroImage,
+    },
+    engineering: {
+      title: `${brand.name} ${project.name} Engineering (${project.revision}) | Peak Bikes`,
+      description: `R00 engineering baseline, geometry, suspension kinematics, and interface standards for ${brand.name} ${project.name}.`,
+      image: '/images/brands/alkota/project-01/technical-cad-engineering-material.jpg',
+    },
+    components: {
+      title: `${brand.name} ${project.name} Component Architecture | Peak Bikes`,
+      description: `Explore the ${brand.name} ${project.name} R00 component specification and linked in-stock parts on Peak Bikes.`,
+      image: '/images/brands/alkota/project-01/component-fox-38-factory.jpg',
+    },
+    journal: {
+      title: `${brand.name} Development Journal | Peak Bikes`,
+      description: `Published engineering notes and development milestones for ${brand.name} ${project.name}.`,
+      image: '/images/brands/alkota/project-01/pete-currey-workshop-laboratory.jpg',
+    },
+  }[view]
+
+  return {
+    title: metaByView.title,
+    description: metaByView.description,
+    alternates: { canonical },
+    openGraph: {
+      title: metaByView.title,
+      description: metaByView.description,
+      url: canonical,
+      images: [{ url: `${BASE_URL}${metaByView.image}` }],
+      type: view === 'journal' ? 'article' : 'website',
+    },
+  }
+}
+
+export default async function BrandNestedSectionPage({
+  params,
+}: {
+  params: Promise<{ slug: string; sections: string[] }>
+}) {
+  const { slug, sections } = await params
+  const resolved = resolveBrandSection(slug, sections)
+  if (!resolved) notFound()
+
+  const { brand, view } = resolved
+  const project = brand.flagshipProject
+  const canonical = `${BASE_URL}/brands/${brand.slug}/${sections.join('/')}`
+
+  // Structured data: WebPage / Article + BreadcrumbList (never misleading Product/Offer for pre-production bike)
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': view === 'journal' ? 'Article' : 'WebPage',
+      name: `${brand.name} ${project.name} — ${view}`,
+      url: canonical,
+      about: {
+        '@type': 'Brand',
+        name: brand.name,
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL },
+        { '@type': 'ListItem', position: 2, name: 'Brands', item: `${BASE_URL}/brands` },
+        { '@type': 'ListItem', position: 3, name: brand.name, item: `${BASE_URL}/brands/${brand.slug}` },
+        { '@type': 'ListItem', position: 4, name: sections.join(' / '), item: canonical },
+      ],
+    },
+  ]
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      {view === 'flagship' && <Project01FlagshipView brand={brand} />}
+      {view === 'engineering' && <Project01EngineeringView brand={brand} />}
+      {view === 'components' && <Project01ComponentsView brand={brand} />}
+      {view === 'journal' && <BrandJournalView brand={brand} />}
+    </>
+  )
+}

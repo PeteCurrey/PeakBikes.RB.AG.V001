@@ -119,6 +119,41 @@ export const MANAGED_STOREFRONT_PAGES = [
     pageType: 'landing' as const,
     categorySlug: 'kids' as const,
   },
+  {
+    slug: 'brands-alkota',
+    routePath: '/brands/alkota',
+    title: 'ALKOTA Brand Hub',
+    pageType: 'landing' as const,
+    categorySlug: null,
+  },
+  {
+    slug: 'brands-alkota-project-01',
+    routePath: '/brands/alkota/project-01',
+    title: 'ALKOTA Project 01 Flagship',
+    pageType: 'landing' as const,
+    categorySlug: null,
+  },
+  {
+    slug: 'brands-alkota-project-01-engineering',
+    routePath: '/brands/alkota/project-01/engineering',
+    title: 'ALKOTA Project 01 Engineering',
+    pageType: 'landing' as const,
+    categorySlug: null,
+  },
+  {
+    slug: 'brands-alkota-project-01-components',
+    routePath: '/brands/alkota/project-01/components',
+    title: 'ALKOTA Project 01 Components',
+    pageType: 'landing' as const,
+    categorySlug: null,
+  },
+  {
+    slug: 'brands-alkota-journal',
+    routePath: '/brands/alkota/journal',
+    title: 'ALKOTA Development Journal',
+    pageType: 'landing' as const,
+    categorySlug: null,
+  },
 ] as const
 
 export const merchandisingBlockSchema = z.object({
