@@ -61,7 +61,7 @@ export default function MfaVerifyPage() {
   }
 
   return (
-    <div className="min-h-screen bg-av-canvas flex items-center justify-center px-4">
+    <div className="admin-light-theme min-h-screen bg-av-canvas flex items-center justify-center px-4">
       <div className="w-full max-w-md bg-av-panel border border-pb-border rounded-lg p-7 shadow-2xl">
         <div className="flex items-center gap-3 mb-5">
           <div className="w-9 h-9 rounded bg-av-accent/15 border border-av-accent/40 flex items-center justify-center text-av-accent">

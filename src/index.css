@@ -18,13 +18,27 @@
   --pb-trail-orange-dark:#4A6B4E;
   --pb-sage:             #D9E2D4;
 
-  /* Surfaces (Dark Editorial & Admin) */
+  /* Surfaces (Dark Editorial & Admin defaults) */
   --av-abyss:   #060A14;
   --av-canvas:  #0A1020;
   --av-panel:   #111A2E;
   --av-raised:  #17223A;
   --av-line:    rgba(169, 178, 195, 0.14);
   --av-line-strong: rgba(169, 178, 195, 0.32);
+
+  /* RGB triplets for Tailwind opacity modifiers */
+  --av-abyss-rgb: 6 10 20;
+  --av-canvas-rgb: 10 16 32;
+  --av-panel-rgb: 17 26 46;
+  --av-raised-rgb: 23 34 58;
+  --av-ivory-rgb: 242 238 230;
+  --av-mist-rgb: 169 178 195;
+  --av-graphite-rgb: 124 134 154;
+  --av-accent-rgb: 115 147 118;
+  --pb-orange-bright-rgb: 135 168 138;
+  --pb-border-rgb: 169 178 195;
+  --pb-border-alpha: 0.14;
+  --pb-success-rgb: 61 255 168;
 
   /* Text */
   --av-ivory:    #F2EEE6;
@@ -98,6 +112,53 @@ body {
 ::-webkit-scrollbar-track { background: var(--av-abyss); }
 ::-webkit-scrollbar-thumb { background: var(--av-raised); border-radius: 2px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--av-accent); }
+
+/* Scoped Light Theme for /admin Dashboard */
+.admin-light-theme {
+  --av-abyss: #FFFFFF;
+  --av-canvas: #F7F7F5;
+  --av-panel: #FFFFFF;
+  --av-raised: #F0F0EC;
+  --av-line: #E5E5E2;
+  --av-ivory: #17191B;
+  --av-mist: #373B3E;
+  --av-graphite: #64696E;
+  --av-accent: #C64316;
+  --av-abyss-rgb: 255 255 255;
+  --av-canvas-rgb: 247 247 245;
+  --av-panel-rgb: 255 255 255;
+  --av-raised-rgb: 240 240 236;
+  --av-ivory-rgb: 23 25 27;
+  --av-mist-rgb: 55 59 62;
+  --av-graphite-rgb: 100 105 110;
+  --av-accent-rgb: 198 67 22;
+  --pb-orange-bright-rgb: 170 55 16;
+  --pb-border-rgb: 229 229 226;
+  --pb-border-alpha: 1;
+  --pb-success-rgb: 4 120 87;
+  color: #17191B;
+  background-color: #F7F7F5;
+}
+
+.admin-light-theme .text-rose-200,
+.admin-light-theme .text-rose-300 {
+  color: #BE123C;
+}
+
+.admin-light-theme .text-amber-100,
+.admin-light-theme .text-amber-200,
+.admin-light-theme .text-amber-300 {
+  color: #92400E;
+}
+
+.admin-light-theme .text-emerald-200,
+.admin-light-theme .text-emerald-300 {
+  color: #047857;
+}
+
+.admin-light-theme .text-sky-300 {
+  color: #0369A1;
+}
 
 /* =============================================
    TYPOGRAPHY (Work Sans 200 & 300 only)

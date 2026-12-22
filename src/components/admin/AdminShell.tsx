@@ -176,7 +176,7 @@ export function AdminShell({
   )
 
   return (
-    <div className="min-h-screen bg-av-canvas text-av-ivory flex">
+    <div className="admin-light-theme min-h-screen bg-av-canvas text-av-ivory flex">
       {/* Desktop Sidebar */}
       <aside
         className={`hidden lg:block shrink-0 transition-all duration-150 ${
