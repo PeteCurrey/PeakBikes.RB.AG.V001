@@ -3,6 +3,8 @@ import { revalidatePath } from 'next/cache'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { AdminAuthorizationError, requireAdminSession } from '@/lib/admin/auth'
 import { canSendAutomationMessage } from '@/lib/admin/marketing'
+import { getChatbotSettings } from '@/lib/chatbot/settings'
+import { enforceAiDataRetention } from '@/lib/chatbot/retention'
 
 /**
  * Consolidated 15-minute Vercel Hobby Cron Orchestrator:
@@ -50,6 +52,9 @@ async function handleOrchestrator(req: Request) {
     error_message: cmsErr?.message ?? null,
   })
   if (Number(cmsCount ?? 0) > 0) {
+    revalidatePath('/')
+    revalidatePath('/bikes')
+    revalidatePath('/bikes/[subcat]', 'page')
     revalidatePath('/sitemap.xml')
     revalidatePath('/info/[slug]', 'page')
   }
@@ -97,6 +102,10 @@ async function handleOrchestrator(req: Request) {
     }
   }
 
+  // 4. AI telemetry & research cache retention enforcement
+  const { settings: aiSettings } = await getChatbotSettings()
+  const aiRetention = await enforceAiDataRetention(aiSettings.retentionDays)
+
   return NextResponse.json({
     ok: true,
     expiredReservationsReleased: Number(expiredCount ?? 0),
@@ -104,5 +113,6 @@ async function handleOrchestrator(req: Request) {
     automationsClaimed: items.length,
     skippedNoConsent,
     deferredNoProvider,
+    aiRetention,
   })
 }

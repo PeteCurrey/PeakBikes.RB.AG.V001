@@ -1,6 +1,11 @@
+import crypto from 'crypto'
 import { NextResponse } from 'next/server'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { verifyAndParseStripeWebhook } from '@/lib/payments/stripe-webhook'
+import {
+  buildWebhookLeasePayload,
+  evaluateWebhookReclaim,
+} from '@/lib/payments/webhook-lease'
 
 export async function POST(req: Request) {
   // Read the raw, unmodified request body BEFORE any JSON parsing
@@ -34,38 +39,70 @@ export async function POST(req: Request) {
   const { provider, providerEventId, orderId, paymentIntentId, eventType, amountGbp } =
     verified.payload
 
-  // 1. Idempotency check on providerEventId + webhook_events log
-  const { data: existingEvt } = await db
-    .from('order_payments')
-    .select('id, status')
-    .eq('provider_event_id', providerEventId)
-    .maybeSingle()
+  // 1. Concurrency-safe lease claim on webhook_events (status='received' + leaseExpiresAt)
+  const nowMs = Date.now()
+  const workerId = crypto.randomUUID()
+  const leasePayload = buildWebhookLeasePayload(workerId, nowMs)
 
-  if (existingEvt) {
-    await db.from('webhook_events').upsert(
-      {
-        provider,
-        event_id: providerEventId,
-        event_type: verified.rawEventType,
-        signature_verified: true,
-        status: 'duplicate',
-        processed_at: new Date().toISOString(),
-      },
-      { onConflict: 'provider,event_id' }
-    )
-    return NextResponse.json({ ok: true, deduplicated: true })
+  const { error: claimErr } = await db.from('webhook_events').insert({
+    provider,
+    event_id: providerEventId,
+    event_type: verified.rawEventType,
+    signature_verified: true,
+    status: 'received',
+    attempts: 1,
+    payload: leasePayload,
+  })
+
+  if (claimErr) {
+    const { data: existingClaim } = await db
+      .from('webhook_events')
+      .select('status, attempts, created_at, payload')
+      .eq('provider', provider)
+      .eq('event_id', providerEventId)
+      .maybeSingle()
+
+    if (!existingClaim) {
+      return NextResponse.json({ ok: false, error: 'Unable to claim webhook event.' }, { status: 500 })
+    }
+
+    const decision = evaluateWebhookReclaim(existingClaim as any, nowMs)
+    if (decision.action === 'already_processed') {
+      return NextResponse.json({ ok: true, deduplicated: true })
+    }
+    if (decision.action === 'in_flight') {
+      // Another worker holds an active lease; return 409 so Stripe retries if that worker crashes
+      return NextResponse.json(
+        { ok: false, error: 'Event is currently being processed by another worker.' },
+        { status: 409 }
+      )
+    }
+
+    // Atomic compare-and-swap reclaim on attempts + status
+    const { data: reclaimed } = await db
+      .from('webhook_events')
+      .update({
+        status: 'received',
+        attempts: decision.nextAttempts,
+        last_error: decision.reason === 'expired_lease' ? 'reclaimed_after_expired_lease' : null,
+        payload: leasePayload,
+      })
+      .eq('provider', provider)
+      .eq('event_id', providerEventId)
+      .eq('status', existingClaim.status)
+      .eq('attempts', existingClaim.attempts)
+      .select('id')
+      .maybeSingle()
+
+    if (!reclaimed) {
+      return NextResponse.json(
+        { ok: false, error: 'Event reclaimed concurrently by another worker.' },
+        { status: 409 }
+      )
+    }
   }
 
-  await db.from('webhook_events').upsert(
-    {
-      provider,
-      event_id: providerEventId,
-      event_type: verified.rawEventType,
-      signature_verified: true,
-      status: 'received',
-    },
-    { onConflict: 'provider,event_id' }
-  )
+  try {
 
   const { data: order } = await db
     .from('orders')
@@ -116,14 +153,22 @@ export async function POST(req: Request) {
       )
     }
 
-    await db.from('order_payments').insert({
-      order_id: order.id,
-      provider,
-      provider_event_id: providerEventId,
-      payment_intent_id: paymentIntentId ?? null,
-      amount_gbp: amountGbp ?? order.total_gbp,
-      status: 'succeeded',
-    })
+    const { data: existingPay } = await db
+      .from('order_payments')
+      .select('id')
+      .eq('provider_event_id', providerEventId)
+      .maybeSingle()
+
+    if (!existingPay) {
+      await db.from('order_payments').insert({
+        order_id: order.id,
+        provider,
+        provider_event_id: providerEventId,
+        payment_intent_id: paymentIntentId ?? null,
+        amount_gbp: amountGbp ?? order.total_gbp,
+        status: 'succeeded',
+      })
+    }
 
     // Delayed payment reconciliation: payment succeeded after reservation expired
     if (order.status === 'cancelled' && order.cancellation_reason === 'reservation_expired') {
@@ -207,15 +252,82 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, status: 'confirmed' })
   }
 
+  if (eventType === 'refund_succeeded') {
+    const totalRefunded = amountGbp ?? Number(order.total_gbp)
+    const nextPayStatus =
+      totalRefunded >= Number(order.total_gbp) - 0.01 ? 'refunded' : 'partially_refunded'
+
+    await db
+      .from('orders')
+      .update({
+        payment_status: nextPayStatus,
+        status: nextPayStatus === 'refunded' ? 'refunded' : order.status,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', order.id)
+
+    await db
+      .from('order_refunds')
+      .update({
+        status: 'succeeded',
+        confirmed_at: new Date().toISOString(),
+      })
+      .eq('order_id', order.id)
+      .eq('status', 'pending_provider')
+
+    await db
+      .from('webhook_events')
+      .update({ status: 'processed', processed_at: new Date().toISOString() })
+      .eq('provider', provider)
+      .eq('event_id', providerEventId)
+
+    return NextResponse.json({ ok: true, status: nextPayStatus })
+  }
+
+  if (eventType === 'payment_pending') {
+    await db
+      .from('webhook_events')
+      .update({ status: 'processed', processed_at: new Date().toISOString() })
+      .eq('provider', provider)
+      .eq('event_id', providerEventId)
+    return NextResponse.json({ ok: true, status: 'pending_payment' })
+  }
+
+  if (eventType === 'dispute_created') {
+    await db
+      .from('orders')
+      .update({
+        reconciliation_status: 'disputed',
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', order.id)
+
+    await db
+      .from('webhook_events')
+      .update({ status: 'processed', processed_at: new Date().toISOString() })
+      .eq('provider', provider)
+      .eq('event_id', providerEventId)
+
+    return NextResponse.json({ ok: true, status: 'disputed' })
+  }
+
   // payment_failed or reservation_expired -> release reserved stock idempotently
-  await db.from('order_payments').insert({
-    order_id: order.id,
-    provider,
-    provider_event_id: providerEventId,
-    payment_intent_id: paymentIntentId ?? null,
-    amount_gbp: amountGbp ?? 0,
-    status: 'failed',
-  })
+  const { data: existingFailedPay } = await db
+    .from('order_payments')
+    .select('id')
+    .eq('provider_event_id', providerEventId)
+    .maybeSingle()
+
+  if (!existingFailedPay) {
+    await db.from('order_payments').insert({
+      order_id: order.id,
+      provider,
+      provider_event_id: providerEventId,
+      payment_intent_id: paymentIntentId ?? null,
+      amount_gbp: amountGbp ?? 0,
+      status: 'failed',
+    })
+  }
 
   if (order.status === 'pending_payment') {
     await db.rpc('release_discount_reservation', { p_order_id: order.id })
@@ -252,4 +364,19 @@ export async function POST(req: Request) {
     .eq('event_id', providerEventId)
 
   return NextResponse.json({ ok: true, status: 'cancelled' })
+  } catch (err: any) {
+    await db
+      .from('webhook_events')
+      .update({
+        status: 'failed',
+        last_error: String(err?.message || 'Unhandled webhook processing error').slice(0, 300),
+      })
+      .eq('provider', provider)
+      .eq('event_id', providerEventId)
+
+    return NextResponse.json(
+      { ok: false, error: 'Webhook processing failed; safe to retry.' },
+      { status: 500 }
+    )
+  }
 }

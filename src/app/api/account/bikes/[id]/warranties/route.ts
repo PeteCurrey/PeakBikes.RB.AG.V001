@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { CustomerAuthorizationError, requireCustomerSession } from '@/lib/customer/auth'
 import { createCustomerNotification } from '@/lib/customer/notifications'
+import { recordRetentionEvent } from '@/lib/customer/peak-club'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 
 const createWarrantySchema = z.object({
@@ -94,6 +95,16 @@ export async function POST(
       actionUrl: `/account/bikes/${bikeId}`,
       entityType: 'bike_warranty',
       entityId: warranty.id,
+    })
+
+    await recordRetentionEvent({
+      customerId: customer.id,
+      authUserId: customer.authUserId,
+      email: customer.email,
+      eventType: 'warranty_recorded',
+      entityType: 'bike_warranty',
+      entityId: warranty.id,
+      metadata: { bikeId, scope: input.warranty_scope },
     })
 
     return NextResponse.json({ ok: true, warranty }, { status: 201 })

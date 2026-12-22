@@ -267,6 +267,54 @@ export function ChatbotSettingsManager({
                 className="h-4 w-4 accent-[#2DD4BF]"
               />
             </label>
+
+            <label className="flex items-center justify-between gap-3 p-3 rounded-md bg-av-canvas border border-pb-border cursor-pointer">
+              <div>
+                <div className="text-xs font-medium text-av-ivory">Trail Assistant</div>
+                <div className="text-[11px] text-av-graphite">Discovery &amp; support</div>
+              </div>
+              <input
+                type="checkbox"
+                checked={form.trailAssistantEnabled}
+                disabled={!canManage}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, trailAssistantEnabled: e.target.checked }))
+                }
+                className="h-4 w-4 accent-[#2DD4BF]"
+              />
+            </label>
+
+            <label className="flex items-center justify-between gap-3 p-3 rounded-md bg-av-canvas border border-pb-border cursor-pointer">
+              <div>
+                <div className="text-xs font-medium text-av-ivory">AI Bike Builder</div>
+                <div className="text-[11px] text-av-graphite">/builder &amp; compatibility</div>
+              </div>
+              <input
+                type="checkbox"
+                checked={form.bikeBuilderEnabled}
+                disabled={!canManage}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, bikeBuilderEnabled: e.target.checked }))
+                }
+                className="h-4 w-4 accent-[#2DD4BF]"
+              />
+            </label>
+
+            <label className="flex items-center justify-between gap-3 p-3 rounded-md bg-av-canvas border border-pb-border cursor-pointer">
+              <div>
+                <div className="text-xs font-medium text-av-ivory">AI Style Pit Crew</div>
+                <div className="text-[11px] text-av-graphite">Technical specialist</div>
+              </div>
+              <input
+                type="checkbox"
+                checked={form.pitCrewEnabled}
+                disabled={!canManage}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, pitCrewEnabled: e.target.checked }))
+                }
+                className="h-4 w-4 accent-[#2DD4BF]"
+              />
+            </label>
           </div>
 
           {/* Identity Fields */}

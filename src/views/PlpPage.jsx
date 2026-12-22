@@ -75,7 +75,7 @@ const brandSlugMap = {
   'dt-swiss': 'DT Swiss',
 }
 
-export default function PlpPage({ title: defaultTitle = undefined, category: initialCategory = undefined, saleOnly = false }) {
+export default function PlpPage({ title: defaultTitle = undefined, category: initialCategory = undefined, saleOnly = false, bikesOnly = false }) {
   const { products } = useStorefrontCatalogue()
   const { subcat, brandSlug } = useParams() || {}
   const pathname = usePathname() || ''
@@ -85,11 +85,13 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
   // Inferred states from URL and params
   const isSalePath = saleOnly || location.pathname.startsWith('/sale')
   const catParam = searchParams.get('cat') || searchParams.get('category')
+  const subcatParam = searchParams.get('subcat')
   const sortParam = searchParams.get('sort')
   const brandParam = searchParams.get('brand')
 
   // Derive subcategory info if route matches
-  const subcatInfo = subcat ? subcategoryMap[subcat] : null
+  const activeSubcatSlug = subcat || subcatParam
+  const subcatInfo = activeSubcatSlug ? subcategoryMap[activeSubcatSlug] : null
   const matchedBrand = brandSlug ? brandSlugMap[brandSlug] : (brandParam ? (brandSlugMap[brandParam] || brandParam) : null)
 
   // Compute Page Title
@@ -112,6 +114,9 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
     if (initialCategory) return initialCategory
     if (catParam) {
       if (catParam === 'bikes') return 'All'
+      if (catParam === 'Electric MTB') return 'Electric MTB'
+      if (catParam === 'Full Suspension') return 'Full Suspension'
+      if (catParam === 'Hardtail') return 'Hardtail'
       if (catParam === 'components') return 'Components'
       if (catParam === 'clothing') return 'Clothing'
       if (catParam === 'helmets') return 'Helmets'
@@ -192,6 +197,8 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
       // Department / Category filter
       if (selectedCategory !== 'All') {
         if (p.category !== selectedCategory) return false
+      } else if ((bikesOnly || catParam === 'bikes') && !selectedSubcat) {
+        if (!['Full Suspension', 'Hardtail', 'Electric MTB'].includes(p.category)) return false
       }
 
       // Subcategory filter (e.g. forks, brakes, jackets, pads, downhill)
@@ -243,7 +250,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
           <nav className="flex items-center gap-2 text-xs font-body text-pb-muted mb-3">
             <Link to="/" className="hover:text-pb-orange transition-colors">Home</Link>
             <ChevronRight size={12} />
-            <Link to="/bikes" className="hover:text-pb-orange transition-colors">Mountain Bikes</Link>
+            <Link to="/bikes" className="hover:text-pb-orange transition-colors">Bikes</Link>
             {selectedCategory !== 'All' && (
               <>
                 <ChevronRight size={12} />
@@ -280,7 +287,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
 
           {/* Category Chips Scroller */}
           <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar flex-1 mr-2">
-            {categoryOptions.map((cat) => (
+            {(bikesOnly ? ['All', 'Full Suspension', 'Hardtail', 'Electric MTB'] : categoryOptions).map((cat) => (
               <button
                 key={cat}
                 onClick={() => {
@@ -418,7 +425,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
           <div className={`${mobileFilterOpen ? 'block' : 'hidden lg:block'} w-full lg:w-64 flex-shrink-0 bg-pb-black-card border border-pb-border p-5 rounded-sm space-y-6`}>
             <div className="flex items-center justify-between pb-3 border-b border-pb-border">
               <h3 className="font-display font-800 text-sm uppercase tracking-wider text-av-ivory">
-                Filter Mountain Bikes
+                {bikesOnly ? 'Filter Bikes' : 'Filter Mountain Bikes'}
               </h3>
               {hasActiveFilters && (
                 <button

@@ -2,6 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import {
   ArrowRight,
+  Award,
   Bell,
   FileText,
   LifeBuoy,
@@ -13,6 +14,7 @@ import {
 import { requireCustomerSession } from '@/lib/customer/auth'
 import { getCustomerDashboardSummary } from '@/lib/customer/orders'
 import { ACTIVE_RETURN_STATUSES } from '@/lib/customer/services'
+import { getPeakClubSummary, recordRetentionEvent } from '@/lib/customer/peak-club'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
@@ -23,7 +25,21 @@ function formatStatusLabel(status: string): string {
 
 export default async function AccountOverviewPage() {
   const { customer } = await requireCustomerSession()
-  const summary = await getCustomerDashboardSummary(customer.id)
+  const todayKey = new Date().toISOString().slice(0, 10)
+  const [summary, peakClub] = await Promise.all([
+    getCustomerDashboardSummary(customer.id),
+    getPeakClubSummary(customer.id, customer.createdAt),
+    recordRetentionEvent({
+      customerId: customer.id,
+      authUserId: customer.authUserId,
+      email: customer.email,
+      eventType: 'account_revisited',
+      entityType: 'customer',
+      entityId: customer.id,
+      dedupeKey: `revisit-${todayKey}`,
+      metadata: { surface: 'overview' },
+    }),
+  ])
 
   const db = createSupabaseServiceClient()
   let openReturns: any[] = []
@@ -118,6 +134,36 @@ export default async function AccountOverviewPage() {
           </Link>
         </div>
       )}
+
+      {/* Peak Club Free Integrated Membership Strip */}
+      <div className="bg-av-panel border border-av-accent/35 rounded-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-av-accent">
+            <Award size={13} />
+            <span>Peak Club Free · Active</span>
+          </div>
+          <div className="text-sm text-av-ivory">
+            {peakClub.bikesCount === 0
+              ? 'Your Peak Club Free digital garage is ready — register your first bike anytime.'
+              : `${peakClub.bikesCount} registered bike${peakClub.bikesCount === 1 ? '' : 's'} · ${peakClub.activeComponentsCount} components · ${peakClub.overdueMaintenanceCount > 0 ? `${peakClub.overdueMaintenanceCount} maintenance overdue` : `${peakClub.upcomingMaintenanceCount} upcoming maintenance`}`}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <Link
+            href="/account/peak-club"
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-sm border border-av-accent/60 text-xs uppercase tracking-[0.12em] text-av-ivory hover:bg-av-accent hover:text-av-canvas transition-colors"
+          >
+            <span>Peak Club Hub</span>
+            <ArrowRight size={13} />
+          </Link>
+          <Link
+            href="/account/bikes"
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-sm border border-pb-border text-xs uppercase tracking-[0.12em] text-av-mist hover:text-av-ivory transition-colors"
+          >
+            <span>My Bikes</span>
+          </Link>
+        </div>
+      </div>
 
       {/* Real Account Summary Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

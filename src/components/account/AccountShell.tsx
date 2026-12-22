@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import {
   ArrowLeft,
+  Award,
   Bike,
   FileText,
   LayoutDashboard,
@@ -37,6 +38,7 @@ const NAV_GROUPS = [
     label: 'My Account',
     items: [
       { href: '/account', label: 'Overview', icon: LayoutDashboard, exact: true },
+      { href: '/account/peak-club', label: 'Peak Club', icon: Award, exact: false },
       { href: '/account/profile', label: 'Personal Details', icon: User, exact: false },
       { href: '/account/addresses', label: 'Addresses', icon: MapPin, exact: false },
       { href: '/account/orders', label: 'My Orders', icon: Package, exact: false },

@@ -158,7 +158,14 @@ export const paymentWebhookSchema = z.object({
   providerEventId: z.string().trim().min(4),
   orderId: z.string().uuid(),
   paymentIntentId: z.string().trim().optional(),
-  eventType: z.enum(['payment_succeeded', 'payment_failed', 'reservation_expired']),
+  eventType: z.enum([
+    'payment_succeeded',
+    'payment_pending',
+    'payment_failed',
+    'reservation_expired',
+    'refund_succeeded',
+    'dispute_created',
+  ]),
   amountGbp: z.coerce.number().min(0).optional(),
 })
 

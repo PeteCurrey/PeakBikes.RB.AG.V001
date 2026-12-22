@@ -4,13 +4,15 @@ import {
   getPublishedStorefrontBrands,
   getPublishedStorefrontProducts,
 } from '@/lib/storefront/catalogue'
+import { getChatbotSettings } from '@/lib/chatbot/settings'
 
 export const dynamic = 'force-dynamic'
 
 export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
-  const [prodRes, brandRes] = await Promise.all([
+  const [prodRes, brandRes, chatbotRes] = await Promise.all([
     getPublishedStorefrontProducts(),
     getPublishedStorefrontBrands(),
+    getChatbotSettings(),
   ])
 
   return (
@@ -18,6 +20,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
       initialProducts={prodRes.products}
       initialBrands={brandRes.brands}
       catalogueSource={prodRes.source}
+      initialChatbotSettings={chatbotRes.settings}
     >
       {children}
     </Providers>

@@ -158,20 +158,26 @@ export default function PdpPage() {
                 {product.name}
               </h1>
 
-              {/* Reviews & Social Proof */}
-              <div className="flex items-center gap-3 mt-3">
-                <div className="flex items-center text-amber-400">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={15} className="fill-amber-400" />
-                  ))}
+              {/* Reviews & Social Proof (only when verified reviews exist) */}
+              {product.reviewsCount > 0 && product.rating ? (
+                <div className="flex items-center gap-3 mt-3">
+                  <div className="flex items-center text-amber-400">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        size={15}
+                        className={i < Math.round(product.rating) ? 'fill-amber-400' : 'text-pb-border'}
+                      />
+                    ))}
+                  </div>
+                  <span className="font-display font-700 text-xs text-av-ivory">
+                    {Number(product.rating).toFixed(1)} / 5.0
+                  </span>
+                  <span className="text-pb-muted text-xs font-body">
+                    ({product.reviewsCount} Verified Rider Reviews)
+                  </span>
                 </div>
-                <span className="font-display font-700 text-xs text-av-ivory">
-                  {product.rating} / 5.0
-                </span>
-                <span className="text-pb-muted text-xs font-body">
-                  ({product.reviewsCount || 24} Verified Rider Reviews)
-                </span>
-              </div>
+              ) : null}
             </div>
 
             {/* Price & Savings */}
@@ -204,11 +210,19 @@ export default function PdpPage() {
               </div>
             </div>
 
-            {/* Stock & Delivery Countdown */}
+            {/* Stock & Dispatch Status */}
             <div className="space-y-2 text-xs">
-              <div className="flex items-center gap-2 text-pb-success font-display font-700 uppercase tracking-wider">
+              <div
+                className={`flex items-center gap-2 font-display font-700 uppercase tracking-wider ${
+                  product.inStock ? 'text-pb-success' : 'text-rose-400'
+                }`}
+              >
                 <Clock size={15} />
-                <span>{product.leadTime || 'In Stock, Order within 2h 45m for Next Day Delivery'}</span>
+                <span>
+                  {product.inStock
+                    ? product.leadTime || 'In stock — workshop dispatch available'
+                    : 'Currently out of stock'}
+                </span>
               </div>
               <p className="text-pb-muted font-body text-xs">
                 Free UK delivery on orders over £50. Free returns within 30 days.
@@ -280,15 +294,18 @@ export default function PdpPage() {
                 {/* Add to Basket */}
                 <motion.button
                   onClick={handleAddToCart}
-                  whileTap={{ scale: 0.98 }}
+                  disabled={!product.inStock}
+                  whileTap={product.inStock ? { scale: 0.98 } : undefined}
                   className={`flex-1 flex items-center justify-center gap-2 h-12 rounded-sm font-display font-800 text-sm uppercase tracking-wider transition-all shadow-lg ${
-                    addedToCart
-                      ? 'bg-pb-success text-av-ivory'
-                      : 'bg-pb-orange hover:bg-pb-orange-dark text-av-ivory shadow-pb-orange/20'
+                    !product.inStock
+                      ? 'bg-pb-black-mid border border-pb-border text-pb-muted cursor-not-allowed shadow-none'
+                      : addedToCart
+                        ? 'bg-pb-success text-av-ivory'
+                        : 'bg-pb-orange hover:bg-pb-orange-dark text-av-ivory shadow-pb-orange/20'
                   }`}
                 >
                   <ShoppingCart size={17} />
-                  {addedToCart ? 'Added to Basket!' : 'Add to Basket'}
+                  {!product.inStock ? 'Out of Stock' : addedToCart ? 'Added to Basket!' : 'Add to Basket'}
                 </motion.button>
               </div>
 
@@ -325,7 +342,7 @@ export default function PdpPage() {
               { id: 'specs', label: 'Technical Specifications' },
               { id: 'overview', label: 'Overview & Highlights' },
               { id: 'geometry', label: 'Geometry Chart' },
-              { id: 'reviews', label: `Customer Reviews (${product.reviewsCount || 24})` },
+              { id: 'reviews', label: `Customer Reviews (${product.reviewsCount || 0})` },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -433,58 +450,36 @@ export default function PdpPage() {
           {/* Tab 4: Customer Reviews */}
           {activeTab === 'reviews' && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row items-center justify-between p-6 bg-pb-black border border-pb-border rounded-sm gap-6">
-                <div>
-                  <h3 className="font-display font-800 text-3xl text-av-ivory">
-                    {product.rating} <span className="text-base text-pb-muted font-normal">/ 5.0</span>
-                  </h3>
-                  <div className="flex items-center text-amber-400 gap-1 mt-1">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={16} className="fill-amber-400" />
-                    ))}
+              {product.reviewsCount > 0 && product.rating ? (
+                <div className="flex flex-col sm:flex-row items-center justify-between p-6 bg-pb-black border border-pb-border rounded-sm gap-6">
+                  <div>
+                    <h3 className="font-display font-800 text-3xl text-av-ivory">
+                      {Number(product.rating).toFixed(1)} <span className="text-base text-pb-muted font-normal">/ 5.0</span>
+                    </h3>
+                    <div className="flex items-center text-amber-400 gap-1 mt-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          size={16}
+                          className={i < Math.round(product.rating) ? 'fill-amber-400' : 'text-pb-border'}
+                        />
+                      ))}
+                    </div>
+                    <p className="text-xs text-pb-muted font-body mt-1">
+                      Based on {product.reviewsCount} verified rider reviews
+                    </p>
                   </div>
-                  <p className="text-xs text-pb-muted font-body mt-1">
-                    Based on {product.reviewsCount || 24} verified rider reviews
+                </div>
+              ) : (
+                <div className="p-6 bg-pb-black border border-pb-border rounded-sm text-center space-y-2">
+                  <p className="font-display font-700 text-sm uppercase text-av-ivory">
+                    No Verified Customer Reviews Yet
+                  </p>
+                  <p className="text-xs text-pb-muted font-body">
+                    Verified reviews appear here once customers have purchased and reviewed this product.
                   </p>
                 </div>
-                <button className="pb-btn-primary text-xs px-5 py-2.5">
-                  Write a Review
-                </button>
-              </div>
-
-              {/* Verified Review Cards */}
-              <div className="space-y-4">
-                {[
-                  {
-                    author: 'Callum R., Verified Buyer',
-                    rating: 5,
-                    title: 'Phenomenal bike on steep technical tracks',
-                    comment: 'Took this straight to the Tweed Valley and Glentress. The Fox 38 tracks like a dream through rock gardens and the geometry inspires massive confidence.',
-                    date: '3 days ago'
-                  },
-                  {
-                    author: 'Mark W., Verified Buyer',
-                    rating: 5,
-                    title: 'Tredz-level customer service and fast delivery',
-                    comment: 'Arrived fully boxed with gears indexed and brakes dialed in. Literally took 10 minutes to bolt on bars and front wheel. Highly recommended.',
-                    date: '1 week ago'
-                  }
-                ].map((rev, i) => (
-                  <div key={i} className="p-4 bg-pb-black border border-pb-border rounded-sm space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="flex text-amber-400">
-                        {[...Array(rev.rating)].map((_, s) => (
-                          <Star key={s} size={13} className="fill-amber-400" />
-                        ))}
-                      </div>
-                      <span className="text-[10px] text-pb-muted font-mono">{rev.date}</span>
-                    </div>
-                    <h5 className="font-display font-700 text-sm text-av-ivory uppercase">{rev.title}</h5>
-                    <p className="text-pb-silver font-body text-xs leading-relaxed">{rev.comment}</p>
-                    <span className="block text-[11px] text-pb-muted font-body">{rev.author}</span>
-                  </div>
-                ))}
-              </div>
+              )}
             </div>
           )}
         </div>

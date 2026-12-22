@@ -1,6 +1,7 @@
 "use client"
 
 import React from 'react'
+import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ShoppingBag, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck, CreditCard } from 'lucide-react'
 import { useCart } from '../../context/CartContext.jsx'
@@ -213,13 +214,14 @@ export default function CartDrawer() {
                 </div>
 
                 {/* Checkout CTA */}
-                <button
-                  onClick={() => alert('Proceeding to checkout with secure 256-bit encryption!')}
-                  className="w-full pb-btn-primary justify-center text-sm py-3.5 shadow-lg shadow-pb-orange/20"
+                <Link
+                  href="/checkout"
+                  onClick={closeCart}
+                  className="w-full pb-btn-primary justify-center text-sm py-3.5 shadow-lg shadow-pb-orange/20 inline-flex items-center gap-2"
                 >
                   <ShieldCheck size={16} />
                   Checkout Securely
-                </button>
+                </Link>
 
                 <div className="text-center">
                   <button

@@ -128,18 +128,21 @@ export default function ProductCard({ product, className = '', theme = 'dark' })
           {/* Add to cart */}
           <motion.button
             onClick={handleAddToCart}
+            disabled={product.inStock === false}
             className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-light uppercase tracking-wide transition-all duration-200 ${
-              addedAnim
-                ? 'bg-pb-success text-[#060A14]'
-                : isLight
-                  ? 'bg-[#0A1020] text-[#F2EEE6] hover:bg-av-accent'
-                  : 'bg-pb-orange text-av-ivory hover:bg-pb-orange-dark'
+              product.inStock === false
+                ? 'bg-pb-black-mid border border-pb-border text-pb-muted cursor-not-allowed'
+                : addedAnim
+                  ? 'bg-pb-success text-[#060A14]'
+                  : isLight
+                    ? 'bg-[#0A1020] text-[#F2EEE6] hover:bg-av-accent'
+                    : 'bg-pb-orange text-av-ivory hover:bg-pb-orange-dark'
             }`}
-            whileTap={{ scale: 0.95 }}
-            aria-label="Add to basket"
+            whileTap={product.inStock === false ? undefined : { scale: 0.95 }}
+            aria-label={product.inStock === false ? 'Out of stock' : 'Add to basket'}
           >
             <ShoppingCart size={13} />
-            {addedAnim ? 'Added!' : 'Add'}
+            {product.inStock === false ? 'Out of Stock' : addedAnim ? 'Added!' : 'Add'}
           </motion.button>
         </div>
 

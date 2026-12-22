@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { CustomerAuthorizationError, requireCustomerSession } from '@/lib/customer/auth'
 import { addDaysIsoDate, computeMaintenanceTaskStatus } from '@/lib/customer/bikes'
+import { recordRetentionEvent } from '@/lib/customer/peak-club'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 
 const createTaskSchema = z.object({
@@ -137,6 +138,16 @@ export async function PATCH(
         { status: 500 }
       )
     }
+
+    await recordRetentionEvent({
+      customerId: customer.id,
+      authUserId: customer.authUserId,
+      email: customer.email,
+      eventType: 'maintenance_task_completed',
+      entityType: 'bike_maintenance_task',
+      entityId: updated.id,
+      metadata: { bikeId, completedAt: parsed.data.completed_at },
+    })
 
     return NextResponse.json({ ok: true, task: updated })
   } catch (err) {

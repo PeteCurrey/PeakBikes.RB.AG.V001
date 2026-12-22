@@ -5,6 +5,7 @@ import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { adminTicketReplySchema } from '@/lib/customer/services'
 import { createCustomerNotification } from '@/lib/customer/notifications'
 import { recordAuditLog } from '@/lib/admin/audit'
+import { computeSlaMet } from '@/lib/customer/benefits-rules'
 
 const createTicketSchema = z.object({
   customerId: z.string().uuid(),
@@ -77,7 +78,7 @@ export async function POST(req: Request) {
 
       const { data: ticket } = await db
         .from('support_tickets')
-        .select('id, ticket_number, customer_id, status')
+        .select('id, ticket_number, customer_id, status, created_at, first_responded_at, resolved_at, sla_target_hours')
         .eq('id', parsedReply.data.ticketId)
         .maybeSingle()
 
@@ -105,9 +106,22 @@ export async function POST(req: Request) {
         parsedReply.data.nextStatus ??
         (parsedReply.data.isInternalNote ? ticket.status : 'pending_customer')
 
+      const nowIso = new Date().toISOString()
+      const ticketPatch: Record<string, unknown> = {
+        status: nextStatus,
+        updated_at: nowIso,
+      }
+      if (!parsedReply.data.isInternalNote && !ticket.first_responded_at) {
+        ticketPatch.first_responded_at = nowIso
+        ticketPatch.sla_met = computeSlaMet(ticket.created_at, nowIso, ticket.sla_target_hours)
+      }
+      if (nextStatus === 'resolved' && !ticket.resolved_at) {
+        ticketPatch.resolved_at = nowIso
+      }
+
       await db
         .from('support_tickets')
-        .update({ status: nextStatus, updated_at: new Date().toISOString() })
+        .update(ticketPatch)
         .eq('id', ticket.id)
 
       if (!parsedReply.data.isInternalNote) {
@@ -181,8 +195,14 @@ export async function PATCH(req: Request) {
     if (!parsed.success) return NextResponse.json({ ok: false, error: 'Invalid ticket update.' }, { status: 400 })
 
     const { ticketId, ...updates } = parsed.data
-    const patch: Record<string, unknown> = { updated_at: new Date().toISOString() }
-    if (updates.status !== undefined) patch.status = updates.status
+    const nowIso = new Date().toISOString()
+    const patch: Record<string, unknown> = { updated_at: nowIso }
+    if (updates.status !== undefined) {
+      patch.status = updates.status
+      if (updates.status === 'resolved') {
+        patch.resolved_at = nowIso
+      }
+    }
     if (updates.priority !== undefined) patch.priority = updates.priority
     if (updates.assignedTo !== undefined) patch.assigned_to = updates.assignedTo
 

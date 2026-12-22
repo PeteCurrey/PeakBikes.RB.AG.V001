@@ -124,7 +124,12 @@ async function main() {
           image_url: p.image ?? null,
           gallery: p.image ? [p.image] : [],
           highlights: p.highlights ?? [],
-          specs: p.specs ?? {},
+          specs: {
+            ...(p.specs ?? {}),
+            ...(p.wheelSize && !(p.specs ?? {})['Wheel Size'] ? { 'Wheel Size': p.wheelSize } : {}),
+            ...(p.travel && !(p.specs ?? {})['Suspension Travel'] ? { 'Suspension Travel': p.travel } : {}),
+            ...(p.frameMaterial && !(p.specs ?? {})['Frame Material'] ? { 'Frame Material': p.frameMaterial } : {}),
+          },
           geometry: p.geometry ?? {},
           tags: p.tags ?? [],
           description: p.description ?? null,

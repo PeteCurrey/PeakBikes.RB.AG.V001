@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { CustomerAuthorizationError, requireCustomerSession } from '@/lib/customer/auth'
 import { generateServiceReference } from '@/lib/customer/bikes'
+import { recordRetentionEvent } from '@/lib/customer/peak-club'
 import {
   PRIVATE_CUSTOMER_DOC_BUCKET,
   validateCustomerDocumentFile,
@@ -135,6 +136,16 @@ export async function POST(
         }
       }
     }
+
+    await recordRetentionEvent({
+      customerId: customer.id,
+      authUserId: customer.authUserId,
+      email: customer.email,
+      eventType: 'service_record_created',
+      entityType: 'bike_service_record',
+      entityId: record.id,
+      metadata: { bikeId, serviceType: input.service_type },
+    })
 
     return NextResponse.json(
       { ok: true, serviceRecord: { ...record, document_id: documentId } },

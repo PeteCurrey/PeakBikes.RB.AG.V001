@@ -18,10 +18,12 @@ export function SupportCentreClient({
   initialTickets,
   orders,
   returns,
+  prioritySupportActive = false,
 }: {
   initialTickets: any[]
   orders: { id: string; order_number: string }[]
   returns: { id: string; return_number: string }[]
+  prioritySupportActive?: boolean
 }) {
   const [tickets, setTickets] = useState<any[]>(initialTickets)
   const [statusFilter, setStatusFilter] = useState('all')
@@ -219,6 +221,16 @@ export function SupportCentreClient({
                   <span className="px-2 py-0.5 rounded-sm bg-av-raised border border-pb-border text-[10px] uppercase tracking-[0.12em] text-av-accent">
                     {String(t.status).replace(/_/g, ' ')}
                   </span>
+                  {t.is_priority_club && (
+                    <span className="px-2 py-0.5 rounded-sm bg-av-accent/15 border border-av-accent/40 text-[10px] uppercase tracking-[0.12em] text-av-accent">
+                      Priority Club
+                    </span>
+                  )}
+                  {prioritySupportActive && !t.is_priority_club && (
+                    <span className="text-[10px] uppercase tracking-[0.12em] text-av-graphite">
+                      Standard
+                    </span>
+                  )}
                   <span className="text-[10px] uppercase tracking-[0.12em] text-av-graphite">
                     {CATEGORY_LABELS[t.category] ?? t.category}
                   </span>

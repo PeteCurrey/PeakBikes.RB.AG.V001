@@ -2,18 +2,19 @@ export const navigation = {
   main: [
     {
       id: 'bikes',
-      label: 'Mountain Bikes',
+      label: 'Shop Bikes',
       url: '/bikes',
       image: 'https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=800&q=80',
       imageAlt: 'High performance mountain bikes',
       children: [
-        { label: 'Full Suspension', url: '/bikes/full-suspension', icon: '🏔️', description: 'Enduro & trail aggressive machines' },
+        { label: 'Mountain Bikes', url: '/bikes/mountain', icon: '🏔️', description: 'Full suspension, hardtail & gravity' },
+        { label: 'Road Bikes', url: '/bikes/road', icon: '🚴', description: 'Endurance, aero & climbing platforms' },
+        { label: 'Gravel Bikes', url: '/bikes/gravel', icon: '🧭', description: 'All-road & bridleway adventure' },
+        { label: 'Electric Bikes', url: '/bikes/electric', icon: '🔋', description: 'Shimano EP801 85Nm & 720Wh power' },
+        { label: "Kids' Bikes", url: '/bikes/kids', icon: '🧒', description: 'Lightweight 24" trail shredders' },
+        { label: 'Full Suspension', url: '/bikes/full-suspension', icon: '⛰️', description: '160mm enduro & trail machines' },
         { label: 'Hardtail MTBs', url: '/bikes/hardtail', icon: '⚡', description: 'Pure, responsive trail hardtails' },
-        { label: 'Electric MTBs (e-MTB)', url: '/bikes/electric', icon: '🔋', description: 'Shimano EP8 & Bosch high-torque power' },
-        { label: 'Downhill & Gravity', url: '/bikes/downhill', icon: '🏁', description: 'World Cup 200mm dual-crown bikes' },
-        { label: 'Dirt Jump & 4X', url: '/bikes/dirt-jump', icon: '🎯', description: 'Pumptrack, slopestyle & street' },
-        { label: 'Kids & Youth MTBs', url: '/bikes/kids', icon: '🧒', description: 'Lightweight trail shredders for youth' },
-        { label: 'All Mountain Bikes', url: '/bikes', icon: '→', description: 'Browse complete MTB range', highlight: true },
+        { label: 'All Bikes Catalogue', url: '/bikes/all', icon: '→', description: 'Filter & compare complete range', highlight: true },
       ],
     },
     {

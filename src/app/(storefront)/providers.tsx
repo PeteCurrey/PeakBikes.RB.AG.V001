@@ -9,17 +9,24 @@ import Footer from '@/components/footer/Footer.jsx'
 import CartDrawer from '@/components/cart/CartDrawer.jsx'
 import SearchModal from '@/components/search/SearchModal.jsx'
 import QuickViewModal from '@/components/ui/QuickViewModal.jsx'
+import { CookieConsentProvider } from '@/context/CookieConsentContext'
+import { CookieConsentBanner } from '@/components/legal/CookieConsentBanner'
+import { VisitorBehaviorProvider } from '@/context/VisitorBehaviorContext'
+import TrailAssistantWidget from '@/components/chat/TrailAssistantWidget'
+import { DEFAULT_CHATBOT_SETTINGS, type ChatbotSettings } from '@/lib/chatbot/schema'
 
 export function Providers({
   children,
   initialProducts = [],
   initialBrands = [],
-  catalogueSource = 'static_fallback',
+  catalogueSource = 'supabase',
+  initialChatbotSettings = DEFAULT_CHATBOT_SETTINGS,
 }: {
   children: React.ReactNode
   initialProducts?: unknown[]
   initialBrands?: unknown[]
   catalogueSource?: string
+  initialChatbotSettings?: ChatbotSettings
 }) {
   return (
     <StorefrontCatalogueProvider
@@ -27,9 +34,11 @@ export function Providers({
       initialBrands={initialBrands}
       source={catalogueSource}
     >
+      <CookieConsentProvider>
       <CartProvider>
+      <VisitorBehaviorProvider proactiveNudgesEnabled={initialChatbotSettings.proactiveNudgesEnabled}>
       <SmoothScroll>
-        <div className="relative flex flex-col min-h-screen bg-av-canvas text-av-ivory font-light">
+        <div className="relative flex flex-col min-h-screen overflow-x-clip bg-av-canvas text-av-ivory font-light">
           {/* Fixed Avorria abyss-to-canvas environment backdrop */}
           <div
             aria-hidden="true"
@@ -44,9 +53,13 @@ export function Providers({
           <CartDrawer />
           <SearchModal />
           <QuickViewModal />
+          <CookieConsentBanner />
+          <TrailAssistantWidget settings={initialChatbotSettings} />
         </div>
       </SmoothScroll>
+      </VisitorBehaviorProvider>
     </CartProvider>
+    </CookieConsentProvider>
     </StorefrontCatalogueProvider>
   )
 }

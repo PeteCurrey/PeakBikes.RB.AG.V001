@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { CustomerAuthorizationError, requireCustomerSession } from '@/lib/customer/auth'
+import { recordRetentionEvent } from '@/lib/customer/peak-club'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 
 const createComponentSchema = z.object({
@@ -96,6 +97,16 @@ export async function POST(
         .eq('bike_id', bikeId)
         .eq('customer_id', customer.id)
     }
+
+    await recordRetentionEvent({
+      customerId: customer.id,
+      authUserId: customer.authUserId,
+      email: customer.email,
+      eventType: 'component_added_or_replaced',
+      entityType: 'bike_component',
+      entityId: component.id,
+      metadata: { bikeId, category: input.category, replaced: Boolean(input.replaces_component_id) },
+    })
 
     return NextResponse.json({ ok: true, component }, { status: 201 })
   } catch (err) {

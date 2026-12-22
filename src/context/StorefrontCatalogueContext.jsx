@@ -5,14 +5,14 @@ import React, { createContext, useContext } from 'react'
 const StorefrontCatalogueContext = createContext({
   products: [],
   brands: [],
-  source: 'static_fallback',
+  source: 'supabase',
 })
 
 export function StorefrontCatalogueProvider({
   children,
   initialProducts,
   initialBrands,
-  source = 'static_fallback',
+  source = 'supabase',
 }) {
   return (
     <StorefrontCatalogueContext.Provider

@@ -53,12 +53,13 @@ test('mandatory MFA (aal2) policy applies to the 4 privileged roles and respects
   assert.equal(requiresMfaForRoles(['owner'], false), false)
 })
 
-test('admin navigation includes all 7 required sections', () => {
+test('admin navigation includes all 8 required sections', () => {
   const sections = ADMIN_NAVIGATION.map((g) => g.section)
   assert.deepEqual(sections, [
     'OVERVIEW',
     'COMMERCE',
     'CUSTOMERS',
+    'MERCHANDISING STUDIO',
     'WEBSITE',
     'GROWTH',
     'INTELLIGENCE',

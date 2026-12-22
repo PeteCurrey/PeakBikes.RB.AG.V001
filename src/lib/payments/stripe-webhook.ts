@@ -128,6 +128,8 @@ export function verifyAndParseStripeWebhook(params: {
 
   if (
     event.type === 'checkout.session.completed' ||
+    event.type === 'checkout.session.async_payment_succeeded' ||
+    event.type === 'checkout.session.async_payment_failed' ||
     event.type === 'checkout.session.expired'
   ) {
     const session = event.data.object as Stripe.Checkout.Session
@@ -137,15 +139,23 @@ export function verifyAndParseStripeWebhook(params: {
         ? session.payment_intent
         : session.payment_intent?.id
 
+    const mappedEventType =
+      event.type === 'checkout.session.async_payment_succeeded'
+        ? 'payment_succeeded'
+        : event.type === 'checkout.session.completed'
+          ? session.payment_status === 'paid' || session.payment_status === 'no_payment_required'
+            ? 'payment_succeeded'
+            : 'payment_pending'
+          : event.type === 'checkout.session.async_payment_failed'
+            ? 'payment_failed'
+            : 'reservation_expired'
+
     const mapped = paymentWebhookSchema.safeParse({
       provider: 'stripe',
       providerEventId: event.id,
       orderId,
       paymentIntentId,
-      eventType:
-        event.type === 'checkout.session.completed'
-          ? 'payment_succeeded'
-          : 'reservation_expired',
+      eventType: mappedEventType,
       amountGbp:
         typeof session.amount_total === 'number'
           ? Math.round(session.amount_total) / 100
@@ -166,6 +176,66 @@ export function verifyAndParseStripeWebhook(params: {
       signatureVerified: true,
       payload: mapped.data,
       rawEventType: event.type,
+    }
+  }
+
+  if (event.type === 'charge.refunded') {
+    const charge = event.data.object as Stripe.Charge
+    const paymentIntentId =
+      typeof charge.payment_intent === 'string'
+        ? charge.payment_intent
+        : charge.payment_intent?.id
+    const orderId = charge.metadata?.order_id || charge.metadata?.orderId
+
+    const mapped = paymentWebhookSchema.safeParse({
+      provider: 'stripe',
+      providerEventId: event.id,
+      orderId,
+      paymentIntentId,
+      eventType: 'refund_succeeded',
+      amountGbp:
+        typeof charge.amount_refunded === 'number'
+          ? Math.round(charge.amount_refunded) / 100
+          : undefined,
+    })
+
+    if (mapped.success) {
+      return {
+        ok: true,
+        signatureVerified: true,
+        payload: mapped.data,
+        rawEventType: event.type,
+      }
+    }
+  }
+
+  if (event.type === 'charge.dispute.created') {
+    const dispute = event.data.object as Stripe.Dispute
+    const paymentIntentId =
+      typeof dispute.payment_intent === 'string'
+        ? dispute.payment_intent
+        : dispute.payment_intent?.id
+    const orderId = dispute.metadata?.order_id || dispute.metadata?.orderId
+
+    const mapped = paymentWebhookSchema.safeParse({
+      provider: 'stripe',
+      providerEventId: event.id,
+      orderId,
+      paymentIntentId,
+      eventType: 'dispute_created',
+      amountGbp:
+        typeof dispute.amount === 'number'
+          ? Math.round(dispute.amount) / 100
+          : undefined,
+    })
+
+    if (mapped.success) {
+      return {
+        ok: true,
+        signatureVerified: true,
+        payload: mapped.data,
+        rawEventType: event.type,
+      }
     }
   }
 

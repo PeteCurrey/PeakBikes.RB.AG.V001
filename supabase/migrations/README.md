@@ -60,6 +60,14 @@
 19. **`202612210018_bike_ownership_lifecycle.sql`** *(Depends on `202612210001`–`202612210017`)*
     - Adds `customer_bikes`, `bike_ownership_history`, `bike_components`, `bike_warranties`, `bike_service_records`, `maintenance_recommendations`, and `bike_maintenance_tasks` with strict customer/admin RLS and partial unique serial-number index.
     - Extends `order_documents` (`bike_id`, `warranty_id`, `service_record_id`, `component_id`) and `support_tickets` (`bike_id`) without duplicating storage or support infrastructure.
+20. **`202612210019_peak_club_plus_subscriptions.sql`** *(Depends on `202612210001`–`202612210018`)*
+    - Adds `customers.stripe_customer_id`, `membership_plans` (seeded with £7.99/mo & £79.00/yr test-ready rows), `customer_subscriptions` (enforcing at most one active paid subscription per customer), `subscription_events`, and `membership_entitlements` with strict customer/admin RLS.
+21. **`202612210020_stripe_checkout_terminal_pos.sql`** *(Depends on `202612210001`–`202612210019`)*
+    - Extends `orders` with `stripe_checkout_session_id`, `channel` (`online` | `pos`), `terminal_reader_id`, and `terminal_location_id`, plus unique `order_refunds.provider_refund_id`.
+    - Adds `stripe_terminal_locations` (seeded with Peak Bikes Chesterfield address) and `stripe_terminal_readers` for Stripe Reader S710 SDI with admin RLS.
+22. **`202612210021_peak_club_plus_benefits.sql`** *(Depends on `202612210001`–`202612210020`)*
+    - Seeds `member_product_pricing`, `enhanced_delivery`, and `priority_support` in `membership_entitlements` (default `is_feature_enabled = false`).
+    - Adds `member_pricing_rules` (with margin-floor protection), `member_delivery_policies`, `support_sla_config`, `member_benefit_usages`, and priority support columns on `support_tickets` with strict RLS.
 
 ---
 

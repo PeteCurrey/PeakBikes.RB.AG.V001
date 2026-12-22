@@ -7,6 +7,13 @@ import {
   validateCustomerDocumentFile,
 } from '@/lib/storage/customer-documents'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
+import { getCustomerEntitlementContext } from '@/lib/customer/entitlements'
+import {
+  classifyPrioritySupportTicket,
+  hasCustomerBenefitEntitlement,
+  loadActiveBenefitsConfig,
+  recordMemberBenefitUsage,
+} from '@/lib/customer/benefits'
 
 export async function GET() {
   try {
@@ -21,6 +28,7 @@ export async function GET() {
       .select(
         `
         id, ticket_number, subject, category, status, priority, order_id, return_id,
+        membership_tier, is_priority_club, sla_target_hours, first_responded_at, resolved_at, sla_met,
         created_at, updated_at,
         orders ( order_number ),
         order_returns ( return_number )
@@ -136,6 +144,16 @@ export async function POST(req: Request) {
       }
     }
 
+    const [entitlementCtx, benefitsConfig] = await Promise.all([
+      getCustomerEntitlementContext(customer),
+      loadActiveBenefitsConfig(),
+    ])
+    const classification = classifyPrioritySupportTicket(
+      hasCustomerBenefitEntitlement(entitlementCtx, 'priority_support'),
+      parsed.data.priority,
+      benefitsConfig.slaConfigs
+    )
+
     const ticketNumber = `SUP-${Date.now().toString().slice(-6)}`
     const { data: ticket, error } = await db
       .from('support_tickets')
@@ -146,7 +164,10 @@ export async function POST(req: Request) {
         return_id: parsed.data.returnId ?? null,
         subject: parsed.data.subject,
         category: parsed.data.category,
-        priority: parsed.data.priority,
+        priority: classification.priority,
+        membership_tier: classification.membershipTier,
+        is_priority_club: classification.isPriorityClub,
+        sla_target_hours: classification.slaTargetHours,
         description: parsed.data.description,
         status: 'open',
       })
@@ -158,6 +179,19 @@ export async function POST(req: Request) {
         { ok: false, error: error?.message ?? 'Failed to create support ticket.' },
         { status: 500 }
       )
+    }
+
+    if (classification.isPriorityClub) {
+      await recordMemberBenefitUsage({
+        customerId: customer.id,
+        subscriptionId: entitlementCtx.subscription?.id ?? null,
+        ticketId: ticket.id,
+        benefitKey: 'priority_support',
+        metadata: {
+          slaTargetHours: classification.slaTargetHours,
+          priority: classification.priority,
+        },
+      })
     }
 
     if (attachmentFile && attachmentMeta) {

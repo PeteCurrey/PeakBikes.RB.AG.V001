@@ -8,6 +8,11 @@ import {
 } from '@/lib/customer/services'
 import { createCustomerNotification } from '@/lib/customer/notifications'
 import { recordAuditLog } from '@/lib/admin/audit'
+import {
+  getStripeServerClient,
+  isStripeTestModeConfigured,
+  toPence,
+} from '@/lib/payments/stripe-client'
 
 export async function GET() {
   try {
@@ -140,15 +145,41 @@ export async function POST(req: Request) {
 
     let refundRecord: any = null
     if (input.refundAmountGbp > 0) {
+      let providerRefundId: string | null = null
+      let refundStatus: 'pending_provider' | 'succeeded' = 'pending_provider'
+      let confirmedAt: string | null = null
+
+      if (order.payment_intent_id && isStripeTestModeConfigured()) {
+        const stripe = getStripeServerClient()
+        if (stripe) {
+          const stripeRefund = await stripe.refunds.create(
+            {
+              payment_intent: order.payment_intent_id,
+              amount: toPence(input.refundAmountGbp),
+              reason: 'requested_by_customer',
+              metadata: { order_id: order.id, return_id: ret.id, return_number: returnNumber },
+            },
+            { idempotencyKey: `pk-refund-${ret.id}` }
+          )
+          providerRefundId = stripeRefund.id
+          if (stripeRefund.status === 'succeeded') {
+            refundStatus = 'succeeded'
+            confirmedAt = new Date().toISOString()
+          }
+        }
+      }
+
       const { data: refundRow, error: refErr } = await db
         .from('order_refunds')
         .insert({
           order_id: order.id,
           return_id: ret.id,
           provider: order.payment_provider ?? 'stripe',
+          provider_refund_id: providerRefundId,
           amount_gbp: input.refundAmountGbp,
           reason: input.reason,
-          status: 'pending_provider',
+          status: refundStatus,
+          confirmed_at: confirmedAt,
           initiated_by: profile.id,
         })
         .select('*')
@@ -158,6 +189,17 @@ export async function POST(req: Request) {
         return NextResponse.json({ ok: false, error: refErr.message }, { status: 500 })
       }
       refundRecord = refundRow
+
+      if (refundStatus === 'succeeded') {
+        await db
+          .from('orders')
+          .update({
+            payment_status: nextPaymentStatus,
+            status: nextPaymentStatus === 'refunded' ? 'refunded' : order.status,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', order.id)
+      }
     }
 
     await recordAuditLog({

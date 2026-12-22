@@ -65,6 +65,10 @@ strong, b, th {
   font-weight: 300;
 }
 
+html {
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   padding: 0;

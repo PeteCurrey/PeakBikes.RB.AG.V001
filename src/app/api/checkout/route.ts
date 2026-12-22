@@ -6,6 +6,20 @@ import {
   DEFAULT_SHIPPING_RULE,
   roundGbp,
 } from '@/lib/admin/orders'
+import {
+  buildOrderCheckoutLineItems,
+  getStripeServerClient,
+  isStripeTestModeConfigured,
+} from '@/lib/payments/stripe-client'
+import { getCustomerSessionContext } from '@/lib/customer/auth'
+import { getCustomerEntitlementContext } from '@/lib/customer/entitlements'
+import {
+  evaluateEnhancedDelivery,
+  evaluateMemberProductPrice,
+  hasCustomerBenefitEntitlement,
+  loadActiveBenefitsConfig,
+  recordMemberBenefitUsage,
+} from '@/lib/customer/benefits'
 
 export async function POST(req: Request) {
   const db = createSupabaseServiceClient()
@@ -30,12 +44,34 @@ export async function POST(req: Request) {
   // 1. Idempotency check: prevent duplicate order creation on retries
   const { data: existingOrder } = await db
     .from('orders')
-    .select('id, order_number, status, payment_status, total_gbp, reservation_expires_at')
+    .select(
+      'id, order_number, status, payment_status, subtotal_gbp, discount_total_gbp, shipping_total_gbp, vat_total_gbp, total_gbp, reservation_expires_at, stripe_checkout_session_id'
+    )
     .eq('idempotency_key', input.idempotencyKey)
     .maybeSingle()
 
   if (existingOrder) {
-    return NextResponse.json({ ok: true, deduplicated: true, order: existingOrder })
+    let clientSecret: string | null = null
+    if (
+      existingOrder.status === 'pending_payment' &&
+      existingOrder.stripe_checkout_session_id &&
+      isStripeTestModeConfigured()
+    ) {
+      const stripe = getStripeServerClient()
+      if (stripe) {
+        const existingSession = await stripe.checkout.sessions
+          .retrieve(existingOrder.stripe_checkout_session_id)
+          .catch(() => null)
+        clientSecret = existingSession?.client_secret ?? null
+      }
+    }
+    return NextResponse.json({
+      ok: true,
+      deduplicated: true,
+      order: existingOrder,
+      clientSecret,
+      stripeConfigured: isStripeTestModeConfigured(),
+    })
   }
 
   // 2. Resolve default stock location, shipping rule, and tax classes from DB
@@ -96,7 +132,7 @@ export async function POST(req: Request) {
     .select(
       `
       id, product_id, sku, title, price_gbp, cost_price_gbp, shipping_class, is_active,
-      products ( id, name, status, tax_class )
+      products ( id, name, status, tax_class, category_id, brand_id )
     `
     )
     .in('id', variantIds)
@@ -108,9 +144,36 @@ export async function POST(req: Request) {
     )
   }
 
+  // 4b. Resolve authenticated customer session & Peak Club Plus benefits server-side
+  const sessionCtx = await getCustomerSessionContext()
+  const entitlementCtx =
+    sessionCtx.status === 'authenticated' && sessionCtx.customer
+      ? await getCustomerEntitlementContext(sessionCtx.customer)
+      : null
+  const benefitsConfig = await loadActiveBenefitsConfig()
+  const hasMemberPricing = hasCustomerBenefitEntitlement(entitlementCtx, 'member_product_pricing')
+  const hasEnhancedDelivery = hasCustomerBenefitEntitlement(entitlementCtx, 'enhanced_delivery')
+
   const variantMap = new Map(variants.map((v: any) => [v.id, v]))
   const calcLines = []
   const snapshotItems = []
+  const deliveryLines = []
+  let memberPricingSavingsTotal = 0
+  const appliedMemberRules: Array<{ ruleId: string; ruleName: string; savingsGbp: number }> = []
+
+  // Pre-check discount code if provided so non-stacking best-offer rule can be evaluated accurately
+  let promoEstimateRatio = 0
+  if (input.discountCode) {
+    const codeUpper = input.discountCode.trim().toUpperCase()
+    const { data: preDisc } = await db
+      .from('discounts')
+      .select('discount_type, value')
+      .eq('code', codeUpper)
+      .maybeSingle()
+    if (preDisc && preDisc.discount_type === 'percentage') {
+      promoEstimateRatio = Math.max(0, Number(preDisc.value ?? 0)) / 100
+    }
+  }
 
   for (const reqItem of sortedItems) {
     const v: any = variantMap.get(reqItem.variantId)
@@ -121,17 +184,51 @@ export async function POST(req: Request) {
       )
     }
 
-    const unitPrice = Number(v.price_gbp)
+    const baseUnitPrice = Number(v.price_gbp)
     const taxCode = v.products?.tax_class ?? 'standard_vat_20'
     const taxRate = taxRateMap.get(taxCode) ?? (taxCode === 'standard_vat_20' ? 0.2 : 0)
-    const lineGross = roundGbp(unitPrice * reqItem.qty)
+    const promoPerUnit = promoEstimateRatio > 0 ? roundGbp(baseUnitPrice * promoEstimateRatio) : 0
+
+    const memberEval = evaluateMemberProductPrice(
+      {
+        productId: v.product_id,
+        variantId: v.id,
+        categoryId: v.products?.category_id ?? null,
+        brandId: v.products?.brand_id ?? null,
+        unitPriceGbp: baseUnitPrice,
+        costPriceGbp: v.cost_price_gbp !== null ? Number(v.cost_price_gbp) : null,
+        taxRatePct: taxRate * 100,
+        quantity: reqItem.qty,
+        promoDiscountPerUnitGbp: promoPerUnit,
+      },
+      benefitsConfig.pricingRules,
+      hasMemberPricing
+    )
+
+    const effectiveUnitPrice = memberEval.eligible ? memberEval.memberUnitPriceGbp : baseUnitPrice
+    if (memberEval.eligible && memberEval.appliedRuleId) {
+      memberPricingSavingsTotal = roundGbp(memberPricingSavingsTotal + memberEval.totalMemberSavingsGbp)
+      appliedMemberRules.push({
+        ruleId: memberEval.appliedRuleId,
+        ruleName: memberEval.appliedRuleName ?? 'Member Pricing',
+        savingsGbp: memberEval.totalMemberSavingsGbp,
+      })
+    }
+
+    const lineGross = roundGbp(effectiveUnitPrice * reqItem.qty)
     const vatAmount = taxRate > 0 ? roundGbp(lineGross - lineGross / (1 + taxRate)) : 0
 
     calcLines.push({
-      unitPriceGbp: unitPrice,
+      unitPriceGbp: effectiveUnitPrice,
       qty: reqItem.qty,
       taxRate,
       shippingClass: v.shipping_class ?? 'standard',
+    })
+    deliveryLines.push({
+      productId: v.product_id,
+      categoryId: v.products?.category_id ?? null,
+      shippingClass: v.shipping_class ?? 'standard',
+      lineTotalGbp: lineGross,
     })
     snapshotItems.push({
       product_id: v.product_id,
@@ -140,17 +237,34 @@ export async function POST(req: Request) {
       product_name: v.products.name,
       variant_title: v.title,
       sku: v.sku,
-      unit_price_gbp: unitPrice,
+      unit_price_gbp: effectiveUnitPrice,
       unit_cost_gbp: v.cost_price_gbp !== null ? Number(v.cost_price_gbp) : null,
       tax_rate: taxRate,
       vat_amount_gbp: vatAmount,
-      discount_amount_gbp: 0,
+      discount_amount_gbp: memberEval.totalMemberSavingsGbp,
       line_total_gbp: lineGross,
       qty_ordered: reqItem.qty,
     })
   }
 
-  const totals = calculateOrderTotals(calcLines, shippingRule)
+  const baseTotals = calculateOrderTotals(calcLines, shippingRule)
+  const deliveryEval = evaluateEnhancedDelivery(
+    deliveryLines,
+    input.shippingAddress?.postcode,
+    benefitsConfig.deliveryPolicy,
+    hasEnhancedDelivery,
+    baseTotals.shippingTotalGbp
+  )
+
+  const effectiveShippingGbp = deliveryEval.qualifiesForPlusFree
+    ? deliveryEval.shippingFeeGbp
+    : baseTotals.shippingTotalGbp
+
+  const totals = {
+    ...baseTotals,
+    shippingTotalGbp: effectiveShippingGbp,
+    totalGbp: roundGbp(baseTotals.subtotalGbp + effectiveShippingGbp),
+  }
   const orderNumber = `PB-${Date.now().toString().slice(-6)}`
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString()
 
@@ -176,7 +290,9 @@ export async function POST(req: Request) {
       total_gbp: totals.totalGbp,
       reservation_expires_at: expiresAt,
     })
-    .select('id, order_number, status, payment_status, total_gbp, reservation_expires_at')
+    .select(
+      'id, order_number, status, payment_status, subtotal_gbp, discount_total_gbp, shipping_total_gbp, vat_total_gbp, total_gbp, reservation_expires_at'
+    )
     .single()
 
   if (orderErr || !order) {
@@ -291,5 +407,100 @@ export async function POST(req: Request) {
     snapshotItems.map((si) => ({ ...si, order_id: order.id }))
   )
 
-  return NextResponse.json({ ok: true, order }, { status: 201 })
+  // 7b. Record Peak Club Plus benefit usages for reporting & audit
+  if (entitlementCtx?.customer) {
+    if (memberPricingSavingsTotal > 0) {
+      await recordMemberBenefitUsage({
+        customerId: entitlementCtx.customer.id,
+        subscriptionId: entitlementCtx.subscription?.id ?? null,
+        orderId: order.id,
+        benefitKey: 'member_product_pricing',
+        discountGbp: memberPricingSavingsTotal,
+        metadata: { rulesApplied: appliedMemberRules },
+      })
+    }
+    if (deliveryEval.deliverySavingsGbp > 0) {
+      await recordMemberBenefitUsage({
+        customerId: entitlementCtx.customer.id,
+        subscriptionId: entitlementCtx.subscription?.id ?? null,
+        orderId: order.id,
+        benefitKey: 'enhanced_delivery',
+        shippingSubsidyGbp: deliveryEval.deliverySavingsGbp,
+        metadata: { policyId: deliveryEval.appliedPolicyId, policyName: deliveryEval.appliedPolicyName },
+      })
+    }
+  }
+
+  const { data: finalOrder } = await db
+    .from('orders')
+    .select(
+      'id, order_number, status, payment_status, subtotal_gbp, discount_total_gbp, shipping_total_gbp, vat_total_gbp, total_gbp, reservation_expires_at'
+    )
+    .eq('id', order.id)
+    .single()
+
+  const orderSummary = finalOrder ?? order
+
+  // 8. Create Stripe Embedded Checkout Session (Test Mode) if configured
+  let clientSecret: string | null = null
+  let stripeSessionId: string | null = null
+  const stripeConfigured = isStripeTestModeConfigured()
+
+  if (stripeConfigured) {
+    const stripe = getStripeServerClient()
+    if (stripe) {
+      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'
+      const lineItems = buildOrderCheckoutLineItems({
+        orderNumber: orderSummary.order_number,
+        totalGbp: Number(orderSummary.total_gbp),
+        subtotalGbp: Number(orderSummary.subtotal_gbp ?? totals.subtotalGbp),
+        shippingTotalGbp: Number(orderSummary.shipping_total_gbp ?? totals.shippingTotalGbp),
+        discountTotalGbp: Number(orderSummary.discount_total_gbp ?? totals.discountTotalGbp),
+        items: snapshotItems,
+      })
+
+      const session = await stripe.checkout.sessions.create(
+        {
+          ui_mode: 'embedded',
+          mode: 'payment',
+          customer_email: normalizedEmail,
+          client_reference_id: orderSummary.id,
+          line_items: lineItems,
+          return_url: `${siteUrl}/checkout/return?session_id={CHECKOUT_SESSION_ID}`,
+          metadata: {
+            order_id: orderSummary.id,
+            order_number: orderSummary.order_number,
+            channel: 'online',
+          },
+          payment_intent_data: {
+            metadata: {
+              order_id: orderSummary.id,
+              order_number: orderSummary.order_number,
+              channel: 'online',
+            },
+          },
+        },
+        { idempotencyKey: `pk-checkout-${orderSummary.id}` }
+      )
+
+      clientSecret = session.client_secret
+      stripeSessionId = session.id
+
+      await db
+        .from('orders')
+        .update({ stripe_checkout_session_id: session.id })
+        .eq('id', orderSummary.id)
+    }
+  }
+
+  return NextResponse.json(
+    {
+      ok: true,
+      order: orderSummary,
+      clientSecret,
+      sessionId: stripeSessionId,
+      stripeConfigured,
+    },
+    { status: 201 }
+  )
 }

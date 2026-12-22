@@ -1,7 +1,6 @@
 "use client"
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
-import { products } from '../data/products.js'
 
 const CartContext = createContext(null)
 
@@ -14,10 +13,7 @@ export function CartProvider({ children }) {
     } catch (e) {
       // ignore
     }
-    // Default starter item for demonstration
-    return [
-      { product: products[0], quantity: 1, size: 'M' }
-    ]
+    return []
   })
 
   const [wishlist, setWishlist] = useState(() => {
@@ -27,7 +23,7 @@ export function CartProvider({ children }) {
     } catch (e) {
       // ignore
     }
-    return [products[0].id]
+    return []
   })
 
   const [isCartOpen, setIsCartOpen] = useState(false)

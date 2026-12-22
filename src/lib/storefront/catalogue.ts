@@ -1,6 +1,4 @@
 import { createSupabaseServerClient, isSupabaseConfigured } from '@/lib/supabase/server'
-import { products as staticProducts } from '@/data/products.js'
-import { brands as staticBrands } from '@/data/brands.js'
 
 export interface StorefrontProduct {
   id: string | number
@@ -52,19 +50,19 @@ export interface StorefrontBrand {
 
 /**
  * Fetches live published products from Supabase for the public storefront.
- * Falls back to static src/data/products.js only if Supabase tables are not yet migrated.
+ * Never silently falls back to static sample data when Supabase is unavailable.
  */
 export async function getPublishedStorefrontProducts(): Promise<{
-  source: 'supabase' | 'static_fallback'
+  source: 'supabase' | 'unavailable'
   products: StorefrontProduct[]
 }> {
   if (!isSupabaseConfigured()) {
-    return { source: 'static_fallback', products: staticProducts as unknown as StorefrontProduct[] }
+    return { source: 'unavailable', products: [] }
   }
 
   const supabase = await createSupabaseServerClient()
   if (!supabase) {
-    return { source: 'static_fallback', products: staticProducts as unknown as StorefrontProduct[] }
+    return { source: 'unavailable', products: [] }
   }
 
   const { data, error } = await supabase
@@ -84,8 +82,12 @@ export async function getPublishedStorefrontProducts(): Promise<{
     .order('is_featured', { ascending: false })
     .order('created_at', { ascending: false })
 
-  if (error || !data || data.length === 0) {
-    return { source: 'static_fallback', products: staticProducts as unknown as StorefrontProduct[] }
+  if (error) {
+    return { source: 'unavailable', products: [] }
+  }
+
+  if (!data || data.length === 0) {
+    return { source: 'supabase', products: [] }
   }
 
   const mapped: StorefrontProduct[] = data.map((p: any) => {
@@ -99,6 +101,9 @@ export async function getPublishedStorefrontProducts(): Promise<{
     const price = Number(p.price_gbp)
     const rrp = p.compare_at_gbp !== null ? Number(p.compare_at_gbp) : null
     const specs = p.specs ?? {}
+
+    const isInStock =
+      activeVariants.length > 0 ? Boolean(p.in_stock) && totalStock > 0 : Boolean(p.in_stock)
 
     return {
       id: p.id,
@@ -115,9 +120,9 @@ export async function getPublishedStorefrontProducts(): Promise<{
       badge: rrp && rrp > price ? `Save £${Math.round(rrp - price)}` : p.merchandising_flags?.new_arrival ? 'New' : null,
       image: primary,
       gallery,
-      inStock: Boolean(p.in_stock) && (activeVariants.length === 0 || totalStock > 0),
-      stockCount: activeVariants.length > 0 ? totalStock : p.in_stock ? 5 : 0,
-      leadTime: 'Order before 3pm for Next Day Delivery',
+      inStock: isInStock,
+      stockCount: activeVariants.length > 0 ? totalStock : 0,
+      leadTime: isInStock ? 'In stock — workshop dispatch available' : 'Currently out of stock',
       isFeatured: Boolean(p.is_featured),
       description: p.description ?? '',
       highlights: Array.isArray(p.highlights) ? p.highlights : [],
@@ -140,16 +145,16 @@ export async function getPublishedStorefrontProducts(): Promise<{
 }
 
 export async function getPublishedStorefrontBrands(): Promise<{
-  source: 'supabase' | 'static_fallback'
+  source: 'supabase' | 'unavailable'
   brands: StorefrontBrand[]
 }> {
   if (!isSupabaseConfigured()) {
-    return { source: 'static_fallback', brands: staticBrands as unknown as StorefrontBrand[] }
+    return { source: 'unavailable', brands: [] }
   }
 
   const supabase = await createSupabaseServerClient()
   if (!supabase) {
-    return { source: 'static_fallback', brands: staticBrands as unknown as StorefrontBrand[] }
+    return { source: 'unavailable', brands: [] }
   }
 
   const { data, error } = await supabase
@@ -159,8 +164,12 @@ export async function getPublishedStorefrontBrands(): Promise<{
     .order('sort_order', { ascending: true })
     .order('name', { ascending: true })
 
-  if (error || !data || data.length === 0) {
-    return { source: 'static_fallback', brands: staticBrands as unknown as StorefrontBrand[] }
+  if (error) {
+    return { source: 'unavailable', brands: [] }
+  }
+
+  if (!data || data.length === 0) {
+    return { source: 'supabase', brands: [] }
   }
 
   const mapped: StorefrontBrand[] = data.map((b: any) => ({

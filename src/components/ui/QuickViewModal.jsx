@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from "@/lib/next-link"
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ShoppingCart, Star, Heart, ArrowRight, ShieldCheck, Zap } from 'lucide-react'
@@ -12,6 +12,15 @@ export default function QuickViewModal() {
   const { quickViewProduct, closeQuickView, addToCart, isWishlisted, toggleWishlist } = useCart()
   const [selectedSize, setSelectedSize] = useState('M')
   const [qty, setQty] = useState(1)
+
+  useEffect(() => {
+    if (!quickViewProduct) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') closeQuickView()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [quickViewProduct, closeQuickView])
 
   if (!quickViewProduct) return null
 
@@ -79,15 +88,23 @@ export default function QuickViewModal() {
                   {p.name}
                 </h3>
 
-                {/* Rating */}
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="flex text-amber-400">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={12} className="fill-amber-400" />
-                    ))}
+                {/* Rating (only when verified reviews exist) */}
+                {p.reviewsCount > 0 && p.rating && (
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="flex text-amber-400">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          size={12}
+                          className={i < Math.round(p.rating) ? 'fill-amber-400' : 'text-pb-border'}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-pb-muted text-xs font-mono">
+                      ({Number(p.rating).toFixed(1)}/5 · {p.reviewsCount})
+                    </span>
                   </div>
-                  <span className="text-pb-muted text-xs font-mono">(4.9/5)</span>
-                </div>
+                )}
 
                 {/* Pricing */}
                 <div className="flex items-baseline gap-3 mb-4">
@@ -138,10 +155,15 @@ export default function QuickViewModal() {
                 <div className="flex gap-3 mb-3">
                   <button
                     onClick={handleAdd}
-                    className="flex-1 pb-btn-primary justify-center text-sm py-3"
+                    disabled={p.inStock === false}
+                    className={`flex-1 justify-center text-sm py-3 ${
+                      p.inStock === false
+                        ? 'bg-pb-black-mid border border-pb-border text-pb-muted cursor-not-allowed flex items-center gap-2 rounded-sm font-display font-700 uppercase tracking-wider'
+                        : 'pb-btn-primary'
+                    }`}
                   >
                     <ShoppingCart size={16} />
-                    Add to Basket
+                    {p.inStock === false ? 'Out of Stock' : 'Add to Basket'}
                   </button>
                   <button
                     onClick={() => toggleWishlist(p.id)}

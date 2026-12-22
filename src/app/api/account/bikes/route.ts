@@ -7,6 +7,7 @@ import {
   normalizeSerialNumber,
 } from '@/lib/customer/bikes'
 import { createCustomerNotification } from '@/lib/customer/notifications'
+import { recordRetentionEvent } from '@/lib/customer/peak-club'
 import {
   PRIVATE_CUSTOMER_DOC_BUCKET,
   validateCustomerDocumentFile,
@@ -397,6 +398,21 @@ export async function POST(req: Request) {
         purchaseSource: input.purchase_source,
         verificationStatus,
       },
+    })
+
+    const { count: existingBikeCount } = await db
+      .from('customer_bikes')
+      .select('id', { count: 'exact', head: true })
+      .eq('customer_id', customer.id)
+
+    await recordRetentionEvent({
+      customerId: customer.id,
+      authUserId: customer.authUserId,
+      email: customer.email,
+      eventType: (existingBikeCount ?? 0) <= 1 ? 'first_bike_registered' : 'additional_bike_registered',
+      entityType: 'customer_bike',
+      entityId: createdBike.id,
+      metadata: { category: input.bike_category, purchaseSource: input.purchase_source },
     })
 
     return NextResponse.json({ ok: true, bike: createdBike }, { status: 201 })

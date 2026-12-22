@@ -24,7 +24,8 @@ export default function Header() {
   const pathname = usePathname()
   const { openCart, openSearch, cartCount, wishlist } = useCart()
   const [scrolled, setScrolled] = useState(false)
-  const [exploreOpen, setExploreOpen] = useState(false)
+  const [exploreOpenPath, setExploreOpenPath] = useState(null)
+  const exploreOpen = exploreOpenPath === pathname
   const [isCustomerAuthed, setIsCustomerAuthed] = useState(false)
 
   useEffect(() => {
@@ -47,10 +48,6 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  useEffect(() => {
-    setExploreOpen(false)
-  }, [pathname])
-
   return (
     <>
       <div className="fixed top-0 left-0 right-0 z-40">
@@ -68,10 +65,10 @@ export default function Header() {
             <PeakLogo />
 
             {/* Right Actions: Icons + TAFM Explore Button + Primary CTA */}
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-1 sm:gap-3 min-w-0">
               <button
                 onClick={openSearch}
-                className="w-10 h-10 flex items-center justify-center text-av-mist hover:text-av-ivory transition-colors"
+                className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-av-mist hover:text-av-ivory transition-colors"
                 aria-label="Search"
               >
                 <Search size={18} />
@@ -79,7 +76,7 @@ export default function Header() {
 
               <Link
                 to="/bikes"
-                className="relative w-10 h-10 hidden sm:flex items-center justify-center text-av-mist hover:text-av-ivory transition-colors"
+                className="relative w-9 h-9 sm:w-10 sm:h-10 hidden sm:flex items-center justify-center text-av-mist hover:text-av-ivory transition-colors"
                 aria-label={`Wishlist (${wishlist.length} items)`}
               >
                 <Heart size={18} className={wishlist.length > 0 ? 'text-av-accent' : ''} />
@@ -92,7 +89,7 @@ export default function Header() {
 
               <button
                 onClick={openCart}
-                className="relative w-10 h-10 flex items-center justify-center text-av-mist hover:text-av-ivory transition-colors"
+                className="relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-av-mist hover:text-av-ivory transition-colors"
                 aria-label={`Basket (${cartCount} items)`}
               >
                 <ShoppingCart size={18} />
@@ -105,7 +102,7 @@ export default function Header() {
 
               <Link
                 to={isCustomerAuthed ? '/account' : '/login'}
-                className="relative w-10 h-10 flex items-center justify-center text-av-mist hover:text-av-ivory transition-colors"
+                className="relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-av-mist hover:text-av-ivory transition-colors"
                 aria-label={isCustomerAuthed ? 'My Account' : 'Sign In'}
                 title={isCustomerAuthed ? 'My Account' : 'Sign In'}
               >
@@ -118,11 +115,11 @@ export default function Header() {
               {/* TAFM Signature Animated Explore Button */}
               <button
                 type="button"
-                onClick={() => setExploreOpen((v) => !v)}
+                onClick={() => setExploreOpenPath((v) => (v === pathname ? null : pathname))}
                 aria-expanded={exploreOpen}
                 aria-controls="peak-mega-menu"
                 aria-label="Open full-screen navigation menu"
-                className="explore-btn inline-flex h-10 items-center gap-2.5 rounded-[2px] border border-white/20 bg-white/5 px-4 text-xs font-light uppercase tracking-[0.14em] text-av-ivory transition-colors hover:border-av-accent hover:bg-white/10"
+                className="explore-btn inline-flex h-10 items-center gap-2 rounded-[2px] border border-white/20 bg-white/5 px-3 sm:px-4 text-xs font-light uppercase tracking-[0.14em] text-av-ivory transition-colors hover:border-av-accent hover:bg-white/10"
               >
                 <span>Explore</span>
                 <span className="flex w-3.5 flex-col gap-[3.5px]" aria-hidden="true">
@@ -145,7 +142,7 @@ export default function Header() {
       </div>
 
       {/* Full-Screen Mega Menu (TAFM pattern) */}
-      <ExploreNavigation open={exploreOpen} onClose={() => setExploreOpen(false)} />
+      <ExploreNavigation open={exploreOpen} onClose={() => setExploreOpenPath(null)} />
     </>
   )
 }

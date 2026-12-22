@@ -25,10 +25,14 @@ export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
   const [mobileExpandedId, setMobileExpandedId] = useState<string | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
 
+  const handleClose = React.useCallback(() => {
+    setActiveId(PEAK_MEGA_MENU[0].id)
+    setMobileExpandedId(null)
+    onClose()
+  }, [onClose])
+
   useEffect(() => {
     if (open) {
-      setActiveId(PEAK_MEGA_MENU[0].id)
-      setMobileExpandedId(null)
       const t = setTimeout(() => closeBtnRef.current?.focus(), 120)
       return () => clearTimeout(t)
     }
@@ -39,14 +43,14 @@ export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') handleClose()
     }
     window.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = prev
       window.removeEventListener('keydown', onKey)
     }
-  }, [open, onClose])
+  }, [open, handleClose])
 
   return (
     <div
@@ -128,7 +132,7 @@ export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
                         tabIndex={open ? 0 : -1}
                         className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-av-accent"
                       >
-                        All {cat.label}
+                        {cat.id === 'bikes' ? 'Shop Bikes Hub' : `All ${cat.label}`}
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                       {cat.columns.map((col) => (
@@ -232,7 +236,7 @@ export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
                         tabIndex={isActive && open ? 0 : -1}
                         className="group inline-flex items-center gap-2.5 text-2xl font-light text-av-ivory transition-colors hover:text-av-accent xl:text-3xl"
                       >
-                        <span>All {cat.label}</span>
+                        <span>{cat.id === 'bikes' ? 'Shop Bikes Editorial Hub' : `All ${cat.label}`}</span>
                         <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
                       </Link>
                     </div>

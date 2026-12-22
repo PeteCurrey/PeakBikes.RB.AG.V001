@@ -30,6 +30,9 @@ export type PermissionKey =
   | 'reviews:moderate'
   | 'cms:read'
   | 'cms:write'
+  | 'cms:publish'
+  | 'media:manage'
+  | 'merchandising:manage'
   | 'seo:read'
   | 'seo:write'
   | 'marketing:read'
@@ -71,6 +74,9 @@ const ALL_PERMISSIONS: PermissionKey[] = [
   'reviews:moderate',
   'cms:read',
   'cms:write',
+  'cms:publish',
+  'media:manage',
+  'merchandising:manage',
   'seo:read',
   'seo:write',
   'marketing:read',
@@ -110,6 +116,8 @@ export const SYSTEM_ROLES: Record<RoleSlug, RoleDefinition> = {
       'products:publish',
       'categories:write',
       'cms:read',
+      'media:manage',
+      'merchandising:manage',
       'seo:read',
     ],
   },
@@ -155,6 +163,9 @@ export const SYSTEM_ROLES: Record<RoleSlug, RoleDefinition> = {
       'products:write',
       'cms:read',
       'cms:write',
+      'cms:publish',
+      'media:manage',
+      'merchandising:manage',
       'seo:read',
       'seo:write',
       'marketing:read',

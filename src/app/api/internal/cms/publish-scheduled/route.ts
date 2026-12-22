@@ -49,6 +49,9 @@ export async function POST(req: Request) {
   })
 
   if (count > 0) {
+    revalidatePath('/')
+    revalidatePath('/bikes')
+    revalidatePath('/bikes/[subcat]', 'page')
     revalidatePath('/sitemap.xml')
     revalidatePath('/info/[slug]', 'page')
   }

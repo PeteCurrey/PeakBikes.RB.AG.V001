@@ -28,27 +28,35 @@ export interface MegaMenuCategory {
 export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
   {
     id: 'bikes',
-    label: 'Mountain Bikes',
+    label: 'Shop Bikes',
     href: '/bikes',
     columns: [
       {
-        heading: 'By Discipline',
+        heading: 'Bike Categories',
         links: [
-          { label: 'Full Suspension', href: '/bikes/full-suspension', detail: 'Enduro & trail aggressive machines' },
-          { label: 'Hardtail MTBs', href: '/bikes/hardtail', detail: 'Pure, responsive trail hardtails' },
-          { label: 'Electric MTBs (e-MTB)', href: '/bikes/electric', detail: 'Shimano EP8 & Bosch high-torque power' },
-          { label: 'Downhill & Gravity', href: '/bikes/downhill', detail: 'World Cup 200mm dual-crown bikes' },
-          { label: 'Dirt Jump & 4X', href: '/bikes/dirt-jump', detail: 'Pumptrack, slopestyle & street' },
-          { label: 'Kids & Youth MTBs', href: '/bikes/kids', detail: 'Lightweight trail shredders for youth' },
+          { label: 'Mountain Bikes', href: '/bikes/mountain', detail: 'Full suspension, hardtail & gravity builds' },
+          { label: 'Road Bikes', href: '/bikes/road', detail: 'Endurance, aero & alpine climbing' },
+          { label: 'Gravel Bikes', href: '/bikes/gravel', detail: 'All-road & bridleway adventure' },
+          { label: 'Electric Bikes', href: '/bikes/electric', detail: 'Shimano EP801 85Nm & 720Wh e-MTBs' },
+          { label: "Kids' Bikes", href: '/bikes/kids', detail: 'Lightweight 24" alloy trail builds' },
         ],
       },
       {
-        heading: 'Quick Filters',
+        heading: 'MTB Disciplines',
         links: [
-          { label: 'All Mountain Bikes', href: '/bikes', detail: 'Browse the complete 2027 MTB range' },
-          { label: 'Carbon Frame Builds', href: '/bikes?material=Carbon', detail: 'High-modulus race and enduro chassis' },
+          { label: 'Full Suspension', href: '/bikes/full-suspension', detail: '160mm enduro & all-mountain' },
+          { label: 'Hardtail MTBs', href: '/bikes/hardtail', detail: '140mm responsive trail hardtails' },
+          { label: 'Downhill & Gravity', href: '/bikes/downhill', detail: '200mm dual-crown gravity rigs' },
+          { label: 'Dirt Jump & 4X', href: '/bikes/dirt-jump', detail: '26" pumptrack & slopestyle' },
+        ],
+      },
+      {
+        heading: 'Catalogue & Finance',
+        links: [
+          { label: 'All Bikes Catalogue', href: '/bikes/all', detail: 'Filter & compare every bike in stock' },
           { label: '0% APR Bike Finance', href: '/info/finance', detail: 'Spread the cost over 12 to 36 months' },
           { label: 'Cycle to Work', href: '/info/cycle-to-work', detail: 'Save up to 42% through your employer' },
+          { label: 'Sizing & Geometry Guide', href: '/info/advice', detail: 'Reach, stack & frame size advice' },
         ],
       },
     ],
@@ -231,7 +239,7 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
       body: 'Full UK manufacturer warranty, genuine parts, and workshop-backed setup on every brand we stock.',
       href: '/brands',
       cta: 'Browse All Brands',
-      image: 'https://images.unsplash.com/photo-1558981852-426c349336fa?w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=800&q=80',
       imageAlt: 'Top Mountain Bike Brands',
     },
   },
