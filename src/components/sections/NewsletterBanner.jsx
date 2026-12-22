@@ -18,17 +18,8 @@ export default function NewsletterBanner() {
 
   return (
     <section className="relative py-16 sm:py-20 bg-[#17191B] text-[#F7F7F5] overflow-hidden">
-      {/* Background image */}
-      <div className="absolute inset-0">
-        <img
-          src="https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=1600&q=80"
-          alt=""
-          role="presentation"
-          className="w-full h-full object-cover opacity-20"
-          loading="lazy"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#17191B] via-[#17191B]/95 to-[#17191B]/80" />
-      </div>
+      {/* Subtle dark gradient background */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#17191B] via-[#17191B]/95 to-[#17191B]/80" />
 
       <div className="relative max-w-7xl mx-auto px-6">
         <div className="max-w-xl">

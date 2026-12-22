@@ -7,11 +7,6 @@ import { X, Search, ArrowRight, Tag, Sparkles } from 'lucide-react'
 import { useCart } from '../../context/CartContext.jsx'
 import { useStorefrontCatalogue } from '../../context/StorefrontCatalogueContext.jsx'
 
-const popularSearches = [
-  'Enduro Carbon', 'Fox 38 Factory', 'Full Suspension', 'Electric MTB',
-  'Shimano XT 4-Piston', 'SRAM Transmission', 'Full Face Helmet', 'Five Ten Freerider'
-]
-
 const categoryShortcuts = [
   { label: 'Full Suspension', url: '/bikes/full-suspension' },
   { label: 'Hardtail MTBs', url: '/bikes/hardtail' },
@@ -107,8 +102,14 @@ export default function SearchModal() {
 
                 {filteredProducts.length === 0 ? (
                   <div className="p-8 text-center bg-pb-black-card border border-pb-border rounded-sm">
-                    <p className="font-display font-700 text-lg uppercase text-av-ivory mb-1">No products found</p>
-                    <p className="text-pb-muted text-sm font-body">Try checking for spelling or searching a broader category.</p>
+                    <p className="font-display font-700 text-lg uppercase text-av-ivory mb-1">
+                      {products.length === 0 ? 'Explore the Collection' : 'No products found'}
+                    </p>
+                    <p className="text-pb-muted text-sm font-body">
+                      {products.length === 0
+                        ? 'Our product collection is being prepared. Check back soon as we add our first bikes, components and riding essentials.'
+                        : 'Try checking for spelling or searching a broader category.'}
+                    </p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -133,25 +134,6 @@ export default function SearchModal() {
                 )}
               </div>
             )}
-
-            {/* Popular Searches */}
-            <div>
-              <h3 className="text-pb-muted text-xs font-display font-light uppercase tracking-widest mb-4 flex items-center gap-2">
-                <Tag size={13} className="text-pb-orange" />
-                Trending Searches
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {popularSearches.map((term) => (
-                  <button
-                    key={term}
-                    onClick={() => setQuery(term)}
-                    className="px-4 py-2 border border-pb-border text-pb-silver hover:text-av-ivory hover:border-pb-orange/50 text-xs font-display font-700 uppercase tracking-wide rounded-sm transition-all bg-pb-black-card hover:bg-pb-orange/10"
-                  >
-                    {term}
-                  </button>
-                ))}
-              </div>
-            </div>
 
             {/* Quick Categories */}
             <div>

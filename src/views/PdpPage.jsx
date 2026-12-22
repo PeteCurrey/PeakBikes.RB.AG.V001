@@ -26,8 +26,8 @@ export default function PdpPage() {
   const { slug } = useParams()
   const { addToCart, toggleWishlist, isWishlisted } = useCart()
 
-  // Match product by slug or default to first product
-  const product = products.find(p => p.slug === slug) || products[0]
+  // Strict slug lookup: never fall back to products[0]
+  const product = products.find(p => p.slug === slug) || null
   const [selectedImage, setSelectedImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const [selectedSize, setSelectedSize] = useState('M')
@@ -53,20 +53,21 @@ export default function PdpPage() {
   const hasSale = product.rrp && product.rrp > product.price
   const saveAmount = hasSale ? product.rrp - product.price : null
 
-  // Multi-angle photo gallery
-  const images = [
-    product.image,
-    'https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=1000&q=85',
-    'https://images.unsplash.com/photo-1558981852-426c349336fa?w=1000&q=85',
-    'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=1000&q=85'
-  ]
+  // Authoritative product gallery from Supabase (zero hardcoded stock URLs)
+  const images =
+    Array.isArray(product.gallery) && product.gallery.length > 0
+      ? product.gallery
+      : product.image
+        ? [product.image]
+        : []
 
   // Related products for "Frequently Bought Together"
   const relatedProducts = products.filter(p => p.id !== product.id).slice(0, 4)
 
   const handleAddToCart = () => {
     const resolved = resolveProductVariant(product, selectedSize)
-    addToCart(product, quantity, selectedSize, resolved.variantId ? { id: resolved.variantId, sku: resolved.sku, title: resolved.variantTitle, price: resolved.displayPrice } : null)
+    if (!product?.id || !resolved.variantId) return
+    addToCart(product, quantity, selectedSize, { id: resolved.variantId, sku: resolved.sku, title: resolved.variantTitle, price: resolved.displayPrice })
     setAddedToCart(true)
     setTimeout(() => setAddedToCart(false), 2000)
   }
@@ -100,11 +101,17 @@ export default function PdpPage() {
           <div className="lg:col-span-7 space-y-4">
             {/* Primary Main Image Frame */}
             <div className="relative aspect-[4/3] rounded-[4px] bg-white border border-[#E5E5E2] overflow-hidden pb-img-zoom group">
-              <img
-                src={images[selectedImage]}
-                alt={product.name}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              {images[selectedImage] ? (
+                <img
+                  src={images[selectedImage]}
+                  alt={product.name}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-[#F7F7F5] text-xs uppercase tracking-widest text-[#74787B]">
+                  No Product Image Uploaded
+                </div>
+              )}
 
               {/* Badges */}
               <div className="absolute top-4 left-4 flex flex-col gap-2">

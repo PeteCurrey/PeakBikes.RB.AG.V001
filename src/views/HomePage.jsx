@@ -9,6 +9,7 @@ import { Project01CinematicExperience } from '../components/brands/Project01Cine
 import { getPublishedBrand } from '../lib/brands/ecosystem'
 import BrandBar from '../components/sections/BrandBar.jsx'
 import ProductSlider from '../components/sections/ProductSlider.jsx'
+import { EmptyCatalogueState } from '../components/ui/EmptyCatalogueState'
 import EditorialBannerSection from '../components/sections/EditorialBannerSection'
 import UspRibbon from '../components/sections/UspRibbon.jsx'
 import FinanceBanner from '../components/sections/FinanceBanner.jsx'
@@ -129,13 +130,17 @@ export default function HomePage() {
         <CinematicBikeScroll />
       )}
 
-      {/* 4. Best Sellers */}
-      <ProductSlider
-        title="Best Sellers"
-        products={products.slice(0, 10)}
-        viewAllUrl="/bikes/all"
-        theme="light"
-      />
+      {/* 4. Live Catalogue Collection or Empty-Catalogue State */}
+      {products.length === 0 ? (
+        <EmptyCatalogueState />
+      ) : (
+        <ProductSlider
+          title="Explore the Collection"
+          products={products.slice(0, 10)}
+          viewAllUrl="/bikes/all"
+          theme="light"
+        />
+      )}
 
       {/* 5. Section C — Full-Width Riding Experience: MORE THAN THE BIKE. */}
       <EditorialBannerSection
@@ -152,13 +157,15 @@ export default function HomePage() {
         ]}
       />
 
-      {/* 6. New Arrivals */}
-      <ProductSlider
-        title="New Arrivals"
-        products={newArrivalsList}
-        viewAllUrl="/bikes?sort=new"
-        theme="light"
-      />
+      {/* 6. New Arrivals (only when published products exist) */}
+      {newProducts.length > 0 && (
+        <ProductSlider
+          title="New Arrivals"
+          products={newArrivalsList}
+          viewAllUrl="/bikes?sort=new"
+          theme="light"
+        />
+      )}
 
       {/* 7. Featured Brands + ALKOTA Brand World Spotlight */}
       <BrandBar />
@@ -208,21 +215,25 @@ export default function HomePage() {
         ]}
       />
 
-      {/* 9. Selected Components & Riding Essentials */}
-      <ProductSlider
-        title="Components & Riding Essentials"
-        products={componentsAndEssentials.length > 0 ? componentsAndEssentials : products.slice(0, 8)}
-        viewAllUrl="/components"
-        theme="light"
-      />
+      {/* 9. Selected Components & Riding Essentials (only when published items exist) */}
+      {componentsAndEssentials.length > 0 && (
+        <ProductSlider
+          title="Components & Riding Essentials"
+          products={componentsAndEssentials}
+          viewAllUrl="/components"
+          theme="light"
+        />
+      )}
 
-      {/* 10. Current Deals / Featured Bikes */}
-      <ProductSlider
-        title={saleProducts.length > 0 ? 'Current Deals' : 'Featured Bikes'}
-        products={currentDealsList}
-        viewAllUrl="/bikes/all"
-        theme="light"
-      />
+      {/* 10. Current Deals / Featured Bikes (only when published items exist) */}
+      {(saleProducts.length > 0 || featuredBikes.length > 0) && (
+        <ProductSlider
+          title={saleProducts.length > 0 ? 'Current Deals' : 'Featured Bikes'}
+          products={currentDealsList}
+          viewAllUrl="/bikes/all"
+          theme="light"
+        />
+      )}
 
       {/* 9. Section E — Workshop & Expertise: EXPERTISE BEHIND EVERY RIDE. */}
       <EditorialBannerSection

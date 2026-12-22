@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { SlidersHorizontal, ChevronDown, Grid2X2, List, X, Check, ArrowRight, RotateCcw, ChevronRight } from 'lucide-react'
 import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
 import ProductCard from '../components/ui/ProductCard.jsx'
+import { EmptyCatalogueState } from '../components/ui/EmptyCatalogueState'
 
 const categoryOptions = ['All', 'Full Suspension', 'Hardtail', 'Electric MTB', 'Components', 'Clothing', 'Helmets', 'Accessories']
 const wheelSizeOptions = ['29"', '27.5"', 'Mullet (29/27.5")', '26"', '24"']
@@ -415,6 +416,12 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
       </div>
 
       {/* Main Content Area */}
+      {products.length === 0 ? (
+        <EmptyCatalogueState
+          heading={pageTitle === 'Mountain Bikes & Gear' ? 'Explore the Collection' : pageTitle}
+          message="Our product collection is being prepared. Check back soon as we add our first bikes, components and riding essentials."
+        />
+      ) : (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         <div className="flex gap-8 items-start">
 
@@ -601,6 +608,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
 
         </div>
       </div>
+      )}
     </div>
   )
 }

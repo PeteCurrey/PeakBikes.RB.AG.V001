@@ -14,6 +14,7 @@ import type { StorefrontBrand, StorefrontProduct } from '@/lib/storefront/catalo
 import type { PublishedStorefrontPageOverride } from '@/lib/storefront/merchandising'
 import { EditorialBreadcrumbs } from './EditorialBreadcrumbs'
 import { EditorialProductShowcase } from './EditorialProductShowcase'
+import { EmptyCatalogueState } from '@/components/ui/EmptyCatalogueState'
 
 const BIKE_CATEGORY_NAMES = new Set(['Full Suspension', 'Hardtail', 'Electric MTB'])
 
@@ -222,15 +223,19 @@ export function BikesLandingView({
         </div>
       </section>
 
-      {/* SECTION 03 — FEATURED BIKES */}
-      <EditorialProductShowcase
-        products={featuredBikes}
-        eyebrow="Live Workshop Catalogue"
-        heading="Featured Bikes"
-        subheading="Selected builds currently in stock and prepared to our 42-point Cytech Pre-Delivery Inspection standard."
-        viewAllHref="/bikes/all"
-        viewAllLabel="View All Bikes"
-      />
+      {/* SECTION 03 — FEATURED BIKES OR EMPTY STATE */}
+      {featuredBikes.length === 0 ? (
+        <EmptyCatalogueState theme="dark" />
+      ) : (
+        <EditorialProductShowcase
+          products={featuredBikes}
+          eyebrow="Live Workshop Catalogue"
+          heading="Featured Bikes"
+          subheading="Selected builds currently in stock and prepared to our 42-point Cytech Pre-Delivery Inspection standard."
+          viewAllHref="/bikes/all"
+          viewAllLabel="View All Bikes"
+        />
+      )}
 
       {/* SECTION 04 — RIDE YOUR WAY */}
       <section className="py-20 sm:py-28 border-t border-white/10 bg-[#060A14]/50">

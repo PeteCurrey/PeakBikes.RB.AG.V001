@@ -80,7 +80,9 @@ export function CartProvider({ children }) {
   const closeQuickView = () => setQuickViewProduct(null)
 
   const addToCart = (product, quantity = 1, size = 'M', explicitVariant = null) => {
+    if (!product || !product.id) return
     const resolved = resolveProductVariant(product, size, explicitVariant)
+    if (!resolved.variantId) return
     const displaySize = resolved.variantTitle || size || 'Standard'
 
     setCartItems(prev => {
