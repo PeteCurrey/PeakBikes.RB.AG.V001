@@ -26,16 +26,24 @@ export default async function ServicePlansPage() {
   return (
     <div className="pt-[112px] pb-24">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 space-y-16">
-        <header className="border-b border-white/10 pb-10 pt-8 space-y-4">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-av-accent">
-            Workshop &amp; Mobile Service Plans
-          </p>
-          <h1 className="pb-title text-4xl sm:text-5xl lg:text-6xl text-av-ivory max-w-3xl">
-            Structured Bicycle Servicing Plans
-          </h1>
-          <p className="text-sm sm:text-base text-av-mist max-w-2xl leading-relaxed">
-            Every plan clearly separates included mechanical labour from replacement parts and consumables. Workshop and mobile plans are priced and scheduled independently according to operational capability.
-          </p>
+        <header className="relative overflow-hidden rounded-[4px] border border-white/10 p-8 sm:p-12">
+          <img
+            src="/images/mobile-workshop/webp/03-rear-doors-open-workshop.webp"
+            alt="Peak Bikes workshop and mobile service van"
+            className="absolute inset-0 w-full h-full object-cover opacity-35"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#17191B]/90 via-[#17191B]/70 to-[#17191B]/40" />
+          <div className="relative z-10 space-y-4">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#E65B27] font-semibold">
+              Workshop &amp; Mobile Service Plans
+            </p>
+            <h1 className="pb-title text-4xl sm:text-5xl lg:text-6xl text-white max-w-3xl">
+              Structured Bicycle Servicing Plans
+            </h1>
+            <p className="text-sm sm:text-base text-[#E5E5E2] max-w-2xl leading-relaxed">
+              Every plan clearly separates included mechanical labour from replacement parts and consumables. Workshop and mobile plans are priced and scheduled independently according to operational capability.
+            </p>
+          </div>
         </header>
 
         {/* Workshop Plans */}

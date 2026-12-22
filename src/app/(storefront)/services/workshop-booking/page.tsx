@@ -57,16 +57,24 @@ export default async function WorkshopBookingPage({
   return (
     <div className="pt-[112px] pb-24">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 space-y-10">
-        <header className="border-b border-white/10 pb-8 pt-6 space-y-3">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-av-accent">
-            Chesterfield Service Centre
-          </p>
-          <h1 className="pb-title text-3xl sm:text-5xl text-av-ivory">
-            Book a Workshop Service
-          </h1>
-          <p className="text-sm text-av-mist max-w-2xl">
-            Unit 2 Old Brick Works Lane, Chesterfield, S41 7JD. Select a service plan or repair, pick an available workshop slot or submit a booking request, and link your bike from your Peak Bikes Garage.
-          </p>
+        <header className="relative overflow-hidden rounded-[4px] border border-white/10 p-8 sm:p-10 space-y-3">
+          <img
+            src="/images/login/supplier-workshop.jpg"
+            alt="Peak Bikes Chesterfield Workshop"
+            className="absolute inset-0 w-full h-full object-cover opacity-40"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#17191B]/90 via-[#17191B]/75 to-[#17191B]/45" />
+          <div className="relative z-10 space-y-3">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#E65B27] font-semibold">
+              Chesterfield Service Centre
+            </p>
+            <h1 className="pb-title text-3xl sm:text-5xl text-white">
+              Book a Workshop Service
+            </h1>
+            <p className="text-sm text-[#E5E5E2] max-w-2xl">
+              Unit 2 Old Brick Works Lane, Chesterfield, S41 7JD. Select a service plan or repair, pick an available workshop slot or submit a booking request, and link your bike from your Peak Bikes Garage.
+            </p>
+          </div>
         </header>
 
         <ServiceBookingFlow

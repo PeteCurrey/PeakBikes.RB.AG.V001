@@ -23,29 +23,35 @@ export default async function RepairsDirectoryPage() {
   return (
     <div className="pt-[112px] pb-24">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 space-y-12">
-        <header className="border-b border-white/10 pb-10 pt-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-4">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-av-accent">
+        <header className="relative overflow-hidden rounded-[4px] border border-white/10 p-8 sm:p-12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <img
+            src="/images/editorial/components-detail.jpg"
+            alt="Mountain bike suspension, disc brake, and drivetrain components"
+            className="absolute inset-0 w-full h-full object-cover opacity-40"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#17191B]/90 via-[#17191B]/75 to-[#17191B]/50" />
+          <div className="relative z-10 space-y-4">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#E65B27] font-semibold">
               Repairs &amp; Maintenance
             </p>
-            <h1 className="pb-title text-4xl sm:text-5xl lg:text-6xl text-av-ivory max-w-3xl">
+            <h1 className="pb-title text-4xl sm:text-5xl lg:text-6xl text-white max-w-3xl">
               Individual Repairs &amp; Diagnostics
             </h1>
-            <p className="text-sm sm:text-base text-av-mist max-w-2xl leading-relaxed">
+            <p className="text-sm sm:text-base text-[#E5E5E2] max-w-2xl leading-relaxed">
               Every repair lists what it involves, supported bicycle types, whether it is available via Peak Bikes Mobile or strictly at our Chesterfield workshop, and clear parts/labour separation.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3 shrink-0">
+          <div className="relative z-10 flex flex-wrap gap-3 shrink-0">
             <Link
               href="/services/workshop-booking"
-              className="inline-flex items-center gap-2 rounded-[2px] bg-av-accent px-5 py-3 text-xs uppercase tracking-[0.14em] text-av-canvas hover:bg-pb-orange-bright transition-colors"
+              className="inline-flex items-center gap-2 rounded-[4px] bg-[#E65B27] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-[#C94A1B] transition-colors"
             >
               Book Workshop
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
               href="/mobile-bike-shop/book"
-              className="inline-flex items-center gap-2 rounded-[2px] border border-white/20 px-5 py-3 text-xs uppercase tracking-[0.14em] text-av-ivory hover:border-av-accent transition-colors"
+              className="inline-flex items-center gap-2 rounded-[4px] border border-white/30 bg-white/10 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-white/20 transition-colors"
             >
               Book Mobile
             </Link>
