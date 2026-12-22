@@ -52,8 +52,8 @@ export default async function ServicesLandingPage() {
       {/* Full-Screen Editorial Hero */}
       <section className="relative min-h-[85vh] sm:min-h-screen w-full flex items-center overflow-hidden bg-[#17191B]">
         <img
-          src="/images/mobile-workshop/webp/05-technician-servicing-mtb.webp"
-          alt="Peak Bikes technician servicing a full-suspension mountain bike"
+          src="/images/services/peak-bikes-workshop-hero.jpg"
+          alt="Peak Bikes Chesterfield specialist mountain bike workshop with full-suspension MTB in repair stand and precision tool wall"
           className="absolute inset-0 w-full h-full object-cover object-center"
           fetchPriority="high"
         />
