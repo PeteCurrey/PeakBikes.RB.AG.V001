@@ -72,7 +72,7 @@ export async function getPublishedStorefrontProducts(): Promise<{
       id, slug, name, product_type, subtype, status, price_gbp, compare_at_gbp,
       in_stock, is_featured, image_url, gallery, description, highlights, specs, geometry, tags,
       merchandising_flags,
-      brands ( name ),
+      brands!products_brand_id_fkey ( name ),
       categories!products_category_id_fkey ( name, slug ),
       product_variants ( id, sku, title, price_gbp, compare_at_gbp, stock_count, option_values, is_active ),
       product_media ( url, is_primary, sort_order )
