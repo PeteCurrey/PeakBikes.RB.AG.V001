@@ -37,14 +37,30 @@ export default function PdpPage() {
 
   if (!product) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center px-6 text-center space-y-4">
-        <h1 className="pb-title text-2xl text-av-ivory">Product Unavailable</h1>
-        <p className="text-sm text-pb-silver max-w-md">
-          This product could not be loaded from the live catalogue right now.
+      <div className="pt-[var(--pb-nav-height,112px)] min-h-[70vh] bg-[#F7F7F5] text-[#17191B] flex flex-col items-center justify-center px-6 text-center space-y-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#4A6B4E]">
+          Peak Bikes Catalogue
         </p>
-        <Link to="/bikes/all" className="pb-btn-primary text-xs px-5 py-2.5">
-          Browse All Bikes
-        </Link>
+        <h1 className="text-2xl sm:text-4xl font-light tracking-tight text-[#17191B]">
+          Product Unavailable
+        </h1>
+        <p className="text-sm text-[#373B3E] max-w-md leading-relaxed">
+          This product is not currently published in the live Peak Bikes catalogue.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <Link
+            to="/bikes/all"
+            className="inline-flex items-center gap-2 rounded-[4px] bg-[#17191B] hover:bg-[#4A6B4E] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors"
+          >
+            Browse All Bikes
+          </Link>
+          <Link
+            to="/services"
+            className="inline-flex items-center gap-2 rounded-[4px] border border-[#E5E5E2] bg-white hover:border-[#4A6B4E] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#17191B] transition-colors"
+          >
+            Workshop Services
+          </Link>
+        </div>
       </div>
     )
   }

@@ -119,9 +119,9 @@ export const navigation = {
     },
   ],
   utility: [
-    { label: 'MTB Sizing & Geometry Guide', url: '/advice' },
-    { label: '0% APR Finance', url: '/finance' },
-    { label: 'Cycle to Work Scheme', url: '/cycle-to-work' },
-    { label: 'Cytech Workshop Inspection', url: '/help' },
+    { label: 'MTB Sizing & Geometry Guide', url: '/info/advice' },
+    { label: '0% APR Finance', url: '/info/finance' },
+    { label: 'Cycle to Work Scheme', url: '/info/cycle-to-work' },
+    { label: 'Workshop & Support', url: '/info/help' },
   ],
 }

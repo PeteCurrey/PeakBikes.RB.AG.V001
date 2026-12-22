@@ -3,6 +3,7 @@ import { workSans } from './fonts'
 import '@/index.css'
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://peak-bikes-rb-ag-v001.vercel.app'),
   title: 'Peak Bikes | Ride Further. Go Harder.',
   description:
     'Peak Bikes. Precision mountain bikes, road bikes, clothing and accessories. Expert advice, free UK delivery on orders over £50.',

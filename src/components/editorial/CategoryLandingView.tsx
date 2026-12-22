@@ -161,8 +161,8 @@ function CategoryDisciplineModule({
 
   if (slug === 'kids') {
     const stages = [
-      { wheel: '24" Youth Trail', height: 'General guidance: ~130cm–150cm', age: 'In Stock · £699', focus: 'Peak Junior Trail 24": 100mm SR Suntour XCR32 Air fork, Shimano MT200 hydraulic brakes, 10.8 kg.', href: '/bikes/all?subcat=kids' },
-      { wheel: '26" Dirt Jump', height: 'Next-step teen & pumptrack build', age: 'In Stock · £1,199', focus: 'Peak Slopestyle DJ-26: 100mm Manitou Circus Expert fork, singlespeed drivetrain, 11.4 kg.', href: '/bikes/dirt-jump' },
+      { wheel: '24" Youth Trail', height: 'General guidance: ~130cm–150cm', age: 'Youth Sizing Guide', focus: 'Lightweight alloy frame geometry with 100mm air suspension fork and hydraulic disc brakes.', href: '/bikes/all?subcat=kids' },
+      { wheel: '26" Dirt Jump', height: 'Next-step teen & pumptrack build', age: 'Teen & Pumptrack', focus: 'Short-chainstay alloy chassis with 100mm jump fork and singlespeed drivetrain.', href: '/bikes/dirt-jump' },
       { wheel: 'Helmets & Protection', height: 'Trail & Full-Face Safety', age: 'Essential Kit', focus: 'MIPS-equipped helmets and flexible D3O knee and elbow protection.', href: '/helmets' },
     ]
     return (

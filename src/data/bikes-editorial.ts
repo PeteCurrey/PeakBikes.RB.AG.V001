@@ -450,13 +450,13 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
       {
         slug: 'trail-hardtail-crossover',
         title: 'Trail Hardtail Alternatives',
-        eyebrow: 'In Stock Now',
+        eyebrow: 'Trail Platform',
         description:
           'Need more control on rocky UK bridleways? Our 140mm alloy trail hardtails handle rough singletrack with ease.',
         href: '/bikes/hardtail',
         image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Peak Trail Scout Hardtail 29',
-        specs: 'In Stock · From £1,399',
+        imageAlt: 'Trail Hardtail Mountain Bike',
+        specs: '140mm Fork · 29" Geometry',
       },
     ],
     featuredSlugs: [],
@@ -513,11 +513,11 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
     editorialLinks: [
       {
         eyebrow: 'Trail Crossover',
-        title: 'Peak Trail Scout Hardtail 29',
+        title: 'Trail Hardtail 29',
         description:
-          'Looking for an in-stock off-road machine that excels on rough UK bridleways? Explore our £1,399 trail hardtail.',
-        href: '/products/trail-scout-hardtail-29',
-        cta: 'View Trail Scout',
+          'Looking for an off-road machine that excels on rough UK bridleways? Explore modern 140mm trail hardtail geometry.',
+        href: '/bikes/hardtail',
+        cta: 'Explore Trail Hardtails',
       },
       {
         eyebrow: 'Puncture Protection',
@@ -578,8 +578,8 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
           'Shimano EP801 drive unit with SRAM GX Eagle AXS wireless shifting and Mullet 29/27.5" wheels.',
         href: '/bikes/all?category=Electric+MTB',
         image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Peak Summit Drive e-MTB',
-        specs: 'In Stock · £6,499',
+        imageAlt: 'Full-Power Electric Mountain Bike',
+        specs: '85Nm Drive · 720Wh Battery',
       },
       {
         slug: 'emtb-components',
@@ -714,8 +714,8 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
           'Lightweight 6061-T6 alloy frame, SR Suntour XCR32 Air 100mm fork, and Shimano MT200 hydraulic disc brakes.',
         href: '/bikes/all?subcat=kids',
         image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Peak Junior Trail 24 Youth MTB',
-        specs: 'In Stock · £699',
+        imageAlt: '24-inch Youth Trail Mountain Bike',
+        specs: '100mm Air Fork · Hydraulic Brakes',
       },
       {
         slug: 'dirt-jump-progression',
@@ -725,8 +725,8 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
           'For older youth and teens progressing to pumptracks, dirt jumps, and skatepark lines.',
         href: '/bikes/dirt-jump',
         image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Peak Slopestyle DJ-26 Dirt Jump Bike',
-        specs: 'In Stock · £1,199',
+        imageAlt: '26-inch Dirt Jump Bike',
+        specs: '100mm Fork · Singlespeed',
       },
       {
         slug: 'youth-protection',
@@ -840,7 +840,7 @@ export const RIDE_YOUR_WAY_STYLES: RidingStyleItem[] = [
     href: '/bikes/hardtail',
     image: '/images/editorial/hero-trail-line.jpg',
     imageAlt: 'Trail riding on singletrack',
-    stat: 'From £1,399',
+    stat: '140mm Trail',
   },
   {
     id: 'enduro',
@@ -880,7 +880,7 @@ export const RIDE_YOUR_WAY_STYLES: RidingStyleItem[] = [
     href: '/bikes/dirt-jump',
     image: '/images/editorial/hero-trail-line.jpg',
     imageAlt: 'Dirt jump cycling',
-    stat: '£1,199',
+    stat: '26" Alloy',
   },
   {
     id: 'youth',
@@ -890,7 +890,7 @@ export const RIDE_YOUR_WAY_STYLES: RidingStyleItem[] = [
     href: '/bikes/kids',
     image: '/images/editorial/hero-trail-line.jpg',
     imageAlt: 'Youth mountain biking',
-    stat: '£699',
+    stat: '24" Youth',
   },
 ]
 

@@ -246,17 +246,17 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
   },
   {
     id: 'sale',
-    label: 'Sale',
+    label: 'Offers',
     href: '/sale',
     columns: [
       {
-        heading: 'Catalogue Offers',
+        heading: 'Seasonal Offers',
         links: [
-          { label: 'Bikes Sale', href: '/sale?cat=bikes', detail: 'Published bike offers' },
-          { label: 'Forks & Components Sale', href: '/sale?cat=components', detail: 'Published component offers' },
-          { label: 'Helmets & Armour Sale', href: '/sale?cat=helmets', detail: 'Published protection offers' },
-          { label: 'Trail Clothing Sale', href: '/sale?cat=clothing', detail: 'Published apparel offers' },
-          { label: 'View All Sale Items', href: '/sale', detail: 'Browse published sale items' },
+          { label: 'Bikes Offers', href: '/sale?cat=bikes', detail: 'Published bike offers when available' },
+          { label: 'Components Offers', href: '/sale?cat=components', detail: 'Published component offers when available' },
+          { label: 'Helmets & Armour Offers', href: '/sale?cat=helmets', detail: 'Published protection offers when available' },
+          { label: 'Trail Clothing Offers', href: '/sale?cat=clothing', detail: 'Published apparel offers when available' },
+          { label: 'View All Offers', href: '/sale', detail: 'Browse published offers' },
         ],
       },
     ],

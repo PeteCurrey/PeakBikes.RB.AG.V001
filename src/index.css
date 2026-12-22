@@ -73,6 +73,31 @@
   --pb-nav-height: 112px;
   --pb-transition:  var(--av-ease-out);
 
+  /* Directive 022 Standardised Design System Tokens */
+  --pb-container-max: 1440px;
+  --pb-content-max:   1280px;
+  --pb-gutter-sm:     1.25rem;
+  --pb-gutter-md:     2rem;
+  --pb-gutter-lg:     2.5rem;
+  --pb-section-y:     4.5rem;
+  --pb-section-y-sm:  3rem;
+  --pb-radius-sm:     2px;
+  --pb-radius-md:     4px;
+  --pb-btn-h:         44px;
+  --pb-input-h:       44px;
+
+  /* Typography Scale */
+  --pb-text-display:  clamp(2.5rem, 1.5rem + 4vw, 5.25rem);
+  --pb-text-h1:       clamp(2rem, 1.3rem + 2.5vw, 3.5rem);
+  --pb-text-h2:       clamp(1.625rem, 1.25rem + 1.5vw, 2.5rem);
+  --pb-text-h3:       clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --pb-text-h4:       1.125rem;
+  --pb-text-body-lg:  1.125rem;
+  --pb-text-body:     1rem;
+  --pb-text-body-sm:  0.875rem;
+  --pb-text-label:    0.75rem;
+  --pb-text-caption:  0.6875rem;
+
   /* ThreeDCanScroll tokens */
   --rb-navy:       #060A14;
   --rb-navy-deep:  #0A1020;
@@ -394,8 +419,8 @@ h1, h2, h3, h4, h5, h6 {
    ============================================= */
 .pb-tag {
   display: inline-block;
-  font-family: 'Barlow Condensed', sans-serif;
-  font-weight: 700;
+  font-family: var(--font-work), 'Work Sans', sans-serif;
+  font-weight: 600;
   font-size: 0.7rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -463,8 +488,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .rb-tag {
   display: inline-block;
-  font-family: 'Barlow Condensed', sans-serif;
-  font-weight: 700;
+  font-family: var(--font-work), 'Work Sans', sans-serif;
+  font-weight: 600;
   font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -480,8 +505,8 @@ h1, h2, h3, h4, h5, h6 {
   gap: 6px;
   background: var(--rb-red);
   color: white;
-  font-family: 'Barlow Condensed', sans-serif;
-  font-weight: 700;
+  font-family: var(--font-work), 'Work Sans', sans-serif;
+  font-weight: 600;
   font-size: 0.9rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -500,8 +525,8 @@ h1, h2, h3, h4, h5, h6 {
   gap: 6px;
   background: transparent;
   color: white;
-  font-family: 'Barlow Condensed', sans-serif;
-  font-weight: 700;
+  font-family: var(--font-work), 'Work Sans', sans-serif;
+  font-weight: 600;
   font-size: 0.9rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -558,12 +583,24 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
   .explore-btn:hover .burger-bar-1,
   .explore-btn:hover .burger-bar-2,
   .explore-btn:hover .burger-bar-3 {
     animation: none !important;
     transform: none !important;
   }
+}
+
+/* Accessible focus ring across storefront */
+:focus-visible {
+  outline: 2px solid #739376;
+  outline-offset: 2px;
 }
 
 

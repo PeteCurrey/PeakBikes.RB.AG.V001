@@ -99,7 +99,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
   const pageTitle = useMemo(() => {
     if (matchedBrand) return `${matchedBrand} Mountain Bikes & Parts`
     if (subcatInfo) return subcatInfo.title
-    if (isSalePath) return 'Mountain Bike Clearance & Deals'
+    if (isSalePath) return 'Seasonal Offers & Outlet'
     if (defaultTitle) return defaultTitle
     if (location.pathname.startsWith('/clothing')) return 'MTB Trail Apparel & Protection'
     if (location.pathname.startsWith('/helmets')) return 'MTB Helmets & Head Protection'

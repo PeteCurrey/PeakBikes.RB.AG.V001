@@ -589,6 +589,21 @@ export default function UnifiedBikeBuilder() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT COLUMN: Frame Platform & Component Categories */}
           <div className="lg:col-span-8 space-y-5">
+            {products.length === 0 && (
+              <div className="rounded-[4px] bg-white border border-[#4A6B4E]/35 p-5 space-y-2">
+                <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4A6B4E]">
+                  <Compass size={13} />
+                  <span>Zero-Catalogue Planning Mode</span>
+                </div>
+                <h2 className="text-base font-light text-[#17191B]">
+                  Live product configuration will unlock as bikes and components are published.
+                </h2>
+                <p className="text-xs text-[#373B3E] leading-relaxed">
+                  You can still define your riding discipline, target budget, frame size, and suspension preferences below, or ask Peak Bikes Pit Crew for compatibility and sizing advice.
+                </p>
+              </div>
+            )}
+
             {/* Base Bike Selector */}
             <div className="rounded-[4px] bg-white border border-[#E5E5E2] p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
@@ -834,32 +849,58 @@ export default function UnifiedBikeBuilder() {
               </div>
 
               <div className="border-t border-[#E5E5E2] pt-3 space-y-1.5 text-xs">
-                <div className="flex justify-between text-[#373B3E]">
-                  <span>Build Subtotal</span>
-                  <span>£{summary.subtotalGbp.toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between text-[#373B3E]">
-                  <span>Estimated UK Delivery</span>
-                  <span>
-                    {summary.estimatedDeliveryGbp === 0
-                      ? 'Free (£50+)'
-                      : `£${summary.estimatedDeliveryGbp.toFixed(2)}`}
-                  </span>
-                </div>
-                <div className="flex justify-between text-base font-semibold text-[#17191B] pt-1">
-                  <span>Estimated Total</span>
-                  <span>{formatPrice(summary.estimatedTotalGbp)}</span>
-                </div>
-                {summary.remainingBudgetGbp != null && (
-                  <div
-                    className={`text-xs font-medium pt-1 ${
-                      summary.remainingBudgetGbp >= 0 ? 'text-emerald-700' : 'text-amber-800'
-                    }`}
-                  >
-                    {summary.remainingBudgetGbp >= 0
-                      ? `£${summary.remainingBudgetGbp.toLocaleString()} remaining in your £${requirements.budgetGbp?.toLocaleString()} budget`
-                      : `£${Math.abs(summary.remainingBudgetGbp).toLocaleString()} over your £${requirements.budgetGbp?.toLocaleString()} target budget`}
+                {products.length === 0 || (!baseBike && summary.components.length === 0) ? (
+                  <div className="space-y-2 py-1">
+                    <div className="flex justify-between text-[#373B3E]">
+                      <span>Discipline</span>
+                      <span className="font-medium text-[#17191B]">{requirements.discipline || 'Trail'}</span>
+                    </div>
+                    <div className="flex justify-between text-[#373B3E]">
+                      <span>Platform</span>
+                      <span className="font-medium text-[#17191B] capitalize">
+                        {(requirements.suspensionPreference || 'full-suspension').replace('-', ' ')}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-[#373B3E]">
+                      <span>Target Budget</span>
+                      <span className="font-medium text-[#17191B]">
+                        £{(requirements.budgetGbp || 4500).toLocaleString()}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#74787B] pt-2 leading-relaxed">
+                      No published products are currently available to price or add to your basket.
+                    </p>
                   </div>
+                ) : (
+                  <>
+                    <div className="flex justify-between text-[#373B3E]">
+                      <span>Build Subtotal</span>
+                      <span>£{summary.subtotalGbp.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between text-[#373B3E]">
+                      <span>Estimated UK Delivery</span>
+                      <span>
+                        {summary.estimatedDeliveryGbp === 0
+                          ? 'Free (£50+)'
+                          : `£${summary.estimatedDeliveryGbp.toFixed(2)}`}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-base font-semibold text-[#17191B] pt-1">
+                      <span>Estimated Total</span>
+                      <span>{formatPrice(summary.estimatedTotalGbp)}</span>
+                    </div>
+                    {summary.remainingBudgetGbp != null && (
+                      <div
+                        className={`text-xs font-medium pt-1 ${
+                          summary.remainingBudgetGbp >= 0 ? 'text-emerald-700' : 'text-amber-800'
+                        }`}
+                      >
+                        {summary.remainingBudgetGbp >= 0
+                          ? `£${summary.remainingBudgetGbp.toLocaleString()} remaining in your £${requirements.budgetGbp?.toLocaleString()} budget`
+                          : `£${Math.abs(summary.remainingBudgetGbp).toLocaleString()} over your £${requirements.budgetGbp?.toLocaleString()} target budget`}
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -884,14 +925,23 @@ export default function UnifiedBikeBuilder() {
                 {summary.pricingDisclaimer}
               </p>
 
-              <button
-                type="button"
-                disabled={eligibleItemsForBasket.length === 0}
-                onClick={() => setShowConfirmModal(true)}
-                className="w-full py-3 rounded-[4px] bg-[#739376] text-[#0A1020] font-semibold text-xs uppercase tracking-wider hover:bg-[#87A88A] transition-colors flex items-center justify-center gap-2 disabled:opacity-40"
-              >
-                <ShoppingCart size={15} /> Add Build to Basket ({eligibleItemsForBasket.length})
-              </button>
+              {products.length > 0 ? (
+                <button
+                  type="button"
+                  disabled={eligibleItemsForBasket.length === 0}
+                  onClick={() => setShowConfirmModal(true)}
+                  className="w-full py-3 rounded-[4px] bg-[#739376] text-[#0A1020] font-semibold text-xs uppercase tracking-wider hover:bg-[#87A88A] transition-colors flex items-center justify-center gap-2 disabled:opacity-40"
+                >
+                  <ShoppingCart size={15} /> Add Build to Basket ({eligibleItemsForBasket.length})
+                </button>
+              ) : (
+                <Link
+                  to="/services/workshop-booking"
+                  className="w-full py-3 rounded-[4px] bg-[#17191B] text-white font-semibold text-xs uppercase tracking-wider hover:bg-[#4A6B4E] transition-colors flex items-center justify-center gap-2"
+                >
+                  <Wrench size={15} /> Speak With Chesterfield Workshop
+                </Link>
+              )}
 
               <div className="grid grid-cols-2 gap-2">
                 <button
