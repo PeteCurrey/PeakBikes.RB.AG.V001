@@ -1,7 +1,7 @@
 import React from 'react'
 import { redirect } from 'next/navigation'
 import { getAdminSessionContext } from '@/lib/admin/auth'
-import { SYSTEM_ROLES } from '@/lib/admin/permissions'
+import type { PermissionKey } from '@/lib/admin/permissions'
 import { AdminShell } from '@/components/admin/AdminShell'
 
 export const dynamic = 'force-dynamic'
@@ -29,9 +29,20 @@ export default async function ProtectedAdminLayout({
     redirect('/admin/mfa/verify')
   }
 
-  // When Supabase is not yet configured (.env.local placeholders), allow previewing
-  // the shell with an explicit unconfigured banner and zero fake data.
+  if (ctx.status === 'unconfigured') {
+    // Fail closed in production and whenever explicit dev preview is not enabled
+    const allowDevPreview =
+      process.env.NODE_ENV === 'development' && process.env.ALLOW_DEV_ADMIN_PREVIEW === 'true'
+    if (!allowDevPreview) {
+      redirect('/admin/login?error=unconfigured')
+    }
+  }
+
   const isConfigured = ctx.status !== 'unconfigured'
+  if (isConfigured && !ctx.profile) {
+    redirect('/admin/login')
+  }
+
   const shellUser = ctx.profile
     ? {
         id: ctx.profile.id,
@@ -41,11 +52,11 @@ export default async function ProtectedAdminLayout({
         permissions: ctx.profile.permissions,
       }
     : {
-        id: 'unconfigured',
-        email: 'setup-pending@peakbikes.local',
-        fullName: 'Setup Mode',
-        roles: [{ slug: 'owner', name: SYSTEM_ROLES.owner.name }],
-        permissions: SYSTEM_ROLES.owner.permissions,
+        id: 'dev-preview',
+        email: 'dev-preview@peakbikes.local',
+        fullName: 'Dev Preview (Read Only)',
+        roles: [] as { slug: string; name: string }[],
+        permissions: [] as PermissionKey[],
       }
 
   return (

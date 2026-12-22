@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
+import { resolveProductVariant } from '../lib/storefront/cart-utils'
 import ProductCard from '../components/ui/ProductCard.jsx'
 import { getBrandDiscoveryLinksForProduct } from '../lib/brands/ecosystem'
 
@@ -64,7 +65,8 @@ export default function PdpPage() {
   const relatedProducts = products.filter(p => p.id !== product.id).slice(0, 4)
 
   const handleAddToCart = () => {
-    addToCart(product, quantity, selectedSize)
+    const resolved = resolveProductVariant(product, selectedSize)
+    addToCart(product, quantity, selectedSize, resolved.variantId ? { id: resolved.variantId, sku: resolved.sku, title: resolved.variantTitle, price: resolved.displayPrice } : null)
     setAddedToCart(true)
     setTimeout(() => setAddedToCart(false), 2000)
   }

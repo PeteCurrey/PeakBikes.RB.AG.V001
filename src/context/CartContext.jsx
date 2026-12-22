@@ -2,15 +2,40 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { trackBrandConversionEvent } from '@/lib/analytics/brand-events'
+import { resolveProductVariant } from '@/lib/storefront/cart-utils'
 
 const CartContext = createContext(null)
+
+function normalizeCartItem(item) {
+  if (!item?.product) return null
+  const resolved = resolveProductVariant(item.product, item.size, {
+    id: item.variantId,
+    sku: item.sku,
+    title: item.variantTitle,
+    price: item.price,
+  })
+  return {
+    ...item,
+    productId: item.productId ?? item.product.id,
+    variantId: resolved.variantId,
+    sku: resolved.sku,
+    variantTitle: resolved.variantTitle ?? item.size ?? 'Standard',
+    size: item.size || resolved.variantTitle || 'Standard',
+    price: resolved.displayPrice,
+  }
+}
 
 export function CartProvider({ children }) {
   // Initialize cart from localStorage if available
   const [cartItems, setCartItems] = useState(() => {
     try {
       const saved = localStorage.getItem('pb_cart')
-      if (saved) return JSON.parse(saved)
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        if (Array.isArray(parsed)) {
+          return parsed.map(normalizeCartItem).filter(Boolean)
+        }
+      }
     } catch (e) {
       // ignore
     }
@@ -54,15 +79,40 @@ export function CartProvider({ children }) {
   const openQuickView = (product) => setQuickViewProduct(product)
   const closeQuickView = () => setQuickViewProduct(null)
 
-  const addToCart = (product, quantity = 1, size = 'M') => {
+  const addToCart = (product, quantity = 1, size = 'M', explicitVariant = null) => {
+    const resolved = resolveProductVariant(product, size, explicitVariant)
+    const displaySize = resolved.variantTitle || size || 'Standard'
+
     setCartItems(prev => {
-      const existingIndex = prev.findIndex(item => item.product.id === product.id && item.size === size)
+      const existingIndex = prev.findIndex(item =>
+        resolved.variantId && item.variantId
+          ? item.variantId === resolved.variantId
+          : item.product.id === product.id && item.size === displaySize
+      )
       if (existingIndex > -1) {
         const updated = [...prev]
-        updated[existingIndex].quantity += quantity
+        updated[existingIndex] = {
+          ...updated[existingIndex],
+          quantity: updated[existingIndex].quantity + quantity,
+          variantId: resolved.variantId ?? updated[existingIndex].variantId,
+          sku: resolved.sku ?? updated[existingIndex].sku,
+          price: resolved.displayPrice,
+        }
         return updated
       } else {
-        return [...prev, { product, quantity, size }]
+        return [
+          ...prev,
+          {
+            product,
+            productId: product.id,
+            variantId: resolved.variantId,
+            sku: resolved.sku,
+            variantTitle: displaySize,
+            size: displaySize,
+            price: resolved.displayPrice,
+            quantity,
+          },
+        ]
       }
     })
     trackBrandConversionEvent('brand_to_cart', {
@@ -72,14 +122,24 @@ export function CartProvider({ children }) {
     setIsCartOpen(true)
   }
 
-  const removeFromCart = (productId, size) => {
-    setCartItems(prev => prev.filter(item => !(item.product.id === productId && item.size === size)))
+  const removeFromCart = (productId, size, variantId = null) => {
+    setCartItems(prev =>
+      prev.filter(item =>
+        variantId && item.variantId
+          ? item.variantId !== variantId
+          : !(item.product.id === productId && item.size === size)
+      )
+    )
   }
 
-  const updateQuantity = (productId, size, delta) => {
+  const updateQuantity = (productId, size, delta, variantId = null) => {
     setCartItems(prev => {
       return prev.map(item => {
-        if (item.product.id === productId && item.size === size) {
+        const isMatch =
+          variantId && item.variantId
+            ? item.variantId === variantId
+            : item.product.id === productId && item.size === size
+        if (isMatch) {
           const newQty = item.quantity + delta
           return newQty > 0 ? { ...item, quantity: newQty } : null
         }
@@ -101,7 +161,10 @@ export function CartProvider({ children }) {
   const isWishlisted = (productId) => wishlist.includes(productId)
 
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0)
-  const cartSubtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0)
+  const cartSubtotal = cartItems.reduce(
+    (acc, item) => acc + Number(item.price ?? item.product.price ?? 0) * item.quantity,
+    0
+  )
   const freeShippingThreshold = 50
   const freeShippingUnlocked = cartSubtotal >= freeShippingThreshold
   const amountToFreeShipping = Math.max(0, freeShippingThreshold - cartSubtotal)

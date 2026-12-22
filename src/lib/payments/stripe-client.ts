@@ -60,6 +60,37 @@ export function isStripeTestModeConfigured(): boolean {
   return env.valid && env.mode === 'test'
 }
 
+export function isStripeCheckoutConfigured(): {
+  configured: boolean
+  mode: 'test' | 'live' | 'unconfigured' | 'mismatch'
+  reason?: string
+} {
+  const env = validateStripeEnvironment()
+  if (!env.valid) {
+    return { configured: false, mode: env.mode, reason: env.reason }
+  }
+  if (env.mode === 'live' && process.env.STRIPE_LIVE_PAYMENTS_ENABLED !== 'true') {
+    return {
+      configured: false,
+      mode: 'live',
+      reason: 'Live Stripe payments require explicit STRIPE_LIVE_PAYMENTS_ENABLED=true verification.',
+    }
+  }
+  return { configured: true, mode: env.mode }
+}
+
+export function isValidStripePublishableKeyForMode(
+  publishableKey: string,
+  expectedMode?: 'test' | 'live'
+): boolean {
+  const pk = publishableKey.trim()
+  if (!pk) return false
+  if (expectedMode === 'live') return pk.startsWith('pk_live_')
+  if (expectedMode === 'test') return pk.startsWith('pk_test_')
+  const isProd = process.env.NEXT_PUBLIC_VERCEL_ENV === 'production'
+  return isProd ? pk.startsWith('pk_live_') : pk.startsWith('pk_test_')
+}
+
 export function isStripePublishableTestKeyConfigured(): boolean {
   const pk = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.trim()
   return Boolean(pk && pk.startsWith('pk_test_'))

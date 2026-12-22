@@ -9,7 +9,7 @@ import {
 import {
   buildOrderCheckoutLineItems,
   getStripeServerClient,
-  isStripeTestModeConfigured,
+  isStripeCheckoutConfigured,
 } from '@/lib/payments/stripe-client'
 import { getCustomerSessionContext } from '@/lib/customer/auth'
 import { getCustomerEntitlementContext } from '@/lib/customer/entitlements'
@@ -50,12 +50,14 @@ export async function POST(req: Request) {
     .eq('idempotency_key', input.idempotencyKey)
     .maybeSingle()
 
+  const stripeEnv = isStripeCheckoutConfigured()
+
   if (existingOrder) {
     let clientSecret: string | null = null
     if (
       existingOrder.status === 'pending_payment' &&
       existingOrder.stripe_checkout_session_id &&
-      isStripeTestModeConfigured()
+      stripeEnv.configured
     ) {
       const stripe = getStripeServerClient()
       if (stripe) {
@@ -70,7 +72,8 @@ export async function POST(req: Request) {
       deduplicated: true,
       order: existingOrder,
       clientSecret,
-      stripeConfigured: isStripeTestModeConfigured(),
+      stripeConfigured: stripeEnv.configured,
+      stripeMode: stripeEnv.mode,
     })
   }
 
@@ -441,10 +444,10 @@ export async function POST(req: Request) {
 
   const orderSummary = finalOrder ?? order
 
-  // 8. Create Stripe Embedded Checkout Session (Test Mode) if configured
+  // 8. Create Stripe Embedded Checkout Session (Test or verified Live Mode)
   let clientSecret: string | null = null
   let stripeSessionId: string | null = null
-  const stripeConfigured = isStripeTestModeConfigured()
+  const stripeConfigured = stripeEnv.configured
 
   if (stripeConfigured) {
     const stripe = getStripeServerClient()
@@ -500,6 +503,7 @@ export async function POST(req: Request) {
       clientSecret,
       sessionId: stripeSessionId,
       stripeConfigured,
+      stripeMode: stripeEnv.mode,
     },
     { status: 201 }
   )

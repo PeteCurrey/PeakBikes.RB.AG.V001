@@ -109,7 +109,7 @@ export default function CartDrawer() {
               ) : (
                 cartItems.map((item) => (
                   <div
-                    key={`${item.product.id}-${item.size}`}
+                    key={item.variantId || `${item.product.id}-${item.size}`}
                     className="flex gap-4 p-3 bg-pb-black/50 border border-pb-border/60 rounded-sm hover:border-pb-border transition-colors"
                   >
                     {/* Thumbnail */}
@@ -129,7 +129,7 @@ export default function CartDrawer() {
                             {item.product.brand}
                           </p>
                           <button
-                            onClick={() => removeFromCart(item.product.id, item.size)}
+                            onClick={() => removeFromCart(item.product.id, item.size, item.variantId)}
                             className="text-pb-muted hover:text-pb-sale transition-colors"
                             aria-label="Remove item"
                           >
@@ -139,9 +139,16 @@ export default function CartDrawer() {
                         <h4 className="font-body font-light text-sm text-av-ivory truncate">
                           {item.product.name}
                         </h4>
-                        <span className="inline-block px-1.5 py-0.5 rounded bg-pb-black-mid text-[10px] font-mono text-pb-silver mt-1">
-                          Size: {item.size}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                          <span className="inline-block px-1.5 py-0.5 rounded bg-pb-black-mid text-[10px] font-mono text-pb-silver">
+                            {item.variantTitle || item.size}
+                          </span>
+                          {item.sku && (
+                            <span className="inline-block px-1.5 py-0.5 rounded bg-pb-black-mid text-[10px] font-mono text-pb-muted">
+                              {item.sku}
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                       {/* Controls and Price */}
@@ -149,7 +156,7 @@ export default function CartDrawer() {
                         {/* Quantity */}
                         <div className="flex items-center border border-pb-border rounded overflow-hidden">
                           <button
-                            onClick={() => updateQuantity(item.product.id, item.size, -1)}
+                            onClick={() => updateQuantity(item.product.id, item.size, -1, item.variantId)}
                             className="w-6 h-6 flex items-center justify-center text-pb-silver hover:text-av-ivory hover:bg-pb-black-mid transition-colors text-xs"
                             aria-label="Decrease quantity"
                           >
@@ -159,7 +166,7 @@ export default function CartDrawer() {
                             {item.quantity}
                           </span>
                           <button
-                            onClick={() => updateQuantity(item.product.id, item.size, 1)}
+                            onClick={() => updateQuantity(item.product.id, item.size, 1, item.variantId)}
                             className="w-6 h-6 flex items-center justify-center text-pb-silver hover:text-av-ivory hover:bg-pb-black-mid transition-colors text-xs"
                             aria-label="Increase quantity"
                           >

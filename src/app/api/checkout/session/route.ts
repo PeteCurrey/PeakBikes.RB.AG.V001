@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getStripeServerClient, isStripeTestModeConfigured } from '@/lib/payments/stripe-client'
+import { getStripeServerClient, isStripeCheckoutConfigured } from '@/lib/payments/stripe-client'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 
 export async function GET(req: Request) {
@@ -9,9 +9,10 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: false, error: 'Missing session_id.' }, { status: 400 })
   }
 
-  if (!isStripeTestModeConfigured()) {
+  const stripeEnv = isStripeCheckoutConfigured()
+  if (!stripeEnv.configured) {
     return NextResponse.json(
-      { ok: false, error: 'Stripe test-mode credentials are not configured.' },
+      { ok: false, error: stripeEnv.reason || 'Stripe checkout credentials are not configured.' },
       { status: 503 }
     )
   }

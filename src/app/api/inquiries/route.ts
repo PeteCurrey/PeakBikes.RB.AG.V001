@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { ENQUIRY_TYPES } from '@/lib/admin/crm'
 
 // In-memory sliding window rate limit per IP (5 requests / 10 minutes)
@@ -33,12 +33,10 @@ export async function POST(req: Request) {
     )
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-
-  if (!url || !key) {
+  const supabase = createSupabaseServiceClient()
+  if (!supabase) {
     return NextResponse.json(
-      { ok: false, error: 'Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and keys to .env.local.' },
+      { ok: false, error: 'Enquiry service is temporarily unavailable.' },
       { status: 503 }
     )
   }
@@ -85,7 +83,6 @@ export async function POST(req: Request) {
     )
   }
 
-  const supabase = createClient(url, key)
   const normalizedEmail = email.toLowerCase()
   const subject = body.subject?.trim() || 'Website Inquiry'
   const rawSource = body.source?.trim().replace(/[^a-z0-9_-]/gi, '').slice(0, 64)

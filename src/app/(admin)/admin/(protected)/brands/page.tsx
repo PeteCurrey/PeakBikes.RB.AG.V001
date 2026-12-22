@@ -3,6 +3,7 @@ import { Award } from 'lucide-react'
 import { getAdminSessionContext } from '@/lib/admin/auth'
 import { hasPermission } from '@/lib/admin/permissions'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
+import { AdminBrandsManager } from '@/components/admin/AdminBrandsManager'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,21 +20,24 @@ export default async function AdminBrandsPage() {
   }
 
   let brands: any[] = []
+  let seoRows: any[] = []
   let isDbReady = false
   if (isConfigured) {
     const db = createSupabaseServiceClient()
     if (db) {
-      const { data, error } = await db
-        .from('brands')
-        .select('*')
-        .order('sort_order', { ascending: true })
-        .order('name', { ascending: true })
-      if (!error) {
+      const [bRes, sRes] = await Promise.all([
+        db.from('brands').select('*').order('sort_order', { ascending: true }).order('name', { ascending: true }),
+        db.from('seo_metadata').select('entity_id, meta_title, meta_description').eq('entity_type', 'brand'),
+      ])
+      if (!bRes.error) {
         isDbReady = true
-        brands = data ?? []
+        brands = bRes.data ?? []
+        seoRows = sRes.data ?? []
       }
     }
   }
+
+  const canWrite = Boolean(ctx.profile && hasPermission(ctx.profile.permissions, 'categories:write'))
 
   return (
     <div className="space-y-5 w-full">
@@ -42,43 +46,20 @@ export default async function AdminBrandsPage() {
           <Award size={18} />
         </div>
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">Brands & Ordering</h1>
+          <h1 className="text-xl text-av-ivory tracking-tight">Brands &amp; Editorial CMS</h1>
           <p className="text-xs text-av-graphite">
-            Manage specialist cycling brands and storefront brand bar ordering
+            Manage specialist cycling brands, editorial content, FAQs, publication status, and SEO indexing eligibility
           </p>
         </div>
       </div>
 
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
-        {!isDbReady ? (
-          <div className="p-5 text-xs text-av-mist">
-            Awaiting Supabase schema migration (<code className="text-av-ivory">brands</code> table).
-          </div>
-        ) : brands.length === 0 ? (
-          <div className="p-5 text-xs text-av-graphite">No brands created yet.</div>
-        ) : (
-          <table className="w-full text-left text-xs">
-            <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
-              <tr>
-                <th className="px-4 py-2.5">Brand</th>
-                <th className="px-4 py-2.5">Slug</th>
-                <th className="px-4 py-2.5">Sort Order</th>
-                <th className="px-4 py-2.5">Active</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-pb-border/60">
-              {brands.map((b) => (
-                <tr key={b.id} className="hover:bg-av-raised/40">
-                  <td className="px-4 py-2.5 text-av-ivory">{b.name}</td>
-                  <td className="px-4 py-2.5 font-mono text-av-graphite">/{b.slug}</td>
-                  <td className="px-4 py-2.5 text-av-mist">{b.sort_order ?? 0}</td>
-                  <td className="px-4 py-2.5 text-pb-success">{b.is_active ? 'Active' : 'Inactive'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      {!isDbReady ? (
+        <div className="p-5 rounded-lg bg-av-panel border border-pb-border text-xs text-av-mist">
+          Awaiting Supabase schema migration (<code className="text-av-ivory">brands</code> table).
+        </div>
+      ) : (
+        <AdminBrandsManager initialBrands={brands} initialSeo={seoRows} canWrite={canWrite} />
+      )}
     </div>
   )
 }

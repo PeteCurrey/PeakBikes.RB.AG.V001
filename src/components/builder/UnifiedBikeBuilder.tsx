@@ -22,6 +22,7 @@ import {
 import { Link } from '@/lib/next-link'
 import { useStorefrontCatalogue } from '@/context/StorefrontCatalogueContext.jsx'
 import { useCart } from '@/context/CartContext.jsx'
+import { resolveProductVariant } from '@/lib/storefront/cart-utils'
 import {
   BUILDER_SLOTS,
   parseBuilderRequirements,
@@ -76,7 +77,7 @@ function CompatBadge({ status }: { status: CompatibilityStatus }) {
 export default function UnifiedBikeBuilder() {
   const { products } = useStorefrontCatalogue() as { products: StorefrontProduct[] }
   const { addToCart, openCart } = useCart() as {
-    addToCart: (product: StorefrontProduct, qty?: number, size?: string) => void
+    addToCart: (product: StorefrontProduct, qty?: number, size?: string, explicitVariant?: any) => void
     openCart: () => void
   }
 
@@ -321,7 +322,15 @@ export default function UnifiedBikeBuilder() {
 
   const handleConfirmAddToBasket = () => {
     for (const item of eligibleItemsForBasket) {
-      addToCart(item.product, 1, item.size)
+      const resolved = resolveProductVariant(item.product, item.size)
+      addToCart(
+        item.product,
+        1,
+        item.size,
+        resolved.variantId
+          ? { id: resolved.variantId, sku: resolved.sku, title: resolved.variantTitle, price: resolved.displayPrice }
+          : null
+      )
     }
     setShowConfirmModal(false)
     setBasketConfirmed(true)

@@ -8,9 +8,11 @@ import { ArrowLeft, Lock, ShieldCheck } from 'lucide-react'
 import { useCart } from '@/context/CartContext.jsx'
 import { computeVatBreakdownFromGross } from '@/lib/pricing/vat'
 import { trackBrandConversionEvent } from '@/lib/analytics/brand-events'
+import { resolveProductVariant } from '@/lib/storefront/cart-utils'
+import { isValidStripePublishableKeyForMode } from '@/lib/payments/stripe-client'
 
 const pk = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.trim() || ''
-const stripePromise = pk.startsWith('pk_test_') ? loadStripe(pk) : null
+const stripePromise = isValidStripePublishableKeyForMode(pk) ? loadStripe(pk) : null
 
 export function EmbeddedCheckoutClient() {
   const { cartItems, cartSubtotal, freeShippingUnlocked } = useCart()
@@ -43,15 +45,21 @@ export function EmbeddedCheckoutClient() {
     setStripeMissingMsg(null)
 
     const items = cartItems
-      .filter((i: any) => i.variantId || i.product?.variantId)
-      .map((i: any) => ({
-        variantId: i.variantId || i.product.variantId,
-        qty: i.quantity,
-      }))
+      .map((i: any) => {
+        const variantId =
+          i.variantId ||
+          i.product?.variantId ||
+          resolveProductVariant(i.product, i.size).variantId
+        return {
+          variantId,
+          qty: i.quantity,
+        }
+      })
+      .filter((i: any) => Boolean(i.variantId))
 
     if (items.length === 0) {
       setError(
-        'Your basket items do not have active database variant IDs yet. Add a published product from the catalogue or test checkout via API.'
+        'Your basket items do not have active database variant IDs yet. Add a published product from the catalogue.'
       )
       return
     }
@@ -85,11 +93,11 @@ export function EmbeddedCheckoutClient() {
       trackBrandConversionEvent('brand_to_checkout', {
         itemCount: items.length,
       })
-      if (data.clientSecret && stripePromise) {
+      if (data.clientSecret && stripePromise && isValidStripePublishableKeyForMode(pk, data.stripeMode)) {
         setClientSecret(data.clientSecret)
       } else {
         setStripeMissingMsg(
-          `Order ${data.order.order_number} reserved (£${Number(data.order.total_gbp).toFixed(2)}), but Stripe test-mode Embedded Checkout is awaiting STRIPE_SECRET_KEY / NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY.`
+          `Order ${data.order.order_number} reserved (£${Number(data.order.total_gbp).toFixed(2)}), but Stripe Embedded Checkout is not yet enabled for this environment (${data.stripeMode || 'unconfigured'}).`
         )
       }
     } catch {

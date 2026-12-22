@@ -103,45 +103,69 @@ export default function BrandsPage() {
       )}
 
       {/* Brand Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {brands.map((b) => {
-            const productCount = products.filter(p => p.brand.toLowerCase() === b.name.toLowerCase() || p.brand.toLowerCase().includes(b.name.toLowerCase().split(' ')[0])).length
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-10">
+        {brands.length === 0 ? (
+          <div className="p-8 bg-white border border-[#E5E5E2] rounded-[4px] text-sm text-[#373B3E]">
+            Manufacturer brand hubs are currently in editorial review. Explore our featured flagship brand above or browse{' '}
+            <Link to="/components" className="text-[#14B8A6] font-semibold hover:underline">
+              MTB Components
+            </Link>{' '}
+            and{' '}
+            <Link to="/bikes" className="text-[#14B8A6] font-semibold hover:underline">
+              Complete Bikes
+            </Link>.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {brands.map((b) => {
+              const productCount = products.filter(
+                (p) => p.brand.toLowerCase() === b.name.toLowerCase()
+              ).length
 
-            return (
-              <Link
-                key={b.id}
-                to={b.url}
-                className="group p-6 bg-white border border-[#E5E5E2] rounded-[4px] hover:border-[#14B8A6] transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span
-                      className="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-widest rounded-[3px] bg-[#17191B] text-white"
-                    >
-                      {b.initial}
-                    </span>
-                    <span className="text-[11px] font-semibold text-[#74787B] uppercase tracking-wider">
-                      {productCount > 0 ? `${productCount} Products` : 'Stockist'}
-                    </span>
+              return (
+                <Link
+                  key={b.id}
+                  to={b.url}
+                  className="group p-6 bg-white border border-[#E5E5E2] rounded-[4px] hover:border-[#14B8A6] transition-all flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      {b.logo ? (
+                        <img src={b.logo} alt={`${b.name} logo`} className="h-6 w-auto object-contain" />
+                      ) : (
+                        <span
+                          style={{ backgroundColor: b.color || '#17191B' }}
+                          className="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-widest rounded-[3px] text-white"
+                        >
+                          {b.initial}
+                        </span>
+                      )}
+                      <span className="text-[11px] font-semibold text-[#74787B] uppercase tracking-wider">
+                        {b.brandKind === 'house'
+                          ? `House Brand · ${productCount} Products`
+                          : productCount > 0
+                            ? `${productCount} ${productCount === 1 ? 'Product' : 'Products'}`
+                            : 'Directory'}
+                      </span>
+                    </div>
+
+                    <h2 className="font-light text-xl text-[#17191B] group-hover:text-[#14B8A6] transition-colors">
+                      {b.name}
+                    </h2>
+                    <p className="text-xs text-[#373B3E] mt-2 leading-relaxed">
+                      {b.tagline || b.description || brandDescriptions[b.id] || 'High performance mountain bike components, bikes, and rider protection.'}
+                    </p>
                   </div>
 
-                  <h2 className="font-light text-xl text-[#17191B] group-hover:text-[#14B8A6] transition-colors">
-                    {b.name}
-                  </h2>
-                  <p className="text-xs text-[#373B3E] mt-2 leading-relaxed">
-                    {brandDescriptions[b.id] || 'High performance mountain bike components, bikes, and rider protection.'}
-                  </p>
-                </div>
-
-                <div className="pt-6 mt-6 border-t border-[#E5E5E2] flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#14B8A6] group-hover:translate-x-1 transition-transform">
-                  <span>Shop {b.name}</span>
-                  <ArrowRight size={14} />
-                </div>
-              </Link>
-            )
-          })}
-        </div>
+                  <div className="pt-6 mt-6 border-t border-[#E5E5E2] flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#14B8A6] group-hover:translate-x-1 transition-transform">
+                    <span>Explore {b.name}</span>
+                    <ArrowRight size={14} />
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
+        )}
       </div>
     </div>
   )

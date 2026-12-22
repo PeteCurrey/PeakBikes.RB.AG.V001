@@ -24,6 +24,7 @@ import {
 } from '@/lib/admin/catalogue'
 
 interface VariantRow {
+  id?: string
   sku: string
   barcode_gtin: string
   title: string
@@ -118,6 +119,7 @@ export function ProductEditor({
   // Variants
   const [variants, setVariants] = useState<VariantRow[]>(
     (initialProduct?.product_variants ?? []).map((v: any) => ({
+      id: v.id,
       sku: v.sku,
       barcode_gtin: v.barcode_gtin ?? '',
       title: v.title,

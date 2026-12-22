@@ -68,6 +68,10 @@
 22. **`202612210021_peak_club_plus_benefits.sql`** *(Depends on `202612210001`–`202612210020`)*
     - Seeds `member_product_pricing`, `enhanced_delivery`, and `priority_support` in `membership_entitlements` (default `is_feature_enabled = false`).
     - Adds `member_pricing_rules` (with margin-floor protection), `member_delivery_policies`, `support_sla_config`, `member_benefit_usages`, and priority support columns on `support_tickets` with strict RLS.
+23. **`202612220020b_media_merchandising_relationships.sql`** *(Depends on `schema.sql`, `202612210003`, `202612210008`, `202612210009`, `202612210014`, `20261221203000`, `202612220002`)*
+    - Extends `storefront_media_assets` (`category`, `tags`) and adds nullable `ON DELETE SET NULL` media asset FKs on `product_media`, `brands`, `categories`, and `cms_pages`, plus `cms_page_media` with `anon`-safe RLS.
+    - Hardens `storefront_collection_products` with duplicate detection, `idx_storefront_collection_products_unique_pid`, `sync_storefront_collection_product_ref()` (`SET search_path = ''`), and `sync_collection_slug_on_product_rename()`.
+    - Seeds `alkota` (`draft`, `is_indexed = false`), `home`/`bikes` (`draft`, no placeholder images), and `header`/`footer` `navigation_menus` idempotently. **Awaiting owner approval before production execution.**
 
 ---
 

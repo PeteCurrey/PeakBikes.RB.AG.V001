@@ -5,6 +5,7 @@ import { Link } from "@/lib/next-link"
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ShoppingCart, Star, Heart, ArrowRight, ShieldCheck, Zap } from 'lucide-react'
 import { useCart } from '../../context/CartContext.jsx'
+import { resolveProductVariant } from '../../lib/storefront/cart-utils'
 
 const sizes = ['S', 'M', 'L', 'XL']
 
@@ -30,7 +31,8 @@ export default function QuickViewModal() {
   const wish = isWishlisted(p.id)
 
   const handleAdd = () => {
-    addToCart(p, qty, selectedSize)
+    const resolved = resolveProductVariant(p, selectedSize)
+    addToCart(p, qty, selectedSize, resolved.variantId ? { id: resolved.variantId, sku: resolved.sku, title: resolved.variantTitle, price: resolved.displayPrice } : null)
     closeQuickView()
   }
 

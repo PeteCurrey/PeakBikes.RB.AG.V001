@@ -3,6 +3,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { getAllPublishedEcosystemBrands, getPublishedBrand } from '../../src/lib/brands/ecosystem.ts'
+import { evaluateBrandIndexingEligibility } from '../../src/lib/brands/catalogue-brands.ts'
+import { getBrandProfileFallback } from '../../src/lib/brands/brand-profiles.ts'
 import { navigation } from '../../src/data/navigation.js'
 import { PEAK_MEGA_MENU } from '../../src/data/mega-menu.ts'
 
@@ -155,5 +157,49 @@ test('7. Navigation and mega-menu brand destinations are inventoried for remedia
   const megaBrands = PEAK_MEGA_MENU.find((m) => m.id === 'brands')
   assert.ok(megaBrands)
   const megaLinks = megaBrands.columns.flatMap((c) => c.links).filter((l) => l.href.startsWith('/brands/'))
-  assert.equal(megaLinks.length, 9)
+  assert.equal(megaLinks.length, 10)
+  assert.equal(megaLinks.some((l) => l.href === '/brands/renthal'), true)
+  assert.equal(megaLinks.some((l) => l.href === '/brands/peatys'), true)
+})
+
+test('8. Live evaluateBrandIndexingEligibility enforces Fox Racing hold, 0-SKU hold, and 1-SKU editorial gate', () => {
+  // Fox Racing must stay PUBLISHED_NOINDEX until Fox 38 fork classification is resolved
+  const fox = evaluateBrandIndexingEligibility({
+    slug: 'fox',
+    publicationStatus: 'published',
+    isIndexed: true,
+    productCount: 7,
+    editorialQualityApproved: true,
+    seoTitle: 'Fox Racing',
+    seoDescription: 'Fox Racing MTB helmets and protection',
+  })
+  assert.equal(fox.state, 'PUBLISHED_NOINDEX')
+  assert.equal(fox.sitemapEligible, false)
+
+  // Santa Cruz (0 SKUs) must remain noindex
+  const santaCruz = evaluateBrandIndexingEligibility({
+    slug: 'santa-cruz',
+    publicationStatus: 'published',
+    isIndexed: true,
+    productCount: 0,
+    editorialQualityApproved: true,
+    seoTitle: 'Santa Cruz',
+    seoDescription: 'Santa Cruz MTB',
+  })
+  assert.equal(santaCruz.state, 'PUBLISHED_NOINDEX')
+  assert.equal(santaCruz.sitemapEligible, false)
+
+  // Shimano (1 SKU) with editorial gate + metadata + isIndexed=true is indexable
+  const shimanoProfile = getBrandProfileFallback('shimano')
+  const shimano = evaluateBrandIndexingEligibility({
+    slug: 'shimano',
+    publicationStatus: 'published',
+    isIndexed: true,
+    productCount: 1,
+    editorialQualityApproved: Boolean(shimanoProfile?.editorialQualityApproved),
+    seoTitle: shimanoProfile?.seoTitle,
+    seoDescription: shimanoProfile?.seoDescription,
+  })
+  assert.equal(shimano.state, 'PUBLISHED_INDEXABLE')
+  assert.equal(shimano.sitemapEligible, true)
 })

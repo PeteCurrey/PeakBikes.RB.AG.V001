@@ -3,6 +3,7 @@ import { AdminAuthorizationError, requireAdminSession } from '@/lib/admin/auth'
 import { hasPermission } from '@/lib/admin/permissions'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { productInputSchema } from '@/lib/admin/catalogue'
+import { planVariantSync } from '@/lib/admin/variant-sync'
 import { recordAuditLog } from '@/lib/admin/audit'
 
 export async function GET(
@@ -159,38 +160,67 @@ export async function PATCH(
       )
     }
 
-    // Sync variants (preserve existing cost_price_gbp if caller lacks cost_write)
+    // Sync variants identity-preservingly: update existing in place, insert new, soft-deactivate removed
     const { data: existingVariants } = await db
       .from('product_variants')
-      .select('id, sku, cost_price_gbp')
+      .select('id, sku, cost_price_gbp, is_active')
       .eq('product_id', id)
-    const existingCostMap = new Map(
-      (existingVariants ?? []).map((v: any) => [v.sku, v.cost_price_gbp])
-    )
 
-    await db.from('product_variants').delete().eq('product_id', id)
-    if (input.variants.length > 0) {
-      const { error: varErr } = await db.from('product_variants').insert(
-        input.variants.map((v, idx) => ({
-          product_id: id,
-          sku: v.sku,
-          barcode_gtin: v.barcode_gtin ?? null,
-          title: v.title,
-          option_values: v.option_values,
-          price_gbp: v.price_gbp,
-          compare_at_gbp: v.compare_at_gbp ?? null,
-          cost_price_gbp: hasPermission(profile.permissions, 'products:cost_write')
-            ? (v.cost_price_gbp ?? null)
-            : (existingCostMap.get(v.sku) ?? null),
-          weight_grams: v.weight_grams ?? null,
-          shipping_class: v.shipping_class,
-          stock_count: v.stock_count,
-          is_active: v.is_active,
-          sort_order: v.sort_order ?? idx,
-        }))
-      )
-      if (varErr) {
-        return NextResponse.json({ ok: false, error: varErr.message }, { status: 400 })
+    const syncPlan = planVariantSync({
+      productId: id,
+      existingVariants: (existingVariants ?? []) as any[],
+      incomingVariants: input.variants,
+      canWriteCost: hasPermission(profile.permissions, 'products:cost_write'),
+    })
+
+    for (const upd of syncPlan.toUpdate) {
+      const { error: updErr } = await db
+        .from('product_variants')
+        .update(upd.row)
+        .eq('id', upd.id)
+        .eq('product_id', id)
+      if (updErr) {
+        return NextResponse.json({ ok: false, error: updErr.message }, { status: 400 })
+      }
+    }
+
+    if (syncPlan.toInsert.length > 0) {
+      const { data: insertedVars, error: insErr } = await db
+        .from('product_variants')
+        .insert(syncPlan.toInsert)
+        .select('id, stock_count')
+      if (insErr) {
+        return NextResponse.json({ ok: false, error: insErr.message }, { status: 400 })
+      }
+      if (insertedVars && insertedVars.length > 0) {
+        const { data: defaultLoc } = await db
+          .from('stock_locations')
+          .select('id')
+          .eq('is_default', true)
+          .maybeSingle()
+        if (defaultLoc) {
+          await db.from('inventory_levels').upsert(
+            insertedVars.map((nv: any) => ({
+              variant_id: nv.id,
+              location_id: defaultLoc.id,
+              on_hand: Number(nv.stock_count ?? 0),
+              reserved: 0,
+              available_to_sell: Number(nv.stock_count ?? 0),
+            })),
+            { onConflict: 'variant_id,location_id' }
+          )
+        }
+      }
+    }
+
+    if (syncPlan.toDeactivateIds.length > 0) {
+      const { error: deactErr } = await db
+        .from('product_variants')
+        .update({ is_active: false })
+        .in('id', syncPlan.toDeactivateIds)
+        .eq('product_id', id)
+      if (deactErr) {
+        return NextResponse.json({ ok: false, error: deactErr.message }, { status: 400 })
       }
     }
 
