@@ -5,6 +5,8 @@ import { ArrowRight } from 'lucide-react'
 import { Link } from '@/lib/next-link'
 import CinematicHero from '../components/hero/CinematicHero.jsx'
 import CinematicBikeScroll from '../components/CinematicBikeScroll'
+import { Project01CinematicExperience } from '../components/brands/Project01CinematicExperience'
+import { getPublishedBrand } from '../lib/brands/ecosystem'
 import BrandBar from '../components/sections/BrandBar.jsx'
 import ProductSlider from '../components/sections/ProductSlider.jsx'
 import EditorialBannerSection from '../components/sections/EditorialBannerSection'
@@ -49,6 +51,7 @@ const SHOPPING_CATEGORIES = [
 
 export default function HomePage() {
   const { products } = useStorefrontCatalogue()
+  const alkotaBrand = getPublishedBrand('alkota')
 
   const featuredBikes = products
     .filter((p) => ['Full Suspension', 'Hardtail', 'Electric MTB'].includes(p.category))
@@ -119,8 +122,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. Section B — Cinematic 3D Bike Scroll Experience: BUILT FOR THE RIDE. */}
-      <CinematicBikeScroll />
+      {/* 3. Section B — ALKOTA Project 01 Cinematic Scroll Experience */}
+      {alkotaBrand ? (
+        <Project01CinematicExperience brand={alkotaBrand} />
+      ) : (
+        <CinematicBikeScroll />
+      )}
 
       {/* 4. Best Sellers */}
       <ProductSlider
@@ -153,8 +160,39 @@ export default function HomePage() {
         theme="light"
       />
 
-      {/* 7. Featured Brands */}
+      {/* 7. Featured Brands + ALKOTA Brand World Spotlight */}
       <BrandBar />
+      {alkotaBrand && (
+        <section className="bg-white border-b border-[#E5E5E2] py-10">
+          <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E65B27]">
+                Featured Brand World · Pre-Production Development
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-light tracking-tight text-[#17191B]">
+                ALKOTA — Project 01
+              </h2>
+              <p className="text-sm text-[#373B3E] leading-relaxed">
+                Explore ALKOTA&apos;s R00 full-carbon all-mountain chassis programme, engineering architecture, development journal, and linked Peak Bikes components.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link
+                to="/brands/alkota/project-01"
+                className="inline-flex items-center gap-2 rounded-[4px] bg-[#E65B27] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#C94A1B] transition-colors"
+              >
+                Explore Project 01 <ArrowRight size={14} />
+              </Link>
+              <Link
+                to="/brands/alkota"
+                className="inline-flex items-center gap-2 rounded-[4px] border border-[#17191B] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#17191B] hover:border-[#E65B27] hover:text-[#E65B27] transition-colors"
+              >
+                ALKOTA Brand Hub
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 8. Section D — Performance & Technology: EVERY DETAIL MATTERS. */}
       <EditorialBannerSection
