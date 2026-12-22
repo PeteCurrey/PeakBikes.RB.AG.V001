@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect } from 'react'
-import { ArrowRight, BookOpen, ChevronRight, Compass, Layers, Wrench } from 'lucide-react'
+import { ArrowRight, BookOpen, ChevronRight, Compass, ExternalLink, Layers, Wrench } from 'lucide-react'
 import { Link } from '@/lib/next-link'
 import type { BrandEcosystemEntry } from '@/lib/brands/ecosystem'
 import { useStorefrontCatalogue } from '@/context/StorefrontCatalogueContext.jsx'
@@ -91,6 +91,16 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
             >
               Explore Engineering
             </Link>
+            {brand.websiteUrl && (
+              <a
+                href={brand.websiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-[4px] border border-white/35 bg-white/10 backdrop-blur-sm px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-white/20 transition-colors"
+              >
+                Official {brand.name} Website <ExternalLink size={13} />
+              </a>
+            )}
           </div>
         </div>
       </section>

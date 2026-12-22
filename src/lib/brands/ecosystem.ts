@@ -62,6 +62,7 @@ export interface BrandEcosystemEntry {
   logoDark: string
   logoLight: string
   monogram: string
+  websiteUrl?: string
   heroImage: string
   heroAlt: string
   accentHex: string
@@ -117,6 +118,7 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
     logoDark: `${ALKOTA_ASSET_BASE}/alkota-logo-dark.png`,
     logoLight: `${ALKOTA_ASSET_BASE}/alkota-logo-light.png`,
     monogram: `${ALKOTA_ASSET_BASE}/alkota-monogram-dark.png`,
+    websiteUrl: 'https://alkotabikes-ag-v001.vercel.app',
     heroImage: `${ALKOTA_ASSET_BASE}/project01-glacier-white.jpg`,
     heroAlt: 'ALKOTA Project 01 Glacier White pre-production development presentation',
     accentHex: '#E65B27',

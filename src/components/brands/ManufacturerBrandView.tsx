@@ -94,11 +94,13 @@ export function ManufacturerBrandView({ brand }: { brand: CatalogueBrandPageData
               </div>
 
               {brand.logoUrl && (
-                <img
-                  src={brand.logoUrl}
-                  alt={`${brand.name} logo`}
-                  className="h-10 w-auto object-contain"
-                />
+                <div className="inline-flex items-center px-3.5 py-2 rounded-[4px] bg-white/95 border border-[#E5E5E2] w-fit">
+                  <img
+                    src={brand.logoUrl}
+                    alt={`${brand.name} logo`}
+                    className="h-8 sm:h-10 w-auto max-w-[180px] object-contain"
+                  />
+                </div>
               )}
 
               <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">
@@ -141,7 +143,7 @@ export function ManufacturerBrandView({ brand }: { brand: CatalogueBrandPageData
                         : 'border-[#E5E5E2] bg-white text-[#17191B] hover:border-[#17191B]'
                     }`}
                   >
-                    Official Site <ExternalLink size={13} />
+                    Visit {brand.name} Website <ExternalLink size={13} />
                   </a>
                 )}
               </div>
