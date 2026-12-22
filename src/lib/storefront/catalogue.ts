@@ -46,6 +46,11 @@ export interface StorefrontBrand {
   initial: string
   color: string
   description?: string | null
+  tagline?: string | null
+  brandKind?: 'manufacturer' | 'house' | 'flagship'
+  priorityTier?: 'P1' | 'P2' | 'P3'
+  publicationStatus?: 'draft' | 'published' | 'archived'
+  isIndexed?: boolean
 }
 
 /**
@@ -74,7 +79,10 @@ export async function getPublishedStorefrontProducts(): Promise<{
       merchandising_flags,
       brands!products_brand_id_fkey ( name ),
       categories!products_category_id_fkey ( name, slug ),
-      product_variants ( id, sku, title, price_gbp, compare_at_gbp, stock_count, option_values, is_active ),
+      product_variants (
+        id, sku, title, price_gbp, compare_at_gbp, stock_count, option_values, is_active,
+        inventory_levels ( available_to_sell, on_hand, reserved )
+      ),
       product_media ( url, is_primary, sort_order )
     `
     )
@@ -97,13 +105,34 @@ export async function getPublishedStorefrontProducts(): Promise<{
     const primary = mediaList.find((m) => m.is_primary)?.url ?? p.image_url ?? mediaList[0]?.url ?? ''
     const gallery = mediaList.length > 0 ? mediaList.map((m) => m.url) : p.gallery ?? []
     const activeVariants = ((p.product_variants as any[]) ?? []).filter((v) => v.is_active !== false)
-    const totalStock = activeVariants.reduce((sum, v) => sum + Number(v.stock_count ?? 0), 0)
+    const mappedVariants = activeVariants.map((v) => {
+      const levels = Array.isArray(v.inventory_levels) ? v.inventory_levels : []
+      // inventory_levels.available_to_sell is the authoritative stock ledger
+      const authoritativeStock =
+        levels.length > 0
+          ? levels.reduce(
+              (sum: number, lvl: any) => sum + Math.max(0, Number(lvl.available_to_sell ?? 0)),
+              0
+            )
+          : 0
+
+      return {
+        id: v.id,
+        sku: v.sku,
+        title: v.title,
+        price: Number(v.price_gbp),
+        compareAt: v.compare_at_gbp !== null ? Number(v.compare_at_gbp) : null,
+        stockCount: authoritativeStock,
+        optionValues: v.option_values ?? {},
+      }
+    })
+    const totalStock = mappedVariants.reduce((sum, v) => sum + v.stockCount, 0)
     const price = Number(p.price_gbp)
     const rrp = p.compare_at_gbp !== null ? Number(p.compare_at_gbp) : null
     const specs = p.specs ?? {}
 
     const isInStock =
-      activeVariants.length > 0 ? Boolean(p.in_stock) && totalStock > 0 : Boolean(p.in_stock)
+      mappedVariants.length > 0 ? Boolean(p.in_stock) && totalStock > 0 : Boolean(p.in_stock)
 
     return {
       id: p.id,
@@ -121,7 +150,7 @@ export async function getPublishedStorefrontProducts(): Promise<{
       image: primary,
       gallery,
       inStock: isInStock,
-      stockCount: activeVariants.length > 0 ? totalStock : 0,
+      stockCount: mappedVariants.length > 0 ? totalStock : 0,
       leadTime: isInStock ? 'In stock — workshop dispatch available' : 'Currently out of stock',
       isFeatured: Boolean(p.is_featured),
       description: p.description ?? '',
@@ -129,15 +158,7 @@ export async function getPublishedStorefrontProducts(): Promise<{
       specs,
       geometry: p.geometry ?? {},
       tags: Array.isArray(p.tags) ? p.tags : [],
-      variants: activeVariants.map((v) => ({
-        id: v.id,
-        sku: v.sku,
-        title: v.title,
-        price: Number(v.price_gbp),
-        compareAt: v.compare_at_gbp !== null ? Number(v.compare_at_gbp) : null,
-        stockCount: Number(v.stock_count ?? 0),
-        optionValues: v.option_values ?? {},
-      })),
+      variants: mappedVariants,
     }
   })
 
@@ -159,8 +180,11 @@ export async function getPublishedStorefrontBrands(): Promise<{
 
   const { data, error } = await supabase
     .from('brands')
-    .select('id, slug, name, description, logo_url, sort_order, is_active')
+    .select(
+      'id, slug, name, description, tagline, logo_url, brand_kind, priority_tier, publication_status, is_indexed, brand_palette, sort_order, is_active'
+    )
     .eq('is_active', true)
+    .neq('publication_status', 'archived')
     .order('sort_order', { ascending: true })
     .order('name', { ascending: true })
 
@@ -179,8 +203,13 @@ export async function getPublishedStorefrontBrands(): Promise<{
     logo: b.logo_url ?? null,
     url: `/brands/${b.slug}`,
     initial: b.name.slice(0, 4).toUpperCase(),
-    color: '#2DD4BF',
+    color: b.brand_palette?.accent || '#2DD4BF',
     description: b.description ?? null,
+    tagline: b.tagline ?? null,
+    brandKind: b.brand_kind ?? 'manufacturer',
+    priorityTier: b.priority_tier ?? 'P3',
+    publicationStatus: b.publication_status ?? 'draft',
+    isIndexed: Boolean(b.is_indexed),
   }))
 
   return { source: 'supabase', brands: mapped }
