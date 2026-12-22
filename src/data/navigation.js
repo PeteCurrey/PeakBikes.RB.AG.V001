@@ -4,7 +4,7 @@ export const navigation = {
       id: 'bikes',
       label: 'Shop Bikes',
       url: '/bikes',
-      image: 'https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=800&q=80',
+      image: '/images/editorial/hero-trail-line.jpg',
       imageAlt: 'High performance mountain bikes',
       children: [
         { label: 'Mountain Bikes', url: '/bikes/mountain', icon: '🏔️', description: 'Full suspension, hardtail & gravity' },
@@ -21,7 +21,7 @@ export const navigation = {
       id: 'components',
       label: 'MTB Components',
       url: '/components',
-      image: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=800&q=80',
+      image: '/images/editorial/hero-trail-line.jpg',
       imageAlt: 'Mountain Bike Components',
       children: [
         { label: 'Suspension Forks', url: '/components/forks', icon: '🔱', description: 'Fox 38, RockShox ZEB, Öhlins' },
@@ -39,7 +39,7 @@ export const navigation = {
       id: 'protection',
       label: 'Protection & Helmets',
       url: '/helmets',
-      image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80',
+      image: '/images/editorial/hero-trail-line.jpg',
       imageAlt: 'Mountain Bike Helmets and Protection',
       children: [
         { label: 'Full Face Helmets', url: '/helmets/full-face', icon: '🛡️', description: 'DH-certified & MIPS protection (Fox Proframe, Bell)' },
@@ -54,7 +54,7 @@ export const navigation = {
       id: 'clothing',
       label: 'Trail Clothing',
       url: '/clothing',
-      image: 'https://images.unsplash.com/photo-1594736797933-d0501ba2fe65?w=800&q=80',
+      image: '/images/editorial/hero-trail-line.jpg',
       imageAlt: 'Mountain Bike Trail Clothing',
       children: [
         { label: 'Waterproof Trail Jackets', url: '/clothing/jackets', icon: '🧥', description: 'Endura MT500 & breathable storm gear' },
@@ -70,7 +70,7 @@ export const navigation = {
       id: 'accessories',
       label: 'MTB Accessories',
       url: '/accessories',
-      image: 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=800&q=80',
+      image: '/images/editorial/hero-trail-line.jpg',
       imageAlt: 'Mountain Bike Accessories',
       children: [
         { label: 'Mudguards & Fenders', url: '/accessories/mudguards', icon: '🛡️', description: 'RRP ProGuard & Fox fork-mounted fenders' },
@@ -86,7 +86,7 @@ export const navigation = {
       id: 'brands',
       label: 'Top MTB Brands',
       url: '/brands',
-      image: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=800&q=80',
+      image: '/images/editorial/hero-trail-line.jpg',
       imageAlt: 'World Class MTB Brands',
       children: [
         { label: 'Fox Racing', url: '/brands/fox', icon: '🦊' },

@@ -94,7 +94,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
     heroImageAlt: 'Rider descending technical mountain singletrack on a Peak Bikes mountain bike',
     cardDescription:
       'Full-suspension enduro machines, responsive trail hardtails, and World Cup-inspired gravity rigs.',
-    cardImage: 'https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=1200&q=80',
+    cardImage: '/images/editorial/hero-trail-line.jpg',
     cardImageAlt: 'Peak Bikes mountain bike on alpine trail',
     editorialIntro: {
       eyebrow: 'Trail & Gravity Engineering',
@@ -115,7 +115,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'High-modulus carbon and alloy linkage platforms built to carry speed through root gardens, rock slabs, and steep alpine chutes.',
         href: '/bikes/full-suspension',
-        image: 'https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Full suspension enduro mountain bike',
         specs: '160mm Travel · 29" Wheels',
       },
@@ -126,7 +126,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Direct power transfer, progressive slack head angles, and low-maintenance reliability for year-round UK singletrack.',
         href: '/bikes/hardtail',
-        image: 'https://images.unsplash.com/photo-1544191696-102dbdaeeaa0?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Hardtail trail mountain bike',
         specs: '140mm Travel · 29" Wheels',
       },
@@ -137,7 +137,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Long, low, and planted. Engineered for bike-park laps, uplift days, and timed gravity runs.',
         href: '/bikes/downhill',
-        image: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Downhill gravity mountain bike',
         specs: '200mm Travel · Mullet',
       },
@@ -148,7 +148,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Snappy chainstays and 100mm air forks built for pumptracks, skateparks, and big-line dirt jumps.',
         href: '/bikes/dirt-jump',
-        image: 'https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Dirt jump mountain bike',
         specs: '100mm Travel · 26" Wheels',
       },
@@ -159,7 +159,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Shimano EP801 pedal-assist power paired with 720Wh batteries and 170mm enduro travel.',
         href: '/bikes/electric',
-        image: 'https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Electric mountain bike',
         specs: '170mm Travel · 720Wh',
       },
@@ -170,7 +170,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Proportional alloy geometry, 100mm trail forks, and hydraulic disc brakes for young riders.',
         href: '/bikes/kids',
-        image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Youth trail mountain bike',
         specs: '100mm Travel · 24" Wheels',
       },
@@ -264,11 +264,11 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
     heroHeadline: 'ENGINEERED FOR SPEED.',
     heroCopy:
       'Precision-built road platforms designed for alpine climbs, fast group rides, and all-day endurance tarmac.',
-    heroImage: 'https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?w=1600&q=80',
+    heroImage: '/images/editorial/hero-trail-line.jpg',
     heroImageAlt: 'Road cyclist riding along open mountain tarmac pass',
     cardDescription:
       'Lightweight climbing frames, aero race silhouettes, and long-distance endurance road geometry.',
-    cardImage: 'https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?w=1200&q=80',
+    cardImage: '/images/editorial/hero-trail-line.jpg',
     cardImageAlt: 'Precision road bicycle on tarmac',
     editorialIntro: {
       eyebrow: 'Tarmac Architecture',
@@ -289,7 +289,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Slightly taller head tubes and compliant seatstays engineered to absorb rough chipseal over 100km+ days.',
         href: '/info/advice',
-        image: 'https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Endurance road bike',
         specs: 'Comfort Geometry · 32mm+ Clearance',
       },
@@ -300,7 +300,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Truncated aerofoil tube shapes and integrated cockpits built to hold high speeds in the peloton or solo.',
         href: '/info/advice',
-        image: 'https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Aero race road bike',
         specs: 'Integrated Cockpit · Race Fit',
       },
@@ -311,7 +311,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Minimalist carbon layups and compact gearing tuned for steep gradients and rapid accelerations.',
         href: '/info/advice',
-        image: 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Lightweight climbing road bike',
         specs: 'Carbon Layup · Compact Gearing',
       },
@@ -407,11 +407,11 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
     heroHeadline: 'BEYOND THE TARMAC.',
     heroCopy:
       'Built for bridleways, forest fire roads, and multi-day epics where the paved road ends and the real route begins.',
-    heroImage: 'https://images.unsplash.com/photo-1544191696-102dbdaeeaa0?w=1600&q=80',
+    heroImage: '/images/editorial/hero-trail-line.jpg',
     heroImageAlt: 'Cyclist riding off-road gravel and forest trail',
     cardDescription:
       'Mixed-surface versatility with generous tyre clearance, flared bars, and expedition mounting.',
-    cardImage: 'https://images.unsplash.com/photo-1544191696-102dbdaeeaa0?w=1200&q=80',
+    cardImage: '/images/editorial/hero-trail-line.jpg',
     cardImageAlt: 'Gravel and all-road adventure cycling',
     editorialIntro: {
       eyebrow: 'Mixed-Terrain Capability',
@@ -432,7 +432,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Relaxed geometry with fork, top-tube, and rack mounts for self-supported overnighters and long-distance tracks.',
         href: '/info/advice',
-        image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Adventure gravel cycling',
         specs: '45mm–50mm Clearance · Pack Mounts',
       },
@@ -443,7 +443,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Snappier wheelbase and lighter tube profiles for fast forest roads, towpaths, and gravel events.',
         href: '/info/advice',
-        image: 'https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Fast gravel bike',
         specs: '40mm–45mm Clearance · 1x Drivetrain',
       },
@@ -454,7 +454,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Need more control on rocky UK bridleways? Our 140mm alloy trail hardtails handle rough singletrack with ease.',
         href: '/bikes/hardtail',
-        image: 'https://images.unsplash.com/photo-1544191696-102dbdaeeaa0?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Peak Trail Scout Hardtail 29',
         specs: 'In Stock · From £1,399',
       },
@@ -556,7 +556,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
     heroImageAlt: 'Electric mountain bike climbing technical forest singletrack',
     cardDescription:
       'Shimano EP801 85Nm power, 720Wh integrated batteries, and full-suspension enduro capability.',
-    cardImage: 'https://images.unsplash.com/photo-1544191696-102dbdaeeaa0?w=1200&q=80',
+    cardImage: '/images/editorial/hero-trail-line.jpg',
     cardImageAlt: 'Peak Summit Drive Electric MTB',
     editorialIntro: {
       eyebrow: 'e-MTB Power & Chassis Balance',
@@ -577,7 +577,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Shimano EP801 drive unit with SRAM GX Eagle AXS wireless shifting and Mullet 29/27.5" wheels.',
         href: '/bikes/all?category=Electric+MTB',
-        image: 'https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Peak Summit Drive e-MTB',
         specs: 'In Stock · £6,499',
       },
@@ -588,7 +588,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Upgrade your e-bike with 4-piston hydraulic brakes, oversized rotors, and reinforced wheelsets.',
         href: '/components/brakes',
-        image: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: '4-piston hydraulic disc brakes',
         specs: '4-Piston Calipers · Reinforced',
       },
@@ -599,7 +599,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Read our dedicated guidance on lithium-ion care, cold-weather range, and safe UK charging practices.',
         href: '/legal/ebike-battery-safety',
-        image: 'https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'E-MTB battery safety guide',
         specs: 'Safety Notice · 720Wh Care',
       },
@@ -688,11 +688,11 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
     heroHeadline: 'BUILT FOR FUTURE RIDERS.',
     heroCopy:
       'Lightweight alloy frames, real trail geometry, and youth-tuned suspension designed to build confidence on every ride.',
-    heroImage: 'https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?w=1600&q=80',
+    heroImage: '/images/editorial/hero-trail-line.jpg',
     heroImageAlt: 'Youth mountain bike trail session',
     cardDescription:
       'Proportional 24" alloy frames, 100mm suspension, and hydraulic disc brakes for young trail riders.',
-    cardImage: 'https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?w=1200&q=80',
+    cardImage: '/images/editorial/hero-trail-line.jpg',
     cardImageAlt: 'Peak Junior Trail 24 Youth Mountain Bike',
     editorialIntro: {
       eyebrow: 'Youth Trail Progression',
@@ -713,7 +713,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Lightweight 6061-T6 alloy frame, SR Suntour XCR32 Air 100mm fork, and Shimano MT200 hydraulic disc brakes.',
         href: '/bikes/all?subcat=kids',
-        image: 'https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Peak Junior Trail 24 Youth MTB',
         specs: 'In Stock · £699',
       },
@@ -724,7 +724,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'For older youth and teens progressing to pumptracks, dirt jumps, and skatepark lines.',
         href: '/bikes/dirt-jump',
-        image: 'https://images.unsplash.com/photo-1544191696-102dbdaeeaa0?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Peak Slopestyle DJ-26 Dirt Jump Bike',
         specs: 'In Stock · £1,199',
       },
@@ -735,7 +735,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Pair a new bike with certified trail or full-face helmets and flexible knee and elbow protection.',
         href: '/helmets',
-        image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&q=80',
+        image: '/images/editorial/hero-trail-line.jpg',
         imageAlt: 'Mountain bike helmets and protection',
         specs: 'Trail & Full-Face',
       },
@@ -838,7 +838,7 @@ export const RIDE_YOUR_WAY_STYLES: RidingStyleItem[] = [
     eyebrow: '140mm Hardtail',
     description: 'Crisp climbing efficiency and playful geometry for everyday UK singletrack.',
     href: '/bikes/hardtail',
-    image: 'https://images.unsplash.com/photo-1544191696-102dbdaeeaa0?w=900&q=80',
+    image: '/images/editorial/hero-trail-line.jpg',
     imageAlt: 'Trail riding on singletrack',
     stat: 'From £1,399',
   },
@@ -848,7 +848,7 @@ export const RIDE_YOUR_WAY_STYLES: RidingStyleItem[] = [
     eyebrow: '160mm Full Suspension',
     description: 'High-modulus carbon chassis built to climb to the top and charge timed descents.',
     href: '/bikes/full-suspension',
-    image: 'https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=900&q=80',
+    image: '/images/editorial/hero-trail-line.jpg',
     imageAlt: 'Enduro mountain biking',
     stat: '160mm Carbon',
   },
@@ -858,7 +858,7 @@ export const RIDE_YOUR_WAY_STYLES: RidingStyleItem[] = [
     eyebrow: '200mm Dual-Crown',
     description: 'World Cup gravity geometry engineered for bike parks and steepest chutes.',
     href: '/bikes/downhill',
-    image: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=900&q=80',
+    image: '/images/editorial/hero-trail-line.jpg',
     imageAlt: 'Downhill mountain biking',
     stat: '200mm Mullet',
   },
@@ -868,7 +868,7 @@ export const RIDE_YOUR_WAY_STYLES: RidingStyleItem[] = [
     eyebrow: '85Nm · 720Wh',
     description: 'Shimano EP801 pedal-assist power to double your descents on every outing.',
     href: '/bikes/electric',
-    image: 'https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=900&q=80',
+    image: '/images/editorial/hero-trail-line.jpg',
     imageAlt: 'Electric mountain biking',
     stat: '170mm e-MTB',
   },
@@ -878,7 +878,7 @@ export const RIDE_YOUR_WAY_STYLES: RidingStyleItem[] = [
     eyebrow: '26" Slopestyle',
     description: 'Compact alloy handling for pumptrack flow, tables, and street sessions.',
     href: '/bikes/dirt-jump',
-    image: 'https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?w=900&q=80',
+    image: '/images/editorial/hero-trail-line.jpg',
     imageAlt: 'Dirt jump cycling',
     stat: '£1,199',
   },
@@ -888,7 +888,7 @@ export const RIDE_YOUR_WAY_STYLES: RidingStyleItem[] = [
     eyebrow: '24" Junior MTB',
     description: 'Lightweight alloy trail bikes with real hydraulic brakes for younger riders.',
     href: '/bikes/kids',
-    image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?w=900&q=80',
+    image: '/images/editorial/hero-trail-line.jpg',
     imageAlt: 'Youth mountain biking',
     stat: '£699',
   },
