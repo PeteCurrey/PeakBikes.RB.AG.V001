@@ -130,17 +130,14 @@ export default function HomePage() {
         <CinematicBikeScroll />
       )}
 
-      {/* 4. Live Catalogue Collection or Empty-Catalogue State */}
-      {products.length === 0 ? (
-        <EmptyCatalogueState />
-      ) : (
-        <ProductSlider
-          title="Explore the Collection"
-          products={products.slice(0, 10)}
-          viewAllUrl="/bikes/all"
-          theme="light"
-        />
-      )}
+      {/* 4. Best Sellers */}
+      <ProductSlider
+        title="Best Sellers"
+        products={products.slice(0, 10)}
+        viewAllUrl="/bikes/all"
+        theme="light"
+        emptyMessage="Our rider-favourite bikes and components are currently being updated. Explore our workshop services or configure a custom build."
+      />
 
       {/* 5. Section C — Full-Width Riding Experience: MORE THAN THE BIKE. */}
       <EditorialBannerSection
@@ -157,15 +154,14 @@ export default function HomePage() {
         ]}
       />
 
-      {/* 6. New Arrivals (only when published products exist) */}
-      {newProducts.length > 0 && (
-        <ProductSlider
-          title="New Arrivals"
-          products={newArrivalsList}
-          viewAllUrl="/bikes?sort=new"
-          theme="light"
-        />
-      )}
+      {/* 6. New Arrivals */}
+      <ProductSlider
+        title="New Arrivals"
+        products={newArrivalsList}
+        viewAllUrl="/bikes?sort=new"
+        theme="light"
+        emptyMessage="New season bikes and components are arriving soon. Check back shortly or browse our full range."
+      />
 
       {/* 7. Featured Brands + ALKOTA Brand World Spotlight */}
       <BrandBar />
@@ -215,25 +211,23 @@ export default function HomePage() {
         ]}
       />
 
-      {/* 9. Selected Components & Riding Essentials (only when published items exist) */}
-      {componentsAndEssentials.length > 0 && (
-        <ProductSlider
-          title="Components & Riding Essentials"
-          products={componentsAndEssentials}
-          viewAllUrl="/components"
-          theme="light"
-        />
-      )}
+      {/* 9. Selected Components & Riding Essentials */}
+      <ProductSlider
+        title="Components & Riding Essentials"
+        products={componentsAndEssentials}
+        viewAllUrl="/components"
+        theme="light"
+        emptyMessage="Suspension, brakes, drivetrains, tyres, and trail apparel will appear here as stock is published."
+      />
 
-      {/* 10. Current Deals / Featured Bikes (only when published items exist) */}
-      {(saleProducts.length > 0 || featuredBikes.length > 0) && (
-        <ProductSlider
-          title={saleProducts.length > 0 ? 'Current Deals' : 'Featured Bikes'}
-          products={currentDealsList}
-          viewAllUrl="/bikes/all"
-          theme="light"
-        />
-      )}
+      {/* 10. Current Deals / Featured Bikes */}
+      <ProductSlider
+        title={saleProducts.length > 0 ? 'Current Deals' : 'Featured Bikes'}
+        products={currentDealsList}
+        viewAllUrl={saleProducts.length > 0 ? '/sale' : '/bikes/all'}
+        theme="light"
+        emptyMessage="Featured mountain bike builds and seasonal offers will appear here when published."
+      />
 
       {/* 9. Section E — Workshop & Expertise: EXPERTISE BEHIND EVERY RIDE. */}
       <EditorialBannerSection
