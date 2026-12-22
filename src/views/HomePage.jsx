@@ -54,24 +54,28 @@ const MTB_CATEGORIES = [
     eyebrow: '140mm–170mm Travel',
     description: 'Progressive linkage platforms built for technical descents, bike parks, and all-day mountain epics.',
     href: '/bikes/full-suspension',
+    image: '/images/brands/alkota/project-01/project01-glacier-white-hero.jpg',
   },
   {
     title: 'Hardtail MTBs',
     eyebrow: '120mm–140mm Travel',
     description: 'Direct trail feedback, lower maintenance, and responsive handling for year-round UK singletrack.',
     href: '/bikes/hardtail',
+    image: '/images/login/rider-trail.jpg',
   },
   {
     title: 'Downhill & Gravity',
     eyebrow: '200mm Dual-Crown',
     description: 'Uplift-ready chassis geometry engineered for steep chutes, timed runs, and high-speed stability.',
     href: '/bikes/downhill',
+    image: '/images/brands/alkota/project-01/alkota-racing-hero-action.jpg',
   },
   {
     title: 'Dirt Jump & 4X',
     eyebrow: '26" Pumptrack',
     description: 'Short-chainstay alloy frames built for pumptracks, dirt jumps, and skatepark sessions.',
     href: '/bikes/dirt-jump',
+    image: '/images/editorial/hero-trail-line.jpg',
   },
 ]
 
@@ -205,9 +209,19 @@ export default function HomePage() {
               <Link
                 key={item.title}
                 to={item.href}
-                className="group bg-white border border-[#E5E5E2] rounded-[4px] p-6 flex flex-col justify-between hover:border-[#4A6B4E] transition-colors"
+                className="group relative overflow-hidden bg-white border border-[#E5E5E2] rounded-[4px] p-6 flex flex-col justify-between hover:border-[#4A6B4E] transition-colors min-h-[240px]"
               >
-                <div>
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  loading="lazy"
+                  className="absolute inset-0 w-full h-full object-cover object-center opacity-15 group-hover:opacity-35 group-hover:scale-105 transition-all duration-500"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-white/95 via-white/80 to-white/60 group-hover:from-white/90 group-hover:via-white/65 group-hover:to-white/40 transition-all duration-500"
+                />
+                <div className="relative z-10">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4A6B4E] mb-2">
                     {item.eyebrow}
                   </p>
@@ -218,7 +232,7 @@ export default function HomePage() {
                     {item.description}
                   </p>
                 </div>
-                <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#17191B] group-hover:text-[#4A6B4E]">
+                <span className="relative z-10 mt-6 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#17191B] group-hover:text-[#4A6B4E]">
                   Explore <ArrowRight size={13} />
                 </span>
               </Link>
