@@ -3785,3 +3785,423 @@ from (
     ('Tubeless Sealant Top-Up & Tyre Check', 'wheels', 90, 'General recommendation: refresh tubeless sealant and inspect sidewalls for cuts or dry rot.')
 ) as v(title, category, interval_days, instructions)
 where not exists (select 1 from public.maintenance_recommendations);
+
+
+-- ============================================================================
+-- 0019: Peak Club Plus Subscription Infrastructure, Billing & Entitlements
+-- ============================================================================
+-- Migration 0019: Peak Club Plus Subscription Infrastructure, Billing & Entitlements
+-- Depends on: 202612210001 through 202612210018
+-- Do NOT apply directly to production without reviewing supabase/migrations/README.md.
+
+-- ============================================================================
+-- PART A: Customer Stripe Account Mapping (Reuse public.customers)
+-- ============================================================================
+
+alter table public.customers
+  add column if not exists stripe_customer_id text;
+
+create unique index if not exists idx_customers_stripe_customer_id
+  on public.customers (stripe_customer_id)
+  where stripe_customer_id is not null;
+
+-- ============================================================================
+-- PART B: Membership Plans (Configurable Pricing — No Hardcoded Live IDs)
+-- ============================================================================
+
+create table if not exists public.membership_plans (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  name text not null,
+  tier text not null default 'plus' check (tier in ('free', 'plus')),
+  billing_interval text not null check (billing_interval in ('month', 'year')),
+  price_gbp numeric(10,2) not null check (price_gbp >= 0),
+  vat_rate numeric(5,4) not null default 0.2000 check (vat_rate >= 0 and vat_rate <= 1),
+  currency text not null default 'gbp',
+  stripe_product_id text,
+  stripe_price_id text,
+  is_active boolean not null default true,
+  is_public boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+insert into public.membership_plans (slug, name, tier, billing_interval, price_gbp, vat_rate, currency, is_active, is_public)
+values
+  ('peak_club_plus_monthly', 'Peak Club Plus — Monthly', 'plus', 'month', 7.99, 0.2000, 'gbp', true, false),
+  ('peak_club_plus_annual', 'Peak Club Plus — Annual', 'plus', 'year', 79.00, 0.2000, 'gbp', true, false)
+on conflict (slug) do nothing;
+
+-- ============================================================================
+-- PART C: Customer Subscriptions (One Active Paid Subscription Per Customer)
+-- ============================================================================
+
+create table if not exists public.customer_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  customer_id uuid not null references public.customers(id) on delete cascade,
+  plan_id uuid not null references public.membership_plans(id),
+  stripe_customer_id text,
+  stripe_subscription_id text unique,
+  stripe_checkout_session_id text unique,
+  idempotency_key text unique,
+  status text not null
+    check (status in ('incomplete', 'trialing', 'active', 'past_due', 'canceled', 'unpaid', 'expired')),
+  billing_interval text not null check (billing_interval in ('month', 'year')),
+  gross_amount_gbp numeric(10,2) not null,
+  vat_amount_gbp numeric(10,2) not null default 0,
+  net_amount_gbp numeric(10,2) not null default 0,
+  currency text not null default 'gbp',
+  current_period_start timestamptz,
+  current_period_end timestamptz,
+  grace_period_ends_at timestamptz,
+  cancel_at_period_end boolean not null default false,
+  canceled_at timestamptz,
+  ended_at timestamptz,
+  cooling_off_ends_at timestamptz,
+  pre_contract_accepted_at timestamptz,
+  last_stripe_event_created_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_customer_subscriptions_customer
+  on public.customer_subscriptions (customer_id, created_at desc);
+
+create index if not exists idx_customer_subscriptions_status
+  on public.customer_subscriptions (status, current_period_end);
+
+-- Enforce at most one active/pending-recovery subscription per customer
+create unique index if not exists idx_customer_subscriptions_one_active
+  on public.customer_subscriptions (customer_id)
+  where status in ('trialing', 'active', 'past_due');
+
+-- ============================================================================
+-- PART D: Subscription Lifecycle Events (Immutable History & Webhook Idempotency)
+-- ============================================================================
+
+create table if not exists public.subscription_events (
+  id uuid primary key default gen_random_uuid(),
+  subscription_id uuid references public.customer_subscriptions(id) on delete cascade,
+  customer_id uuid not null references public.customers(id) on delete cascade,
+  stripe_event_id text unique,
+  event_type text not null,
+  previous_status text,
+  new_status text,
+  amount_gbp numeric(10,2),
+  actor_type text not null default 'system'
+    check (actor_type in ('customer', 'admin', 'stripe', 'system')),
+  actor_id uuid,
+  payload_summary jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_subscription_events_customer
+  on public.subscription_events (customer_id, created_at desc);
+
+create index if not exists idx_subscription_events_subscription
+  on public.subscription_events (subscription_id, created_at asc);
+
+-- ============================================================================
+-- PART E: Central Entitlement Definitions (Explicit Activation State)
+-- ============================================================================
+
+create table if not exists public.membership_entitlements (
+  key text primary key,
+  name text not null,
+  description text,
+  requires_plus boolean not null default true,
+  is_feature_enabled boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+insert into public.membership_entitlements (key, name, description, requires_plus, is_feature_enabled)
+values
+  ('peak_club_plus', 'Peak Club Plus Core Membership', 'Core paid Peak Club Plus subscription status.', true, true),
+  ('ai_pit_crew', 'AI Pit Crew', 'Bike-specific AI mechanical troubleshooting & compatibility assistant.', true, false),
+  ('member_pricing', 'Member Pricing', 'Exclusive Peak Club Plus discounts on eligible parts and consumables.', true, false),
+  ('priority_support', 'Priority Support', 'Priority triage SLA on Peak Bikes customer support tickets.', true, false),
+  ('reduced_free_shipping_threshold', 'Express Member Shipping', 'Reduced free UK shipping threshold for Peak Club Plus members.', true, false),
+  ('partner_service_benefits', 'Partner Workshop Benefits', 'Preferential servicing rates with approved partner workshops.', true, false)
+on conflict (key) do nothing;
+
+-- ============================================================================
+-- PART F: Row Level Security (Strict Customer & Admin Isolation)
+-- ============================================================================
+
+alter table public.membership_plans enable row level security;
+alter table public.customer_subscriptions enable row level security;
+alter table public.subscription_events enable row level security;
+alter table public.membership_entitlements enable row level security;
+
+drop policy if exists "Read active membership_plans" on public.membership_plans;
+create policy "Read active membership_plans" on public.membership_plans
+  for select using (is_active = true or public.admin_has_permission('settings:read'));
+
+drop policy if exists "Read membership_entitlements" on public.membership_entitlements;
+create policy "Read membership_entitlements" on public.membership_entitlements
+  for select using (true);
+
+drop policy if exists "Admin read customer_subscriptions" on public.customer_subscriptions;
+create policy "Admin read customer_subscriptions" on public.customer_subscriptions
+  for select using (public.admin_has_permission('customers:read'));
+
+drop policy if exists "Customer read own customer_subscriptions" on public.customer_subscriptions;
+create policy "Customer read own customer_subscriptions" on public.customer_subscriptions
+  for select using (customer_id = public.current_customer_id());
+
+drop policy if exists "Admin read subscription_events" on public.subscription_events;
+create policy "Admin read subscription_events" on public.subscription_events
+  for select using (public.admin_has_permission('customers:read'));
+
+drop policy if exists "Customer read own subscription_events" on public.subscription_events;
+create policy "Customer read own subscription_events" on public.subscription_events
+  for select using (customer_id = public.current_customer_id());
+
+
+-- ============================================================================
+-- 0020: Stripe Embedded Checkout & Terminal S710 POS Support
+-- ============================================================================
+-- Migration 0020: Stripe Embedded Checkout & Terminal S710 POS Support
+-- Depends on: 202612210001 through 202612210019
+-- Do NOT apply directly to production without reviewing supabase/migrations/README.md.
+
+alter table public.orders
+  add column if not exists stripe_checkout_session_id text unique,
+  add column if not exists channel text not null default 'online'
+    check (channel in ('online', 'pos')),
+  add column if not exists terminal_reader_id text,
+  add column if not exists terminal_location_id text;
+
+create index if not exists idx_orders_channel_created
+  on public.orders (channel, created_at desc);
+
+create unique index if not exists idx_order_refunds_provider_refund_id
+  on public.order_refunds (provider_refund_id)
+  where provider_refund_id is not null;
+
+create table if not exists public.stripe_terminal_locations (
+  id uuid primary key default gen_random_uuid(),
+  stripe_location_id text unique,
+  display_name text not null,
+  address_line1 text not null,
+  city text not null,
+  postal_code text not null,
+  country text not null default 'GB',
+  is_default boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+insert into public.stripe_terminal_locations (
+  display_name, address_line1, city, postal_code, country, is_default
+)
+select
+  'Peak Bikes Chesterfield',
+  'Unit 2 Old Brick Works Lane',
+  'Chesterfield',
+  'S41 7JD',
+  'GB',
+  true
+where not exists (select 1 from public.stripe_terminal_locations);
+
+create table if not exists public.stripe_terminal_readers (
+  id uuid primary key default gen_random_uuid(),
+  stripe_reader_id text not null unique,
+  location_id uuid references public.stripe_terminal_locations(id) on delete set null,
+  stripe_location_id text,
+  label text not null,
+  device_type text not null default 'stripe_s710',
+  status text not null default 'offline'
+    check (status in ('online', 'offline', 'unknown')),
+  ip_address text,
+  last_seen_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.stripe_terminal_locations enable row level security;
+alter table public.stripe_terminal_readers enable row level security;
+
+drop policy if exists "Admin read stripe_terminal_locations" on public.stripe_terminal_locations;
+create policy "Admin read stripe_terminal_locations" on public.stripe_terminal_locations
+  for select using (public.admin_has_permission('orders:read'));
+
+drop policy if exists "Admin read stripe_terminal_readers" on public.stripe_terminal_readers;
+create policy "Admin read stripe_terminal_readers" on public.stripe_terminal_readers
+  for select using (public.admin_has_permission('orders:read'));
+
+
+-- ============================================================================
+-- 0021: Peak Club Plus Commercial Benefits
+-- ============================================================================
+-- Migration 0021: Peak Club Plus Commercial Benefits (Member Pricing, Enhanced Delivery, Priority Support)
+-- Depends on: 202612210001 through 202612210020
+-- Do NOT apply directly to production without reviewing supabase/migrations/README.md.
+
+-- ============================================================================
+-- PART A: Extend Central Entitlements with Independently Controllable Keys
+-- ============================================================================
+
+insert into public.membership_entitlements (key, name, description, requires_plus, is_feature_enabled)
+values
+  ('member_product_pricing', 'Member Product Pricing', 'Preferential member pricing on eligible products with margin protection.', true, false),
+  ('enhanced_delivery', 'Enhanced Delivery', 'Reduced free-delivery threshold on eligible Peak Club Plus orders.', true, false),
+  ('priority_support', 'Priority Support', 'Priority support routing and internal response targets for Peak Club Plus.', true, false)
+on conflict (key) do nothing;
+
+-- ============================================================================
+-- PART B: Configurable Member Pricing Rules (With Margin Floor)
+-- ============================================================================
+
+create table if not exists public.member_pricing_rules (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  scope text not null default 'all' check (scope in ('all', 'product', 'category', 'brand')),
+  target_ids uuid[] not null default '{}',
+  excluded_product_ids uuid[] not null default '{}',
+  excluded_category_ids uuid[] not null default '{}',
+  excluded_brand_ids uuid[] not null default '{}',
+  discount_type text not null default 'percentage' check (discount_type in ('percentage', 'fixed_gbp')),
+  discount_value numeric(10,2) not null default 5.00 check (discount_value >= 0),
+  max_discount_gbp numeric(10,2) check (max_discount_gbp is null or max_discount_gbp >= 0),
+  min_margin_pct numeric(5,2) not null default 15.00 check (min_margin_pct >= 0 and min_margin_pct <= 100),
+  allow_missing_cost boolean not null default false,
+  starts_at timestamptz,
+  ends_at timestamptz,
+  is_active boolean not null default false,
+  updated_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+insert into public.member_pricing_rules (
+  name, scope, discount_type, discount_value, max_discount_gbp, min_margin_pct, allow_missing_cost, is_active
+)
+select
+  'Default Peak Club Plus 5% Member Pricing (Inactive Draft)',
+  'all',
+  'percentage',
+  5.00,
+  50.00,
+  15.00,
+  false,
+  false
+where not exists (select 1 from public.member_pricing_rules);
+
+-- ============================================================================
+-- PART C: Configurable Member Delivery Policies
+-- ============================================================================
+
+create table if not exists public.member_delivery_policies (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  standard_free_threshold_gbp numeric(10,2) not null default 50.00 check (standard_free_threshold_gbp >= 0),
+  plus_free_threshold_gbp numeric(10,2) not null default 25.00 check (plus_free_threshold_gbp >= 0),
+  base_shipping_gbp numeric(10,2) not null default 4.99 check (base_shipping_gbp >= 0),
+  max_subsidy_gbp numeric(10,2) check (max_subsidy_gbp is null or max_subsidy_gbp >= 0),
+  eligible_shipping_methods text[] not null default array['standard'],
+  excluded_shipping_classes text[] not null default array['oversized', 'bike_freight', 'specialist'],
+  excluded_product_ids uuid[] not null default '{}',
+  excluded_category_ids uuid[] not null default '{}',
+  excluded_postcodes text[] not null default '{}',
+  starts_at timestamptz,
+  ends_at timestamptz,
+  is_active boolean not null default false,
+  updated_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+insert into public.member_delivery_policies (
+  name, standard_free_threshold_gbp, plus_free_threshold_gbp, base_shipping_gbp, max_subsidy_gbp, is_active
+)
+select
+  'Default Peak Club Plus Delivery Policy (Inactive Draft)',
+  50.00,
+  25.00,
+  4.99,
+  4.99,
+  false
+where not exists (select 1 from public.member_delivery_policies);
+
+-- ============================================================================
+-- PART D: Priority Customer Support Extensions & SLA Config
+-- ============================================================================
+
+alter table public.support_tickets
+  add column if not exists membership_tier text not null default 'free' check (membership_tier in ('free', 'plus')),
+  add column if not exists is_priority_club boolean not null default false,
+  add column if not exists first_responded_at timestamptz,
+  add column if not exists resolved_at timestamptz,
+  add column if not exists sla_target_hours integer,
+  add column if not exists sla_met boolean;
+
+create index if not exists idx_support_tickets_priority_club
+  on public.support_tickets (is_priority_club, status, created_at desc);
+
+create table if not exists public.support_sla_config (
+  id uuid primary key default gen_random_uuid(),
+  membership_tier text not null unique check (membership_tier in ('free', 'plus')),
+  first_response_target_hours integer not null check (first_response_target_hours > 0),
+  resolution_target_hours integer not null check (resolution_target_hours > 0),
+  is_active boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+insert into public.support_sla_config (membership_tier, first_response_target_hours, resolution_target_hours, is_active)
+values
+  ('free', 48, 120, false),
+  ('plus', 12, 48, false)
+on conflict (membership_tier) do nothing;
+
+-- ============================================================================
+-- PART E: Benefit Usage Ledger (Reporting & Audit)
+-- ============================================================================
+
+create table if not exists public.member_benefit_usages (
+  id uuid primary key default gen_random_uuid(),
+  customer_id uuid not null references public.customers(id) on delete cascade,
+  subscription_id uuid references public.customer_subscriptions(id) on delete set null,
+  order_id uuid references public.orders(id) on delete set null,
+  ticket_id uuid references public.support_tickets(id) on delete set null,
+  benefit_key text not null check (benefit_key in ('member_product_pricing', 'enhanced_delivery', 'priority_support')),
+  discount_gbp numeric(10,2) not null default 0,
+  shipping_subsidy_gbp numeric(10,2) not null default 0,
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_member_benefit_usages_customer
+  on public.member_benefit_usages (customer_id, created_at desc);
+
+create index if not exists idx_member_benefit_usages_benefit
+  on public.member_benefit_usages (benefit_key, created_at desc);
+
+-- ============================================================================
+-- PART F: Row Level Security Policies
+-- ============================================================================
+
+alter table public.member_pricing_rules enable row level security;
+alter table public.member_delivery_policies enable row level security;
+alter table public.support_sla_config enable row level security;
+alter table public.member_benefit_usages enable row level security;
+
+drop policy if exists "Admin read member_pricing_rules" on public.member_pricing_rules;
+create policy "Admin read member_pricing_rules" on public.member_pricing_rules
+  for select using (public.admin_has_permission('marketing:read') or public.admin_has_permission('settings:read'));
+
+drop policy if exists "Admin read member_delivery_policies" on public.member_delivery_policies;
+create policy "Admin read member_delivery_policies" on public.member_delivery_policies
+  for select using (public.admin_has_permission('settings:read'));
+
+drop policy if exists "Admin read support_sla_config" on public.support_sla_config;
+create policy "Admin read support_sla_config" on public.support_sla_config
+  for select using (public.admin_has_permission('leads:read') or public.admin_has_permission('settings:read'));
+
+drop policy if exists "Admin read member_benefit_usages" on public.member_benefit_usages;
+create policy "Admin read member_benefit_usages" on public.member_benefit_usages
+  for select using (public.admin_has_permission('customers:read') or public.admin_has_permission('analytics:read'));
+
+drop policy if exists "Customer read own member_benefit_usages" on public.member_benefit_usages;
+create policy "Customer read own member_benefit_usages" on public.member_benefit_usages
+  for select using (customer_id = public.current_customer_id());

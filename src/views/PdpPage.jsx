@@ -33,6 +33,20 @@ export default function PdpPage() {
   const [showSizeModal, setShowSizeModal] = useState(false)
   const [addedToCart, setAddedToCart] = useState(false)
 
+  if (!product) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center px-6 text-center space-y-4">
+        <h1 className="pb-title text-2xl text-av-ivory">Product Unavailable</h1>
+        <p className="text-sm text-pb-silver max-w-md">
+          This product could not be loaded from the live catalogue right now.
+        </p>
+        <Link to="/bikes/all" className="pb-btn-primary text-xs px-5 py-2.5">
+          Browse All Bikes
+        </Link>
+      </div>
+    )
+  }
+
   const wish = isWishlisted(product.id)
   const hasSale = product.rrp && product.rrp > product.price
   const saveAmount = hasSale ? product.rrp - product.price : null
