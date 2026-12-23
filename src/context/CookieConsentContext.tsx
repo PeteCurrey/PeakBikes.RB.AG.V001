@@ -1,6 +1,7 @@
 'use client'
 
 import React, { createContext, useContext, useState, useCallback, useEffect, useSyncExternalStore } from 'react'
+import { GA_ID } from '@/lib/analytics'
 
 export interface CookieConsentState {
   status: 'pending' | 'accepted_all' | 'rejected_non_essential' | 'custom'
@@ -27,7 +28,8 @@ interface CookieConsentContextValue {
   withdrawAllNonEssential: () => void
 }
 
-const CONSENT_STORAGE_KEY = 'pb_cookie_consent_v1'
+/** Analytics asks for more than before, so an earlier "yes" does not count for it. */
+export const CONSENT_STORAGE_KEY = GA_ID ? 'pb_cookie_consent_v2' : 'pb_cookie_consent_v1'
 const CONSENT_EVENT = 'pb_cookie_consent_changed'
 
 const DEFAULT_CONSENT: CookieConsentState = {

@@ -1,105 +1,42 @@
 import type { MetadataRoute } from 'next'
 import { isMobileServiceLive } from '@/config/facts'
-import { LEGAL_POLICIES } from '@/lib/legal/legal-content-registry'
+import { absoluteUrl } from '@/config/site'
+import { ALL_SECTIONS } from '@/config/shop'
 import { getIndexableBrandSlugsForSitemap } from '@/lib/brands/catalogue-brands'
-import { getPublishedStorefrontBrands, getPublishedProductSlugs } from '@/lib/storefront/catalogue'
+import { LEGAL_POLICIES } from '@/lib/legal/legal-content-registry'
+import { getWorkshopServices } from '@/lib/services/catalog'
+import { servicePages } from '@/lib/services/pages'
+import { getCatalogueCounts, getPublishedProductPages, searchCatalogue } from '@/lib/storefront/catalogue'
+import { INFO_PAGES } from '@/views/InfoPage'
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://peakbikes.co.uk'
+export const revalidate = 3600
 
-export const dynamic = 'force-dynamic'
+const ALWAYS = [
+  '/', '/builder', '/brands', '/services', '/services/plans', '/services/repairs', '/services/workshop-booking', '/mobile-bike-shop', '/legal',
+  '/brands/alkota', '/brands/alkota/project-01', '/brands/alkota/project-01/engineering', '/brands/alkota/project-01/components', '/brands/alkota/journal',
+]
+const MOBILE = ['services', 'service-plans', 'areas', 'how-it-works', 'book', 'faq'].map((page) => `/mobile-bike-shop/${page}`)
 
+/** Only pages that search engines may list: no empty sections, and no brand page that is marked noindex. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticRoutes = [
-    '',
-    '/shop',
-    '/bikes',
-    '/bikes/mountain',
-    '/bikes/road',
-    '/bikes/gravel',
-    '/bikes/electric',
-    '/bikes/kids',
-    '/bikes/all',
-    '/bikes/full-suspension',
-    '/bikes/hardtail',
-    '/bikes/downhill',
-    '/bikes/dirt-jump',
-    '/components',
-    '/components/forks',
-    '/components/shocks',
-    '/components/groupsets',
-    '/components/brakes',
-    '/components/wheels',
-    '/components/tyres',
-    '/components/cockpit',
-    '/components/pedals',
-    '/clothing',
-    '/clothing/jackets',
-    '/clothing/shorts',
-    '/clothing/jerseys',
-    '/clothing/shoes',
-    '/clothing/gloves',
-    '/clothing/base-layers',
-    '/clothing/pads',
-    '/clothing/body-armour',
-    '/helmets',
-    '/helmets/full-face',
-    '/helmets/trail',
-    '/accessories',
-    '/accessories/mudguards',
-    '/accessories/tubeless',
-    '/accessories/hydration',
-    '/accessories/tools',
-    '/accessories/lights',
-    '/accessories/cleaning',
-    '/accessories/goggles',
-    '/sale',
-    '/builder',
-    '/brands',
-    '/brands/alkota',
-    '/brands/alkota/project-01',
-    '/brands/alkota/project-01/engineering',
-    '/brands/alkota/project-01/components',
-    '/brands/alkota/journal',
-    '/services',
-    '/services/plans',
-    '/services/repairs',
-    '/services/workshop-booking',
-    '/mobile-bike-shop',
-    '/info/advice',
-    '/info/help',
-    '/info/about',
-    '/info/contact',
-    '/legal',
-  ]
-
-  const mobileRoutes = isMobileServiceLive()
-    ? ['services', 'service-plans', 'areas', 'how-it-works', 'book', 'faq'].map((page) => `/mobile-bike-shop/${page}`)
-    : []
-  const policyRoutes = Object.keys(LEGAL_POLICIES).map((slug) => `/legal/${slug}`)
-
-  const [indexableBrandSlugs, activeBrandsRes, productSlugs] = await Promise.all([
-    getIndexableBrandSlugsForSitemap(),
-    getPublishedStorefrontBrands(),
-    getPublishedProductSlugs(),
+  const [brands, counts, offers, products, services] = await Promise.all([
+    getIndexableBrandSlugsForSitemap(), getCatalogueCounts(), searchCatalogue({ sale: true, limit: 1 }), getPublishedProductPages(), getWorkshopServices(),
   ])
-
-  const brandSlugs = Array.from(
-    new Set([
-      ...indexableBrandSlugs,
-      ...activeBrandsRes.brands.map((b) => b.slug),
-    ])
-  )
-  const brandRoutes = brandSlugs.map((slug) => `/brands/${slug}`)
-  const productRoutes = productSlugs.map((slug) => `/products/${slug}`)
-
-  const allRoutes = Array.from(
-    new Set([...staticRoutes, ...mobileRoutes, ...policyRoutes, ...brandRoutes, ...productRoutes])
-  )
-
-  return allRoutes.map((route) => ({
-    url: `${BASE_URL}${route}`,
-    lastModified: new Date(),
-    changeFrequency: route === '' ? 'weekly' : 'monthly',
-    priority: route === '' ? 1 : route.startsWith('/legal/') ? 0.5 : 0.8,
-  }))
+  const sections = ALL_SECTIONS.filter((section) =>
+    section.path === '/sale'
+      ? offers.total > 0
+      : counts.some((row) => (!section.types || section.types.includes(row.product_type as any)) && (!section.kinds || section.kinds.includes(row.subtype ?? ''))))
+  const pages = [
+    ...ALWAYS,
+    ...(isMobileServiceLive() ? MOBILE : []),
+    ...servicePages(services ?? []).map((page) => page.path),
+    ...sections.map((section) => section.path),
+    ...brands.map((slug) => `/brands/${slug}`),
+    ...Object.keys(INFO_PAGES).map((slug) => `/info/${slug}`),
+    ...Object.keys(LEGAL_POLICIES).map((slug) => `/legal/${slug}`),
+  ]
+  return [
+    ...[...new Set(pages)].map((path) => ({ url: absoluteUrl(path) })),
+    ...products.map((product) => ({ url: absoluteUrl(`/products/${product.slug}`), lastModified: product.updatedAt })),
+  ]
 }

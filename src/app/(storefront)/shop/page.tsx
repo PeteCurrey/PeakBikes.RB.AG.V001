@@ -1,8 +1,12 @@
 import { listMetadata, ShopList } from '@/components/shop/ShopList'
 import type { RawParams } from '@/lib/storefront/list-query'
 
-export const metadata = listMetadata('/shop')
+type Props = { searchParams: Promise<RawParams> }
 
-export default function Page({ searchParams }: { searchParams: Promise<RawParams> }) {
+/** The address bar holds the filters, so this is built for each visit from answers kept for a minute. */
+export const dynamic = 'force-dynamic'
+export const generateMetadata = ({ searchParams }: Props) => listMetadata('/shop', searchParams)
+
+export default function Page({ searchParams }: Props) {
   return <ShopList path="/shop" searchParams={searchParams} />
 }

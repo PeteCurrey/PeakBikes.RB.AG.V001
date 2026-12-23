@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { ShieldCheck, SlidersHorizontal, X } from 'lucide-react'
 import { Link } from '@/lib/next-link'
+import { GA_ID } from '@/lib/analytics'
 import { useCookieConsent } from '@/context/CookieConsentContext'
 
 export function CookieConsentBanner() {
@@ -43,7 +44,7 @@ export function CookieConsentBanner() {
                 <p className="text-sm text-body leading-relaxed mt-1">
                   We use strictly necessary cookies for your basket and security. With your
                   permission, we also use session personalisation so our shopping assistant can
-                  offer relevant bike comparisons and sizing help.{' '}
+                  offer relevant bike comparisons and sizing help{GA_ID ? ', and Google Analytics to see which pages people use' : ''}.{' '}
                   <Link to="/legal/cookies" className="text-brand hover:underline">
                     Cookie Policy
                   </Link>
@@ -146,8 +147,8 @@ export function CookieConsentBanner() {
 
               <label className="p-3 rounded bg-page border border-line flex items-center justify-between gap-3 cursor-pointer">
                 <div>
-                  <div className="font-medium text-ink">Aggregate Analytics</div>
-                  <div className="text-muted">Helps us measure storefront & assistant helpfulness.</div>
+                  <div className="font-medium text-ink">Analytics</div>
+                  <div className="text-muted">{GA_ID ? 'Google Analytics shows us which pages people use.' : 'Helps us measure storefront & assistant helpfulness.'}</div>
                 </div>
                 <input
                   type="checkbox"

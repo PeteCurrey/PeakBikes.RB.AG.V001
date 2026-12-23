@@ -1,10 +1,10 @@
 /** Walks the built site as a customer sees it, with the mobile service switched off (the default). */
 import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
 import { UNPROVEN_CLAIMS } from '../../src/config/claims.ts'
-import { SITE, SITE_PORT } from '../support/ports.mjs'
+import { SITE } from '../support/ports.mjs'
 import { createTestDatabase, seedCatalogue } from '../support/database.mjs'
+import { startServer } from '../support/server.mjs'
 import { startFakeSupabase } from '../support/fake-supabase.mjs'
 
 let supabase, server
@@ -19,13 +19,7 @@ before(async () => {
        on conflict (slug) do update set is_active=true, publication_status='published', description=excluded.description`, [slug, name])
   }
   supabase = await startFakeSupabase(db, new Map())
-  server = spawn(process.execPath, ['--import', './tests/support/redirect-providers.mjs', 'node_modules/next/dist/bin/next', 'start', '-p', String(SITE_PORT), '-H', '127.0.0.1'],
-    { env: { ...process.env, MOBILE_SERVICE_LIVE: '' }, stdio: 'ignore' })
-  for (let i = 0; i < 60; i++) {
-    if (await get('/robots.txt').then((r) => r.ok, () => false)) return
-    await new Promise((r) => setTimeout(r, 250))
-  }
-  throw new Error('Server did not start')
+  server = await startServer({ MOBILE_SERVICE_LIVE: '' })
 })
 after(async () => {
   // Keeps the site up for screenshots when asked.
@@ -73,7 +67,8 @@ test('with the van not running, mobile pages say so and nothing can be booked', 
 test('every page and link works, and no page makes an unproven claim', async () => {
   const xml = await (await get('/sitemap.xml')).text()
   const queue = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname)
-  assert.ok(queue.length > 50)
+  // No price list is loaded here, so the sitemap has no service pages
+  assert.ok(queue.length > 30, String(queue.length))
   assert.ok(!queue.some((p) => /finance|cycle-to-work|mobile-bike-shop\/|brands\/sram/.test(p)))
   const seen = new Set(queue)
   const broken = [], claims = []

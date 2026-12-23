@@ -96,7 +96,7 @@ function AdminLoginForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@peakbikes.co.uk"
+              placeholder="name@example.com"
               className="w-full px-3 py-2 rounded bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:border-brand"
             />
           </div>

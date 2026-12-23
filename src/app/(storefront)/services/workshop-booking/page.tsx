@@ -7,7 +7,7 @@ import { WORKSHOP_ADDRESS_LINE } from '@/config/facts'
 export const metadata: Metadata = {
   title: 'Book a bike service | Peak Bikes Chesterfield',
   description: 'Book your bike into our Chesterfield workshop. See the price, choose a time and get a confirmation by email.',
-  alternates: { canonical: 'https://peakbikes.co.uk/services/workshop-booking' },
+  alternates: { canonical: '/services/workshop-booking' },
 }
 export const dynamic = 'force-dynamic'
 

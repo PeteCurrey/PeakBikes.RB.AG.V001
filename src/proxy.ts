@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
+import { contentSecurityPolicy, isPrivatePage } from '@/config/security.mjs'
 import { resolvePublicRedirect } from '@/lib/storefront/redirects'
 
 const PUBLIC_ADMIN_PATHS = new Set([
@@ -18,7 +19,20 @@ const PUBLIC_ACCOUNT_PATHS = new Set([
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
-  const response = NextResponse.next({ request })
+
+  // Private pages are built for each visit, so each gets a one-time code that its own scripts carry
+  let response = NextResponse.next({ request })
+  if (isPrivatePage(pathname)) {
+    const policy = contentSecurityPolicy({
+      nonce: Buffer.from(crypto.randomUUID()).toString('base64'),
+      supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL?.trim(),
+      development: process.env.NODE_ENV === 'development',
+    })
+    const headers = new Headers(request.headers)
+    headers.set('Content-Security-Policy', policy)
+    response = NextResponse.next({ request: { headers } })
+    response.headers.set('Content-Security-Policy', policy)
+  }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()

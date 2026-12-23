@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import {
   Bike,
@@ -13,6 +12,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { BIKE_CATEGORIES, COMPONENT_CATEGORIES } from '@/lib/customer/bikes'
+import { Photo } from '@/components/ui/Photo'
 
 interface BikeRow {
   id: string
@@ -769,11 +769,10 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
             >
               <div className="relative h-44 bg-surface border-b border-line flex items-center justify-center">
                 {bike.image_url ? (
-                  <Image
+                  <Photo
                     src={bike.image_url}
                     alt={`${bike.manufacturer} ${bike.model}`}
-                    fill
-                    className="object-cover"
+                    className="absolute inset-0 h-full w-full object-cover"
                     sizes="(max-width: 768px) 100vw, 50vw"
                   />
                 ) : (

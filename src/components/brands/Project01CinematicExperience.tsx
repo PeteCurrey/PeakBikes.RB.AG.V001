@@ -6,6 +6,7 @@ import { Link } from '@/lib/next-link'
 import type { BrandEcosystemEntry } from '@/lib/brands/ecosystem'
 import { trackBrandEvent } from '@/lib/analytics/brand-events'
 import { useCookieConsent } from '@/context/CookieConsentContext'
+import { Photo } from '@/components/ui/Photo'
 
 /**
  * Future True-3D Model Adapter Contract (Directive 019 Section 7)
@@ -49,11 +50,11 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
     >
       {/* Static bike-only photographic background */}
       <div className="absolute inset-0 bg-night">
-        <img
+        <Photo
           src={bikeOnlyImage}
           alt={activeFinish.alt}
           className="w-full h-full object-cover object-center"
-          loading="lazy"
+          sizes="100vw"
         />
         <div
           aria-hidden="true"

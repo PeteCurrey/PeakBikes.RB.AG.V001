@@ -26,6 +26,7 @@ export const metadata: Metadata = {
   title: 'Terms and Policies | Peak Bikes',
   description:
     'Peak Bikes terms of sale, delivery, returns, privacy, cookies and e-bike battery safety.',
+  alternates: { canonical: '/legal' },
 }
 
 const CATEGORY_ICONS: Record<string, React.ElementType> = {

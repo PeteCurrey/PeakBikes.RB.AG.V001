@@ -8,7 +8,7 @@ import { isMobileServiceLive } from '@/config/facts'
 export const metadata: Metadata = {
   title: 'Book a mobile bike service | Peak Bikes',
   description: 'Book a bike service at your home or workplace, in the postcodes we visit around Chesterfield.',
-  alternates: { canonical: 'https://peakbikes.co.uk/mobile-bike-shop/book' },
+  alternates: { canonical: '/mobile-bike-shop/book' },
 }
 export const dynamic = 'force-dynamic'
 

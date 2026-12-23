@@ -1,4 +1,4 @@
-import { createSupabaseServerClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { createSupabasePublicClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import type { MerchandisingBlock } from '@/lib/admin/merchandising'
 
 export interface PublishedStorefrontPageOverride {
@@ -22,7 +22,7 @@ export async function getPublishedMerchandisingPage(
 ): Promise<PublishedStorefrontPageOverride | null> {
   if (!isSupabaseConfigured()) return null
 
-  const supabase = await createSupabaseServerClient()
+  const supabase = createSupabasePublicClient()
   if (!supabase) return null
 
   try {
@@ -71,7 +71,7 @@ export async function getPublishedStorefrontCollections(): Promise<
   }[]
 > {
   if (!isSupabaseConfigured()) return []
-  const supabase = await createSupabaseServerClient()
+  const supabase = createSupabasePublicClient()
   if (!supabase) return []
 
   try {

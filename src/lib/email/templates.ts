@@ -1,4 +1,5 @@
 /** Email wording. Pure functions: no sending, no database. */
+import { SITE_URL } from '@/config/site'
 import { WORKSHOP_ADDRESS_LINE } from '../../config/facts.ts'
 import { bikeTypeLabel } from '../services/shared.ts'
 
@@ -131,7 +132,7 @@ export const orderEmails = {
 }
 
 const jobLink = (b: any, label = 'View your booking') =>
-  b.access_token ? { label, url: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'}/workshop/job/${b.access_token}` } : undefined
+  b.access_token ? { label, url: `${SITE_URL}/workshop/job/${b.access_token}` } : undefined
 
 function bookingRows(b: any): Array<[string, string]> {
   const rows: Array<[string, string]> = [
@@ -217,7 +218,7 @@ export const bookingEmails = {
       subject: 'Your bike may be due a service',
       paragraphs: [`Hi ${firstName(b.customer_name)}, you asked us to remind you when your next service was due. Your last one was ${formatDay(b.finished_at)}.`],
       rows: [['Last service', b.selected_service_title]],
-      link: { label: 'Book a service', url: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'}/services/workshop-booking` },
+      link: { label: 'Book a service', url: `${SITE_URL}/services/workshop-booking` },
       footer: 'You asked for this reminder when you booked. We will not send another unless you ask again.',
     }),
 }
@@ -247,6 +248,6 @@ export const backInStock = (a: { product_name: string; variant_title: string; sl
     paragraphs: [
       `You asked us to tell you when ${a.product_name}${a.variant_title && a.variant_title !== 'Default' ? ` (${a.variant_title})` : ''} was back. You can order it now, while it lasts.`,
     ],
-    link: { label: 'See it in the shop', url: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'}/products/${a.slug}` },
+    link: { label: 'See it in the shop', url: `${SITE_URL}/products/${a.slug}` },
     footer: 'This is the only email we will send about it. We have removed your address from this list.',
   })

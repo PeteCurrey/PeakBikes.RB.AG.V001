@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  canCustomerModifyBooking, formatServiceDuration, formatServicePrice, generateBookingReference, quoteWork, searchServices, serviceBookingCreateSchema,
+  canCustomerModifyBooking, formatServiceDuration, formatServicePrice, generateBookingReference, quoteWork, searchServices,
   type Quote, type QuoteOptions, type WorkshopService,
 } from '../shared.ts'
+import { serviceBookingCreateSchema } from '../booking-schema.ts'
 
 const job = (slug: string, priceGbp: number, extra: Partial<WorkshopService> = {}): WorkshopService => ({
   id: slug, slug, name: slug, category: 'tyres', summary: '', symptoms: [], included: [], extra: [], bikeTypes: ['mtb'], mobile: true, priceGbp,

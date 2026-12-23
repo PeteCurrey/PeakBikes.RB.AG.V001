@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test:buying": "node tests/integration/run.mjs",
     "test": "node --experimental-strip-types --import ./tests/unit/register-alias.mjs --test \"tests/unit/*.test.mjs\" \"tests/*.test.ts\" \"src/**/__tests__/*.test.ts\" \"tests/db/*.test.mjs\"",
+    "check:site": "node scripts/check-site.mjs",
     "seed:supabase": "node scripts/seed-supabase.mjs"
   },
   "dependencies": {

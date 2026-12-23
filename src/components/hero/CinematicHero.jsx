@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link } from '@/lib/next-link'
 import { MEDIA_REGISTRY } from '@/data/media'
+import { Photo } from '@/components/ui/Photo'
 
 /** Home page hero. The shop and the workshop get equal space, size and position. */
 export default function CinematicHero() {
@@ -10,13 +11,14 @@ export default function CinematicHero() {
       aria-label="Welcome"
       className="relative mt-[var(--nav-height)] flex min-h-[540px] items-end overflow-hidden bg-night sm:min-h-[600px] lg:h-[calc(100svh-var(--nav-height))] lg:max-h-[820px]"
     >
-      <img
+      <Photo
         src={image.src}
         alt={image.alt}
         width={image.width}
         height={image.height}
-        fetchPriority="high"
         className="absolute inset-0 h-full w-full object-cover object-[74%_center] sm:object-center"
+        sizes="100vw"
+        priority
       />
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/40 to-night/10 lg:bg-gradient-to-r lg:from-night/85 lg:via-night/40 lg:to-transparent" />
 

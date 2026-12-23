@@ -4,13 +4,14 @@ import { redirect } from 'next/navigation'
 import { isMobileServiceLive } from '@/config/facts'
 import { Link } from '@/lib/next-link'
 import { ArrowRight } from 'lucide-react'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { PageHero } from '@/components/layout/PageHero'
 
 export const metadata: Metadata = {
   title: 'Mobile Bike Shop FAQs | Peak Bikes Mobile',
   description:
     'Frequently asked questions about Peak Bikes Mobile servicing, coverage areas, pricing, parts, e-bikes, and workshop-only repairs.',
-  alternates: { canonical: 'https://peakbikes.co.uk/mobile-bike-shop/faq' },
+  alternates: { canonical: '/mobile-bike-shop/faq' },
 }
 
 const MOBILE_FAQS = [
@@ -61,10 +62,7 @@ export default function MobileFaqPage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+      <JsonLd data={faqSchema} />
       <PageHero
         title="Mobile service questions"
         intro="Coverage, parts, e-bikes and appointments."

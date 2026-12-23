@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import {
   ArrowLeft,
@@ -15,6 +14,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { COMPONENT_CATEGORIES } from '@/lib/customer/bikes'
+import { Photo } from '@/components/ui/Photo'
 
 interface BikeSummaryOption {
   id: string
@@ -381,11 +381,10 @@ export function BikeDossierClient({
           <div className="bg-surface border border-line rounded-sm overflow-hidden">
             <div className="relative h-56 bg-surface flex items-center justify-center">
               {bike.image_url ? (
-                <Image
+                <Photo
                   src={bike.image_url}
                   alt={`${bike.manufacturer} ${bike.model}`}
-                  fill
-                  className="object-cover"
+                  className="absolute inset-0 h-full w-full object-cover"
                   sizes="(max-width: 1024px) 100vw, 33vw"
                 />
               ) : (

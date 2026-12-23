@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import { workSans } from './fonts'
+import { SITE_URL } from '@/config/site'
 import '@/index.css'
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://peak-bikes-rb-ag-v001.vercel.app'),
-  title: 'Peak Bikes | Ride Further. Go Harder.',
+  metadataBase: new URL(SITE_URL),
+  title: 'Peak Bikes: bike shop and workshop in Chesterfield',
   description:
     'Peak Bikes. Bikes, components, clothing and accessories, and a workshop in Chesterfield.',
   icons: {
@@ -12,11 +13,7 @@ export const metadata: Metadata = {
     shortcut: '/pb-favicon.svg',
     apple: '/pb-favicon.svg',
   },
-  openGraph: {
-    title: 'Peak Bikes | Ride Further. Go Harder.',
-    description: 'A bike shop and workshop in Chesterfield.',
-    type: 'website',
-  },
+  openGraph: { siteName: 'Peak Bikes', locale: 'en_GB', type: 'website', images: ['/images/share.jpg'] },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

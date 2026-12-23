@@ -21,8 +21,10 @@ import { Link } from '@/lib/next-link'
 import { useVisitorBehavior } from '@/context/VisitorBehaviorContext'
 import { useCookieConsent } from '@/context/CookieConsentContext'
 import { useCart } from '@/context/CartContext.jsx'
-import { DEFAULT_CHATBOT_SETTINGS, type ChatbotSettings } from '@/lib/chatbot/schema'
+import { DEFAULT_CHATBOT_SETTINGS } from '@/lib/chatbot/defaults'
+import type { ChatbotSettings } from '@/lib/chatbot/schema'
 import type { AiSpecialistMode } from '@/lib/chatbot/engine'
+import { Photo } from '@/components/ui/Photo'
 
 interface ChatProductCard {
   id: string | number
@@ -645,10 +647,11 @@ export default function TrailAssistantWidget({
                             onClick={() => setIsOpen(false)}
                             className="flex items-center gap-3 p-2 rounded-[4px] bg-white border border-line hover:border-brand transition-colors group"
                           >
-                            <img
+                            <Photo
                               src={prod.image}
                               alt={prod.name}
                               className="w-14 h-12 object-cover rounded-[3px] bg-page flex-shrink-0"
+                              sizes="56px"
                             />
                             <div className="min-w-0 flex-1">
                               <p className="text-sm font-semibold text-brand truncate">

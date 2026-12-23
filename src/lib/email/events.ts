@@ -1,10 +1,11 @@
+import { SITE_URL } from '@/config/site'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { isVatRegistered } from '@/config/legal'
 import { queueEmails, type QueuedEmail } from './outbox'
 import { backInStock, bookingEmails, enquiryReceived, formatDay, money, orderEmails, staffAlert } from './templates'
 
 const staff = () => process.env.STAFF_ALERT_EMAIL?.trim()
-const adminUrl = (path: string) => `${process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'}${path}`
+const adminUrl = (path: string) => `${SITE_URL}${path}`
 
 /** Payment has been confirmed by Stripe. */
 export async function emailOrderConfirmed(db: SupabaseClient, order: any) {

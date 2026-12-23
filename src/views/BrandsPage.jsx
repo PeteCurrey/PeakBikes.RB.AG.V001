@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from '@/lib/next-link'
 import { PageHero } from '../components/layout/PageHero'
 import { getAllPublishedEcosystemBrands } from '../lib/brands/ecosystem'
+import { Photo } from '@/components/ui/Photo'
 
 export default function BrandsPage({ brands, counts }) {
   const ecosystemBrands = getAllPublishedEcosystemBrands()
@@ -13,7 +14,7 @@ export default function BrandsPage({ brands, counts }) {
       <div className="wrap space-y-5 py-10 lg:py-16">
         {ecosystemBrands.map((brand) => (
           <Link key={brand.slug} to={`/brands/${brand.slug}`} className="group grid overflow-hidden rounded border border-line bg-surface hover:border-alkota lg:grid-cols-2">
-            <img src={brand.heroImage} alt={brand.heroAlt} className="aspect-[16/9] h-full w-full object-cover" />
+            <Photo src={brand.heroImage} alt={brand.heroAlt} className="aspect-[16/9] h-full w-full object-cover" sizes="(max-width: 1023px) 100vw, 50vw" />
             <div className="flex flex-col items-start justify-center gap-3 p-6 lg:p-10">
               <img src={brand.logoDark} alt={brand.name} className="h-7 w-auto object-contain" />
               <h2 className="text-2xl font-medium group-hover:text-alkota-dark">

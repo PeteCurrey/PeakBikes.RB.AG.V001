@@ -28,7 +28,8 @@ export function getEmailConfig() {
  */
 export async function queueEmails(db: SupabaseClient, emails: QueuedEmail[]): Promise<boolean> {
   const rows = emails
-    .filter((e) => e.to)
+    // Walk-in till sales have no address
+    .filter((e) => e.to && !e.to.endsWith('.invalid'))
     .map((e) => ({
       dedupe_key: e.key,
       template: e.template,

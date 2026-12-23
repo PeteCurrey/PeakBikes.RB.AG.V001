@@ -2,13 +2,13 @@ import { WORKSHOP_ADDRESS_LINE } from '@/config/facts'
 import { isVatRegistered } from '@/config/legal'
 import React from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ExternalLink, FileText, Package, Truck } from 'lucide-react'
 import { requireCustomerSession } from '@/lib/customer/auth'
 import { formatSlotDay, formatSlotTime } from '@/lib/services/shared'
 import { getCustomerOrderDetail } from '@/lib/customer/orders'
 import { InvoiceDownloadButton } from '@/components/account/InvoiceDownloadButton'
+import { Photo } from '@/components/ui/Photo'
 
 export const dynamic = 'force-dynamic'
 
@@ -148,7 +148,7 @@ export default async function CustomerOrderDetailPage({
               <div className="flex items-center gap-4 min-w-0">
                 <div className="w-14 h-14 rounded-sm bg-page border border-line overflow-hidden shrink-0 flex items-center justify-center text-muted">
                   {item.imageUrl ? (
-                    <Image src={item.imageUrl} alt={item.productName} width={56} height={56} className="w-full h-full object-cover" />
+                    <Photo src={item.imageUrl} alt={item.productName} width={56} height={56} className="w-full h-full object-cover" sizes="56px" />
                   ) : (
                     <Package size={18} />
                   )}

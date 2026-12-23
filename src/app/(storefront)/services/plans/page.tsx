@@ -9,9 +9,8 @@ import { isPackage } from '@/lib/services/shared'
 export const metadata: Metadata = {
   title: 'Bike service prices | Peak Bikes Chesterfield',
   description: 'Bike service prices at our Chesterfield workshop: what each service includes, what is extra and how long it takes.',
-  alternates: { canonical: 'https://peakbikes.co.uk/services/plans' },
+  alternates: { canonical: '/services/plans' },
 }
-export const dynamic = 'force-dynamic'
 
 export default async function ServicePlansPage() {
   const packages = ((await getWorkshopServices()) ?? []).filter(isPackage)
@@ -38,7 +37,7 @@ export default async function ServicePlansPage() {
             <h2 className="mb-6 text-2xl font-medium text-ink sm:text-3xl">{group.title}</h2>
             <div className="grid gap-5 lg:grid-cols-2">
               {group.items.map((service) => (
-                <PackageCard key={service.slug} service={service} action={
+                <PackageCard key={service.slug} service={service} href={`/services/${service.slug}`} action={
                   <Link href={`/services/workshop-booking?service=${service.slug}`} className="btn btn-primary w-full">Book {service.name}</Link>
                 } />
               ))}

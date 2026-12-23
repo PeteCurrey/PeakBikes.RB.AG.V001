@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { Link } from '@/lib/next-link'
 import type { BrandEcosystemEntry } from '@/lib/brands/ecosystem'
+import { Photo } from '@/components/ui/Photo'
 
 export function BrandJournalView({ brand }: { brand: BrandEcosystemEntry }) {
   const published = brand.journal.filter((j) => j.status === 'published')
@@ -66,11 +67,11 @@ export function BrandJournalView({ brand }: { brand: BrandEcosystemEntry }) {
             className="rounded-[4px] bg-white border border-line overflow-hidden"
           >
             <div className="aspect-[16/8] bg-night">
-              <img
+              <Photo
                 src={entry.heroImage}
                 alt={entry.heroAlt}
-                loading="lazy"
                 className="w-full h-full object-cover"
+                sizes="(max-width: 1023px) 100vw, 50vw"
               />
             </div>
             <p className="px-6 sm:px-8 pt-3 text-sm text-muted">Concept visualisation</p>

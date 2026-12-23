@@ -21,7 +21,7 @@ export const MEDIA_REGISTRY: Record<string, MediaAsset> = {
   // A. Riding & Lifestyle
   heroMain: {
     id: 'heroMain',
-    src: '/peak-bikes-hero.png',
+    src: '/images/peak-bikes-hero.jpg',
     alt: 'Mountain biker descending a rocky trail',
     width: 1448,
     height: 1086,
@@ -182,17 +182,6 @@ export const MEDIA_REGISTRY: Record<string, MediaAsset> = {
     height: 128,
     category: 'brand-editorial',
     source: 'Peak Bikes Brand Identity',
-  },
-  alkotaHero: {
-    id: 'alkotaHero',
-    src: '/alkota-hero.png',
-    alt: 'Concept image: ALKOTA Project 01',
-    width: 1448,
-    height: 1086,
-    category: 'brand-editorial',
-    objectPosition: 'center center',
-    source: 'Peak Bikes Brand Identity',
-    isConceptVisualisation: true,
   },
 }
 

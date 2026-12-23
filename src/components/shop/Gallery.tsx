@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal'
+import { Photo } from '@/components/ui/Photo'
 
 export function Gallery({ images, name }: { images: string[]; name: string }) {
   const [index, setIndex] = useState(0)
@@ -17,7 +18,7 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
   return (
     <div>
       <button type="button" onClick={() => setOpen(true)} aria-label={`Look closer at ${name}`} className="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded border border-line bg-surface">
-        <img src={images[index]} alt={name} fetchPriority="high" className="h-full w-full object-contain" />
+        <Photo src={images[index]} alt={name} className="h-full w-full object-contain" sizes="(max-width: 1023px) 100vw, 50vw" priority />
         <span className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-surface/95 text-ink" aria-hidden="true"><ZoomIn size={18} /></span>
       </button>
       {images.length > 1 && (
@@ -25,7 +26,7 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
           {images.map((image, i) => (
             <button key={image} type="button" onClick={() => show(i)} aria-label={`Show photo ${i + 1} of ${images.length}`} aria-pressed={index === i}
               className={`aspect-[4/3] overflow-hidden rounded border-2 bg-surface ${index === i ? 'border-brand' : 'border-line hover:border-ink'}`}>
-              <img src={image} alt="" loading="lazy" className="h-full w-full object-cover" />
+              <Photo src={image} alt="" className="h-full w-full object-cover" sizes="96px" />
             </button>
           ))}
         </div>

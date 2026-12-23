@@ -14,10 +14,9 @@ export const metadata: Metadata = {
   title: 'Mobile Service Coverage Areas | Peak Bikes Mobile',
   description:
     'Check if your postcode is covered by Peak Bikes Mobile across Chesterfield, North Derbyshire, and Peak District edge zones.',
-  alternates: { canonical: 'https://peakbikes.co.uk/mobile-bike-shop/areas' },
+  alternates: { canonical: '/mobile-bike-shop/areas' },
 }
 
-export const dynamic = 'force-dynamic'
 
 export default async function MobileServiceAreasPage() {
   if (!isMobileServiceLive()) redirect('/mobile-bike-shop')

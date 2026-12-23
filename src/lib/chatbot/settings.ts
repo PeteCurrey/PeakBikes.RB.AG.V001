@@ -1,7 +1,7 @@
 import { promises as fs } from 'fs'
 import path from 'path'
 import { hasUnprovenClaim } from '@/config/claims'
-import { createSupabaseServerClient, createSupabaseServiceClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { createSupabasePublicClient, createSupabaseServiceClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import {
   ChatbotSettingsSchema,
   DEFAULT_CHATBOT_SETTINGS,
@@ -56,7 +56,7 @@ export async function getChatbotSettings(): Promise<{
   source: 'supabase' | 'local_file' | 'default'
 }> {
   if (isSupabaseConfigured()) {
-    const supabase = await createSupabaseServerClient()
+    const supabase = createSupabasePublicClient()
     if (supabase) {
       const { data, error } = await supabase
         .from('store_settings')

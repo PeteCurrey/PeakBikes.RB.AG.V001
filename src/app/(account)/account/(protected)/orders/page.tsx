@@ -1,9 +1,9 @@
 import React from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { ArrowLeft, ArrowRight, Package } from 'lucide-react'
 import { requireCustomerSession } from '@/lib/customer/auth'
 import { getCustomerOrders } from '@/lib/customer/orders'
+import { Photo } from '@/components/ui/Photo'
 
 export const dynamic = 'force-dynamic'
 
@@ -71,7 +71,7 @@ export default async function CustomerOrdersPage({
                 <div className="flex items-start gap-4">
                   <div className="w-16 h-16 rounded-sm bg-page border border-line overflow-hidden shrink-0 flex items-center justify-center text-muted">
                     {firstImage ? (
-                      <Image src={firstImage} alt={order.orderNumber} width={64} height={64} className="w-full h-full object-cover" />
+                      <Photo src={firstImage} alt={order.orderNumber} width={64} height={64} className="w-full h-full object-cover" sizes="64px" />
                     ) : (
                       <Package size={20} />
                     )}

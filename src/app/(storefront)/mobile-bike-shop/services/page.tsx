@@ -13,10 +13,9 @@ export const metadata: Metadata = {
   title: 'Mobile Bicycle Services & Repairs | Peak Bikes Mobile',
   description:
     'Browse all mobile-capable bicycle servicing and repair work available at your home or workplace via Peak Bikes Mobile.',
-  alternates: { canonical: 'https://peakbikes.co.uk/mobile-bike-shop/services' },
+  alternates: { canonical: '/mobile-bike-shop/services' },
 }
 
-export const dynamic = 'force-dynamic'
 
 export default async function MobileServicesCataloguePage() {
   if (!isMobileServiceLive()) redirect('/mobile-bike-shop')

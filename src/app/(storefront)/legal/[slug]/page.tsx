@@ -44,6 +44,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${policy.title} | Peak Bikes`,
     description: policy.metaDescription,
+    alternates: { canonical: `/legal/${slug}` },
   }
 }
 

@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/config/site'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { CustomerAuthorizationError, requireCustomerSession } from '@/lib/customer/auth'
@@ -115,7 +116,7 @@ export async function POST(req: Request) {
         .eq('id', customer.id)
     }
 
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'
+    const siteUrl = SITE_URL
     const acceptedAt = new Date().toISOString()
 
     const session = await stripe.checkout.sessions.create(

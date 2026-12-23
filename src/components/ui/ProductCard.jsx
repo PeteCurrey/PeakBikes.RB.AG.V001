@@ -6,6 +6,7 @@ import { Link } from '@/lib/next-link'
 import { useCart } from '../../context/CartContext.jsx'
 import { availability, TONES } from '../../lib/storefront/availability'
 import Badge from './Badge.jsx'
+import { Photo } from '@/components/ui/Photo'
 
 const BADGES = { Sale: 'sale', New: 'new', Limited: 'limited', Hot: 'hot' }
 
@@ -29,7 +30,7 @@ export default function ProductCard({ product, className = '' }) {
   return (
     <article className={`group relative flex flex-col overflow-hidden rounded border border-line bg-surface transition-colors hover:border-line-strong ${className}`}>
       <Link to={`/products/${product.slug}`} className="block aspect-[4/3] w-full overflow-hidden bg-sunken" tabIndex={-1} aria-hidden="true">
-        {product.image && <img src={product.image} alt="" loading="lazy" className="h-full w-full object-cover" />}
+        {product.image && <Photo src={product.image} alt="" className="h-full w-full object-cover" sizes="(max-width: 1023px) 50vw, 25vw" />}
       </Link>
 
       {BADGES[product.badge] && (

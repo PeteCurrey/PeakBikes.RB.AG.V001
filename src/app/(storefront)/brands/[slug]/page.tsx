@@ -1,14 +1,19 @@
 import React from 'react'
 import type { Metadata } from 'next'
+import { SITE_URL } from '@/config/site'
 import { notFound } from 'next/navigation'
 import { getPublishedBrand } from '@/lib/brands/ecosystem'
 import { getPublishedMerchandisingPage } from '@/lib/storefront/merchandising'
 import { getPublishedCatalogueBrandPageData } from '@/lib/brands/catalogue-brands'
 import { getPublishedStorefrontBrands, searchCatalogue } from '@/lib/storefront/catalogue'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { BrandHubView } from '@/components/brands/BrandHubView'
 import { ManufacturerBrandView } from '@/components/brands/ManufacturerBrandView'
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://peakbikes.co.uk'
+
+
+/** Built when first asked for, then stored. */
+export const generateStaticParams = () => []
 
 export async function generateMetadata({
   params,
@@ -23,8 +28,8 @@ export async function generateMetadata({
     const cms = await getPublishedMerchandisingPage(`brands-${ecosystemBrand.slug}`)
     const title = cms?.seoTitle || ecosystemBrand.seo.title
     const description = cms?.seoDescription || ecosystemBrand.seo.description
-    const ogImage = cms?.ogImageUrl || `${BASE_URL}${ecosystemBrand.heroImage}`
-    const canonical = `${BASE_URL}/brands/${ecosystemBrand.slug}`
+    const ogImage = cms?.ogImageUrl || `${SITE_URL}${ecosystemBrand.heroImage}`
+    const canonical = `${SITE_URL}/brands/${ecosystemBrand.slug}`
     return {
       title,
       description,
@@ -97,26 +102,23 @@ export default async function BrandHubPage({
         '@type': 'Brand',
         name: brand.name,
         description: brand.intro,
-        logo: `${BASE_URL}${brand.logoDark}`,
-        url: `${BASE_URL}/brands/${brand.slug}`,
+        logo: `${SITE_URL}${brand.logoDark}`,
+        url: `${SITE_URL}/brands/${brand.slug}`,
       },
       {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL },
-          { '@type': 'ListItem', position: 2, name: 'Brands', item: `${BASE_URL}/brands` },
-          { '@type': 'ListItem', position: 3, name: brand.name, item: `${BASE_URL}/brands/${brand.slug}` },
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Brands', item: `${SITE_URL}/brands` },
+          { '@type': 'ListItem', position: 3, name: brand.name, item: `${SITE_URL}/brands/${brand.slug}` },
         ],
       },
     ]
 
     return (
       <>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <JsonLd data={jsonLd} />
         <BrandHubView brand={brand} products={related} />
       </>
     )
@@ -136,15 +138,6 @@ export default async function BrandHubPage({
       ...(catBrand.logoUrl ? { logo: catBrand.logoUrl } : {}),
       ...(catBrand.websiteUrl ? { sameAs: catBrand.websiteUrl } : {}),
     },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL },
-        { '@type': 'ListItem', position: 2, name: 'Brands', item: `${BASE_URL}/brands` },
-        { '@type': 'ListItem', position: 3, name: catBrand.name, item: catBrand.seo.canonicalUrl },
-      ],
-    },
   ]
 
   if (catBrand.products.length > 0) {
@@ -155,7 +148,7 @@ export default async function BrandHubPage({
       itemListElement: catBrand.products.slice(0, 12).map((p, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        url: `${BASE_URL}/products/${p.slug}`,
+        url: `${SITE_URL}/products/${p.slug}`,
         name: p.name,
       })),
     })
@@ -178,10 +171,7 @@ export default async function BrandHubPage({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <ManufacturerBrandView brand={catBrand} />
     </>
   )

@@ -14,7 +14,7 @@ const posCheckoutSchema = z.object({
   idempotencyKey: z.string().trim().min(8).max(120),
   readerId: z.string().trim().min(4).max(120),
   customerName: z.string().trim().min(1).max(120).default('Walk-In Customer'),
-  customerEmail: z.string().trim().email().default('pos-walkin@peakbikes.co.uk'),
+  customerEmail: z.string().trim().email().default('walk-in@till.invalid'),
   items: z
     .array(
       z.object({
