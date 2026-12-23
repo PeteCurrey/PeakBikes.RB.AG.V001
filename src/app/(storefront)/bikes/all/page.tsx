@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function AllBikesPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-av-canvas" />}>
+    <Suspense fallback={<div className="min-h-screen bg-page" />}>
       <PlpPage title="All Bikes" bikesOnly />
     </Suspense>
   )

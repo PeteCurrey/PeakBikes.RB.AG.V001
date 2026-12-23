@@ -38,9 +38,9 @@ export default async function AdminModuleCatchAllPage({
     (!ctx.profile || !hasPermission(ctx.profile.permissions, match.item.permission))
   ) {
     return (
-      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-200">
+      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700">
         403 Forbidden — Missing required permission:{' '}
-        <code className="text-rose-100">{match.item.permission}</code>
+        <code className="text-rose-700">{match.item.permission}</code>
       </div>
     )
   }
@@ -48,26 +48,26 @@ export default async function AdminModuleCatchAllPage({
   return (
     <div className="space-y-6 w-full">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+        <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
           <AdminIcon name={match.item.icon} size={18} />
         </div>
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">{match.item.label}</h1>
-          <p className="text-xs text-av-graphite">
+          <h1 className="text-xl text-ink tracking-tight">{match.item.label}</h1>
+          <p className="text-xs text-muted">
             Section: {match.section} · Required Permission:{' '}
-            <code className="text-av-mist">{match.item.permission ?? 'none'}</code>
+            <code className="text-body">{match.item.permission ?? 'none'}</code>
           </p>
         </div>
       </div>
 
-      <div className="p-5 rounded-lg bg-av-panel border border-pb-border space-y-3">
-        <div className="inline-flex items-center px-2.5 py-1 rounded bg-av-raised border border-pb-border text-[11px] text-av-mist">
+      <div className="p-5 rounded-lg bg-surface border border-line space-y-3">
+        <div className="inline-flex items-center px-2.5 py-1 rounded bg-sunken border border-line text-xs text-body">
           Module Scaffolded (PROMPT 001 Shell) · Awaiting Domain Implementation
         </div>
-        <p className="text-sm text-av-mist leading-relaxed">
+        <p className="text-sm text-body leading-relaxed">
           {PHASE_NOTES[match.section] ?? 'Queued for upcoming implementation phase.'}
         </p>
-        <p className="text-xs text-av-graphite">
+        <p className="text-xs text-muted">
           No synthetic or placeholder records are displayed here. Once the corresponding phase
           migrations and domain handlers are deployed, this view will render live Peak Bikes data.
         </p>

@@ -66,12 +66,12 @@ export function BikeOwnershipManager({ initialBikes }: BikeOwnershipManagerProps
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search serial, reference, model, or customer email..."
-          className="flex-1 min-w-[240px] px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+          className="flex-1 min-w-[240px] px-3 py-2 bg-surface border border-line rounded-sm text-xs text-ink"
         />
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+          className="px-3 py-2 bg-surface border border-line rounded-sm text-xs text-ink"
         >
           <option value="">All Verification Statuses</option>
           <option value="pending">Pending</option>
@@ -82,13 +82,13 @@ export function BikeOwnershipManager({ initialBikes }: BikeOwnershipManagerProps
       </div>
 
       {message && (
-        <div className="p-3 border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 text-xs rounded-sm">
+        <div className="p-3 border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 text-xs rounded-sm">
           {message}
         </div>
       )}
 
       {filtered.length === 0 ? (
-        <div className="p-6 bg-av-panel border border-pb-border rounded-sm text-xs text-av-mist">
+        <div className="p-6 bg-surface border border-line rounded-sm text-xs text-body">
           No registered customer bikes match the current filter.
         </div>
       ) : (
@@ -99,20 +99,20 @@ export function BikeOwnershipManager({ initialBikes }: BikeOwnershipManagerProps
             return (
               <div
                 key={b.id}
-                className="bg-av-panel border border-pb-border rounded-sm p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="bg-surface border border-line rounded-sm p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="space-y-1">
-                  <div className="text-[11px] uppercase tracking-[0.14em] text-av-accent">
+                  <div className="text-xs uppercase tracking-[0.14em] text-brand">
                     {b.ownership_reference} · {b.verification_status.replace('_', ' ')}
                   </div>
-                  <div className="text-sm text-av-ivory font-medium">
+                  <div className="text-sm text-ink font-medium">
                     {b.manufacturer} {b.model} {b.model_year ? `(${b.model_year})` : ''}
                   </div>
-                  <div className="text-xs text-av-mist">
+                  <div className="text-xs text-body">
                     Serial: {b.frame_serial_number || '—'} · Source: {b.purchase_source}
                     {ord?.order_number ? ` · Order: ${ord.order_number}` : ''}
                   </div>
-                  <div className="text-xs text-av-graphite">
+                  <div className="text-xs text-muted">
                     Customer: {[cust?.first_name, cust?.last_name].filter(Boolean).join(' ') || '—'} ({cust?.email})
                   </div>
                 </div>
@@ -120,21 +120,21 @@ export function BikeOwnershipManager({ initialBikes }: BikeOwnershipManagerProps
                   <button
                     type="button"
                     onClick={() => updateBikeStatus(b.id, 'verified')}
-                    className="px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-xs rounded-sm"
+                    className="px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 text-xs rounded-sm"
                   >
                     Verify
                   </button>
                   <button
                     type="button"
                     onClick={() => updateBikeStatus(b.id, 'requires_info')}
-                    className="px-3 py-1.5 bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs rounded-sm"
+                    className="px-3 py-1.5 bg-amber-500/20 border border-amber-500/40 text-amber-800 text-xs rounded-sm"
                   >
                     Request Info
                   </button>
                   <button
                     type="button"
                     onClick={() => updateBikeStatus(b.id, 'rejected')}
-                    className="px-3 py-1.5 bg-red-500/20 border border-red-500/40 text-red-200 text-xs rounded-sm"
+                    className="px-3 py-1.5 bg-red-500/20 border border-red-500/40 text-red-700 text-xs rounded-sm"
                   >
                     Reject
                   </button>

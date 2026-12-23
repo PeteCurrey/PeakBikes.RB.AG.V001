@@ -141,20 +141,20 @@ export function CustomerServiceBookingsClient({
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-pb-border pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="border-b border-line pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent mb-2">
+          <p className="text-sm text-brand mb-2">
             Workshop
           </p>
-          <h1 className="text-2xl sm:text-3xl font-light text-av-ivory">Service Bookings</h1>
-          <p className="text-sm text-av-mist mt-1">
+          <h1 className="text-2xl sm:text-3xl font-light text-ink">Service Bookings</h1>
+          <p className="text-sm text-body mt-1">
             View upcoming appointments, pending booking requests, completed service reports, and bike service history.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link
             href="/services/workshop-booking"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm border border-pb-border text-xs uppercase tracking-[0.12em] text-av-ivory hover:border-av-accent transition-colors"
+            className="btn btn-secondary"
           >
             Book Workshop
             <ArrowRight className="h-3.5 w-3.5" />
@@ -162,7 +162,7 @@ export function CustomerServiceBookingsClient({
           {mobileLive && (
             <Link
               href="/mobile-bike-shop/book"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-av-accent text-av-canvas text-xs uppercase tracking-[0.12em] hover:bg-pb-orange-bright transition-colors"
+              className="btn btn-primary"
             >
               Book Mobile Service
               <ArrowRight className="h-3.5 w-3.5" />
@@ -186,10 +186,10 @@ export function CustomerServiceBookingsClient({
             key={t.id}
             type="button"
             onClick={() => setFilterTab(t.id)}
-            className={`px-3 py-1.5 rounded-sm border text-xs uppercase tracking-[0.11em] transition-colors ${
+            className={`px-3 py-1.5 rounded-sm border text-sm transition-colors ${
               filterTab === t.id
-                ? 'border-av-accent bg-av-accent/15 text-av-ivory'
-                : 'border-pb-border text-av-mist hover:text-av-ivory'
+                ? 'border-brand bg-brand/15 text-ink'
+                : 'border-line text-body hover:text-ink'
             }`}
           >
             {t.label}
@@ -198,18 +198,18 @@ export function CustomerServiceBookingsClient({
       </div>
 
       {feedback && (
-        <div className="rounded-sm border border-av-accent/40 bg-av-accent/10 p-3 text-xs text-av-ivory">
+        <div className="rounded-sm border border-brand/40 bg-brand/10 p-3 text-sm text-ink">
           {feedback}
         </div>
       )}
 
       {visibleBookings.length === 0 ? (
-        <div className="rounded-sm border border-pb-border bg-av-panel/60 p-8 text-center space-y-4">
-          <Wrench className="h-8 w-8 text-av-accent mx-auto" />
-          <h2 className="text-lg font-light text-av-ivory">
+        <div className="rounded-sm border border-line bg-surface p-8 text-center space-y-4">
+          <Wrench className="h-8 w-8 text-brand mx-auto" />
+          <h2 className="text-lg font-normal text-ink">
             {bookings.length === 0 ? 'No service bookings yet' : 'No bookings in this category'}
           </h2>
-          <p className="text-xs text-av-mist max-w-md mx-auto">
+          <p className="text-sm text-body max-w-md mx-auto">
             Book your bike into our Chesterfield workshop and it will appear here.
           </p>
         </div>
@@ -221,11 +221,11 @@ export function CustomerServiceBookingsClient({
             return (
               <div
                 key={bk.id}
-                className="rounded-sm border border-pb-border bg-av-panel/70 p-6 space-y-4"
+                className="rounded-sm border border-line bg-surface p-6 space-y-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-av-accent">
+                    <div className="flex items-center gap-2 text-sm text-brand">
                       {bk.channel === 'mobile' ? (
                         <MapPin className="h-3.5 w-3.5" />
                       ) : (
@@ -236,35 +236,35 @@ export function CustomerServiceBookingsClient({
                         {bk.booking_reference}
                       </span>
                     </div>
-                    <h3 className="text-lg font-light text-av-ivory mt-1">
+                    <h3 className="text-lg font-normal text-ink mt-1">
                       {bk.selected_service_title}
                     </h3>
-                    <p className="text-xs text-av-mist mt-0.5">
+                    <p className="text-sm text-body mt-0.5">
                       {[bk.bike_manufacturer, bk.bike_model].filter(Boolean).join(' ') ||
                         bk.bike_type.toUpperCase()}
                     </p>
                   </div>
 
                   <div className="flex flex-col items-end gap-1.5">
-                    <span className="px-2.5 py-1 rounded-sm border border-av-accent/30 bg-av-accent/10 text-[10px] uppercase tracking-[0.14em] text-av-accent">
+                    <span className="px-2.5 py-1 rounded-sm border border-brand/30 bg-brand/10 text-sm text-brand">
                       {bk.status.replace(/_/g, ' ')}
                     </span>
-                    <span className="text-[10px] uppercase tracking-[0.12em] text-av-graphite">
+                    <span className="text-sm text-muted">
                       {isConfirmedAppt ? 'Confirmed Appointment' : 'Booking Request'}
                     </span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs border-y border-pb-border/60 py-3">
-                  <div className="flex items-center gap-2 text-av-mist">
-                    <Calendar className="h-3.5 w-3.5 text-av-accent" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm border-y border-line py-3">
+                  <div className="flex items-center gap-2 text-body">
+                    <Calendar className="h-3.5 w-3.5 text-brand" />
                     <span>
                       {bk.requested_date || 'Flexible'} — {bk.requested_window || 'Window TBC'}
                     </span>
                   </div>
                   {bk.channel === 'mobile' && bk.service_postcode && (
-                    <div className="flex items-center gap-2 text-av-mist">
-                      <MapPin className="h-3.5 w-3.5 text-av-accent" />
+                    <div className="flex items-center gap-2 text-body">
+                      <MapPin className="h-3.5 w-3.5 text-brand" />
                       <span>
                         {bk.service_address_line1}, {bk.service_city} ({bk.service_postcode})
                       </span>
@@ -272,19 +272,19 @@ export function CustomerServiceBookingsClient({
                   )}
                 </div>
 
-                <p className="text-xs text-av-mist">{bk.issue_description}</p>
+                <p className="text-sm text-body">{bk.issue_description}</p>
 
                 {bk.completed_work_summary && (
-                  <div className="rounded-sm border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200 space-y-1">
+                  <div className="rounded-sm border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-700 space-y-1">
                     <p>
-                      <strong className="font-normal uppercase tracking-[0.1em]">
+                      <strong className="font-normal">
                         Completed Work:{' '}
                       </strong>
                       {bk.completed_work_summary}
                     </p>
                     {bk.parts_used_summary && (
                       <p>
-                        <strong className="font-normal uppercase tracking-[0.1em]">
+                        <strong className="font-normal">
                           Parts Used:{' '}
                         </strong>
                         {bk.parts_used_summary}
@@ -297,7 +297,7 @@ export function CustomerServiceBookingsClient({
                   {bk.bike_id && (
                     <Link
                       href={`/account/bikes/${bk.bike_id}`}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-pb-border text-xs text-av-accent hover:border-av-accent transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-line text-sm text-brand hover:border-brand transition-colors"
                     >
                       <Bike className="h-3.5 w-3.5" />
                       View Bike Service History
@@ -310,7 +310,7 @@ export function CustomerServiceBookingsClient({
                         type="button"
                         disabled={busyId === bk.id}
                         onClick={() => setRescheduleId(rescheduleId === bk.id ? null : bk.id)}
-                        className="px-3 py-1.5 rounded-sm border border-pb-border text-xs text-av-ivory hover:border-av-accent transition-colors"
+                        className="px-3 py-1.5 rounded-sm border border-line text-sm text-ink hover:border-brand transition-colors"
                       >
                         Request Reschedule
                       </button>
@@ -318,7 +318,7 @@ export function CustomerServiceBookingsClient({
                         type="button"
                         disabled={busyId === bk.id}
                         onClick={() => handleCancel(bk.id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-red-500/40 text-xs text-red-300 hover:bg-red-500/10 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-red-500/40 text-sm text-red-700 hover:bg-red-500/10 transition-colors"
                       >
                         <XCircle className="h-3.5 w-3.5" />
                         Cancel Booking
@@ -328,18 +328,18 @@ export function CustomerServiceBookingsClient({
                 </div>
 
                 {rescheduleId === bk.id && (
-                  <div className="pt-3 border-t border-pb-border/60 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="pt-3 border-t border-line grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <input
                       type="date"
                       min={new Date().toISOString().slice(0, 10)}
                       value={newDate}
                       onChange={(e) => setNewDate(e.target.value)}
-                      className="h-10 px-3 bg-av-abyss border border-pb-border rounded-sm text-xs text-av-ivory"
+                      className="h-10 px-3 bg-surface border border-line rounded-sm text-sm text-ink"
                     />
                     <select
                       value={newWindow}
                       onChange={(e) => setNewWindow(e.target.value)}
-                      className="h-10 px-3 bg-av-abyss border border-pb-border rounded-sm text-xs text-av-ivory"
+                      className="h-10 px-3 bg-surface border border-line rounded-sm text-sm text-ink"
                     >
                       {PREFERRED_WINDOWS.map((w) => (
                         <option key={w} value={w}>
@@ -351,7 +351,7 @@ export function CustomerServiceBookingsClient({
                       type="button"
                       disabled={!newDate || busyId === bk.id}
                       onClick={() => handleReschedule(bk.id)}
-                      className="h-10 px-4 rounded-sm bg-av-accent text-av-canvas text-xs uppercase tracking-[0.12em] disabled:opacity-50"
+                      className="btn btn-primary"
                     >
                       Submit Reschedule
                     </button>

@@ -12,7 +12,7 @@ export default async function AdminEnquiriesPage() {
 
   if (isConfigured && (!ctx.profile || !hasPermission(ctx.profile.permissions, 'leads:read'))) {
     return (
-      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-200">
+      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700">
         403 Forbidden — Missing permission: <code>leads:read</code>
       </div>
     )
@@ -39,27 +39,27 @@ export default async function AdminEnquiriesPage() {
   return (
     <div className="space-y-5 w-full">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+        <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
           <Inbox size={18} />
         </div>
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">Enquiries & Leads</h1>
-          <p className="text-xs text-av-graphite">
+          <h1 className="text-xl text-ink tracking-tight">Enquiries & Leads</h1>
+          <p className="text-xs text-muted">
             Website enquiries automatically deduplicated and linked to CRM customer profiles
           </p>
         </div>
       </div>
 
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
+      <div className="rounded-lg bg-surface border border-line overflow-hidden">
         {!isDbReady ? (
-          <div className="p-5 text-xs text-av-mist">
-            Awaiting Supabase migration <code className="text-av-ivory">202612210006_atomic_orders_shipping_crm.sql</code>.
+          <div className="p-5 text-xs text-body">
+            Awaiting Supabase migration <code className="text-ink">202612210006_atomic_orders_shipping_crm.sql</code>.
           </div>
         ) : leads.length === 0 ? (
-          <div className="p-5 text-xs text-av-graphite">No enquiries or leads recorded yet.</div>
+          <div className="p-5 text-xs text-muted">No enquiries or leads recorded yet.</div>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+            <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
               <tr>
                 <th className="px-4 py-2.5">Contact</th>
                 <th className="px-4 py-2.5">Subject</th>
@@ -68,17 +68,17 @@ export default async function AdminEnquiriesPage() {
                 <th className="px-4 py-2.5">Received</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-pb-border/60">
+            <tbody className="divide-y divide-line">
               {leads.map((l) => (
-                <tr key={l.id} className="hover:bg-av-raised/40">
+                <tr key={l.id} className="hover:bg-sunken/40">
                   <td className="px-4 py-2.5">
-                    <div className="text-av-ivory">{l.name}</div>
-                    <div className="text-av-graphite">{l.email}</div>
+                    <div className="text-ink">{l.name}</div>
+                    <div className="text-muted">{l.email}</div>
                   </td>
-                  <td className="px-4 py-2.5 text-av-mist">{l.subject ?? 'Website Inquiry'}</td>
-                  <td className="px-4 py-2.5 text-av-graphite">{l.source ?? 'contact_form'}</td>
-                  <td className="px-4 py-2.5 capitalize text-av-accent">{l.status ?? 'new'}</td>
-                  <td className="px-4 py-2.5 text-av-graphite">
+                  <td className="px-4 py-2.5 text-body">{l.subject ?? 'Website Inquiry'}</td>
+                  <td className="px-4 py-2.5 text-muted">{l.source ?? 'contact_form'}</td>
+                  <td className="px-4 py-2.5 capitalize text-brand">{l.status ?? 'new'}</td>
+                  <td className="px-4 py-2.5 text-muted">
                     {new Date(l.created_at).toLocaleDateString('en-GB')}
                   </td>
                 </tr>

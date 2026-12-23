@@ -125,12 +125,12 @@ export function LeadsManager({
   return (
     <div className="space-y-5 w-full">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+        <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
           <UserPlus size={18} />
         </div>
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">Leads & Sales Pipeline</h1>
-          <p className="text-xs text-av-graphite">
+          <h1 className="text-xl text-ink tracking-tight">Leads & Sales Pipeline</h1>
+          <p className="text-xs text-muted">
             Connected enquiry → lead qualification → tasks → quotations → order conversion
           </p>
         </div>
@@ -140,8 +140,8 @@ export function LeadsManager({
         <div
           className={`p-3 rounded border text-xs flex items-center gap-2 ${
             feedback.ok
-              ? 'bg-pb-success/10 border-pb-success/30 text-pb-success'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+              ? 'bg-success/10 border-success/30 text-success'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-700'
           }`}
         >
           {feedback.ok ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
@@ -149,17 +149,17 @@ export function LeadsManager({
         </div>
       )}
 
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
+      <div className="rounded-lg bg-surface border border-line overflow-hidden">
         {!isDbReady ? (
-          <div className="p-5 text-xs text-av-mist">
-            Awaiting Supabase migration <code className="text-av-ivory">202612210007_crm_leads_consent_privacy.sql</code>.
+          <div className="p-5 text-xs text-body">
+            Awaiting Supabase migration <code className="text-ink">202612210007_crm_leads_consent_privacy.sql</code>.
           </div>
         ) : leads.length === 0 ? (
-          <div className="p-5 text-xs text-av-graphite">No leads recorded yet.</div>
+          <div className="p-5 text-xs text-muted">No leads recorded yet.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+              <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
                 <tr>
                   <th className="px-4 py-2.5">Lead #</th>
                   <th className="px-4 py-2.5">Customer</th>
@@ -169,20 +169,20 @@ export function LeadsManager({
                   <th className="px-4 py-2.5 text-right">Workflow</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pb-border/60">
+              <tbody className="divide-y divide-line">
                 {leads.map((l) => (
-                  <tr key={l.id} className="hover:bg-av-raised/40">
-                    <td className="px-4 py-2.5 font-mono text-av-ivory">{l.lead_number}</td>
+                  <tr key={l.id} className="hover:bg-sunken/40">
+                    <td className="px-4 py-2.5 font-mono text-ink">{l.lead_number}</td>
                     <td className="px-4 py-2.5">
-                      <div className="text-av-ivory">{l.customers?.email ?? '—'}</div>
-                      <div className="text-av-graphite capitalize">{l.enquiry_type} · {l.lead_source}</div>
+                      <div className="text-ink">{l.customers?.email ?? '—'}</div>
+                      <div className="text-muted capitalize">{l.enquiry_type} · {l.lead_source}</div>
                     </td>
                     <td className="px-4 py-2.5">
                       <select
                         disabled={!canWrite}
                         value={l.status}
                         onChange={(e) => handleStatusChange(l.id, e.target.value)}
-                        className="px-2 py-1 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory capitalize"
+                        className="px-2 py-1 rounded bg-page border border-line text-xs text-ink capitalize"
                       >
                         {LEAD_STATUSES.map((s) => (
                           <option key={s} value={s}>
@@ -196,7 +196,7 @@ export function LeadsManager({
                         disabled={!canWrite}
                         value={l.assigned_to ?? ''}
                         onChange={(e) => handleAssign(l.id, e.target.value)}
-                        className="px-2 py-1 rounded bg-av-canvas border border-pb-border text-xs text-av-mist"
+                        className="px-2 py-1 rounded bg-page border border-line text-xs text-body"
                       >
                         <option value="">Unassigned</option>
                         {staffUsers.map((u) => (
@@ -206,13 +206,13 @@ export function LeadsManager({
                         ))}
                       </select>
                     </td>
-                    <td className="px-4 py-2.5 text-right text-av-ivory">
+                    <td className="px-4 py-2.5 text-right text-ink">
                       {l.estimated_value_gbp ? `£${Number(l.estimated_value_gbp).toFixed(2)}` : '—'}
                     </td>
                     <td className="px-4 py-2.5 text-right space-x-1.5">
                       <button
                         onClick={() => setSelectedLead(l)}
-                        className="px-2.5 py-1 rounded bg-av-canvas border border-pb-border text-av-mist hover:text-av-ivory"
+                        className="px-2.5 py-1 rounded bg-page border border-line text-body hover:text-ink"
                       >
                         Tasks & Comms
                       </button>
@@ -222,7 +222,7 @@ export function LeadsManager({
                             setSelectedLead(l)
                             setQuoteOpen(true)
                           }}
-                          className="px-2.5 py-1 rounded bg-av-accent/15 border border-av-accent/30 text-av-accent"
+                          className="px-2.5 py-1 rounded bg-brand/15 border border-brand/30 text-brand"
                         >
                           Quote
                         </button>
@@ -238,13 +238,13 @@ export function LeadsManager({
 
       {/* Tasks & Communication Modal */}
       {selectedLead && !quoteOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-av-abyss/80 px-4">
-          <div className="w-full max-w-xl bg-av-panel border border-pb-border rounded-lg p-5 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface px-4">
+          <div className="w-full max-w-xl bg-surface border border-line rounded-lg p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm text-av-ivory">
+              <h2 className="text-sm text-ink">
                 Lead {selectedLead.lead_number} — Tasks & Communications
               </h2>
-              <button onClick={() => setSelectedLead(null)} className="text-av-mist">
+              <button onClick={() => setSelectedLead(null)} className="text-body">
                 <X size={15} />
               </button>
             </div>
@@ -256,11 +256,11 @@ export function LeadsManager({
                   value={taskTitle}
                   onChange={(e) => setTaskTitle(e.target.value)}
                   placeholder="Add follow-up task..."
-                  className="flex-1 px-3 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory"
+                  className="flex-1 px-3 py-1.5 rounded bg-page border border-line text-xs text-ink"
                 />
                 <button
                   type="submit"
-                  className="px-3 py-1.5 rounded bg-av-accent text-av-abyss text-xs font-normal inline-flex items-center gap-1"
+                  className="px-3 py-1.5 rounded bg-brand text-white text-xs font-normal inline-flex items-center gap-1"
                 >
                   <Plus size={12} /> Task
                 </button>
@@ -274,11 +274,11 @@ export function LeadsManager({
                   value={commBody}
                   onChange={(e) => setCommBody(e.target.value)}
                   placeholder="Log call, email, or workshop note..."
-                  className="flex-1 px-3 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory"
+                  className="flex-1 px-3 py-1.5 rounded bg-page border border-line text-xs text-ink"
                 />
                 <button
                   type="submit"
-                  className="px-3 py-1.5 rounded bg-av-raised border border-pb-border text-xs text-av-ivory inline-flex items-center gap-1"
+                  className="px-3 py-1.5 rounded bg-sunken border border-line text-xs text-ink inline-flex items-center gap-1"
                 >
                   <MessageSquare size={12} /> Log
                 </button>
@@ -290,14 +290,14 @@ export function LeadsManager({
 
       {/* Customer Quotation Builder Modal */}
       {selectedLead && quoteOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-av-abyss/80 px-4">
-          <div className="w-full max-w-md bg-av-panel border border-pb-border rounded-lg p-5 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface px-4">
+          <div className="w-full max-w-md bg-surface border border-line rounded-lg p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm text-av-ivory flex items-center gap-2">
-                <FileText size={15} className="text-av-accent" />
+              <h2 className="text-sm text-ink flex items-center gap-2">
+                <FileText size={15} className="text-brand" />
                 <span>Create Quote for {selectedLead.customers?.email}</span>
               </h2>
-              <button onClick={() => setQuoteOpen(false)} className="text-av-mist">
+              <button onClick={() => setQuoteOpen(false)} className="text-body">
                 <X size={15} />
               </button>
             </div>
@@ -308,7 +308,7 @@ export function LeadsManager({
                 placeholder="SKU (e.g. PB-END-29-M)"
                 value={quoteSku}
                 onChange={(e) => setQuoteSku(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink"
               />
               <input
                 type="text"
@@ -316,7 +316,7 @@ export function LeadsManager({
                 placeholder="Item Title"
                 value={quoteTitle}
                 onChange={(e) => setQuoteTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink"
               />
               <input
                 type="number"
@@ -325,19 +325,19 @@ export function LeadsManager({
                 placeholder="Unit Price (GBP)"
                 value={quotePrice}
                 onChange={(e) => setQuotePrice(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink"
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setQuoteOpen(false)}
-                  className="px-3 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-mist"
+                  className="px-3 py-1.5 rounded bg-page border border-line text-xs text-body"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded bg-av-accent text-av-abyss text-xs font-normal"
+                  className="px-4 py-1.5 rounded bg-brand text-white text-xs font-normal"
                 >
                   Create Draft Quote
                 </button>

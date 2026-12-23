@@ -45,10 +45,10 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
   return (
     <section
       aria-label="ALKOTA Project 01 Visual Presentation"
-      className="relative bg-[#17191B] text-[#F7F7F5] min-h-[82vh] w-full overflow-hidden flex flex-col justify-between"
+      className="relative bg-night text-on-dark min-h-[82vh] w-full overflow-hidden flex flex-col justify-between"
     >
       {/* Static bike-only photographic background */}
-      <div className="absolute inset-0 bg-[#17191B]">
+      <div className="absolute inset-0 bg-night">
         <img
           src={bikeOnlyImage}
           alt={activeFinish.alt}
@@ -57,11 +57,11 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#17191B]/90 via-[#17191B]/45 to-[#17191B]/15"
+          className="absolute inset-0 bg-gradient-to-r from-night/95 via-night/80 to-night/40 lg:via-night/65 lg:to-night/10"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#17191B]/85 via-transparent to-[#17191B]/45"
+          className="absolute inset-0 bg-gradient-to-t from-night/85 via-transparent to-night/45"
         />
       </div>
 
@@ -69,13 +69,13 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
       <div className="relative z-20 w-full flex-1 px-6 sm:px-12 lg:px-16 py-12 sm:py-16 lg:py-20 flex flex-col justify-between gap-16 sm:gap-24">
         {/* Top Bar: Status + Finish Selector */}
         <div className="w-full flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.18em] text-[#E65B27]">
+          <div className="flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.18em] text-white">
             <Layers size={14} />
             <span>{project.codeName} · {project.programmeStatus}</span>
           </div>
 
-          <div className="flex items-center gap-2 bg-[#17191B]/80 backdrop-blur-md p-1.5 rounded-[4px] border border-white/15">
-            <span className="text-[11px] uppercase tracking-wider text-[#E5E5E2]/70 px-2">
+          <div className="flex items-center gap-2 bg-night/80 backdrop-blur-md p-1.5 rounded-[4px] border border-white/15">
+            <span className="text-xs uppercase tracking-wider text-on-dark-soft/70 px-2">
               Finish:
             </span>
             {project.finishes.map((f) => (
@@ -85,8 +85,8 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
                 onClick={() => handleFinishChange(f.id)}
                 className={`px-3 py-1.5 rounded-[3px] text-xs font-medium transition-colors ${
                   selectedFinish === f.id
-                    ? 'bg-[#E65B27] text-white'
-                    : 'text-[#E5E5E2] hover:bg-white/10'
+                    ? 'bg-alkota-dark text-white'
+                    : 'text-on-dark-soft hover:bg-white/10'
                 }`}
               >
                 {f.label}
@@ -98,13 +98,13 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
         {/* Bottom Editorial Row: Narrative left, Specs & CTAs spaced cleanly */}
         <div className="w-full flex flex-col lg:flex-row lg:items-end justify-between gap-10 lg:gap-16">
           <div className="max-w-2xl space-y-5">
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#E65B27]">
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-white">
               ALKOTA · {activeFinish.label}
             </p>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extralight tracking-tight text-white leading-[1.04]">
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-light tracking-tight text-white leading-[1.04]">
               Project 01 — R00 Platform
             </h2>
-            <p className="font-body text-base sm:text-lg font-extralight text-[#E5E5E2] leading-relaxed max-w-xl">
+            <p className="text-base sm:text-lg font-normal text-on-dark-soft leading-relaxed max-w-xl">
               A full-carbon all-mountain bike, designed around targets of 160 mm front and 150 mm rear travel. Concept image: physical prototypes come next.
             </p>
           </div>
@@ -112,14 +112,14 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
           <div className="flex flex-col gap-5 lg:items-end shrink-0">
             <div className="grid grid-cols-2 gap-4 text-xs w-full sm:w-auto sm:min-w-[340px]">
               <div className="p-4 rounded-[4px] bg-white/10 backdrop-blur-sm border border-white/15">
-                <SlidersHorizontal size={14} className="text-[#E65B27] mb-2" />
-                <div className="font-light text-sm text-white">160 mm / 150 mm</div>
-                <div className="text-[#E5E5E2]/75 mt-0.5">R00 Development Targets</div>
+                <SlidersHorizontal size={14} className="text-alkota mb-2" />
+                <div className="font-normal text-sm text-white">160 mm / 150 mm</div>
+                <div className="text-on-dark-soft/75 mt-0.5">R00 Development Targets</div>
               </div>
               <div className="p-4 rounded-[4px] bg-white/10 backdrop-blur-sm border border-white/15">
-                <ShieldCheck size={14} className="text-[#E65B27] mb-2" />
-                <div className="font-light text-sm text-white">Four-Bar Horst</div>
-                <div className="text-[#E5E5E2]/75 mt-0.5">Low-pivot kinematics</div>
+                <ShieldCheck size={14} className="text-alkota mb-2" />
+                <div className="font-normal text-sm text-white">Four-Bar Horst</div>
+                <div className="text-on-dark-soft/75 mt-0.5">Low-pivot kinematics</div>
               </div>
             </div>
 
@@ -129,7 +129,7 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
                 onClick={() =>
                   trackBrandEvent('brand_cta_click', { brand: brand.slug, target: 'engineering' }, { consentGranted })
                 }
-                className="inline-flex items-center gap-2 rounded-[4px] bg-[#E65B27] px-6 py-3.5 text-xs font-medium uppercase tracking-wider text-white hover:bg-[#C94A1B] transition-colors"
+                className="inline-flex items-center gap-2 rounded-[4px] bg-alkota-dark px-6 py-3.5 text-xs font-medium uppercase tracking-wider text-white hover:bg-alkota-dark transition-colors"
               >
                 Explore Engineering <ArrowRight size={14} />
               </Link>

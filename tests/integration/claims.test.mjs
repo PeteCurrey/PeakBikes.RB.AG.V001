@@ -3,10 +3,10 @@ import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { UNPROVEN_CLAIMS } from '../../src/config/claims.ts'
+import { SITE, SITE_PORT } from '../support/ports.mjs'
 import { createTestDatabase, seedCatalogue } from '../support/database.mjs'
 import { startFakeSupabase } from '../support/fake-supabase.mjs'
 
-const SITE = 'http://127.0.0.1:3199'
 let supabase, server
 const get = (path) => fetch(SITE + path, { redirect: 'manual', headers: { 'x-forwarded-for': '10.9.0.1' } })
 
@@ -19,7 +19,7 @@ before(async () => {
        on conflict (slug) do update set is_active=true, publication_status='published', description=excluded.description`, [slug, name])
   }
   supabase = await startFakeSupabase(db, new Map())
-  server = spawn(process.execPath, ['--import', './tests/support/redirect-providers.mjs', 'node_modules/next/dist/bin/next', 'start', '-p', '3199', '-H', '127.0.0.1'],
+  server = spawn(process.execPath, ['--import', './tests/support/redirect-providers.mjs', 'node_modules/next/dist/bin/next', 'start', '-p', String(SITE_PORT), '-H', '127.0.0.1'],
     { env: { ...process.env, MOBILE_SERVICE_LIVE: '' }, stdio: 'ignore' })
   for (let i = 0; i < 60; i++) {
     if (await get('/robots.txt').then((r) => r.ok, () => false)) return

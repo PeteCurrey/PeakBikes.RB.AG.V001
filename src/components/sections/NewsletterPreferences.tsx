@@ -32,7 +32,7 @@ export function NewsletterPreferences({ token }: { token: string }) {
   }
 
   return (
-    <section className="mx-auto max-w-xl px-6 pb-24 pt-[calc(var(--pb-nav-height,112px)+64px)]">
+    <section className="mx-auto max-w-xl px-6 pb-24 pt-[calc(var(--nav-height)+64px)]">
       <h1 className="mb-4 text-3xl font-light">Peak Bikes newsletter</h1>
       <p role="status" className="mb-6 text-base leading-relaxed">
         {message || 'Confirm that you want Peak Bikes news by email.'}
@@ -43,7 +43,7 @@ export function NewsletterPreferences({ token }: { token: string }) {
             type="button"
             disabled={busy}
             onClick={() => send('confirm')}
-            className="min-h-12 rounded-[4px] bg-[#17191B] px-6 text-sm font-medium text-white disabled:opacity-60"
+            className="min-h-12 rounded-[4px] bg-night px-6 text-sm font-medium text-white disabled:opacity-60"
           >
             Yes, add me
           </button>
@@ -51,7 +51,7 @@ export function NewsletterPreferences({ token }: { token: string }) {
             type="button"
             disabled={busy}
             onClick={() => send('unsubscribe')}
-            className="min-h-12 rounded-[4px] border border-[#17191B] px-6 text-sm font-medium disabled:opacity-60"
+            className="min-h-12 rounded-[4px] border border-ink px-6 text-sm font-medium disabled:opacity-60"
           >
             Remove me
           </button>

@@ -46,10 +46,10 @@ export default async function CustomerDocumentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-pb-border pb-5">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent mb-1.5">My Ownership</p>
-        <h1 className="text-2xl font-light text-av-ivory tracking-tight">Documents Centre</h1>
-        <p className="text-sm text-av-mist mt-1">
+      <div className="border-b border-line pb-5">
+        <p className="text-sm text-brand mb-1.5">My Ownership</p>
+        <h1 className="text-2xl font-normal text-ink tracking-tight">Documents Centre</h1>
+        <p className="text-sm text-body mt-1">
           Access your private invoices, payment receipts, return documentation, and product manuals.
         </p>
       </div>

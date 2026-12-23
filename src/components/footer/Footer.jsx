@@ -52,9 +52,9 @@ const SOCIAL_ICONS = { Instagram, Facebook, YouTube: Youtube, X: Twitter }
 export default function Footer() {
   const { openPreferences } = useCookieConsent()
   return (
-    <footer className="bg-[#17191B] text-[#F7F7F5] border-t border-[#E5E5E2]/15">
+    <footer className="bg-night text-on-dark ">
       {/* Main footer */}
-      <div className="max-w-7xl mx-auto px-6 py-16">
+      <div className="wrap py-16">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-12">
           {/* Brand column */}
           <div className="col-span-2 md:col-span-1">
@@ -63,11 +63,11 @@ export default function Footer() {
               <img
                 src="/peak-bikes-logo.png"
                 alt="Peak Bikes"
-                className="h-9 w-auto object-contain transition-opacity duration-200 group-hover:opacity-85"
+                className="h-9 w-auto object-contain "
               />
             </Link>
-            <p className="font-body text-[#E5E5E2]/80 text-sm leading-relaxed mb-5">
-              Bikes, components and clothing online, and a workshop in Chesterfield. Free delivery on orders of £50 or more.
+            <p className="text-on-dark-soft text-sm leading-relaxed mb-5">
+              A bike shop and a workshop in Chesterfield. Free delivery on orders of £50 or more.
             </p>
             {/* Real profiles only: see SOCIAL_LINKS */}
             {SOCIAL_LINKS.length > 0 && (
@@ -79,7 +79,7 @@ export default function Footer() {
                       key={network}
                       href={url}
                       aria-label={network}
-                      className="w-8 h-8 rounded-sm bg-white/5 border border-white/15 flex items-center justify-center text-[#E5E5E2]/70 hover:text-white hover:border-[#739376] hover:bg-[#739376]/15 transition-all duration-200"
+                      className="w-11 h-11 rounded-sm bg-white/5 border border-white/15 flex items-center justify-center text-on-dark-soft hover:text-white hover:border-brand hover:bg-brand-light/15 transition-all duration-200"
                     >
                       <Icon size={14} />
                     </a>
@@ -92,15 +92,15 @@ export default function Footer() {
           {/* Link columns */}
           {Object.values(footerLinks).map((section) => (
             <div key={section.title}>
-              <h3 className="text-xs font-light uppercase tracking-widest text-white mb-4">
+              <h2 className="text-sm font-semibold text-white mb-4">
                 {section.title}
-              </h3>
-              <ul className="space-y-2.5">
+              </h2>
+              <ul className="space-y-1">
                 {section.links.map((link) => (
                   <li key={link.label}>
                     <Link
                       to={link.url}
-                      className="inline-block font-body font-normal text-[#E5E5E2]/75 text-sm hover:text-white transition-colors duration-200"
+                      className="inline-block py-1 text-base text-on-dark-soft hover:text-white transition-colors duration-200"
                     >
                       {link.label}
                     </Link>
@@ -114,20 +114,20 @@ export default function Footer() {
 
       {/* Bottom strip */}
       <div className="border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="font-body text-[#E5E5E2]/70 text-xs text-center sm:text-left">
-            © {new Date().getFullYear()} Peak Bikes. All Rights Reserved.
+        <div className="wrap py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-on-dark-soft text-sm text-center sm:text-left">
+            © {new Date().getFullYear()} Peak Bikes. All rights reserved.
           </p>
           <button
             type="button"
             onClick={openPreferences}
-            className="text-sm text-[#E5E5E2]/80 underline underline-offset-4 hover:text-white"
+            className="text-sm text-on-dark-soft underline underline-offset-4 hover:text-white"
           >
             Cookie preferences
           </button>
         </div>
-        <div className="max-w-7xl mx-auto px-6 pb-5">
-          <p className="font-body text-[#E5E5E2]/60 text-[11px] leading-relaxed">
+        <div className="wrap pb-5">
+          <p className="text-on-dark-soft text-sm leading-relaxed">
             Peak Bikes · {WORKSHOP_ADDRESS_LINE}
           </p>
         </div>

@@ -47,30 +47,30 @@ export default async function CustomerReturnDetailPage({
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-pb-border pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="border-b border-line pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <Link href="/account/returns" className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] text-av-mist hover:text-av-ivory mb-2">
+          <Link href="/account/returns" className="inline-flex items-center gap-1.5 text-sm text-body hover:text-ink mb-2">
             <ArrowLeft size={13} />
             <span>Back to Returns & Refunds</span>
           </Link>
-          <h1 className="text-2xl font-light text-av-ivory tracking-tight">
+          <h1 className="text-2xl font-normal text-ink tracking-tight">
             Return {ret.return_number}
           </h1>
-          <p className="text-xs text-av-graphite mt-1">
+          <p className="text-sm text-muted mt-1">
             Order {(ret.orders as any)?.order_number} · Original order total £{Number((ret.orders as any)?.total_gbp ?? 0).toFixed(2)}
           </p>
         </div>
-        <span className="px-3 py-1 rounded-sm bg-av-panel border border-av-accent/40 text-xs uppercase tracking-[0.12em] text-av-accent self-start sm:self-auto">
+        <span className="px-3 py-1 rounded-sm bg-surface border border-brand/40 text-sm text-brand self-start sm:self-auto">
           {String(ret.status).replace(/_/g, ' ')}
         </span>
       </div>
 
       {ret.return_instructions && (
-        <div className="bg-av-panel border border-av-accent/40 rounded-sm p-5 space-y-1">
-          <div className="text-xs uppercase tracking-[0.14em] text-av-accent">Return Instructions</div>
-          <p className="text-sm text-av-ivory whitespace-pre-wrap">{ret.return_instructions}</p>
+        <div className="bg-surface border border-brand/40 rounded-sm p-5 space-y-1">
+          <div className="text-sm text-brand">Return Instructions</div>
+          <p className="text-sm text-ink whitespace-pre-wrap">{ret.return_instructions}</p>
           {ret.return_carrier && (
-            <p className="text-xs text-av-mist pt-1">
+            <p className="text-sm text-body pt-1">
               Carrier: {ret.return_carrier} {ret.return_tracking_number ? `· Tracking: ${ret.return_tracking_number}` : ''}
             </p>
           )}
@@ -78,23 +78,23 @@ export default async function CustomerReturnDetailPage({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="bg-av-panel border border-pb-border rounded-sm p-6 space-y-4">
-          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-av-ivory pb-2 border-b border-pb-border">
-            <Package size={14} className="text-av-accent" />
+        <section className="bg-surface border border-line rounded-sm p-6 space-y-4">
+          <div className="flex items-center gap-2 text-sm text-ink pb-2 border-b border-line">
+            <Package size={14} className="text-brand" />
             <h2>Returned Items</h2>
           </div>
-          <div className="divide-y divide-pb-border">
+          <div className="divide-y divide-line">
             {((ret.order_return_items as any[]) ?? []).map((item) => (
-              <div key={item.id} className="py-3 flex items-center justify-between gap-4 text-xs">
+              <div key={item.id} className="py-3 flex items-center justify-between gap-4 text-sm">
                 <div>
-                  <div className="text-sm text-av-ivory">{item.order_items?.product_name}</div>
-                  <div className="text-av-graphite">{item.order_items?.variant_title} · Qty {item.qty_returned}</div>
+                  <div className="text-sm text-ink">{item.order_items?.product_name}</div>
+                  <div className="text-muted">{item.order_items?.variant_title} · Qty {item.qty_returned}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-av-ivory">
+                  <div className="text-ink">
                     £{(Number(item.order_items?.unit_price_gbp ?? 0) * Number(item.qty_returned)).toFixed(2)}
                   </div>
-                  <div className="text-[10px] uppercase text-av-mist">
+                  <div className="text-sm text-body">
                     {String(item.disposition).replace(/_/g, ' ')}
                   </div>
                 </div>
@@ -102,50 +102,50 @@ export default async function CustomerReturnDetailPage({
             ))}
           </div>
           {ret.customer_notes && (
-            <div className="pt-3 border-t border-pb-border text-xs text-av-mist">
-              <span className="text-av-graphite uppercase tracking-wider">Your Notes: </span>
+            <div className="pt-3 border-t border-line text-sm text-body">
+              <span className="text-muted">Your Notes: </span>
               {ret.customer_notes}
             </div>
           )}
         </section>
 
-        <section className="bg-av-panel border border-pb-border rounded-sm p-6 space-y-4">
-          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-av-ivory pb-2 border-b border-pb-border">
-            <CreditCard size={14} className="text-av-accent" />
+        <section className="bg-surface border border-line rounded-sm p-6 space-y-4">
+          <div className="flex items-center gap-2 text-sm text-ink pb-2 border-b border-line">
+            <CreditCard size={14} className="text-brand" />
             <h2>Refund Status</h2>
           </div>
           {refunds.length === 0 ? (
-            <p className="text-xs text-av-mist">
+            <p className="text-sm text-body">
               No refund has been authorised yet. Refunds are issued by our team once returned items pass inspection.
             </p>
           ) : (
             <div className="space-y-3">
               {refunds.map((rf) => (
-                <div key={rf.id} className="p-3.5 rounded-sm bg-av-canvas border border-pb-border text-xs space-y-1">
-                  <div className="flex justify-between text-sm text-av-ivory">
+                <div key={rf.id} className="p-3.5 rounded-sm bg-page border border-line text-sm space-y-1">
+                  <div className="flex justify-between text-sm text-ink">
                     <span>Refund Amount</span>
                     <span>£{Number(rf.amount_gbp).toFixed(2)}</span>
                   </div>
-                  <div className="text-av-mist">
-                    Status: <span className="uppercase text-pb-success">{String(rf.status).replace(/_/g, ' ')}</span> · Method: {rf.provider}
+                  <div className="text-body">
+                    Status: <span className="text-success">{String(rf.status).replace(/_/g, ' ')}</span> · Method: {rf.provider}
                   </div>
                   {rf.provider_refund_id && (
-                    <div className="text-av-graphite">Reference: {rf.provider_refund_id}</div>
+                    <div className="text-muted">Reference: {rf.provider_refund_id}</div>
                   )}
                 </div>
               ))}
             </div>
           )}
 
-          <div className="pt-3 border-t border-pb-border space-y-2">
-            <div className="text-xs uppercase tracking-[0.12em] text-av-mist">Timeline</div>
+          <div className="pt-3 border-t border-line space-y-2">
+            <div className="text-sm text-body">Timeline</div>
             {events.map((ev) => (
-              <div key={ev.id} className="flex items-start gap-2 text-xs">
-                <CheckCircle2 size={13} className="text-av-accent shrink-0 mt-0.5" />
+              <div key={ev.id} className="flex items-start gap-2 text-sm">
+                <CheckCircle2 size={13} className="text-brand shrink-0 mt-0.5" />
                 <div>
-                  <span className="uppercase text-av-ivory">{String(ev.status).replace(/_/g, ' ')}</span>
-                  {ev.note ? <span className="text-av-mist"> — {ev.note}</span> : null}
-                  <div className="text-[11px] text-av-graphite">
+                  <span className="text-ink">{String(ev.status).replace(/_/g, ' ')}</span>
+                  {ev.note ? <span className="text-body"> — {ev.note}</span> : null}
+                  <div className="text-sm text-muted">
                     {new Date(ev.created_at).toLocaleString('en-GB')}
                   </div>
                 </div>

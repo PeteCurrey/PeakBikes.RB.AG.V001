@@ -89,7 +89,7 @@ export function AccountShell({ customer, children }: AccountShellProps) {
     <div className="space-y-6">
       {NAV_GROUPS.map((group) => (
         <div key={group.label} className="space-y-1">
-          <div className="px-4 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#74787B]">
+          <div className="px-4 pb-1 text-sm font-semibold text-muted">
             {group.label}
           </div>
           {group.items.map((item) => {
@@ -100,13 +100,13 @@ export function AccountShell({ customer, children }: AccountShellProps) {
                 key={item.href}
                 href={item.href}
                 onClick={onNavigate}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-[4px] text-xs font-medium uppercase tracking-[0.1em] transition-colors border ${
+                className={`flex items-center gap-3 px-4 py-2.5 rounded-[4px] text-sm font-medium transition-colors border ${
                   active
-                    ? 'bg-white border-[#4A6B4E]/50 text-[#17191B] shadow-sm'
-                    : 'border-transparent text-[#373B3E] hover:text-[#17191B] hover:bg-white/70'
+                    ? 'bg-white border-brand/50 text-ink shadow-sm'
+                    : 'border-transparent text-body hover:text-ink hover:bg-sunken'
                 }`}
               >
-                <Icon size={15} className={active ? 'text-[#4A6B4E]' : 'text-[#74787B]'} />
+                <Icon size={15} className={active ? 'text-brand' : 'text-muted'} />
                 <span>{item.label}</span>
               </Link>
             )
@@ -114,17 +114,17 @@ export function AccountShell({ customer, children }: AccountShellProps) {
         </div>
       ))}
 
-      <div className="space-y-1 pt-2 border-t border-[#E5E5E2]">
-        <div className="px-4 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#74787B]">
+      <div className="space-y-1 pt-2 border-t border-line">
+        <div className="px-4 pb-1 text-sm font-semibold text-muted">
           Workshop Support
         </div>
         <Link
           href="/builder"
           onClick={onNavigate}
-          className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-[4px] text-xs font-medium uppercase tracking-[0.1em] text-[#373B3E] hover:text-[#17191B] hover:bg-white/70 transition-colors"
+          className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-[4px] text-sm font-medium text-body hover:text-ink hover:bg-sunken transition-colors"
         >
           <span className="inline-flex items-center gap-3">
-            <Sparkles size={15} className="text-[#4A6B4E]" />
+            <Sparkles size={15} className="text-brand" />
             <span>Build Your Bike</span>
           </span>
         </Link>
@@ -133,15 +133,15 @@ export function AccountShell({ customer, children }: AccountShellProps) {
   )
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] text-[#17191B] flex flex-col">
+    <div className="min-h-screen bg-page text-ink flex flex-col">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 h-16 border-b border-[#E5E5E2] bg-white/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 h-16 border-b border-line bg-white/95 backdrop-blur-md">
         <div className="max-w-[1440px] mx-auto h-full px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              className="lg:hidden w-10 h-10 flex items-center justify-center border border-[#E5E5E2] rounded-[4px] text-[#373B3E] hover:text-[#17191B]"
+              className="lg:hidden w-10 h-10 flex items-center justify-center border border-line rounded-[4px] text-body hover:text-ink"
               aria-label="Toggle account navigation"
               aria-expanded={mobileOpen}
             >
@@ -150,8 +150,8 @@ export function AccountShell({ customer, children }: AccountShellProps) {
 
             <Link href="/" className="flex items-center gap-3 hover:opacity-85 transition-opacity">
               <Image src="/peak-bikes-logo.png" alt="Peak Bikes" width={120} height={32} className="h-8 w-auto object-contain brightness-0" priority />
-              <span className="hidden sm:inline-block h-4 w-px bg-[#E5E5E2]" />
-              <span className="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#74787B]">
+              <span className="hidden sm:inline-block h-4 w-px bg-line" />
+              <span className="hidden sm:inline-block text-sm font-semibold text-muted">
                 Rider Account
               </span>
             </Link>
@@ -160,17 +160,17 @@ export function AccountShell({ customer, children }: AccountShellProps) {
           <div className="flex items-center gap-3 sm:gap-5">
             <Link
               href="/bikes"
-              className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.1em] text-[#373B3E] hover:text-[#4A6B4E] transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-body hover:text-brand transition-colors"
             >
               <ArrowLeft size={13} />
               <span className="hidden sm:inline">Back to Storefront</span>
               <span className="sm:hidden">Store</span>
             </Link>
 
-            <div className="h-4 w-px bg-[#E5E5E2]" />
+            <div className="h-4 w-px bg-line" />
 
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-[4px] bg-[#739376]/15 border border-[#739376]/35 text-[#4A6B4E] text-xs font-semibold flex items-center justify-center overflow-hidden">
+              <div className="w-8 h-8 rounded-[4px] bg-brand-light/15 border border-brand/35 text-brand text-sm font-semibold flex items-center justify-center overflow-hidden">
                 {customer.hasAvatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -183,8 +183,8 @@ export function AccountShell({ customer, children }: AccountShellProps) {
                 )}
               </div>
               <div className="hidden md:block text-right">
-                <div className="text-xs text-av-ivory leading-tight">{displayName}</div>
-                <div className="text-[11px] text-av-graphite leading-tight">{customer.email}</div>
+                <div className="text-sm text-ink leading-tight">{displayName}</div>
+                <div className="text-sm text-muted leading-tight">{customer.email}</div>
               </div>
             </div>
 
@@ -192,7 +192,7 @@ export function AccountShell({ customer, children }: AccountShellProps) {
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="h-9 px-3 rounded-sm border border-pb-border text-xs uppercase tracking-[0.1em] text-av-mist hover:text-av-ivory hover:border-av-accent/50 transition-colors inline-flex items-center gap-1.5 disabled:opacity-50"
+              className="h-9 px-3 rounded-sm border border-line text-sm text-body hover:text-ink hover:border-brand/50 transition-colors inline-flex items-center gap-1.5 disabled:opacity-50"
             >
               <LogOut size={13} />
               <span className="hidden sm:inline">{signingOut ? 'Signing out' : 'Sign Out'}</span>
@@ -212,14 +212,14 @@ export function AccountShell({ customer, children }: AccountShellProps) {
 
         {/* Mobile Drawer Navigation */}
         {mobileOpen && (
-          <div className="lg:hidden fixed inset-0 z-40 bg-av-abyss/80 backdrop-blur-sm" onClick={() => setMobileOpen(false)}>
+          <div className="lg:hidden fixed inset-0 z-40 bg-surface backdrop-blur-sm" onClick={() => setMobileOpen(false)}>
             <div
-              className="w-72 h-full bg-av-panel border-r border-pb-border p-5 overflow-y-auto"
+              className="w-72 h-full bg-surface border-r border-line p-5 overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="pb-4 mb-5 border-b border-pb-border">
-                <div className="text-sm text-av-ivory">{displayName}</div>
-                <div className="text-xs text-av-graphite">{customer.email}</div>
+              <div className="pb-4 mb-5 border-b border-line">
+                <div className="text-sm text-ink">{displayName}</div>
+                <div className="text-sm text-muted">{customer.email}</div>
               </div>
               <nav aria-label="Mobile account navigation">
                 {renderNavGroups(() => setMobileOpen(false))}

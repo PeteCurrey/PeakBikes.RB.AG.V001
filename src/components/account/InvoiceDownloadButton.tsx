@@ -37,12 +37,12 @@ export function InvoiceDownloadButton({
         type="button"
         onClick={handleDownload}
         disabled={loading}
-        className="h-9 px-3.5 rounded-sm border border-pb-border bg-av-canvas text-xs text-av-ivory hover:border-av-accent inline-flex items-center gap-2 transition-colors disabled:opacity-50"
+        className="h-9 px-3.5 rounded-sm border border-line bg-page text-sm text-ink hover:border-brand inline-flex items-center gap-2 transition-colors disabled:opacity-50"
       >
-        <Download size={13} className="text-av-accent" />
+        <Download size={13} className="text-brand" />
         <span>{loading ? 'Preparing link...' : fileName}</span>
       </button>
-      {error && <p className="text-[11px] text-rose-300">{error}</p>}
+      {error && <p className="text-sm text-rose-700">{error}</p>}
     </div>
   )
 }

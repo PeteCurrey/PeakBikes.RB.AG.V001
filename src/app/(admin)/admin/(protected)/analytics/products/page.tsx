@@ -12,7 +12,7 @@ export default async function ProductIntelligencePage() {
 
   if (isConfigured && (!ctx.profile || !hasPermission(ctx.profile.permissions, 'analytics:read'))) {
     return (
-      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-200">
+      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700">
         403 Forbidden — Missing permission: <code>analytics:read</code>
       </div>
     )
@@ -44,25 +44,25 @@ export default async function ProductIntelligencePage() {
   return (
     <div className="space-y-5 w-full">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+        <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
           <BarChart3 size={18} />
         </div>
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">Product Performance & Profitability</h1>
-          <p className="text-xs text-av-graphite">
+          <h1 className="text-xl text-ink tracking-tight">Product Performance & Profitability</h1>
+          <p className="text-xs text-muted">
             Best sellers, slow movers, enquiry-to-sale conversion, and low-stock high-demand alerts
           </p>
         </div>
       </div>
 
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
+      <div className="rounded-lg bg-surface border border-line overflow-hidden">
         {!isDbReady ? (
-          <div className="p-5 text-xs text-av-mist">Awaiting Supabase migrations.</div>
+          <div className="p-5 text-xs text-body">Awaiting Supabase migrations.</div>
         ) : items.length === 0 ? (
-          <div className="p-5 text-xs text-av-graphite">No completed order lines recorded yet.</div>
+          <div className="p-5 text-xs text-muted">No completed order lines recorded yet.</div>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+            <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
               <tr>
                 <th className="px-4 py-2.5">SKU</th>
                 <th className="px-4 py-2.5">Product</th>
@@ -70,13 +70,13 @@ export default async function ProductIntelligencePage() {
                 <th className="px-4 py-2.5 text-right">Gross Sales</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-pb-border/60">
+            <tbody className="divide-y divide-line">
               {items.map((it) => (
                 <tr key={it.sku}>
-                  <td className="px-4 py-2.5 font-mono text-av-ivory">{it.sku}</td>
-                  <td className="px-4 py-2.5 text-av-mist">{it.name}</td>
-                  <td className="px-4 py-2.5 text-right text-av-mist">{it.units}</td>
-                  <td className="px-4 py-2.5 text-right text-av-ivory">£{it.revenue.toFixed(2)}</td>
+                  <td className="px-4 py-2.5 font-mono text-ink">{it.sku}</td>
+                  <td className="px-4 py-2.5 text-body">{it.name}</td>
+                  <td className="px-4 py-2.5 text-right text-body">{it.units}</td>
+                  <td className="px-4 py-2.5 text-right text-ink">£{it.revenue.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>

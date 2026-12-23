@@ -12,7 +12,7 @@ export default async function SavedReportsPage() {
 
   if (isConfigured && (!ctx.profile || !hasPermission(ctx.profile.permissions, 'analytics:read'))) {
     return (
-      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-200">
+      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700">
         403 Forbidden — Missing permission: <code>analytics:read</code>
       </div>
     )
@@ -38,39 +38,39 @@ export default async function SavedReportsPage() {
   return (
     <div className="space-y-5 w-full">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+        <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
           <FileSpreadsheet size={18} />
         </div>
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">Saved BI Reports</h1>
-          <p className="text-xs text-av-graphite">
+          <h1 className="text-xl text-ink tracking-tight">Saved BI Reports</h1>
+          <p className="text-xs text-muted">
             Saved date-range, comparison, and category filter configurations
           </p>
         </div>
       </div>
 
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
+      <div className="rounded-lg bg-surface border border-line overflow-hidden">
         {!isDbReady ? (
-          <div className="p-5 text-xs text-av-mist">
-            Awaiting Supabase migration <code className="text-av-ivory">202612210011_discount_lifecycle_automations_reports.sql</code>.
+          <div className="p-5 text-xs text-body">
+            Awaiting Supabase migration <code className="text-ink">202612210011_discount_lifecycle_automations_reports.sql</code>.
           </div>
         ) : reports.length === 0 ? (
-          <div className="p-5 text-xs text-av-graphite">No saved report configurations yet.</div>
+          <div className="p-5 text-xs text-muted">No saved report configurations yet.</div>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+            <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
               <tr>
                 <th className="px-4 py-2.5">Report Name</th>
                 <th className="px-4 py-2.5">Type</th>
                 <th className="px-4 py-2.5">Created</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-pb-border/60">
+            <tbody className="divide-y divide-line">
               {reports.map((r) => (
                 <tr key={r.id}>
-                  <td className="px-4 py-2.5 text-av-ivory">{r.name}</td>
-                  <td className="px-4 py-2.5 capitalize text-av-mist">{r.report_type}</td>
-                  <td className="px-4 py-2.5 text-av-graphite">
+                  <td className="px-4 py-2.5 text-ink">{r.name}</td>
+                  <td className="px-4 py-2.5 capitalize text-body">{r.report_type}</td>
+                  <td className="px-4 py-2.5 text-muted">
                     {new Date(r.created_at).toLocaleDateString('en-GB')}
                   </td>
                 </tr>

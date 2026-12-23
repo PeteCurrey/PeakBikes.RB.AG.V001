@@ -55,10 +55,10 @@ interface BikesHubClientProps {
 }
 
 const VERIFICATION_BADGES: Record<string, string> = {
-  verified: 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10',
-  pending: 'border-amber-500/40 text-amber-300 bg-amber-500/10',
-  requires_info: 'border-av-accent/40 text-av-accent bg-av-accent/10',
-  rejected: 'border-red-500/40 text-red-300 bg-red-500/10',
+  verified: 'border-emerald-500/40 text-emerald-700 bg-emerald-500/10',
+  pending: 'border-amber-500/40 text-amber-800 bg-amber-500/10',
+  requires_info: 'border-brand/40 text-brand bg-brand/10',
+  rejected: 'border-red-500/40 text-red-700 bg-red-500/10',
 }
 
 export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientProps) {
@@ -195,13 +195,13 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-pb-border pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-line pb-6">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-av-accent">My Ownership</p>
-          <h1 className="font-display text-2xl sm:text-3xl tracking-tight text-av-ivory mt-1">
+          <p className="text-sm text-brand">My Ownership</p>
+          <h1 className="text-2xl sm:text-3xl tracking-tight text-ink mt-1">
             My Bikes &amp; Digital Garage
           </h1>
-          <p className="text-sm text-av-mist mt-1">
+          <p className="text-sm text-body mt-1">
             Register your bikes, track warranty status, manage components, and maintain service history.
           </p>
         </div>
@@ -210,7 +210,7 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
             <button
               type="button"
               onClick={() => setShowCompare((v) => !v)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-pb-border text-av-ivory text-xs font-semibold uppercase tracking-[0.14em] rounded-sm hover:border-av-accent transition-colors"
+              className="btn btn-secondary"
             >
               <span>{showCompare ? 'Hide Comparison' : 'Compare Bikes'}</span>
             </button>
@@ -223,7 +223,7 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
               setError(null)
               setCreatedBike(null)
             }}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-av-accent text-av-ink text-xs font-semibold uppercase tracking-[0.14em] rounded-sm hover:opacity-90 transition-opacity"
+            className="btn btn-primary"
           >
             <Plus size={15} />
             <span>{showWizard ? 'Close Registration' : 'Register a Bike'}</span>
@@ -232,13 +232,13 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
       </div>
 
       {showCompare && bikes.length >= 2 && (
-        <section className="bg-av-panel border border-pb-border rounded-sm p-5 space-y-4">
+        <section className="bg-surface border border-line rounded-sm p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-xs uppercase tracking-[0.16em] text-av-accent">
+              <h2 className="text-sm text-brand">
                 Compare Garage Specifications
               </h2>
-              <p className="text-xs text-av-mist mt-0.5">
+              <p className="text-sm text-body mt-0.5">
                 Select up to 3 bikes from your garage to compare side by side.
               </p>
             </div>
@@ -258,10 +258,10 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                             : [...prev.slice(1), b.id]
                       )
                     }
-                    className={`px-2.5 py-1 text-[11px] rounded-sm border ${
+                    className={`px-2.5 py-1 text-sm rounded-sm border ${
                       selected
-                        ? 'border-av-accent text-av-ivory bg-av-obsidian'
-                        : 'border-pb-border text-av-mist'
+                        ? 'border-brand text-ink bg-surface'
+                        : 'border-line text-body'
                     }`}
                   >
                     {b.manufacturer} {b.model}
@@ -272,18 +272,18 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
           </div>
           {comparedBikes.length >= 2 && (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="w-full text-left text-sm border-collapse">
                 <thead>
-                  <tr className="border-b border-pb-border text-av-accent uppercase tracking-[0.12em]">
+                  <tr className="border-b border-line text-brand">
                     <th className="py-2 pr-4">Attribute</th>
                     {comparedBikes.map((b) => (
-                      <th key={b.id} className="py-2 px-3 text-av-ivory">
+                      <th key={b.id} className="py-2 px-3 text-ink">
                         {b.manufacturer} {b.model}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-pb-border/50 text-av-mist">
+                <tbody className="divide-y divide-line text-body">
                   {[
                     ['Reference', (b: BikeRow) => b.ownership_reference],
                     ['Category', (b: BikeRow) => b.bike_category.toUpperCase()],
@@ -295,9 +295,9 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                     ['Warranty', (b: BikeRow) => b.warranty_status.replace('_', ' ')],
                   ].map(([label, getter]) => (
                     <tr key={String(label)}>
-                      <td className="py-2 pr-4 text-av-graphite">{String(label)}</td>
+                      <td className="py-2 pr-4 text-muted">{String(label)}</td>
                       {comparedBikes.map((b) => (
-                        <td key={b.id} className="py-2 px-3 text-av-ivory">
+                        <td key={b.id} className="py-2 px-3 text-ink">
                           {(getter as (x: BikeRow) => string)(b)}
                         </td>
                       ))}
@@ -311,8 +311,8 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
       )}
 
       {showWizard && (
-        <section className="bg-av-panel border border-pb-border rounded-sm p-6 space-y-6">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.14em]">
+        <section className="bg-surface border border-line rounded-sm p-6 space-y-6">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
             {[
               [1, '1. Identify'],
               [2, '2. Details'],
@@ -324,8 +324,8 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                 key={String(n)}
                 className={`px-2.5 py-1 rounded-sm border ${
                   step === n
-                    ? 'border-av-accent text-av-ivory bg-av-obsidian'
-                    : 'border-pb-border text-av-graphite'
+                    ? 'border-brand text-ink bg-surface'
+                    : 'border-line text-muted'
                 }`}
               >
                 {label}
@@ -334,7 +334,7 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
           </div>
 
           {error && (
-            <div className="p-3 border border-red-500/40 bg-red-500/10 text-red-200 text-xs rounded-sm">
+            <div className="p-3 border border-red-500/40 bg-red-500/10 text-red-700 text-sm rounded-sm">
               {error}
             </div>
           )}
@@ -347,14 +347,14 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                   onClick={() => setPurchaseSource('peak_bikes')}
                   className={`p-4 text-left border rounded-sm transition-colors ${
                     purchaseSource === 'peak_bikes'
-                      ? 'border-av-accent bg-av-obsidian'
-                      : 'border-pb-border bg-av-obsidian/40'
+                      ? 'border-brand bg-surface'
+                      : 'border-line bg-surface/40'
                   }`}
                 >
-                  <p className="text-xs uppercase tracking-[0.14em] text-av-ivory font-semibold">
+                  <p className="text-sm text-ink font-semibold">
                     Purchased from Peak Bikes
                   </p>
-                  <p className="text-xs text-av-mist mt-1">
+                  <p className="text-sm text-body mt-1">
                     Reconcile directly against your Peak Bikes order history.
                   </p>
                 </button>
@@ -363,14 +363,14 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                   onClick={() => setPurchaseSource('external')}
                   className={`p-4 text-left border rounded-sm transition-colors ${
                     purchaseSource === 'external'
-                      ? 'border-av-accent bg-av-obsidian'
-                      : 'border-pb-border bg-av-obsidian/40'
+                      ? 'border-brand bg-surface'
+                      : 'border-line bg-surface/40'
                   }`}
                 >
-                  <p className="text-xs uppercase tracking-[0.14em] text-av-ivory font-semibold">
+                  <p className="text-sm text-ink font-semibold">
                     Purchased Elsewhere
                   </p>
-                  <p className="text-xs text-av-mist mt-1">
+                  <p className="text-sm text-body mt-1">
                     Register an existing bike with serial number and optional proof of purchase.
                   </p>
                 </button>
@@ -378,18 +378,18 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
 
               {purchaseSource === 'peak_bikes' && (
                 <div className="space-y-3">
-                  <label className="block text-xs uppercase tracking-[0.12em] text-av-mist">
+                  <label className="block text-sm text-body">
                     Select Peak Bikes Order
                   </label>
                   {eligibleOrders.length === 0 ? (
-                    <p className="text-xs text-av-graphite">
+                    <p className="text-sm text-muted">
                       No Peak Bikes orders found on your account yet. Choose &ldquo;Purchased Elsewhere&rdquo; to register manually.
                     </p>
                   ) : (
                     <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                       {eligibleOrders.map((ord) => (
-                        <div key={ord.id} className="border border-pb-border rounded-sm p-3 bg-av-obsidian/50 space-y-2">
-                          <div className="text-xs text-av-ivory font-medium">
+                        <div key={ord.id} className="border border-line rounded-sm p-3 bg-surface space-y-2">
+                          <div className="text-sm text-ink font-medium">
                             Order {ord.order_number} · {new Date(ord.created_at).toLocaleDateString('en-GB')}
                           </div>
                           <div className="grid gap-2">
@@ -398,10 +398,10 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                                 key={item.id}
                                 type="button"
                                 onClick={() => selectOrderItem(ord.id, item)}
-                                className={`text-left px-3 py-2 rounded-sm border text-xs ${
+                                className={`text-left px-3 py-2 rounded-sm border text-sm ${
                                   orderItemId === item.id
-                                    ? 'border-av-accent text-av-ivory bg-av-panel'
-                                    : 'border-pb-border text-av-mist hover:text-av-ivory'
+                                    ? 'border-brand text-ink bg-surface'
+                                    : 'border-line text-body hover:text-ink'
                                 }`}
                               >
                                 {item.product_name} — {item.variant_title}
@@ -413,7 +413,7 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                     </div>
                   )}
                   {selectedOrder && orderItemId && (
-                    <p className="text-xs text-emerald-300">
+                    <p className="text-sm text-emerald-700">
                       Order {selectedOrder.order_number} linked for verification.
                     </p>
                   )}
@@ -425,7 +425,7 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                   type="button"
                   onClick={() => setStep(2)}
                   disabled={purchaseSource === 'peak_bikes' && (!orderId || !orderItemId)}
-                  className="px-4 py-2 bg-av-accent text-av-ink text-xs font-semibold uppercase tracking-[0.14em] rounded-sm disabled:opacity-40"
+                  className="px-4 py-2 bg-brand text-white text-sm font-semibold rounded-sm disabled:opacity-40"
                 >
                   Continue to Details
                 </button>
@@ -437,29 +437,29 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
             <div className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                  <label className="block text-sm text-body mb-1">
                     Manufacturer *
                   </label>
                   <input
                     value={manufacturer}
                     onChange={(e) => setManufacturer(e.target.value)}
                     placeholder="e.g. Santa Cruz"
-                    className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                  <label className="block text-sm text-body mb-1">
                     Model *
                   </label>
                   <input
                     value={model}
                     onChange={(e) => setModel(e.target.value)}
                     placeholder="e.g. Bronson CC X01"
-                    className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                  <label className="block text-sm text-body mb-1">
                     Model Year
                   </label>
                   <input
@@ -467,17 +467,17 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                     value={modelYear}
                     onChange={(e) => setModelYear(e.target.value)}
                     placeholder="2025"
-                    className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                  <label className="block text-sm text-body mb-1">
                     Category
                   </label>
                   <select
                     value={bikeCategory}
                     onChange={(e) => setBikeCategory(e.target.value)}
-                    className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
                   >
                     {BIKE_CATEGORIES.map((c) => (
                       <option key={c.value} value={c.value}>
@@ -487,18 +487,18 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                  <label className="block text-sm text-body mb-1">
                     Frame Serial Number
                   </label>
                   <input
                     value={serialNumber}
                     onChange={(e) => setSerialNumber(e.target.value)}
                     placeholder="Bottom bracket serial"
-                    className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                  <label className="block text-sm text-body mb-1">
                     Frame Size / Colour
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -506,19 +506,19 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                       value={frameSize}
                       onChange={(e) => setFrameSize(e.target.value)}
                       placeholder="Size (e.g. L)"
-                      className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                      className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
                     />
                     <input
                       value={colour}
                       onChange={(e) => setColour(e.target.value)}
                       placeholder="Colour"
-                      className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                      className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
                     />
                   </div>
                 </div>
               </div>
 
-              <label className="inline-flex items-center gap-2 text-xs text-av-mist">
+              <label className="inline-flex items-center gap-2 text-sm text-body">
                 <input
                   type="checkbox"
                   checked={isPrimary}
@@ -531,7 +531,7 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="px-4 py-2 border border-pb-border text-xs uppercase tracking-[0.14em] text-av-mist rounded-sm"
+                  className="px-4 py-2 border border-line text-sm text-body rounded-sm"
                 >
                   Back
                 </button>
@@ -539,7 +539,7 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                   type="button"
                   onClick={() => setStep(3)}
                   disabled={!manufacturer.trim() || !model.trim()}
-                  className="px-4 py-2 bg-av-accent text-av-ink text-xs font-semibold uppercase tracking-[0.14em] rounded-sm disabled:opacity-40"
+                  className="px-4 py-2 bg-brand text-white text-sm font-semibold rounded-sm disabled:opacity-40"
                 >
                   Continue to Verification
                 </button>
@@ -551,18 +551,18 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
             <div className="space-y-4">
               <div className="grid sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                  <label className="block text-sm text-body mb-1">
                     Purchase Date
                   </label>
                   <input
                     type="date"
                     value={purchaseDate}
                     onChange={(e) => setPurchaseDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                  <label className="block text-sm text-body mb-1">
                     Original Retailer
                   </label>
                   <input
@@ -570,11 +570,11 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                     disabled={purchaseSource === 'peak_bikes'}
                     onChange={(e) => setOriginalRetailer(e.target.value)}
                     placeholder="Retailer name"
-                    className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory disabled:opacity-60"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink disabled:opacity-60"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                  <label className="block text-sm text-body mb-1">
                     Purchase Location
                   </label>
                   <input
@@ -582,37 +582,37 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                     disabled={purchaseSource === 'peak_bikes'}
                     onChange={(e) => setPurchaseLocation(e.target.value)}
                     placeholder="City / Store"
-                    className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory disabled:opacity-60"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink disabled:opacity-60"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                <label className="block text-sm text-body mb-1">
                   Proof of Purchase / Receipt (Optional — PDF, PNG, JPEG up to 10MB)
                 </label>
                 <input
                   type="file"
                   accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
                   onChange={(e) => setProofFile(e.target.files?.[0] ?? null)}
-                  className="text-xs text-av-mist"
+                  className="text-sm text-body"
                 />
                 {purchaseSource === 'external' && (
-                  <p className="text-[11px] text-av-graphite mt-1">
+                  <p className="text-sm text-muted mt-1">
                     Externally purchased bikes remain Pending Verification until reviewed by our team.
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                <label className="block text-sm text-body mb-1">
                   Ownership Notes (Optional)
                 </label>
                 <textarea
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                  className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
                 />
               </div>
 
@@ -620,14 +620,14 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="px-4 py-2 border border-pb-border text-xs uppercase tracking-[0.14em] text-av-mist rounded-sm"
+                  className="px-4 py-2 border border-line text-sm text-body rounded-sm"
                 >
                   Back
                 </button>
                 <button
                   type="button"
                   onClick={() => setStep(4)}
-                  className="px-4 py-2 bg-av-accent text-av-ink text-xs font-semibold uppercase tracking-[0.14em] rounded-sm"
+                  className="px-4 py-2 bg-brand text-white text-sm font-semibold rounded-sm"
                 >
                   Continue to Components
                 </button>
@@ -638,20 +638,20 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
           {step === 4 && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-av-mist">
+                <p className="text-sm text-body">
                   Optional: Record key components (fork, shock, drivetrain, brakes). You can also add or replace components later.
                 </p>
                 <button
                   type="button"
                   onClick={addComponentRow}
-                  className="px-3 py-1.5 border border-pb-border text-xs text-av-ivory rounded-sm hover:border-av-accent"
+                  className="px-3 py-1.5 border border-line text-sm text-ink rounded-sm hover:border-brand"
                 >
                   + Add Component
                 </button>
               </div>
 
               {components.map((c, idx) => (
-                <div key={idx} className="grid sm:grid-cols-4 gap-2 p-3 border border-pb-border rounded-sm bg-av-obsidian/50">
+                <div key={idx} className="grid sm:grid-cols-4 gap-2 p-3 border border-line rounded-sm bg-surface">
                   <select
                     value={c.category}
                     onChange={(e) =>
@@ -659,7 +659,7 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                         prev.map((row, i) => (i === idx ? { ...row, category: e.target.value } : row))
                       )
                     }
-                    className="px-2 py-1.5 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+                    className="px-2 py-1.5 bg-surface border border-line rounded-sm text-sm text-ink"
                   >
                     {COMPONENT_CATEGORIES.map((cat) => (
                       <option key={cat.value} value={cat.value}>
@@ -675,7 +675,7 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                       )
                     }
                     placeholder="Manufacturer"
-                    className="px-2 py-1.5 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+                    className="px-2 py-1.5 bg-surface border border-line rounded-sm text-sm text-ink"
                   />
                   <input
                     value={c.model}
@@ -685,7 +685,7 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                       )
                     }
                     placeholder="Model"
-                    className="px-2 py-1.5 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+                    className="px-2 py-1.5 bg-surface border border-line rounded-sm text-sm text-ink"
                   />
                   <input
                     value={c.serial_number}
@@ -695,7 +695,7 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                       )
                     }
                     placeholder="Serial (optional)"
-                    className="px-2 py-1.5 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+                    className="px-2 py-1.5 bg-surface border border-line rounded-sm text-sm text-ink"
                   />
                 </div>
               ))}
@@ -704,7 +704,7 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                 <button
                   type="button"
                   onClick={() => setStep(3)}
-                  className="px-4 py-2 border border-pb-border text-xs uppercase tracking-[0.14em] text-av-mist rounded-sm"
+                  className="px-4 py-2 border border-line text-sm text-body rounded-sm"
                 >
                   Back
                 </button>
@@ -712,7 +712,7 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                   type="button"
                   onClick={handleRegister}
                   disabled={submitting}
-                  className="px-5 py-2.5 bg-av-accent text-av-ink text-xs font-semibold uppercase tracking-[0.14em] rounded-sm disabled:opacity-50"
+                  className="px-5 py-2.5 bg-brand text-white text-sm font-semibold rounded-sm disabled:opacity-50"
                 >
                   {submitting ? 'Registering Bike...' : 'Complete Registration'}
                 </button>
@@ -722,16 +722,16 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
 
           {step === 5 && createdBike && (
             <div className="p-5 border border-emerald-500/30 bg-emerald-500/5 rounded-sm space-y-3">
-              <div className="flex items-center gap-2 text-emerald-300 text-sm font-semibold">
+              <div className="flex items-center gap-2 text-emerald-700 text-sm font-semibold">
                 <CheckCircle2 size={18} />
                 <span>Bike Registered — {createdBike.ownership_reference}</span>
               </div>
-              <p className="text-xs text-av-mist">
+              <p className="text-sm text-body">
                 {createdBike.manufacturer} {createdBike.model} is now in your digital garage. Baseline maintenance reminders have been initialised.
               </p>
               <Link
                 href={`/account/bikes/${createdBike.id}`}
-                className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-av-accent hover:underline"
+                className="inline-flex items-center gap-1.5 text-sm text-brand hover:underline"
               >
                 <span>Open Bike Dossier</span>
                 <ChevronRight size={14} />
@@ -742,18 +742,18 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
       )}
 
       {bikes.length === 0 ? (
-        <div className="bg-av-panel border border-pb-border rounded-sm p-10 text-center space-y-4">
-          <Bike className="mx-auto text-av-accent" size={32} />
+        <div className="bg-surface border border-line rounded-sm p-10 text-center space-y-4">
+          <Bike className="mx-auto text-brand" size={32} />
           <div className="space-y-1">
-            <h2 className="text-lg font-display text-av-ivory">No Bikes Registered Yet</h2>
-            <p className="text-sm text-av-mist max-w-md mx-auto">
+            <h2 className="text-lg text-ink">No Bikes Registered Yet</h2>
+            <p className="text-sm text-body max-w-md mx-auto">
               Register your Peak Bikes purchase or an existing bike to build a permanent digital ownership record, track warranties, and log servicing.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowWizard(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-av-accent text-av-ink text-xs font-semibold uppercase tracking-[0.14em] rounded-sm"
+            className="btn btn-primary"
           >
             <Plus size={14} />
             <span>Register Your First Bike</span>
@@ -765,9 +765,9 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
             <Link
               key={bike.id}
               href={`/account/bikes/${bike.id}`}
-              className="group bg-av-panel border border-pb-border hover:border-av-accent/60 rounded-sm overflow-hidden transition-colors flex flex-col"
+              className="group bg-surface border border-line hover:border-brand/60 rounded-sm overflow-hidden transition-colors flex flex-col"
             >
-              <div className="relative h-44 bg-av-obsidian border-b border-pb-border flex items-center justify-center">
+              <div className="relative h-44 bg-surface border-b border-line flex items-center justify-center">
                 {bike.image_url ? (
                   <Image
                     src={bike.image_url}
@@ -777,14 +777,14 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                     sizes="(max-width: 768px) 100vw, 50vw"
                   />
                 ) : (
-                  <Bike size={40} className="text-av-graphite" />
+                  <Bike size={40} className="text-muted" />
                 )}
                 <div className="absolute top-3 left-3 flex items-center gap-2">
-                  <span className="px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] bg-av-ink/90 text-av-ivory border border-pb-border rounded-sm">
+                  <span className="px-2 py-0.5 text-sm bg-night/90 text-ink border border-line rounded-sm">
                     {bike.ownership_reference}
                   </span>
                   {bike.is_primary && (
-                    <span className="px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] bg-av-accent text-av-ink font-semibold rounded-sm">
+                    <span className="px-2 py-0.5 text-sm bg-brand text-white font-semibold rounded-sm">
                       Primary
                     </span>
                   )}
@@ -794,30 +794,30 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-[11px] uppercase tracking-[0.16em] text-av-accent">
+                      <p className="text-sm text-brand">
                         {bike.manufacturer} {bike.model_year ?? ''}
                       </p>
-                      <h2 className="text-lg font-display text-av-ivory group-hover:text-av-accent transition-colors">
+                      <h2 className="text-lg text-ink group-hover:text-brand transition-colors">
                         {bike.model}
                       </h2>
                     </div>
                     <span
-                      className={`px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] border rounded-sm ${
+                      className={`px-2 py-0.5 text-sm border rounded-sm ${
                         VERIFICATION_BADGES[bike.verification_status] ??
-                        'border-pb-border text-av-mist'
+                        'border-line text-body'
                       }`}
                     >
                       {bike.verification_status.replace('_', ' ')}
                     </span>
                   </div>
-                  <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-av-mist">
+                  <div className="mt-3 grid grid-cols-2 gap-2 text-sm text-body">
                     <div>Size: {bike.frame_size || '—'}</div>
                     <div>Serial: {bike.frame_serial_number || 'Not recorded'}</div>
                   </div>
                 </div>
-                <div className="pt-3 border-t border-pb-border/60 flex items-center justify-between text-xs text-av-mist">
+                <div className="pt-3 border-t border-line flex items-center justify-between text-sm text-body">
                   <span className="inline-flex items-center gap-1.5">
-                    <ShieldCheck size={14} className="text-av-accent" />
+                    <ShieldCheck size={14} className="text-brand" />
                     <span>Warranty: {bike.warranty_status.replace('_', ' ')}</span>
                   </span>
                   <div className="flex items-center gap-3">
@@ -825,12 +825,12 @@ export function BikesHubClient({ initialBikes, eligibleOrders }: BikesHubClientP
                       <button
                         type="button"
                         onClick={(e) => handleSetPrimary(e, bike.id)}
-                        className="text-[11px] uppercase tracking-[0.12em] text-av-mist hover:text-av-accent"
+                        className="text-sm text-body hover:text-brand"
                       >
                         Set Primary
                       </button>
                     )}
-                    <span className="inline-flex items-center gap-1 text-av-ivory group-hover:text-av-accent">
+                    <span className="inline-flex items-center gap-1 text-ink group-hover:text-brand">
                       <Wrench size={13} />
                       <span>Open Dossier</span>
                       <ChevronRight size={14} />

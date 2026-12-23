@@ -31,26 +31,26 @@ export default async function CustomerOrdersPage({
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-pb-border pb-5">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent mb-1.5">Order History</p>
-        <h1 className="text-2xl font-light text-av-ivory tracking-tight">My Orders</h1>
-        <p className="text-sm text-av-mist mt-1">
+      <div className="border-b border-line pb-5">
+        <p className="text-sm text-brand mb-1.5">Order History</p>
+        <h1 className="text-2xl font-normal text-ink tracking-tight">My Orders</h1>
+        <p className="text-sm text-body mt-1">
           See what you bought, whether it has been sent, and any tracking details.
         </p>
       </div>
 
       {orders.length === 0 ? (
-        <div className="bg-av-panel border border-pb-border rounded-sm p-10 text-center space-y-3">
-          <div className="w-12 h-12 rounded-sm bg-av-raised border border-pb-border mx-auto flex items-center justify-center text-av-graphite">
+        <div className="bg-surface border border-line rounded-sm p-10 text-center space-y-3">
+          <div className="w-12 h-12 rounded-sm bg-sunken border border-line mx-auto flex items-center justify-center text-muted">
             <Package size={20} />
           </div>
-          <h2 className="text-lg font-light text-av-ivory">No orders found</h2>
-          <p className="text-xs text-av-mist max-w-md mx-auto">
+          <h2 className="text-lg font-normal text-ink">No orders found</h2>
+          <p className="text-sm text-body max-w-md mx-auto">
             You have not placed any orders on this account yet.
           </p>
           <Link
             href="/bikes"
-            className="inline-flex items-center gap-2 h-9 px-4 rounded-sm border border-av-accent/60 text-xs uppercase tracking-[0.12em] text-av-ivory hover:bg-av-accent hover:text-av-canvas transition-colors"
+            className="btn btn-secondary"
           >
             <span>Shop Bicycles</span>
             <ArrowRight size={13} />
@@ -66,10 +66,10 @@ export default async function CustomerOrdersPage({
             return (
               <div
                 key={order.id}
-                className="bg-av-panel border border-pb-border rounded-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-5"
+                className="bg-surface border border-line rounded-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-5"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-16 h-16 rounded-sm bg-av-canvas border border-pb-border overflow-hidden shrink-0 flex items-center justify-center text-av-graphite">
+                  <div className="w-16 h-16 rounded-sm bg-page border border-line overflow-hidden shrink-0 flex items-center justify-center text-muted">
                     {firstImage ? (
                       <Image src={firstImage} alt={order.orderNumber} width={64} height={64} className="w-full h-full object-cover" />
                     ) : (
@@ -79,16 +79,16 @@ export default async function CustomerOrdersPage({
 
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="text-base text-av-ivory font-normal">{order.orderNumber}</span>
-                      <span className="px-2 py-0.5 rounded-sm bg-av-raised border border-pb-border text-[10px] uppercase tracking-[0.12em] text-av-mist">
+                      <span className="text-base text-ink font-normal">{order.orderNumber}</span>
+                      <span className="px-2 py-0.5 rounded-sm bg-sunken border border-line text-sm text-body">
                         {formatStatus(order.status)}
                       </span>
-                      <span className="px-2 py-0.5 rounded-sm bg-av-canvas border border-pb-border text-[10px] uppercase tracking-[0.12em] text-av-accent">
+                      <span className="px-2 py-0.5 rounded-sm bg-page border border-line text-sm text-brand">
                         Payment: {formatStatus(order.paymentStatus)}
                       </span>
                     </div>
 
-                    <div className="text-xs text-av-graphite">
+                    <div className="text-sm text-muted">
                       Placed{' '}
                       {new Date(order.createdAt).toLocaleDateString('en-GB', {
                         day: 'numeric',
@@ -99,20 +99,20 @@ export default async function CustomerOrdersPage({
                       {fulfilment?.carrier ? ` · Courier: ${fulfilment.carrier}` : ''}
                     </div>
 
-                    <div className="text-xs text-av-mist line-clamp-1">
+                    <div className="text-sm text-body line-clamp-1">
                       {order.items.map((i) => `${i.productName} (${i.qtyOrdered})`).join(', ')}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between md:justify-end gap-5 pt-3 md:pt-0 border-t md:border-t-0 border-pb-border">
+                <div className="flex items-center justify-between md:justify-end gap-5 pt-3 md:pt-0 border-t md:border-t-0 border-line">
                   <div className="text-left md:text-right">
-                    <div className="text-[10px] uppercase tracking-[0.12em] text-av-graphite">Total</div>
-                    <div className="text-base text-av-ivory">£{order.totalGbp.toFixed(2)}</div>
+                    <div className="text-sm text-muted">Total</div>
+                    <div className="text-base text-ink">£{order.totalGbp.toFixed(2)}</div>
                   </div>
                   <Link
                     href={`/account/orders/${order.id}`}
-                    className="h-9 px-4 rounded-sm border border-av-accent/60 bg-av-accent/10 text-xs uppercase tracking-[0.12em] text-av-ivory hover:bg-av-accent hover:text-av-canvas transition-colors inline-flex items-center gap-1.5"
+                    className="btn btn-secondary"
                   >
                     <span>Order Details</span>
                     <ArrowRight size={13} />
@@ -123,7 +123,7 @@ export default async function CustomerOrdersPage({
           })}
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-between pt-2 text-xs text-av-mist">
+            <div className="flex items-center justify-between pt-2 text-sm text-body">
               <span>
                 Page {page} of {totalPages} ({totalCount} orders)
               </span>
@@ -131,7 +131,7 @@ export default async function CustomerOrdersPage({
                 {page > 1 && (
                   <Link
                     href={`/account/orders?page=${page - 1}`}
-                    className="h-8 px-3 rounded-sm border border-pb-border hover:border-av-accent inline-flex items-center gap-1"
+                    className="h-8 px-3 rounded-sm border border-line hover:border-brand inline-flex items-center gap-1"
                   >
                     <ArrowLeft size={12} />
                     <span>Previous</span>
@@ -140,7 +140,7 @@ export default async function CustomerOrdersPage({
                 {page < totalPages && (
                   <Link
                     href={`/account/orders?page=${page + 1}`}
-                    className="h-8 px-3 rounded-sm border border-pb-border hover:border-av-accent inline-flex items-center gap-1"
+                    className="h-8 px-3 rounded-sm border border-line hover:border-brand inline-flex items-center gap-1"
                   >
                     <span>Next</span>
                     <ArrowRight size={12} />

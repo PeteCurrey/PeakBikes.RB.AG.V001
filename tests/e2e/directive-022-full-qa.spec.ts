@@ -94,7 +94,7 @@ test.describe('Directive 022 Full Experience QA', () => {
     }
 
     await page.goto('/products/non-existent-slug-022', { waitUntil: 'domcontentloaded' })
-    await expect(page.locator('body')).toContainText('Product Unavailable')
+    await expect(page.locator('body')).toContainText('This product is not in the shop')
   })
 
   test('5. Bike Builder zero-catalogue mode disables purchasing and hides £0 build total', async ({ page }) => {

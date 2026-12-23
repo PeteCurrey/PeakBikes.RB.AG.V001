@@ -68,12 +68,12 @@ export function ReturnsManager({
     <div className="space-y-5 w-full">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+          <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
             <RotateCcw size={18} />
           </div>
           <div>
-            <h1 className="text-xl text-av-ivory tracking-tight">Returns & Refunds</h1>
-            <p className="text-xs text-av-graphite">
+            <h1 className="text-xl text-ink tracking-tight">Returns & Refunds</h1>
+            <p className="text-xs text-muted">
               Register returns, set stock disposition (restock / damaged / quarantined), and initiate provider refunds
             </p>
           </div>
@@ -81,7 +81,7 @@ export function ReturnsManager({
         {canRefund && eligibleOrders.length > 0 && (
           <button
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-av-accent text-av-abyss text-xs font-normal"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-brand text-white text-xs font-normal"
           >
             <Plus size={14} /> Register Return
           </button>
@@ -92,8 +92,8 @@ export function ReturnsManager({
         <div
           className={`p-3 rounded border text-xs flex items-center gap-2 ${
             feedback.ok
-              ? 'bg-pb-success/10 border-pb-success/30 text-pb-success'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+              ? 'bg-success/10 border-success/30 text-success'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-700'
           }`}
         >
           {feedback.ok ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
@@ -101,16 +101,16 @@ export function ReturnsManager({
         </div>
       )}
 
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
+      <div className="rounded-lg bg-surface border border-line overflow-hidden">
         {!isDbReady ? (
-          <div className="p-5 text-xs text-av-mist">
-            Awaiting Supabase migration <code className="text-av-ivory">202612210005_orders_payments_fulfilment_returns.sql</code>.
+          <div className="p-5 text-xs text-body">
+            Awaiting Supabase migration <code className="text-ink">202612210005_orders_payments_fulfilment_returns.sql</code>.
           </div>
         ) : initialReturns.length === 0 ? (
-          <div className="p-5 text-xs text-av-graphite">No returns or refunds recorded yet.</div>
+          <div className="p-5 text-xs text-muted">No returns or refunds recorded yet.</div>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+            <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
               <tr>
                 <th className="px-4 py-2.5">Return #</th>
                 <th className="px-4 py-2.5">Order #</th>
@@ -119,16 +119,16 @@ export function ReturnsManager({
                 <th className="px-4 py-2.5">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-pb-border/60">
+            <tbody className="divide-y divide-line">
               {initialReturns.map((r) => (
-                <tr key={r.id} className="hover:bg-av-raised/40">
-                  <td className="px-4 py-2.5 font-mono text-av-ivory">{r.return_number}</td>
-                  <td className="px-4 py-2.5 font-mono text-av-mist">{r.orders?.order_number}</td>
-                  <td className="px-4 py-2.5 text-av-mist">{r.reason}</td>
-                  <td className="px-4 py-2.5 text-right text-av-ivory">
+                <tr key={r.id} className="hover:bg-sunken/40">
+                  <td className="px-4 py-2.5 font-mono text-ink">{r.return_number}</td>
+                  <td className="px-4 py-2.5 font-mono text-body">{r.orders?.order_number}</td>
+                  <td className="px-4 py-2.5 text-body">{r.reason}</td>
+                  <td className="px-4 py-2.5 text-right text-ink">
                     £{Number(r.refund_amount_gbp).toFixed(2)}
                   </td>
-                  <td className="px-4 py-2.5 capitalize text-av-accent">{r.status}</td>
+                  <td className="px-4 py-2.5 capitalize text-brand">{r.status}</td>
                 </tr>
               ))}
             </tbody>
@@ -137,11 +137,11 @@ export function ReturnsManager({
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-av-abyss/80 px-4">
-          <div className="w-full max-w-md bg-av-panel border border-pb-border rounded-lg p-5 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface px-4">
+          <div className="w-full max-w-md bg-surface border border-line rounded-lg p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm text-av-ivory">Register Customer Return & Refund</h2>
-              <button onClick={() => setModalOpen(false)} className="text-av-mist">
+              <h2 className="text-sm text-ink">Register Customer Return & Refund</h2>
+              <button onClick={() => setModalOpen(false)} className="text-body">
                 <X size={15} />
               </button>
             </div>
@@ -149,7 +149,7 @@ export function ReturnsManager({
               <select
                 value={orderId}
                 onChange={(e) => setOrderId(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-page border border-line text-ink"
               >
                 {eligibleOrders.map((o) => (
                   <option key={o.id} value={o.id}>
@@ -161,7 +161,7 @@ export function ReturnsManager({
                 <select
                   value={orderItemId || selectedOrder.order_items[0].id}
                   onChange={(e) => setOrderItemId(e.target.value)}
-                  className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="w-full px-3 py-2 rounded bg-page border border-line text-ink"
                 >
                   {selectedOrder.order_items.map((it: any) => (
                     <option key={it.id} value={it.id}>
@@ -170,7 +170,7 @@ export function ReturnsManager({
                   ))}
                 </select>
               )}
-              <p className="text-av-mist">Quantity returned (0 if never sent), condition, refund in £</p>
+              <p className="text-body">Quantity returned (0 if never sent), condition, refund in £</p>
               <div className="grid grid-cols-3 gap-2">
                 <input
                   type="number"
@@ -179,12 +179,12 @@ export function ReturnsManager({
                   min={0}
                   value={qtyReturned}
                   onChange={(e) => setQtyReturned(Number(e.target.value))}
-                  className="px-2.5 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="px-2.5 py-2 rounded bg-page border border-line text-ink"
                 />
                 <select
                   value={disposition}
                   onChange={(e) => setDisposition(e.target.value as any)}
-                  className="px-2 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="px-2 py-2 rounded bg-page border border-line text-ink"
                 >
                   <option value="restock">Restock</option>
                   <option value="damaged">Damaged</option>
@@ -197,7 +197,7 @@ export function ReturnsManager({
                   placeholder="Refund £"
                   value={refundAmountGbp}
                   onChange={(e) => setRefundAmountGbp(Number(e.target.value))}
-                  className="px-2.5 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="px-2.5 py-2 rounded bg-page border border-line text-ink"
                 />
               </div>
               <input
@@ -207,20 +207,20 @@ export function ReturnsManager({
                 placeholder="Return / Inspection Reason"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-page border border-line text-ink"
               />
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-3 py-1.5 rounded bg-av-canvas border border-pb-border text-av-mist"
+                  className="px-3 py-1.5 rounded bg-page border border-line text-body"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="disabled:opacity-50 px-4 py-1.5 rounded bg-av-accent text-av-abyss font-normal"
+                  className="disabled:opacity-50 px-4 py-1.5 rounded bg-brand text-white font-normal"
                 >
                   Submit Return
                 </button>

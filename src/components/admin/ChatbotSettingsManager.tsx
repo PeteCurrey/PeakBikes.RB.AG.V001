@@ -160,33 +160,33 @@ export function ChatbotSettingsManager({
       {/* Operational Analytics Summary */}
       {metrics && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div className="p-3.5 rounded-lg bg-av-panel border border-pb-border">
-            <div className="text-[11px] uppercase tracking-wider text-av-graphite">Chat Turns</div>
-            <div className="text-lg font-medium text-av-ivory mt-1">{metrics.totalTurns}</div>
+          <div className="p-3.5 rounded-lg bg-surface border border-line">
+            <div className="text-xs uppercase tracking-wider text-muted">Chat Turns</div>
+            <div className="text-lg font-medium text-ink mt-1">{metrics.totalTurns}</div>
           </div>
-          <div className="p-3.5 rounded-lg bg-av-panel border border-pb-border">
-            <div className="text-[11px] uppercase tracking-wider text-av-graphite">Web Research</div>
-            <div className="text-lg font-medium text-av-ivory mt-1">{metrics.externalResearchCount}</div>
+          <div className="p-3.5 rounded-lg bg-surface border border-line">
+            <div className="text-xs uppercase tracking-wider text-muted">Web Research</div>
+            <div className="text-lg font-medium text-ink mt-1">{metrics.externalResearchCount}</div>
           </div>
-          <div className="p-3.5 rounded-lg bg-av-panel border border-pb-border">
-            <div className="text-[11px] uppercase tracking-wider text-av-graphite">Escalations</div>
-            <div className="text-lg font-medium text-av-ivory mt-1">{metrics.escalationsCount}</div>
+          <div className="p-3.5 rounded-lg bg-surface border border-line">
+            <div className="text-xs uppercase tracking-wider text-muted">Escalations</div>
+            <div className="text-lg font-medium text-ink mt-1">{metrics.escalationsCount}</div>
           </div>
-          <div className="p-3.5 rounded-lg bg-av-panel border border-pb-border">
-            <div className="text-[11px] uppercase tracking-wider text-av-graphite">Helpful Score</div>
-            <div className="text-lg font-medium text-av-ivory mt-1">
+          <div className="p-3.5 rounded-lg bg-surface border border-line">
+            <div className="text-xs uppercase tracking-wider text-muted">Helpful Score</div>
+            <div className="text-lg font-medium text-ink mt-1">
               {metrics.positiveFeedbackPct != null ? `${metrics.positiveFeedbackPct}%` : '—'}
             </div>
           </div>
-          <div className="p-3.5 rounded-lg bg-av-panel border border-pb-border">
-            <div className="text-[11px] uppercase tracking-wider text-av-graphite">Avg Latency</div>
-            <div className="text-lg font-medium text-av-ivory mt-1">
+          <div className="p-3.5 rounded-lg bg-surface border border-line">
+            <div className="text-xs uppercase tracking-wider text-muted">Avg Latency</div>
+            <div className="text-lg font-medium text-ink mt-1">
               {metrics.avgLatencyMs != null ? `${metrics.avgLatencyMs}ms` : '—'}
             </div>
           </div>
-          <div className="p-3.5 rounded-lg bg-av-panel border border-pb-border">
-            <div className="text-[11px] uppercase tracking-wider text-av-graphite">Security Events</div>
-            <div className="text-lg font-medium text-av-ivory mt-1">{metrics.securityEventsCount}</div>
+          <div className="p-3.5 rounded-lg bg-surface border border-line">
+            <div className="text-xs uppercase tracking-wider text-muted">Security Events</div>
+            <div className="text-lg font-medium text-ink mt-1">{metrics.securityEventsCount}</div>
           </div>
         </div>
       )}
@@ -195,16 +195,16 @@ export function ChatbotSettingsManager({
         {/* Settings Form */}
         <form
           onSubmit={handleSave}
-          className="lg:col-span-7 rounded-lg bg-av-panel border border-pb-border p-5 sm:p-6 space-y-5"
+          className="lg:col-span-7 rounded-lg bg-surface border border-line p-5 sm:p-6 space-y-5"
         >
-          <div className="flex items-center justify-between border-b border-pb-border pb-4">
+          <div className="flex items-center justify-between border-b border-line pb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded bg-av-accent/15 border border-av-accent/40 flex items-center justify-center text-av-accent">
+              <div className="w-8 h-8 rounded bg-brand/15 border border-brand/40 flex items-center justify-center text-brand">
                 <Bot size={16} />
               </div>
               <div>
-                <h2 className="text-sm font-light text-av-ivory">AI Shopping Assistant Configuration</h2>
-                <p className="text-xs text-av-graphite">
+                <h2 className="text-sm font-normal text-ink">AI Shopping Assistant Configuration</h2>
+                <p className="text-xs text-muted">
                   Identity, avatar, AI provider, research domains & guardrails ({storageSource})
                 </p>
               </div>
@@ -213,7 +213,7 @@ export function ChatbotSettingsManager({
               <button
                 type="button"
                 onClick={handleResetDefaults}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-av-raised border border-pb-border text-xs text-av-mist hover:text-av-ivory transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-sunken border border-line text-xs text-body hover:text-ink transition-colors"
               >
                 <RotateCcw size={12} /> Reset
               </button>
@@ -222,24 +222,24 @@ export function ChatbotSettingsManager({
 
           {/* Toggles */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label className="flex items-center justify-between gap-3 p-3 rounded-md bg-av-canvas border border-pb-border cursor-pointer">
+            <label className="flex items-center justify-between gap-3 p-3 rounded-md bg-page border border-line cursor-pointer">
               <div>
-                <div className="text-xs font-medium text-av-ivory">Enable Assistant</div>
-                <div className="text-[11px] text-av-graphite">Show on storefront</div>
+                <div className="text-xs font-medium text-ink">Enable Assistant</div>
+                <div className="text-xs text-muted">Show on storefront</div>
               </div>
               <input
                 type="checkbox"
                 checked={form.enabled}
                 disabled={!canManage}
                 onChange={(e) => setForm((prev) => ({ ...prev, enabled: e.target.checked }))}
-                className="h-4 w-4 accent-[#739376]"
+                className="h-4 w-4 accent-brand"
               />
             </label>
 
-            <label className="flex items-center justify-between gap-3 p-3 rounded-md bg-av-canvas border border-pb-border cursor-pointer">
+            <label className="flex items-center justify-between gap-3 p-3 rounded-md bg-page border border-line cursor-pointer">
               <div>
-                <div className="text-xs font-medium text-av-ivory">Proactive Nudges</div>
-                <div className="text-[11px] text-av-graphite">Only if consented</div>
+                <div className="text-xs font-medium text-ink">Proactive Nudges</div>
+                <div className="text-xs text-muted">Only if consented</div>
               </div>
               <input
                 type="checkbox"
@@ -248,14 +248,14 @@ export function ChatbotSettingsManager({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, proactiveNudgesEnabled: e.target.checked }))
                 }
-                className="h-4 w-4 accent-[#739376]"
+                className="h-4 w-4 accent-brand"
               />
             </label>
 
-            <label className="flex items-center justify-between gap-3 p-3 rounded-md bg-av-canvas border border-pb-border cursor-pointer">
+            <label className="flex items-center justify-between gap-3 p-3 rounded-md bg-page border border-line cursor-pointer">
               <div>
-                <div className="text-xs font-medium text-av-ivory">External Research</div>
-                <div className="text-[11px] text-av-graphite">Approved cycling press</div>
+                <div className="text-xs font-medium text-ink">External Research</div>
+                <div className="text-xs text-muted">Approved cycling press</div>
               </div>
               <input
                 type="checkbox"
@@ -264,14 +264,14 @@ export function ChatbotSettingsManager({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, externalResearchEnabled: e.target.checked }))
                 }
-                className="h-4 w-4 accent-[#739376]"
+                className="h-4 w-4 accent-brand"
               />
             </label>
 
-            <label className="flex items-center justify-between gap-3 p-3 rounded-md bg-av-canvas border border-pb-border cursor-pointer">
+            <label className="flex items-center justify-between gap-3 p-3 rounded-md bg-page border border-line cursor-pointer">
               <div>
-                <div className="text-xs font-medium text-av-ivory">Trail Assistant</div>
-                <div className="text-[11px] text-av-graphite">Discovery &amp; support</div>
+                <div className="text-xs font-medium text-ink">Trail Assistant</div>
+                <div className="text-xs text-muted">Discovery &amp; support</div>
               </div>
               <input
                 type="checkbox"
@@ -280,14 +280,14 @@ export function ChatbotSettingsManager({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, trailAssistantEnabled: e.target.checked }))
                 }
-                className="h-4 w-4 accent-[#739376]"
+                className="h-4 w-4 accent-brand"
               />
             </label>
 
-            <label className="flex items-center justify-between gap-3 p-3 rounded-md bg-av-canvas border border-pb-border cursor-pointer">
+            <label className="flex items-center justify-between gap-3 p-3 rounded-md bg-page border border-line cursor-pointer">
               <div>
-                <div className="text-xs font-medium text-av-ivory">AI Bike Builder</div>
-                <div className="text-[11px] text-av-graphite">/builder &amp; compatibility</div>
+                <div className="text-xs font-medium text-ink">AI Bike Builder</div>
+                <div className="text-xs text-muted">/builder &amp; compatibility</div>
               </div>
               <input
                 type="checkbox"
@@ -296,14 +296,14 @@ export function ChatbotSettingsManager({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, bikeBuilderEnabled: e.target.checked }))
                 }
-                className="h-4 w-4 accent-[#739376]"
+                className="h-4 w-4 accent-brand"
               />
             </label>
 
-            <label className="flex items-center justify-between gap-3 p-3 rounded-md bg-av-canvas border border-pb-border cursor-pointer">
+            <label className="flex items-center justify-between gap-3 p-3 rounded-md bg-page border border-line cursor-pointer">
               <div>
-                <div className="text-xs font-medium text-av-ivory">AI Style Pit Crew</div>
-                <div className="text-[11px] text-av-graphite">Technical specialist</div>
+                <div className="text-xs font-medium text-ink">AI Style Pit Crew</div>
+                <div className="text-xs text-muted">Technical specialist</div>
               </div>
               <input
                 type="checkbox"
@@ -312,7 +312,7 @@ export function ChatbotSettingsManager({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, pitCrewEnabled: e.target.checked }))
                 }
-                className="h-4 w-4 accent-[#739376]"
+                className="h-4 w-4 accent-brand"
               />
             </label>
           </div>
@@ -320,7 +320,7 @@ export function ChatbotSettingsManager({
           {/* Identity Fields */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs text-av-mist mb-1.5" htmlFor="chatbot-name">
+              <label className="block text-xs text-body mb-1.5" htmlFor="chatbot-name">
                 Assistant Name
               </label>
               <input
@@ -330,13 +330,13 @@ export function ChatbotSettingsManager({
                 disabled={!canManage}
                 maxLength={40}
                 onChange={(e) => handleNameChange(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-sm text-av-ivory focus:outline-none focus:border-av-accent disabled:opacity-60"
+                className="w-full px-3 py-2 rounded bg-page border border-line text-sm text-ink focus:outline-none focus:border-brand disabled:opacity-60"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs text-av-mist mb-1.5" htmlFor="chatbot-role">
+              <label className="block text-xs text-body mb-1.5" htmlFor="chatbot-role">
                 Role Subtitle
               </label>
               <input
@@ -346,13 +346,13 @@ export function ChatbotSettingsManager({
                 disabled={!canManage}
                 maxLength={60}
                 onChange={(e) => setForm((prev) => ({ ...prev, roleTitle: e.target.value }))}
-                className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-sm text-av-ivory focus:outline-none focus:border-av-accent disabled:opacity-60"
+                className="w-full px-3 py-2 rounded bg-page border border-line text-sm text-ink focus:outline-none focus:border-brand disabled:opacity-60"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs text-av-mist mb-1.5" htmlFor="chatbot-launcher">
+              <label className="block text-xs text-body mb-1.5" htmlFor="chatbot-launcher">
                 Launcher Label
               </label>
               <input
@@ -362,7 +362,7 @@ export function ChatbotSettingsManager({
                 disabled={!canManage}
                 maxLength={30}
                 onChange={(e) => setForm((prev) => ({ ...prev, launcherLabel: e.target.value }))}
-                className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-sm text-av-ivory focus:outline-none focus:border-av-accent disabled:opacity-60"
+                className="w-full px-3 py-2 rounded bg-page border border-line text-sm text-ink focus:outline-none focus:border-brand disabled:opacity-60"
                 required
               />
             </div>
@@ -370,9 +370,9 @@ export function ChatbotSettingsManager({
 
           {/* Avatar Management */}
           <div className="space-y-2.5">
-            <label className="block text-xs text-av-mist">Assistant Avatar</label>
+            <label className="block text-xs text-body">Assistant Avatar</label>
             <div className="flex flex-wrap items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-av-canvas border border-av-accent/40 flex items-center justify-center overflow-hidden shrink-0">
+              <div className="w-12 h-12 rounded-full bg-page border border-brand/40 flex items-center justify-center overflow-hidden shrink-0">
                 {form.avatarUrl ? (
                   <img
                     src={form.avatarUrl}
@@ -380,7 +380,7 @@ export function ChatbotSettingsManager({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <Sparkles size={18} className="text-av-accent" />
+                  <Sparkles size={18} className="text-brand" />
                 )}
               </div>
 
@@ -396,7 +396,7 @@ export function ChatbotSettingsManager({
                       avatarUrl: e.target.value.trim() ? e.target.value : null,
                     }))
                   }
-                  className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory placeholder:text-av-graphite focus:outline-none focus:border-av-accent disabled:opacity-60"
+                  className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink placeholder:text-muted focus:outline-none focus:border-brand disabled:opacity-60"
                 />
                 {canManage && (
                   <div className="flex flex-wrap items-center gap-2">
@@ -411,7 +411,7 @@ export function ChatbotSettingsManager({
                       type="button"
                       disabled={uploading}
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-av-raised border border-pb-border text-xs text-av-ivory hover:border-av-accent/50 transition-colors disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-sunken border border-line text-xs text-ink hover:border-brand/50 transition-colors disabled:opacity-50"
                     >
                       <Upload size={12} /> {uploading ? 'Uploading...' : 'Upload Image'}
                     </button>
@@ -419,7 +419,7 @@ export function ChatbotSettingsManager({
                       <button
                         type="button"
                         onClick={() => setForm((prev) => ({ ...prev, avatarUrl: null }))}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-av-raised border border-pb-border text-xs text-av-mist hover:text-rose-300 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-sunken border border-line text-xs text-body hover:text-rose-700 transition-colors"
                       >
                         <Trash2 size={12} /> Use Default Icon
                       </button>
@@ -432,7 +432,7 @@ export function ChatbotSettingsManager({
 
           {/* Welcome Message */}
           <div>
-            <label className="block text-xs text-av-mist mb-1.5" htmlFor="chatbot-welcome">
+            <label className="block text-xs text-body mb-1.5" htmlFor="chatbot-welcome">
               Default Welcome Message
             </label>
             <textarea
@@ -442,20 +442,20 @@ export function ChatbotSettingsManager({
               disabled={!canManage}
               maxLength={500}
               onChange={(e) => setForm((prev) => ({ ...prev, welcomeMessage: e.target.value }))}
-              className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs leading-relaxed text-av-ivory focus:outline-none focus:border-av-accent disabled:opacity-60 resize-none"
+              className="w-full px-3 py-2 rounded bg-page border border-line text-xs leading-relaxed text-ink focus:outline-none focus:border-brand disabled:opacity-60 resize-none"
               required
             />
           </div>
 
           {/* AI Provider & Governance */}
-          <div className="pt-3 border-t border-pb-border space-y-4">
-            <div className="text-xs uppercase tracking-wider text-av-graphite">
+          <div className="pt-3 border-t border-line space-y-4">
+            <div className="text-xs uppercase tracking-wider text-muted">
               Answers and Limits
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs text-av-mist mb-1.5" htmlFor="ai-provider">
+                <label className="block text-xs text-body mb-1.5" htmlFor="ai-provider">
                   How it answers
                 </label>
                 <select
@@ -468,14 +468,14 @@ export function ChatbotSettingsManager({
                       aiProvider: e.target.value as ChatbotSettings['aiProvider'],
                     }))
                   }
-                  className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory focus:outline-none focus:border-av-accent"
+                  className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink focus:outline-none focus:border-brand"
                 >
                   <option value="deterministic">Set rules and catalogue only</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs text-av-mist mb-1.5" htmlFor="model-name">
+                <label className="block text-xs text-body mb-1.5" htmlFor="model-name">
                   Model Name
                 </label>
                 <input
@@ -484,12 +484,12 @@ export function ChatbotSettingsManager({
                   value={form.modelName}
                   disabled={!canManage}
                   onChange={(e) => setForm((prev) => ({ ...prev, modelName: e.target.value }))}
-                  className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory focus:outline-none focus:border-av-accent"
+                  className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink focus:outline-none focus:border-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-av-mist mb-1.5" htmlFor="prompt-version">
+                <label className="block text-xs text-body mb-1.5" htmlFor="prompt-version">
                   Prompt Version
                 </label>
                 <input
@@ -500,13 +500,13 @@ export function ChatbotSettingsManager({
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, systemPromptVersion: e.target.value }))
                   }
-                  className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory focus:outline-none focus:border-av-accent"
+                  className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink focus:outline-none focus:border-brand"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs text-av-mist mb-1.5" htmlFor="system-prompt">
+              <label className="block text-xs text-body mb-1.5" htmlFor="system-prompt">
                 System Prompt
               </label>
               <textarea
@@ -515,12 +515,12 @@ export function ChatbotSettingsManager({
                 value={form.systemPrompt}
                 disabled={!canManage}
                 onChange={(e) => setForm((prev) => ({ ...prev, systemPrompt: e.target.value }))}
-                className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs leading-relaxed text-av-ivory focus:outline-none focus:border-av-accent resize-none"
+                className="w-full px-3 py-2 rounded bg-page border border-line text-xs leading-relaxed text-ink focus:outline-none focus:border-brand resize-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs text-av-mist mb-1.5" htmlFor="approved-domains">
+              <label className="block text-xs text-body mb-1.5" htmlFor="approved-domains">
                 Approved External Research Domains (comma-separated)
               </label>
               <textarea
@@ -529,13 +529,13 @@ export function ChatbotSettingsManager({
                 value={domainsText}
                 disabled={!canManage}
                 onChange={(e) => setDomainsText(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory focus:outline-none focus:border-av-accent resize-none"
+                className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink focus:outline-none focus:border-brand resize-none"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs text-av-mist mb-1.5" htmlFor="rate-limit">
+                <label className="block text-xs text-body mb-1.5" htmlFor="rate-limit">
                   Rate Limit (req/min)
                 </label>
                 <input
@@ -548,12 +548,12 @@ export function ChatbotSettingsManager({
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, rateLimitPerMinute: Number(e.target.value) || 30 }))
                   }
-                  className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory focus:outline-none focus:border-av-accent"
+                  className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink focus:outline-none focus:border-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-av-mist mb-1.5" htmlFor="retention-days">
+                <label className="block text-xs text-body mb-1.5" htmlFor="retention-days">
                   Telemetry Retention (days)
                 </label>
                 <input
@@ -566,12 +566,12 @@ export function ChatbotSettingsManager({
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, retentionDays: Number(e.target.value) || 30 }))
                   }
-                  className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory focus:outline-none focus:border-av-accent"
+                  className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink focus:outline-none focus:border-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-av-mist mb-1.5" htmlFor="escalation-email">
+                <label className="block text-xs text-body mb-1.5" htmlFor="escalation-email">
                   Escalation Email
                 </label>
                 <input
@@ -582,7 +582,7 @@ export function ChatbotSettingsManager({
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, escalationEmail: e.target.value }))
                   }
-                  className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory focus:outline-none focus:border-av-accent"
+                  className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink focus:outline-none focus:border-brand"
                 />
               </div>
             </div>
@@ -592,8 +592,8 @@ export function ChatbotSettingsManager({
             <div
               className={`flex items-center gap-2 p-3 rounded text-xs border ${
                 statusMessage.type === 'success'
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
-                  : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700'
+                  : 'bg-rose-500/10 border-rose-500/30 text-rose-700'
               }`}
             >
               {statusMessage.type === 'success' ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
@@ -606,71 +606,71 @@ export function ChatbotSettingsManager({
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2 rounded bg-av-accent text-av-abyss font-medium text-xs uppercase tracking-wider hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="px-4 py-2 rounded bg-brand text-white font-medium text-xs uppercase tracking-wider hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Save Changes'}
               </button>
             </div>
           ) : (
-            <p className="text-xs text-av-graphite">
-              Read-only mode — <code className="text-av-mist">settings:manage</code> permission required to save changes.
+            <p className="text-xs text-muted">
+              Read-only mode — <code className="text-body">settings:manage</code> permission required to save changes.
             </p>
           )}
         </form>
 
         {/* Live Preview & Security Events */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="rounded-lg bg-av-panel border border-pb-border p-5 space-y-4">
+          <div className="rounded-lg bg-surface border border-line p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs uppercase tracking-wider text-av-graphite">Live Storefront Preview</span>
+              <span className="text-xs uppercase tracking-wider text-muted">Live Storefront Preview</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider ${
+                className={`px-2 py-0.5 rounded-full text-xs uppercase tracking-wider ${
                   form.enabled
-                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                    : 'bg-av-raised text-av-graphite border border-pb-border'
+                    ? 'bg-emerald-500/15 text-emerald-700 border border-emerald-500/30'
+                    : 'bg-sunken text-muted border border-line'
                 }`}
               >
                 {form.enabled ? 'Active' : 'Disabled'}
               </span>
             </div>
 
-            <div className="rounded-lg bg-av-canvas border border-pb-border overflow-hidden">
-              <div className="px-3.5 py-3 border-b border-pb-border flex items-center gap-2.5 bg-av-abyss/60">
-                <div className="relative w-9 h-9 rounded-full bg-av-accent/15 border border-av-accent/40 flex items-center justify-center overflow-hidden shrink-0">
+            <div className="rounded-lg bg-page border border-line overflow-hidden">
+              <div className="px-3.5 py-3 border-b border-line flex items-center gap-2.5 bg-surface">
+                <div className="relative w-9 h-9 rounded-full bg-brand/15 border border-brand/40 flex items-center justify-center overflow-hidden shrink-0">
                   {form.avatarUrl ? (
                     <img src={form.avatarUrl} alt={form.name} className="w-full h-full object-cover" />
                   ) : (
-                    <Sparkles size={15} className="text-av-accent" />
+                    <Sparkles size={15} className="text-brand" />
                   )}
-                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-av-canvas" />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-page" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-medium text-av-ivory truncate">{form.name || 'Sam'}</span>
-                    <span className="px-1.5 py-0.5 rounded bg-av-raised border border-pb-border text-[9px] uppercase tracking-wider text-av-accent">
+                    <span className="text-xs font-medium text-ink truncate">{form.name || 'Sam'}</span>
+                    <span className="px-1.5 py-0.5 rounded bg-sunken border border-line text-xs uppercase tracking-wider text-brand">
                       AI Assistant
                     </span>
                   </div>
-                  <div className="flex items-center gap-1 text-[10px] text-av-mist/80">
-                    <Compass size={10} className="text-av-accent" />
+                  <div className="flex items-center gap-1 text-xs text-body/80">
+                    <Compass size={10} className="text-brand" />
                     <span>On: Peak Enduro Carbon Pro 29</span>
                   </div>
                 </div>
               </div>
 
               <div className="p-3.5 space-y-3">
-                <div className="rounded-lg rounded-bl-none bg-av-raised border border-pb-border p-3 text-xs leading-relaxed text-av-mist">
+                <div className="rounded-lg rounded-bl-none bg-sunken border border-line p-3 text-xs leading-relaxed text-body">
                   {form.welcomeMessage}
                 </div>
               </div>
             </div>
 
             <div className="flex justify-end">
-              <div className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-av-canvas border border-av-accent/45 text-av-ivory text-xs uppercase tracking-wider">
+              <div className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-page border border-brand/45 text-ink text-xs uppercase tracking-wider">
                 {form.avatarUrl ? (
                   <img src={form.avatarUrl} alt={form.name} className="w-5 h-5 rounded-full object-cover" />
                 ) : (
-                  <MessageCircle size={15} className="text-av-accent" />
+                  <MessageCircle size={15} className="text-brand" />
                 )}
                 <span>{form.launcherLabel || `Ask ${form.name || 'Sam'}`}</span>
               </div>
@@ -678,9 +678,9 @@ export function ChatbotSettingsManager({
           </div>
 
           {/* Recent AI Security Events */}
-          <div className="rounded-lg bg-av-panel border border-pb-border p-5 space-y-3">
-            <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-av-graphite">
-              <ShieldAlert size={14} className="text-av-accent" />
+          <div className="rounded-lg bg-surface border border-line p-5 space-y-3">
+            <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted">
+              <ShieldAlert size={14} className="text-brand" />
               <span>Recent AI Security & Guardrail Events</span>
             </div>
             {metrics && metrics.recentSecurityEvents.length > 0 ? (
@@ -688,20 +688,20 @@ export function ChatbotSettingsManager({
                 {metrics.recentSecurityEvents.map((ev) => (
                   <div
                     key={ev.id}
-                    className="p-2.5 rounded bg-av-canvas border border-pb-border text-xs space-y-0.5"
+                    className="p-2.5 rounded bg-page border border-line text-xs space-y-0.5"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-av-ivory">{ev.event_type}</span>
-                      <span className="text-[10px] uppercase tracking-wider text-av-accent">
+                      <span className="font-medium text-ink">{ev.event_type}</span>
+                      <span className="text-xs uppercase tracking-wider text-brand">
                         {ev.severity}
                       </span>
                     </div>
-                    <p className="text-[11px] text-av-graphite">{ev.detail}</p>
+                    <p className="text-xs text-muted">{ev.detail}</p>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="flex items-center gap-2 text-xs text-av-graphite py-2">
+              <div className="flex items-center gap-2 text-xs text-muted py-2">
                 <Activity size={13} />
                 <span>No guardrail or injection events recorded yet.</span>
               </div>

@@ -15,28 +15,28 @@ export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry 
   const project = brand.flagshipProject
 
   return (
-    <div className="pt-[var(--pb-nav-height,112px)] min-h-screen bg-[#F7F7F5] text-[#17191B] pb-20">
-      <section className="bg-white border-b border-[#E5E5E2]">
+    <div className="pt-[var(--nav-height)] min-h-screen bg-page text-ink pb-20">
+      <section className="bg-white border-b border-line">
         <div className="max-w-7xl mx-auto px-6 py-10 space-y-4">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#74787B]">
-            <Link to="/" className="hover:text-[#E65B27]">Home</Link>
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted">
+            <Link to="/" className="hover:text-alkota">Home</Link>
             <ChevronRight size={12} />
-            <Link to="/brands" className="hover:text-[#E65B27]">Brands</Link>
+            <Link to="/brands" className="hover:text-alkota">Brands</Link>
             <ChevronRight size={12} />
-            <Link to={`/brands/${brand.slug}`} className="hover:text-[#E65B27]">{brand.name}</Link>
+            <Link to={`/brands/${brand.slug}`} className="hover:text-alkota">{brand.name}</Link>
             <ChevronRight size={12} />
-            <Link to={`/brands/${brand.slug}/${project.slug}`} className="hover:text-[#E65B27]">{project.name}</Link>
+            <Link to={`/brands/${brand.slug}/${project.slug}`} className="hover:text-alkota">{project.name}</Link>
             <ChevronRight size={12} />
-            <span className="text-[#17191B] font-medium">Components</span>
+            <span className="text-ink font-medium">Components</span>
           </nav>
 
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E65B27]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-alkota-dark">
             {project.codeName} · Planned Components
           </p>
-          <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#17191B]">
+          <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-ink">
             Project 01 Components
           </h1>
-          <p className="text-base text-[#373B3E] max-w-2xl leading-relaxed">
+          <p className="text-base text-body max-w-2xl leading-relaxed">
             The main components ALKOTA plans to use. They are still under review and may change. If we sell a part, you will see a link to it.
           </p>
         </div>
@@ -60,10 +60,10 @@ export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry 
                   { consentGranted }
                 )
               }
-              className="rounded-[4px] bg-white border border-[#E5E5E2] overflow-hidden flex flex-col justify-between"
+              className="rounded-[4px] bg-white border border-line overflow-hidden flex flex-col justify-between"
             >
               <div>
-                <div className="relative aspect-[16/10] bg-[#17191B] overflow-hidden">
+                <div className="relative aspect-[16/10] bg-night overflow-hidden">
                   {comp.image ? (
                     <img
                       src={comp.image}
@@ -72,16 +72,16 @@ export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry 
                       className="w-full h-full object-cover"
                     />
                   ) : null}
-                  <span className="absolute top-3 left-3 px-2 py-0.5 rounded-[3px] bg-[#17191B]/85 text-white text-[10px] font-semibold uppercase tracking-wider">
+                  <span className="absolute top-3 left-3 px-2 py-0.5 rounded-[3px] bg-night/85 text-white text-xs font-semibold uppercase tracking-wider">
                     {comp.status}
                   </span>
                   <span
-                    className={`absolute top-3 right-3 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold uppercase tracking-wider ${
+                    className={`absolute top-3 right-3 px-2 py-0.5 rounded-[3px] text-xs font-semibold uppercase tracking-wider ${
                       isExact
                         ? 'bg-emerald-600 text-white'
                         : isAlternative
                           ? 'bg-amber-600 text-white'
-                          : 'bg-white/90 text-[#373B3E]'
+                          : 'bg-white/90 text-body'
                     }`}
                   >
                     {isExact ? 'Exact Match' : isAlternative ? 'Related Alternative' : 'Not Stocked'}
@@ -90,19 +90,19 @@ export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry 
 
                 <div className="p-5 space-y-3">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E65B27]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-alkota-dark">
                       {comp.category} · {comp.manufacturer}
                     </p>
-                    {comp.category === 'Chassis' && <p className="text-xs text-[#74787B]">Concept visualisation</p>}
-                    <h2 className="text-lg font-semibold text-[#17191B] mt-0.5">{comp.product}</h2>
-                    <p className="text-xs text-[#74787B]">{comp.variant}</p>
+                    {comp.category === 'Chassis' && <p className="text-xs text-muted">Concept visualisation</p>}
+                    <h2 className="text-lg font-semibold text-ink mt-0.5">{comp.product}</h2>
+                    <p className="text-xs text-muted">{comp.variant}</p>
                   </div>
-                  <p className="text-xs text-[#373B3E] leading-relaxed">{comp.description}</p>
-                  <div className="pt-2 border-t border-[#E5E5E2] space-y-1">
+                  <p className="text-xs text-body leading-relaxed">{comp.description}</p>
+                  <div className="pt-2 border-t border-line space-y-1">
                     {comp.technicalData.map((td) => (
                       <div key={td.label} className="flex justify-between text-xs">
-                        <span className="text-[#74787B]">{td.label}</span>
-                        <span className="font-medium text-[#17191B]">{td.value}</span>
+                        <span className="text-muted">{td.label}</span>
+                        <span className="font-medium text-ink">{td.value}</span>
                       </div>
                     ))}
                   </div>
@@ -121,7 +121,7 @@ export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry 
                         { consentGranted }
                       )
                     }}
-                    className="w-full inline-flex items-center justify-between rounded-[4px] bg-[#17191B] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#E65B27] transition-colors"
+                    className="w-full inline-flex items-center justify-between rounded-[4px] bg-night px-4 py-2.5 text-xs font-semibold text-white hover:bg-alkota transition-colors"
                   >
                     <span className="inline-flex items-center gap-1.5">
                       <ShoppingBag size={13} />
@@ -131,7 +131,7 @@ export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry 
                   </Link>
                 ) : isAlternative && liveProduct ? (
                   <div className="space-y-2">
-                    <p className="text-[11px] text-[#74787B] leading-snug">
+                    <p className="text-xs text-muted leading-snug">
                       {comp.catalogueMatchNote}
                     </p>
                     <Link
@@ -144,7 +144,7 @@ export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry 
                           { consentGranted }
                         )
                       }}
-                      className="w-full inline-flex items-center justify-between rounded-[4px] border border-[#17191B] bg-[#F7F7F5] px-4 py-2.5 text-xs font-semibold text-[#17191B] hover:border-[#E65B27] hover:text-[#E65B27] transition-colors"
+                      className="w-full inline-flex items-center justify-between rounded-[4px] border border-ink bg-page px-4 py-2.5 text-xs font-semibold text-ink hover:border-alkota hover:text-alkota transition-colors"
                     >
                       <span className="inline-flex items-center gap-1.5 truncate pr-2">
                         <Repeat size={13} className="shrink-0" />
@@ -156,7 +156,7 @@ export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry 
                     </Link>
                   </div>
                 ) : (
-                  <div className="w-full px-4 py-2.5 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2] text-[11px] font-medium text-[#74787B]">
+                  <div className="w-full px-4 py-2.5 rounded-[4px] bg-page border border-line text-xs font-medium text-muted">
                     {(comp.catalogueMatchType === 'not_stocked' && comp.catalogueMatchNote) || 'Not currently stocked by Peak Bikes.'}
                   </div>
                 )}

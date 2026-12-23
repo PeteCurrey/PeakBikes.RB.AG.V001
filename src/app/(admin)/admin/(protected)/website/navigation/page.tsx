@@ -12,7 +12,7 @@ export default async function AdminNavigationPage() {
 
   if (isConfigured && (!ctx.profile || !hasPermission(ctx.profile.permissions, 'cms:read'))) {
     return (
-      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-200">
+      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700">
         403 Forbidden — Missing permission: <code>cms:read</code>
       </div>
     )
@@ -34,18 +34,18 @@ export default async function AdminNavigationPage() {
   return (
     <div className="space-y-5 w-full">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+        <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
           <Menu size={18} />
         </div>
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">Navigation Management</h1>
-          <p className="text-xs text-av-graphite">
+          <h1 className="text-xl text-ink tracking-tight">Navigation Management</h1>
+          <p className="text-xs text-muted">
             Manage header and footer navigation menus via /api/admin/navigation
           </p>
         </div>
       </div>
 
-      <div className="rounded-lg bg-av-panel border border-pb-border p-5 text-xs text-av-mist">
+      <div className="rounded-lg bg-surface border border-line p-5 text-xs text-body">
         {!isDbReady
           ? 'Awaiting Supabase migration 202612210008_cms_seo_redirects.sql.'
           : `${menus.length} menu configuration(s) stored in navigation_menus (header & footer).`}

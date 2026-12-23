@@ -13,7 +13,7 @@ export default async function AdminSeoCentrePage() {
 
   if (isConfigured && (!ctx.profile || !hasPermission(ctx.profile.permissions, 'seo:read'))) {
     return (
-      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-200">
+      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700">
         403 Forbidden — Missing permission: <code>seo:read</code>
       </div>
     )
@@ -50,31 +50,31 @@ export default async function AdminSeoCentrePage() {
   return (
     <div className="space-y-6 w-full">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+        <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
           <SearchCheck size={18} />
         </div>
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">SEO Centre</h1>
-          <p className="text-xs text-av-graphite">
+          <h1 className="text-xl text-ink tracking-tight">SEO Centre</h1>
+          <p className="text-xs text-muted">
             Local SEO health audits, duplicate/missing metadata detection, JSON-LD, dynamic sitemap, and 301/302 redirects
           </p>
         </div>
       </div>
 
       {/* External Integrations Readiness (Honest State) */}
-      <div className="p-4 rounded-lg bg-av-panel border border-pb-border space-y-2">
-        <div className="flex items-center gap-2 text-xs text-av-ivory">
-          <Plug size={14} className="text-amber-400" />
+      <div className="p-4 rounded-lg bg-surface border border-line space-y-2">
+        <div className="flex items-center gap-2 text-xs text-ink">
+          <Plug size={14} className="text-amber-800" />
           <span>External SEO Integrations (Awaiting Credentials)</span>
         </div>
-        <p className="text-xs text-av-graphite">
+        <p className="text-xs text-muted">
           Google Search Console, Google Analytics 4, Google Merchant Center, and PageSpeed Insights
           are ready for API credentials. No synthetic rankings, traffic, or Core Web Vitals are shown.
         </p>
       </div>
 
       {(dupes.duplicateTitles.length > 0 || dupes.duplicateDescriptions.length > 0) && (
-        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex items-center gap-2">
+        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 flex items-center gap-2">
           <AlertTriangle size={14} />
           <span>
             Duplicate metadata detected: {dupes.duplicateTitles.length} duplicate title(s),{' '}
@@ -83,19 +83,19 @@ export default async function AdminSeoCentrePage() {
         </div>
       )}
 
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
-        <div className="px-4 py-3 border-b border-pb-border text-sm text-av-ivory">
+      <div className="rounded-lg bg-surface border border-line overflow-hidden">
+        <div className="px-4 py-3 border-b border-line text-sm text-ink">
           Managed SEO Metadata Records (Local Health Checks)
         </div>
         {!isDbReady ? (
-          <div className="p-5 text-xs text-av-mist">
-            Awaiting Supabase migration <code className="text-av-ivory">202612210008_cms_seo_redirects.sql</code>.
+          <div className="p-5 text-xs text-body">
+            Awaiting Supabase migration <code className="text-ink">202612210008_cms_seo_redirects.sql</code>.
           </div>
         ) : seoRows.length === 0 ? (
-          <div className="p-5 text-xs text-av-graphite">No custom SEO overrides saved yet.</div>
+          <div className="p-5 text-xs text-muted">No custom SEO overrides saved yet.</div>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+            <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
               <tr>
                 <th className="px-4 py-2.5">Entity</th>
                 <th className="px-4 py-2.5">Meta Title</th>
@@ -103,7 +103,7 @@ export default async function AdminSeoCentrePage() {
                 <th className="px-4 py-2.5 text-right">Health</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-pb-border/60">
+            <tbody className="divide-y divide-line">
               {seoRows.map((row) => {
                 const health = evaluateSeoHealth({
                   metaTitle: row.meta_title,
@@ -111,15 +111,15 @@ export default async function AdminSeoCentrePage() {
                   canonicalUrl: row.canonical_url,
                 })
                 return (
-                  <tr key={row.id} className="hover:bg-av-raised/40">
-                    <td className="px-4 py-2.5 font-mono text-av-ivory">
+                  <tr key={row.id} className="hover:bg-sunken/40">
+                    <td className="px-4 py-2.5 font-mono text-ink">
                       {row.entity_type}:{row.entity_id}
                     </td>
-                    <td className="px-4 py-2.5 text-av-mist">{row.meta_title ?? '—'}</td>
-                    <td className="px-4 py-2.5 text-av-graphite">
+                    <td className="px-4 py-2.5 text-body">{row.meta_title ?? '—'}</td>
+                    <td className="px-4 py-2.5 text-muted">
                       {row.robots_index ? 'index' : 'noindex'}, {row.robots_follow ? 'follow' : 'nofollow'}
                     </td>
-                    <td className="px-4 py-2.5 text-right text-pb-success">{health.score}%</td>
+                    <td className="px-4 py-2.5 text-right text-success">{health.score}%</td>
                   </tr>
                 )
               })}
@@ -128,32 +128,32 @@ export default async function AdminSeoCentrePage() {
         )}
       </div>
 
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
-        <div className="px-4 py-3 border-b border-pb-border flex items-center gap-2 text-sm text-av-ivory">
-          <ArrowRightLeft size={15} className="text-av-accent" />
+      <div className="rounded-lg bg-surface border border-line overflow-hidden">
+        <div className="px-4 py-3 border-b border-line flex items-center gap-2 text-sm text-ink">
+          <ArrowRightLeft size={15} className="text-brand" />
           <span>Active URL Redirects ({redirects.length}) — Enforced in proxy.ts</span>
         </div>
         {!isDbReady ? (
-          <div className="p-5 text-xs text-av-mist">
-            Awaiting Supabase migration <code className="text-av-ivory">202612210008_cms_seo_redirects.sql</code>.
+          <div className="p-5 text-xs text-body">
+            Awaiting Supabase migration <code className="text-ink">202612210008_cms_seo_redirects.sql</code>.
           </div>
         ) : redirects.length === 0 ? (
-          <div className="p-5 text-xs text-av-graphite">No redirects configured yet.</div>
+          <div className="p-5 text-xs text-muted">No redirects configured yet.</div>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+            <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
               <tr>
                 <th className="px-4 py-2.5">Source</th>
                 <th className="px-4 py-2.5">Target</th>
                 <th className="px-4 py-2.5">Code</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-pb-border/60">
+            <tbody className="divide-y divide-line">
               {redirects.map((r) => (
                 <tr key={r.id}>
-                  <td className="px-4 py-2.5 font-mono text-av-ivory">{r.source_path}</td>
-                  <td className="px-4 py-2.5 font-mono text-av-mist">{r.target_path}</td>
-                  <td className="px-4 py-2.5 text-av-accent">{r.status_code}</td>
+                  <td className="px-4 py-2.5 font-mono text-ink">{r.source_path}</td>
+                  <td className="px-4 py-2.5 font-mono text-body">{r.target_path}</td>
+                  <td className="px-4 py-2.5 text-brand">{r.status_code}</td>
                 </tr>
               ))}
             </tbody>

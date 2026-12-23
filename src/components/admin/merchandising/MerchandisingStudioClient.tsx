@@ -394,18 +394,18 @@ export function MerchandisingStudioClient({
   return (
     <div className="space-y-6 w-full">
       {/* Studio Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-pb-border">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-line">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-av-accent mb-1">
+          <p className="text-xs uppercase tracking-[0.2em] text-brand mb-1">
             Peak Bikes · Visual Commerce
           </p>
-          <h1 className="text-2xl text-av-ivory tracking-tight">Merchandising Studio</h1>
+          <h1 className="text-2xl text-ink tracking-tight">Merchandising Studio</h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
             href="/bikes"
             target="_blank"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-pb-border text-xs text-av-mist hover:text-av-ivory hover:border-av-accent/50"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-line text-xs text-body hover:text-ink hover:border-brand/50"
           >
             <Eye size={14} />
             <span>View Live /bikes</span>
@@ -424,8 +424,8 @@ export function MerchandisingStudioClient({
               href={t.href}
               className={`inline-flex items-center gap-1.5 px-3 py-2 rounded text-xs transition-colors ${
                 active
-                  ? 'bg-av-accent text-av-abyss font-medium'
-                  : 'bg-av-panel border border-pb-border text-av-mist hover:text-av-ivory hover:border-av-accent/40'
+                  ? 'bg-brand text-white font-medium'
+                  : 'bg-surface border border-line text-body hover:text-ink hover:border-brand/40'
               }`}
             >
               <Icon size={14} />
@@ -436,8 +436,8 @@ export function MerchandisingStudioClient({
       </nav>
 
       {!data.isDbReady && (
-        <div className="p-4 rounded border border-amber-500/30 bg-amber-500/10 text-xs text-amber-200">
-          Database migration <code className="text-av-ivory">20261221203000_merchandising_studio.sql</code> has not yet been applied. Showing live catalogue products and editorial defaults in preview mode.
+        <div className="p-4 rounded border border-amber-500/30 bg-amber-500/10 text-xs text-amber-800">
+          Database migration <code className="text-ink">20261221203000_merchandising_studio.sql</code> has not yet been applied. Showing live catalogue products and editorial defaults in preview mode.
         </div>
       )}
 
@@ -445,8 +445,8 @@ export function MerchandisingStudioClient({
         <div
           className={`flex items-center gap-2 p-3.5 rounded border text-xs ${
             feedback.ok
-              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
-              : 'border-rose-500/30 bg-rose-500/10 text-rose-200'
+              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700'
+              : 'border-rose-500/30 bg-rose-500/10 text-rose-700'
           }`}
         >
           {feedback.ok ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
@@ -458,37 +458,37 @@ export function MerchandisingStudioClient({
       {activeTab === 'overview' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 rounded-lg bg-av-panel border border-pb-border">
-              <p className="text-[11px] uppercase tracking-wider text-av-graphite">Managed Destinations</p>
-              <p className="mt-2 text-3xl font-extralight text-av-ivory">{pages.length}</p>
-              <p className="mt-1 text-xs text-av-mist">Homepage, /bikes & 5 Category Hubs</p>
+            <div className="p-5 rounded-lg bg-surface border border-line">
+              <p className="text-xs uppercase tracking-wider text-muted">Managed Destinations</p>
+              <p className="mt-2 text-3xl font-light text-ink">{pages.length}</p>
+              <p className="mt-1 text-xs text-body">Homepage, /bikes & 5 Category Hubs</p>
             </div>
-            <div className="p-5 rounded-lg bg-av-panel border border-pb-border">
-              <p className="text-[11px] uppercase tracking-wider text-av-graphite">Live Catalogue Bikes</p>
-              <p className="mt-2 text-3xl font-extralight text-av-accent">{data.catalogueProducts.length}</p>
-              <p className="mt-1 text-xs text-av-mist">Authoritative SKUs & Pricing</p>
+            <div className="p-5 rounded-lg bg-surface border border-line">
+              <p className="text-xs uppercase tracking-wider text-muted">Live Catalogue Bikes</p>
+              <p className="mt-2 text-3xl font-light text-brand">{data.catalogueProducts.length}</p>
+              <p className="mt-1 text-xs text-body">Authoritative SKUs & Pricing</p>
             </div>
-            <div className="p-5 rounded-lg bg-av-panel border border-pb-border">
-              <p className="text-[11px] uppercase tracking-wider text-av-graphite">Curated Collections</p>
-              <p className="mt-2 text-3xl font-extralight text-av-ivory">{collections.length}</p>
-              <p className="mt-1 text-xs text-av-mist">Seasonal & Discipline Campaigns</p>
+            <div className="p-5 rounded-lg bg-surface border border-line">
+              <p className="text-xs uppercase tracking-wider text-muted">Curated Collections</p>
+              <p className="mt-2 text-3xl font-light text-ink">{collections.length}</p>
+              <p className="mt-1 text-xs text-body">Seasonal & Discipline Campaigns</p>
             </div>
-            <div className="p-5 rounded-lg bg-av-panel border border-pb-border">
-              <p className="text-[11px] uppercase tracking-wider text-av-graphite">Media Assets</p>
-              <p className="mt-2 text-3xl font-extralight text-av-ivory">{mediaAssets.length}</p>
-              <p className="mt-1 text-xs text-av-mist">Desktop & Mobile Visual Library</p>
+            <div className="p-5 rounded-lg bg-surface border border-line">
+              <p className="text-xs uppercase tracking-wider text-muted">Media Assets</p>
+              <p className="mt-2 text-3xl font-light text-ink">{mediaAssets.length}</p>
+              <p className="mt-1 text-xs text-body">Desktop & Mobile Visual Library</p>
             </div>
           </div>
 
-          <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-pb-border flex items-center justify-between">
-              <h2 className="text-sm text-av-ivory">Managed Storefront Destinations</h2>
-              <Link href="/admin/merchandising/pages" className="text-xs text-av-accent hover:underline">
+          <div className="rounded-lg bg-surface border border-line overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-line flex items-center justify-between">
+              <h2 className="text-sm text-ink">Managed Storefront Destinations</h2>
+              <Link href="/admin/merchandising/pages" className="text-xs text-brand hover:underline">
                 Open Visual Page Editor →
               </Link>
             </div>
             <table className="w-full text-left text-xs">
-              <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+              <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
                 <tr>
                   <th className="px-4 py-2.5">Destination</th>
                   <th className="px-4 py-2.5">Route</th>
@@ -496,13 +496,13 @@ export function MerchandisingStudioClient({
                   <th className="px-4 py-2.5">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pb-border/60">
+              <tbody className="divide-y divide-line">
                 {pages.slice(0, 7).map((p) => (
-                  <tr key={p.slug} className="hover:bg-av-raised/40">
-                    <td className="px-4 py-2.5 text-av-ivory">{p.title}</td>
-                    <td className="px-4 py-2.5 font-mono text-av-mist">{p.route_path || `/${p.slug}`}</td>
-                    <td className="px-4 py-2.5 text-av-mist">{Array.isArray(p.blocks_json) ? p.blocks_json.length : 0}</td>
-                    <td className="px-4 py-2.5 capitalize text-av-accent">{p.status}</td>
+                  <tr key={p.slug} className="hover:bg-sunken/40">
+                    <td className="px-4 py-2.5 text-ink">{p.title}</td>
+                    <td className="px-4 py-2.5 font-mono text-body">{p.route_path || `/${p.slug}`}</td>
+                    <td className="px-4 py-2.5 text-body">{Array.isArray(p.blocks_json) ? p.blocks_json.length : 0}</td>
+                    <td className="px-4 py-2.5 capitalize text-brand">{p.status}</td>
                   </tr>
                 ))}
               </tbody>
@@ -515,8 +515,8 @@ export function MerchandisingStudioClient({
       {(activeTab === 'pages' || activeTab === 'categories') && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Destination Rail */}
-          <div className="lg:col-span-3 rounded-lg bg-av-panel border border-pb-border p-3 space-y-1">
-            <p className="px-2 py-1 text-[11px] uppercase tracking-wider text-av-graphite">
+          <div className="lg:col-span-3 rounded-lg bg-surface border border-line p-3 space-y-1">
+            <p className="px-2 py-1 text-xs uppercase tracking-wider text-muted">
               {activeTab === 'categories' ? 'Category Hubs' : 'Storefront Pages'}
             </p>
             {pageChoices.map((p) => (
@@ -526,41 +526,41 @@ export function MerchandisingStudioClient({
                 onClick={() => selectPageForEdit(p.slug)}
                 className={`w-full text-left px-3 py-2.5 rounded text-xs transition-colors flex items-center justify-between ${
                   selectedSlug === p.slug
-                    ? 'bg-av-accent/15 border border-av-accent/40 text-av-ivory'
-                    : 'text-av-mist hover:bg-av-raised/60'
+                    ? 'bg-brand/15 border border-brand/40 text-ink'
+                    : 'text-body hover:bg-sunken/60'
                 }`}
               >
                 <span>{p.title}</span>
-                <span className="text-[10px] uppercase text-av-accent">{p.status}</span>
+                <span className="text-xs uppercase text-brand">{p.status}</span>
               </button>
             ))}
           </div>
 
           {/* Structured Visual Page Editor */}
-          <div className="lg:col-span-9 rounded-lg bg-av-panel border border-pb-border p-6 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-pb-border">
+          <div className="lg:col-span-9 rounded-lg bg-surface border border-line p-6 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
               <div>
-                <h2 className="text-lg text-av-ivory">{title || selectedSlug}</h2>
-                <p className="text-xs font-mono text-av-graphite">{currentPage?.route_path || `/${selectedSlug}`}</p>
+                <h2 className="text-lg text-ink">{title || selectedSlug}</h2>
+                <p className="text-xs font-mono text-muted">{currentPage?.route_path || `/${selectedSlug}`}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setPreviewMode(previewMode === 'desktop' ? null : 'desktop')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-pb-border text-xs text-av-mist hover:text-av-ivory"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-line text-xs text-body hover:text-ink"
                 >
                   <Monitor size={14} /> Desktop Preview
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewMode(previewMode === 'mobile' ? null : 'mobile')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-pb-border text-xs text-av-mist hover:text-av-ivory"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-line text-xs text-body hover:text-ink"
                 >
                   <Smartphone size={14} /> Mobile Preview
                 </button>
                 <Link
                   href={`/admin/merchandising/preview/${selectedSlug}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-av-accent/40 text-xs text-av-accent hover:bg-av-accent/10"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-brand/40 text-xs text-brand hover:bg-brand/10"
                 >
                   <Eye size={14} /> Draft Preview
                 </Link>
@@ -568,9 +568,9 @@ export function MerchandisingStudioClient({
             </div>
 
             {previewMode && (
-              <div className="p-4 rounded bg-av-abyss border border-pb-border">
+              <div className="p-4 rounded bg-surface border border-line">
                 <div
-                  className={`mx-auto rounded border border-white/10 bg-[#0A1020] overflow-hidden ${
+                  className={`mx-auto rounded border border-line bg-page overflow-hidden ${
                     previewMode === 'mobile' ? 'max-w-[390px]' : 'w-full'
                   }`}
                 >
@@ -581,17 +581,17 @@ export function MerchandisingStudioClient({
                       className="w-full h-full object-cover"
                       style={{ objectPosition: heroFocalPoint }}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#060A14] via-[#060A14]/50 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-night via-night/50 to-transparent" />
                     <div className="absolute bottom-5 left-5 right-5">
-                      <p className="text-[10px] uppercase tracking-[0.2em] text-av-accent">Preview ({previewMode})</p>
-                      <h3 className="text-2xl font-extralight text-av-ivory">{title}</h3>
+                      <p className="text-xs uppercase tracking-[0.2em] text-brand">Preview ({previewMode})</p>
+                      <h3 className="text-2xl font-normal text-ink">{title}</h3>
                     </div>
                   </div>
                   <div className="p-4 space-y-2">
                     {blocks.filter((b) => b.visible !== false).map((b) => (
-                      <div key={b.id} className="p-3 rounded border border-white/10 bg-[#111A2E]/60 text-xs">
-                        <span className="text-[10px] uppercase tracking-wider text-av-accent">{b.type}</span>
-                        <p className="text-av-ivory mt-0.5">{b.heading || BLOCK_TYPE_LABELS[b.type]?.label}</p>
+                      <div key={b.id} className="p-3 rounded border border-line bg-surface text-xs">
+                        <span className="text-xs uppercase tracking-wider text-brand">{b.type}</span>
+                        <p className="text-ink mt-0.5">{b.heading || BLOCK_TYPE_LABELS[b.type]?.label}</p>
                       </div>
                     ))}
                   </div>
@@ -602,19 +602,19 @@ export function MerchandisingStudioClient({
             {/* Hero Configuration */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs text-av-mist mb-1">Page Title</label>
+                <label className="block text-xs text-body mb-1">Page Title</label>
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory"
+                  className="w-full px-3 py-2 rounded bg-surface border border-line text-xs text-ink"
                 />
               </div>
               <div>
-                <label className="block text-xs text-av-mist mb-1">Workflow Status</label>
+                <label className="block text-xs text-body mb-1">Workflow Status</label>
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
-                  className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory"
+                  className="w-full px-3 py-2 rounded bg-surface border border-line text-xs text-ink"
                 >
                   <option value="draft">Draft</option>
                   <option value="in_review">In Review</option>
@@ -624,27 +624,27 @@ export function MerchandisingStudioClient({
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-av-mist mb-1">Desktop Hero Image URL</label>
+                <label className="block text-xs text-body mb-1">Desktop Hero Image URL</label>
                 <input
                   value={heroImageUrl}
                   onChange={(e) => setHeroImageUrl(e.target.value)}
-                  className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory"
+                  className="w-full px-3 py-2 rounded bg-surface border border-line text-xs text-ink"
                 />
               </div>
               <div>
-                <label className="block text-xs text-av-mist mb-1">Mobile Hero Image URL</label>
+                <label className="block text-xs text-body mb-1">Mobile Hero Image URL</label>
                 <input
                   value={mobileHeroImageUrl}
                   onChange={(e) => setMobileHeroImageUrl(e.target.value)}
-                  className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory"
+                  className="w-full px-3 py-2 rounded bg-surface border border-line text-xs text-ink"
                 />
               </div>
               <div>
-                <label className="block text-xs text-av-mist mb-1">Hero Focal Point</label>
+                <label className="block text-xs text-body mb-1">Hero Focal Point</label>
                 <select
                   value={heroFocalPoint}
                   onChange={(e) => setHeroFocalPoint(e.target.value)}
-                  className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory"
+                  className="w-full px-3 py-2 rounded bg-surface border border-line text-xs text-ink"
                 >
                   <option value="center center">Center</option>
                   <option value="center top">Top</option>
@@ -654,11 +654,11 @@ export function MerchandisingStudioClient({
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-av-mist mb-1">Overlay Treatment</label>
+                <label className="block text-xs text-body mb-1">Overlay Treatment</label>
                 <select
                   value={heroOverlay}
                   onChange={(e) => setHeroOverlay(e.target.value)}
-                  className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory"
+                  className="w-full px-3 py-2 rounded bg-surface border border-line text-xs text-ink"
                 >
                   <option value="dark-gradient">Dark Gradient</option>
                   <option value="scrim-heavy">Heavy Scrim</option>
@@ -670,27 +670,27 @@ export function MerchandisingStudioClient({
 
             {status === 'scheduled' && (
               <div>
-                <label className="block text-xs text-av-mist mb-1">Scheduled Publish Date & Time (UTC)</label>
+                <label className="block text-xs text-body mb-1">Scheduled Publish Date & Time (UTC)</label>
                 <input
                   type="datetime-local"
                   value={scheduledAt}
                   onChange={(e) => setScheduledAt(e.target.value)}
-                  className="px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory"
+                  className="px-3 py-2 rounded bg-surface border border-line text-xs text-ink"
                 />
               </div>
             )}
 
             {/* Structured Blocks */}
-            <div className="space-y-3 pt-4 border-t border-pb-border">
+            <div className="space-y-3 pt-4 border-t border-line">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm text-av-ivory">Structured Content Blocks ({blocks.length})</h3>
+                <h3 className="text-sm text-ink">Structured Content Blocks ({blocks.length})</h3>
                 <div className="flex flex-wrap gap-1.5">
                   {MERCHANDISING_BLOCK_TYPES.map((bt) => (
                     <button
                       key={bt}
                       type="button"
                       onClick={() => addBlock(bt)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-av-abyss border border-pb-border text-[11px] text-av-mist hover:text-av-accent hover:border-av-accent/40"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-surface border border-line text-xs text-body hover:text-brand hover:border-brand/40"
                     >
                       <Plus size={11} />
                       <span>{BLOCK_TYPE_LABELS[bt].label}</span>
@@ -700,13 +700,13 @@ export function MerchandisingStudioClient({
               </div>
 
               {blocks.map((blk, idx) => (
-                <div key={blk.id} className="p-4 rounded bg-av-abyss/80 border border-pb-border space-y-3">
+                <div key={blk.id} className="p-4 rounded bg-surface border border-line space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs text-av-accent uppercase tracking-wider">
+                    <span className="text-xs text-brand uppercase tracking-wider">
                       {idx + 1}. {BLOCK_TYPE_LABELS[blk.type]?.label ?? blk.type}
                     </span>
                     <div className="flex items-center gap-1.5">
-                      <label className="inline-flex items-center gap-1 text-[11px] text-av-mist mr-2">
+                      <label className="inline-flex items-center gap-1 text-xs text-body mr-2">
                         <input
                           type="checkbox"
                           checked={blk.visible !== false}
@@ -718,17 +718,17 @@ export function MerchandisingStudioClient({
                         />
                         Visible
                       </label>
-                      <button type="button" onClick={() => moveBlock(idx, -1)} aria-label="Move up" className="p-1 text-av-mist hover:text-av-ivory">
+                      <button type="button" onClick={() => moveBlock(idx, -1)} aria-label="Move up" className="p-1 text-body hover:text-ink">
                         <ArrowUp size={13} />
                       </button>
-                      <button type="button" onClick={() => moveBlock(idx, 1)} aria-label="Move down" className="p-1 text-av-mist hover:text-av-ivory">
+                      <button type="button" onClick={() => moveBlock(idx, 1)} aria-label="Move down" className="p-1 text-body hover:text-ink">
                         <ArrowDown size={13} />
                       </button>
                       <button
                         type="button"
                         onClick={() => setBlocks((prev) => prev.filter((_, i) => i !== idx))}
                         aria-label="Remove block"
-                        className="p-1 text-rose-300 hover:text-rose-200"
+                        className="p-1 text-rose-700 hover:text-rose-700"
                       >
                         <Trash2 size={13} />
                       </button>
@@ -741,7 +741,7 @@ export function MerchandisingStudioClient({
                       onChange={(e) =>
                         setBlocks((prev) => prev.map((b, i) => (i === idx ? { ...b, eyebrow: e.target.value } : b)))
                       }
-                      className="px-3 py-1.5 rounded bg-av-panel border border-pb-border text-xs text-av-ivory"
+                      className="px-3 py-1.5 rounded bg-surface border border-line text-xs text-ink"
                     />
                     <input
                       placeholder="Heading"
@@ -749,7 +749,7 @@ export function MerchandisingStudioClient({
                       onChange={(e) =>
                         setBlocks((prev) => prev.map((b, i) => (i === idx ? { ...b, heading: e.target.value } : b)))
                       }
-                      className="px-3 py-1.5 rounded bg-av-panel border border-pb-border text-xs text-av-ivory"
+                      className="px-3 py-1.5 rounded bg-surface border border-line text-xs text-ink"
                     />
                     <input
                       placeholder="CTA Label"
@@ -757,7 +757,7 @@ export function MerchandisingStudioClient({
                       onChange={(e) =>
                         setBlocks((prev) => prev.map((b, i) => (i === idx ? { ...b, ctaText: e.target.value } : b)))
                       }
-                      className="px-3 py-1.5 rounded bg-av-panel border border-pb-border text-xs text-av-ivory"
+                      className="px-3 py-1.5 rounded bg-surface border border-line text-xs text-ink"
                     />
                     <input
                       placeholder="CTA Destination (e.g. /bikes/all)"
@@ -765,12 +765,12 @@ export function MerchandisingStudioClient({
                       onChange={(e) =>
                         setBlocks((prev) => prev.map((b, i) => (i === idx ? { ...b, ctaUrl: e.target.value } : b)))
                       }
-                      className="px-3 py-1.5 rounded bg-av-panel border border-pb-border text-xs text-av-ivory"
+                      className="px-3 py-1.5 rounded bg-surface border border-line text-xs text-ink"
                     />
                   </div>
                   {blk.type === 'featured_product_showcase' && (
                     <div className="pt-2">
-                      <p className="text-[11px] text-av-graphite mb-1.5">Select Featured Catalogue Products:</p>
+                      <p className="text-xs text-muted mb-1.5">Select Featured Catalogue Products:</p>
                       <div className="flex flex-wrap gap-1.5">
                         {data.catalogueProducts.slice(0, 12).map((cp) => {
                           const selected = (blk.productSlugs || []).includes(cp.slug)
@@ -790,10 +790,10 @@ export function MerchandisingStudioClient({
                                   })
                                 )
                               }
-                              className={`px-2.5 py-1 rounded text-[11px] border ${
+                              className={`px-2.5 py-1 rounded text-xs border ${
                                 selected
-                                  ? 'border-av-accent bg-av-accent/15 text-av-ivory'
-                                  : 'border-pb-border text-av-mist'
+                                  ? 'border-brand bg-brand/15 text-ink'
+                                  : 'border-line text-body'
                               }`}
                             >
                               {cp.name} (£{cp.price.toLocaleString()})
@@ -808,12 +808,12 @@ export function MerchandisingStudioClient({
             </div>
 
             {/* Workflow Actions */}
-            <div className="pt-4 border-t border-pb-border flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-4 border-t border-line flex flex-wrap items-center justify-between gap-3">
               <input
                 placeholder="Revision change note (optional)"
                 value={changeSummary}
                 onChange={(e) => setChangeSummary(e.target.value)}
-                className="flex-1 min-w-[220px] px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory"
+                className="flex-1 min-w-[220px] px-3 py-2 rounded bg-surface border border-line text-xs text-ink"
               />
               <div className="flex flex-wrap gap-2">
                 {data.permissions.canWriteCms && (
@@ -822,7 +822,7 @@ export function MerchandisingStudioClient({
                       type="button"
                       disabled={saving}
                       onClick={() => savePage('draft')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-pb-border text-xs text-av-ivory hover:border-av-accent"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-line text-xs text-ink hover:border-brand"
                     >
                       <Save size={13} /> Save Draft
                     </button>
@@ -830,7 +830,7 @@ export function MerchandisingStudioClient({
                       type="button"
                       disabled={saving}
                       onClick={() => savePage('in_review')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-amber-400/40 text-xs text-amber-200 hover:bg-amber-400/10"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-amber-400/40 text-xs text-amber-800 hover:bg-amber-400/10"
                     >
                       Submit for Review
                     </button>
@@ -841,7 +841,7 @@ export function MerchandisingStudioClient({
                     type="button"
                     disabled={saving}
                     onClick={() => savePage('published')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-av-accent text-xs font-medium text-av-abyss hover:bg-[#87A88A]"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-brand text-xs font-medium text-white hover:bg-brand-pale"
                   >
                     <Send size={13} /> Publish Live
                   </button>
@@ -856,27 +856,27 @@ export function MerchandisingStudioClient({
       {activeTab === 'media' && (
         <div className="space-y-6">
           {data.permissions.canManageMedia && (
-            <div className="rounded-lg bg-av-panel border border-pb-border p-5 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+            <div className="rounded-lg bg-surface border border-line p-5 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
               <div>
-                <label className="block text-xs text-av-mist mb-1">Asset Name</label>
+                <label className="block text-xs text-body mb-1">Asset Name</label>
                 <input
                   value={mediaTitle}
                   onChange={(e) => setMediaTitle(e.target.value)}
                   placeholder="e.g. Enduro Hero Desktop"
-                  className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory"
+                  className="w-full px-3 py-2 rounded bg-surface border border-line text-xs text-ink"
                 />
               </div>
               <div>
-                <label className="block text-xs text-av-mist mb-1">Alternative Text (Alt)</label>
+                <label className="block text-xs text-body mb-1">Alternative Text (Alt)</label>
                 <input
                   value={mediaAlt}
                   onChange={(e) => setMediaAlt(e.target.value)}
                   placeholder="Descriptive alt text for accessibility"
-                  className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory"
+                  className="w-full px-3 py-2 rounded bg-surface border border-line text-xs text-ink"
                 />
               </div>
               <div className="md:col-span-2">
-                <label className="inline-flex items-center gap-2 px-4 py-2 rounded bg-av-accent text-av-abyss text-xs font-medium cursor-pointer hover:bg-[#87A88A]">
+                <label className="inline-flex items-center gap-2 px-4 py-2 rounded bg-brand text-white text-xs font-medium cursor-pointer hover:bg-brand-pale">
                   <Upload size={14} />
                   <span>Upload Image or Video (JPEG/PNG/WebP/AVIF/MP4/WebM)</span>
                   <input type="file" accept="image/*,video/mp4,video/webm" onChange={handleMediaUpload} className="hidden" />
@@ -890,7 +890,7 @@ export function MerchandisingStudioClient({
               value={mediaSearch}
               onChange={(e) => setMediaSearch(e.target.value)}
               placeholder="Search media by name or alt text..."
-              className="px-3 py-2 rounded bg-av-panel border border-pb-border text-xs text-av-ivory w-72"
+              className="px-3 py-2 rounded bg-surface border border-line text-xs text-ink w-72"
             />
             <div className="flex gap-1.5">
               {(['all', 'image', 'video'] as const).map((f) => (
@@ -899,7 +899,7 @@ export function MerchandisingStudioClient({
                   type="button"
                   onClick={() => setMediaFilter(f)}
                   className={`px-3 py-1.5 rounded text-xs uppercase ${
-                    mediaFilter === f ? 'bg-av-accent text-av-abyss' : 'bg-av-panel border border-pb-border text-av-mist'
+                    mediaFilter === f ? 'bg-brand text-white' : 'bg-surface border border-line text-body'
                   }`}
                 >
                   {f}
@@ -910,13 +910,13 @@ export function MerchandisingStudioClient({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {filteredMedia.length === 0 ? (
-              <div className="col-span-full p-6 rounded bg-av-panel border border-pb-border text-xs text-av-mist">
+              <div className="col-span-full p-6 rounded bg-surface border border-line text-xs text-body">
                 No uploaded media assets yet. Upload images or videos above to manage focal points, alt text, and usage tracking.
               </div>
             ) : (
               filteredMedia.map((a) => (
-                <div key={a.id} className="rounded bg-av-panel border border-pb-border overflow-hidden flex flex-col">
-                  <div className="aspect-[16/10] bg-av-abyss overflow-hidden">
+                <div key={a.id} className="rounded bg-surface border border-line overflow-hidden flex flex-col">
+                  <div className="aspect-[16/10] bg-surface overflow-hidden">
                     {a.media_type === 'video' ? (
                       <video src={a.public_url} className="w-full h-full object-cover" controls />
                     ) : (
@@ -925,15 +925,15 @@ export function MerchandisingStudioClient({
                   </div>
                   <div className="p-3.5 space-y-1.5 flex-1 flex flex-col justify-between">
                     <div>
-                      <p className="text-xs text-av-ivory truncate">{a.title}</p>
-                      <p className="text-[11px] text-av-graphite truncate">Alt: {a.alt_text || 'Not set'}</p>
-                      <p className="text-[11px] text-av-accent">Used in {a.usages?.length ?? 0} location(s)</p>
+                      <p className="text-xs text-ink truncate">{a.title}</p>
+                      <p className="text-xs text-muted truncate">Alt: {a.alt_text || 'Not set'}</p>
+                      <p className="text-xs text-brand">Used in {a.usages?.length ?? 0} location(s)</p>
                     </div>
                     {data.permissions.canManageMedia && (
                       <button
                         type="button"
                         onClick={() => handleDeleteMedia(a.id)}
-                        className="mt-2 inline-flex items-center gap-1 text-[11px] text-rose-300 hover:text-rose-200"
+                        className="mt-2 inline-flex items-center gap-1 text-xs text-rose-700 hover:text-rose-700"
                       >
                         <Trash2 size={12} /> Delete Asset
                       </button>
@@ -948,16 +948,16 @@ export function MerchandisingStudioClient({
 
       {/* TAB 5: PRODUCT MERCHANDISING */}
       {activeTab === 'products' && (
-        <div className="space-y-6 rounded-lg bg-av-panel border border-pb-border p-6">
+        <div className="space-y-6 rounded-lg bg-surface border border-line p-6">
           <div>
-            <h2 className="text-lg text-av-ivory">Product Merchandising Priorities</h2>
-            <p className="text-xs text-av-mist mt-1">
+            <h2 className="text-lg text-ink">Product Merchandising Priorities</h2>
+            <p className="text-xs text-body mt-1">
               Select products and brands from the live Peak Bikes catalogue. Prices, stock counts, and entitlement discounts remain strictly governed by the product and pricing engines.
             </p>
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-xs uppercase tracking-wider text-av-accent">Featured Products ({featuredSlugs.length})</h3>
+            <h3 className="text-xs uppercase tracking-wider text-brand">Featured Products ({featuredSlugs.length})</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               {data.catalogueProducts.map((p) => {
                 const active = featuredSlugs.includes(p.slug)
@@ -969,11 +969,11 @@ export function MerchandisingStudioClient({
                       setFeaturedSlugs((prev) => (active ? prev.filter((s) => s !== p.slug) : [...prev, p.slug]))
                     }
                     className={`p-3 rounded border text-left text-xs transition-colors ${
-                      active ? 'border-av-accent bg-av-accent/15 text-av-ivory' : 'border-pb-border bg-av-abyss/60 text-av-mist'
+                      active ? 'border-brand bg-brand/15 text-ink' : 'border-line bg-surface text-body'
                     }`}
                   >
-                    <p className="font-medium text-av-ivory">{p.name}</p>
-                    <p className="text-[11px] text-av-graphite mt-0.5">
+                    <p className="font-medium text-ink">{p.name}</p>
+                    <p className="text-xs text-muted mt-0.5">
                       {p.brand} · £{p.price.toLocaleString()} · {p.inStock ? 'In Stock' : 'Out of Stock'}
                     </p>
                   </button>
@@ -982,8 +982,8 @@ export function MerchandisingStudioClient({
             </div>
           </div>
 
-          <div className="space-y-3 pt-4 border-t border-pb-border">
-            <h3 className="text-xs uppercase tracking-wider text-av-accent">Featured Brands ({featuredBrandSlugs.length})</h3>
+          <div className="space-y-3 pt-4 border-t border-line">
+            <h3 className="text-xs uppercase tracking-wider text-brand">Featured Brands ({featuredBrandSlugs.length})</h3>
             <div className="flex flex-wrap gap-2">
               {data.catalogueBrands.map((b) => {
                 const active = featuredBrandSlugs.includes(b.slug)
@@ -995,7 +995,7 @@ export function MerchandisingStudioClient({
                       setFeaturedBrandSlugs((prev) => (active ? prev.filter((s) => s !== b.slug) : [...prev, b.slug]))
                     }
                     className={`px-3 py-1.5 rounded border text-xs ${
-                      active ? 'border-av-accent bg-av-accent/15 text-av-ivory' : 'border-pb-border text-av-mist'
+                      active ? 'border-brand bg-brand/15 text-ink' : 'border-line text-body'
                     }`}
                   >
                     {b.name}
@@ -1010,7 +1010,7 @@ export function MerchandisingStudioClient({
               type="button"
               disabled={saving}
               onClick={saveMerchandisingConfig}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-av-accent text-av-abyss text-xs font-medium hover:bg-[#87A88A]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-brand text-white text-xs font-medium hover:bg-brand-pale"
             >
               <Save size={14} /> Save Merchandising Priorities
             </button>
@@ -1021,13 +1021,13 @@ export function MerchandisingStudioClient({
       {/* TAB 6: COLLECTIONS & CAMPAIGNS */}
       {activeTab === 'collections' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <form onSubmit={saveCollection} className="lg:col-span-7 rounded-lg bg-av-panel border border-pb-border p-6 space-y-4">
-            <h2 className="text-lg text-av-ivory">Create / Edit Curated Collection</h2>
+          <form onSubmit={saveCollection} className="lg:col-span-7 rounded-lg bg-surface border border-line p-6 space-y-4">
+            <h2 className="text-lg text-ink">Create / Edit Curated Collection</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input value={colSlug} onChange={(e) => setColSlug(e.target.value)} placeholder="Slug (e.g. new-season-2027)" className="px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory" />
-              <input value={colInternalName} onChange={(e) => setColInternalName(e.target.value)} placeholder="Internal Name" className="px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory" />
-              <input value={colPublicTitle} onChange={(e) => setColPublicTitle(e.target.value)} placeholder="Public Title" className="px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory" />
-              <select value={colStatus} onChange={(e) => setColStatus(e.target.value as any)} className="px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory">
+              <input value={colSlug} onChange={(e) => setColSlug(e.target.value)} placeholder="Slug (e.g. new-season-2027)" className="px-3 py-2 rounded bg-surface border border-line text-xs text-ink" />
+              <input value={colInternalName} onChange={(e) => setColInternalName(e.target.value)} placeholder="Internal Name" className="px-3 py-2 rounded bg-surface border border-line text-xs text-ink" />
+              <input value={colPublicTitle} onChange={(e) => setColPublicTitle(e.target.value)} placeholder="Public Title" className="px-3 py-2 rounded bg-surface border border-line text-xs text-ink" />
+              <select value={colStatus} onChange={(e) => setColStatus(e.target.value as any)} className="px-3 py-2 rounded bg-surface border border-line text-xs text-ink">
                 <option value="draft">Draft</option>
                 <option value="in_review">In Review</option>
                 <option value="scheduled">Scheduled</option>
@@ -1035,10 +1035,10 @@ export function MerchandisingStudioClient({
                 <option value="archived">Archived</option>
               </select>
             </div>
-            <input value={colHeroUrl} onChange={(e) => setColHeroUrl(e.target.value)} placeholder="Hero Image URL" className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory" />
-            <textarea value={colDescription} onChange={(e) => setColDescription(e.target.value)} placeholder="Collection description" rows={3} className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory" />
+            <input value={colHeroUrl} onChange={(e) => setColHeroUrl(e.target.value)} placeholder="Hero Image URL" className="w-full px-3 py-2 rounded bg-surface border border-line text-xs text-ink" />
+            <textarea value={colDescription} onChange={(e) => setColDescription(e.target.value)} placeholder="Collection description" rows={3} className="w-full px-3 py-2 rounded bg-surface border border-line text-xs text-ink" />
             <div>
-              <p className="text-[11px] text-av-graphite mb-1.5">Collection Products:</p>
+              <p className="text-xs text-muted mb-1.5">Collection Products:</p>
               <div className="flex flex-wrap gap-1.5">
                 {data.catalogueProducts.slice(0, 10).map((p) => {
                   const sel = colProductSlugs.includes(p.slug)
@@ -1049,8 +1049,8 @@ export function MerchandisingStudioClient({
                       onClick={() =>
                         setColProductSlugs((prev) => (sel ? prev.filter((s) => s !== p.slug) : [...prev, p.slug]))
                       }
-                      className={`px-2.5 py-1 rounded text-[11px] border ${
-                        sel ? 'border-av-accent bg-av-accent/15 text-av-ivory' : 'border-pb-border text-av-mist'
+                      className={`px-2.5 py-1 rounded text-xs border ${
+                        sel ? 'border-brand bg-brand/15 text-ink' : 'border-line text-body'
                       }`}
                     >
                       {p.name}
@@ -1060,24 +1060,24 @@ export function MerchandisingStudioClient({
               </div>
             </div>
             {data.permissions.canManageMerchandising && (
-              <button type="submit" disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-av-accent text-av-abyss text-xs font-medium">
+              <button type="submit" disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-brand text-white text-xs font-medium">
                 <Save size={14} /> Save Collection
               </button>
             )}
           </form>
 
-          <div className="lg:col-span-5 rounded-lg bg-av-panel border border-pb-border p-5 space-y-3">
-            <h3 className="text-sm text-av-ivory">Existing Collections ({collections.length})</h3>
+          <div className="lg:col-span-5 rounded-lg bg-surface border border-line p-5 space-y-3">
+            <h3 className="text-sm text-ink">Existing Collections ({collections.length})</h3>
             {collections.length === 0 ? (
-              <p className="text-xs text-av-graphite">No collections saved yet.</p>
+              <p className="text-xs text-muted">No collections saved yet.</p>
             ) : (
               collections.map((c) => (
-                <div key={c.slug} className="p-3 rounded bg-av-abyss border border-pb-border flex items-center justify-between text-xs">
+                <div key={c.slug} className="p-3 rounded bg-surface border border-line flex items-center justify-between text-xs">
                   <div>
-                    <p className="text-av-ivory">{c.public_title}</p>
-                    <p className="text-[11px] font-mono text-av-graphite">/{c.slug}</p>
+                    <p className="text-ink">{c.public_title}</p>
+                    <p className="text-xs font-mono text-muted">/{c.slug}</p>
                   </div>
-                  <span className="uppercase text-[10px] text-av-accent">{c.status}</span>
+                  <span className="uppercase text-xs text-brand">{c.status}</span>
                 </div>
               ))
             )}
@@ -1087,12 +1087,12 @@ export function MerchandisingStudioClient({
 
       {/* TAB 7: PUBLISHING & SCHEDULING */}
       {activeTab === 'publishing' && (
-        <div className="space-y-4 rounded-lg bg-av-panel border border-pb-border p-6">
+        <div className="space-y-4 rounded-lg bg-surface border border-line p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg text-av-ivory">Publishing & Server-Side Scheduling</h2>
-              <p className="text-xs text-av-mist">
-                Scheduled pages and collections publish atomically via Supabase <code className="text-av-accent">process_scheduled_cms_publications()</code> and Vercel Cron.
+              <h2 className="text-lg text-ink">Publishing & Server-Side Scheduling</h2>
+              <p className="text-xs text-body">
+                Scheduled pages and collections publish atomically via Supabase <code className="text-brand">process_scheduled_cms_publications()</code> and Vercel Cron.
               </p>
             </div>
             {data.permissions.canWriteCms && (
@@ -1100,14 +1100,14 @@ export function MerchandisingStudioClient({
                 type="button"
                 disabled={saving}
                 onClick={runScheduledPublisher}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded bg-av-accent text-av-abyss text-xs font-medium"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded bg-brand text-white text-xs font-medium"
               >
                 <Send size={13} /> Run Scheduled Publisher Now
               </button>
             )}
           </div>
           <table className="w-full text-left text-xs">
-            <thead className="bg-av-abyss/60 text-av-graphite uppercase border-b border-pb-border">
+            <thead className="bg-surface text-muted uppercase border-b border-line">
               <tr>
                 <th className="px-4 py-2.5">Page</th>
                 <th className="px-4 py-2.5">Status</th>
@@ -1115,13 +1115,13 @@ export function MerchandisingStudioClient({
                 <th className="px-4 py-2.5">Published Version</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-pb-border/60">
+            <tbody className="divide-y divide-line">
               {pages.map((p) => (
                 <tr key={p.slug}>
-                  <td className="px-4 py-2.5 text-av-ivory">{p.title}</td>
-                  <td className="px-4 py-2.5 uppercase text-av-accent">{p.status}</td>
-                  <td className="px-4 py-2.5 text-av-mist">{p.scheduled_publish_at || '—'}</td>
-                  <td className="px-4 py-2.5 text-av-mist">v{p.published_version ?? 0}</td>
+                  <td className="px-4 py-2.5 text-ink">{p.title}</td>
+                  <td className="px-4 py-2.5 uppercase text-brand">{p.status}</td>
+                  <td className="px-4 py-2.5 text-body">{p.scheduled_publish_at || '—'}</td>
+                  <td className="px-4 py-2.5 text-body">v{p.published_version ?? 0}</td>
                 </tr>
               ))}
             </tbody>
@@ -1131,36 +1131,36 @@ export function MerchandisingStudioClient({
 
       {/* TAB 8: SEO & SOCIAL METADATA */}
       {activeTab === 'seo' && (
-        <form onSubmit={saveSeoMetadata} className="rounded-lg bg-av-panel border border-pb-border p-6 space-y-4 max-w-3xl">
-          <h2 className="text-lg text-av-ivory">SEO & Social Metadata</h2>
+        <form onSubmit={saveSeoMetadata} className="rounded-lg bg-surface border border-line p-6 space-y-4 max-w-3xl">
+          <h2 className="text-lg text-ink">SEO & Social Metadata</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs text-av-mist mb-1">Storefront Page Target</label>
-              <select value={seoEntityId} onChange={(e) => setSeoEntityId(e.target.value)} className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory">
+              <label className="block text-xs text-body mb-1">Storefront Page Target</label>
+              <select value={seoEntityId} onChange={(e) => setSeoEntityId(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-line text-xs text-ink">
                 {pages.map((p) => (
                   <option key={p.slug} value={p.slug}>{p.title} ({p.route_path || p.slug})</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-xs text-av-mist mb-1">Canonical URL</label>
-              <input value={seoCanonical} onChange={(e) => setSeoCanonical(e.target.value)} className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory" />
+              <label className="block text-xs text-body mb-1">Canonical URL</label>
+              <input value={seoCanonical} onChange={(e) => setSeoCanonical(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-line text-xs text-ink" />
             </div>
           </div>
           <div>
-            <label className="block text-xs text-av-mist mb-1">SEO Page Title (max 70 chars)</label>
-            <input maxLength={70} value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory" />
+            <label className="block text-xs text-body mb-1">SEO Page Title (max 70 chars)</label>
+            <input maxLength={70} value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-line text-xs text-ink" />
           </div>
           <div>
-            <label className="block text-xs text-av-mist mb-1">Meta Description (max 165 chars)</label>
-            <textarea maxLength={165} rows={2} value={seoDesc} onChange={(e) => setSeoDesc(e.target.value)} className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory" />
+            <label className="block text-xs text-body mb-1">Meta Description (max 165 chars)</label>
+            <textarea maxLength={165} rows={2} value={seoDesc} onChange={(e) => setSeoDesc(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-line text-xs text-ink" />
           </div>
           <div>
-            <label className="block text-xs text-av-mist mb-1">Open Graph Social Image URL</label>
-            <input value={seoOgImage} onChange={(e) => setSeoOgImage(e.target.value)} className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-xs text-av-ivory" />
+            <label className="block text-xs text-body mb-1">Open Graph Social Image URL</label>
+            <input value={seoOgImage} onChange={(e) => setSeoOgImage(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-line text-xs text-ink" />
           </div>
           {data.permissions.canWriteSeo && (
-            <button type="submit" disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-av-accent text-av-abyss text-xs font-medium">
+            <button type="submit" disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-brand text-white text-xs font-medium">
               <Save size={14} /> Save SEO & Social Metadata
             </button>
           )}
@@ -1169,33 +1169,33 @@ export function MerchandisingStudioClient({
 
       {/* TAB 9: REVISION HISTORY */}
       {activeTab === 'revisions' && (
-        <div className="space-y-4 rounded-lg bg-av-panel border border-pb-border p-6">
-          <h2 className="text-lg text-av-ivory">Revision History</h2>
-          <p className="text-xs text-av-mist">
+        <div className="space-y-4 rounded-lg bg-surface border border-line p-6">
+          <h2 className="text-lg text-ink">Revision History</h2>
+          <p className="text-xs text-body">
             Restoring a previous revision creates a new draft revision and preserves the full audit log.
           </p>
           {pages.map((p) => {
             const revs = Array.isArray(p.cms_page_revisions) ? p.cms_page_revisions : []
             return (
-              <div key={p.slug} className="p-4 rounded bg-av-abyss border border-pb-border space-y-2">
+              <div key={p.slug} className="p-4 rounded bg-surface border border-line space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-av-ivory">{p.title}</span>
-                  <span className="text-[11px] font-mono text-av-graphite">{revs.length} revision(s)</span>
+                  <span className="text-sm text-ink">{p.title}</span>
+                  <span className="text-xs font-mono text-muted">{revs.length} revision(s)</span>
                 </div>
                 {revs.length > 0 && (
-                  <div className="divide-y divide-pb-border/50">
+                  <div className="divide-y divide-line">
                     {revs.map((r: any) => (
                       <div key={r.id} className="py-2 flex items-center justify-between text-xs">
                         <div>
-                          <span className="text-av-accent">Rev #{r.revision_number}</span>
-                          <span className="text-av-mist ml-2">{r.change_summary || r.title}</span>
-                          <span className="text-av-graphite ml-2">{r.created_at}</span>
+                          <span className="text-brand">Rev #{r.revision_number}</span>
+                          <span className="text-body ml-2">{r.change_summary || r.title}</span>
+                          <span className="text-muted ml-2">{r.created_at}</span>
                         </div>
                         {data.permissions.canPublishCms && (
                           <button
                             type="button"
                             onClick={() => restoreRevision(p.id, r.id)}
-                            className="inline-flex items-center gap-1 text-av-accent hover:underline"
+                            className="inline-flex items-center gap-1 text-brand hover:underline"
                           >
                             <RotateCcw size={12} /> Restore
                           </button>

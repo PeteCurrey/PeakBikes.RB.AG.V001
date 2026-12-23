@@ -11,6 +11,7 @@ import {
 } from '@/lib/services/catalog'
 import { MOBILE_WORKSHOP_MEDIA } from '@/lib/services/mobile-media'
 import { MobileWorkshopImage } from '@/components/services/MobileWorkshopImage'
+import { PageHero } from '@/components/layout/PageHero'
 
 export const metadata: Metadata = {
   title: 'Mobile Service Plans | Peak Bikes Mobile',
@@ -26,18 +27,14 @@ export default async function MobileServicePlansPage() {
   const mobilePlans = await getServicePlans('mobile')
 
   return (
-    <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 py-14 pb-24 space-y-16">
-      <header className="border-b border-white/10 pb-10 space-y-4">
-        <p className="text-[11px] uppercase tracking-[0.2em] text-av-accent">
-          Doorstep Maintenance Tiers
-        </p>
-        <h1 className="pb-title text-4xl sm:text-5xl text-av-ivory max-w-3xl">
-          Mobile Service Plans
-        </h1>
-        <p className="text-sm sm:text-base text-av-mist max-w-2xl leading-relaxed">
-          Each plan covers labour for one visit. Parts are extra, and we ask before we fit them.
-        </p>
-      </header>
+    <>
+      <PageHero
+        title="Mobile service plans"
+        intro="Each plan covers labour for one visit. Parts are extra, and we ask before we fit them."
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Mobile', href: '/mobile-bike-shop' }, { label: 'Service plans' }]}
+        offset={false}
+      />
+    <div className="wrap pt-10 lg:pt-14 pb-24 space-y-16">
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <MobileWorkshopImage
@@ -57,41 +54,41 @@ export default async function MobileServicePlansPage() {
         {mobilePlans.map((plan) => (
           <article
             key={plan.id}
-            className="rounded-[2px] border border-white/10 bg-[#111A2E]/80 p-8 flex flex-col justify-between gap-6"
+            className="rounded-[2px] border border-line bg-surface p-8 flex flex-col justify-between gap-6"
           >
             <div className="space-y-5">
-              <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-5">
+              <div className="flex items-start justify-between gap-3 border-b border-line pb-5">
                 <div>
-                  <h2 className="text-2xl font-light text-av-ivory">{plan.name}</h2>
-                  <p className="text-xs text-av-mist mt-1">{plan.tagline}</p>
+                  <h2 className="text-2xl font-normal text-ink">{plan.name}</h2>
+                  <p className="text-sm text-body mt-1">{plan.tagline}</p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-sm text-av-accent">
+                  <p className="text-sm text-brand">
                     {formatServicePrice(plan.priceGbp, plan.isPriceConfirmed, plan.pricingMode)}
                   </p>
-                  <p className="text-[11px] text-av-graphite mt-0.5">
+                  <p className="text-sm text-muted mt-0.5">
                     {formatServiceDuration(plan.estimatedDurationMinutes, plan.isDurationConfirmed)}
                   </p>
                 </div>
               </div>
 
-              <div className="text-xs space-y-2">
+              <div className="text-sm space-y-2">
                 <p>
-                  <span className="uppercase tracking-[0.12em] text-av-graphite">Best for: </span>
-                  <span className="text-av-mist">{plan.intendedCustomer}</span>
+                  <span className="text-muted">Best for: </span>
+                  <span className="text-body">{plan.intendedCustomer}</span>
                 </p>
                 <p>
-                  <span className="uppercase tracking-[0.12em] text-av-graphite">Frequency: </span>
-                  <span className="text-av-mist">{plan.recommendedFrequency}</span>
+                  <span className="text-muted">Frequency: </span>
+                  <span className="text-body">{plan.recommendedFrequency}</span>
                 </p>
               </div>
 
               <div className="space-y-2">
-                <p className="text-[11px] uppercase tracking-[0.14em] text-av-ivory">Included Labour</p>
+                <p className="text-sm text-ink">Included Labour</p>
                 <ul className="space-y-1.5">
                   {plan.inclusions.map((inc) => (
-                    <li key={inc} className="text-xs text-av-mist flex items-start gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-av-accent shrink-0 mt-0.5" />
+                    <li key={inc} className="text-sm text-body flex items-start gap-2">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-brand shrink-0 mt-0.5" />
                       <span>{inc}</span>
                     </li>
                   ))}
@@ -99,10 +96,10 @@ export default async function MobileServicePlansPage() {
               </div>
 
               <div className="space-y-2">
-                <p className="text-[11px] uppercase tracking-[0.14em] text-av-graphite">Exclusions</p>
+                <p className="text-sm text-muted">Exclusions</p>
                 <ul className="space-y-1.5">
                   {plan.exclusions.map((exc) => (
-                    <li key={exc} className="text-xs text-av-graphite flex items-start gap-2">
+                    <li key={exc} className="text-sm text-muted flex items-start gap-2">
                       <XCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                       <span>{exc}</span>
                     </li>
@@ -110,15 +107,15 @@ export default async function MobileServicePlansPage() {
                 </ul>
               </div>
 
-              <div className="rounded-[2px] border border-white/10 bg-[#060A14]/60 p-3 text-xs text-av-mist flex items-start gap-2">
-                <Info className="h-4 w-4 text-av-accent shrink-0 mt-0.5" />
+              <div className="rounded-[2px] border border-line bg-page p-3 text-sm text-body flex items-start gap-2">
+                <Info className="h-4 w-4 text-brand shrink-0 mt-0.5" />
                 <span>{plan.labourNote}</span>
               </div>
             </div>
 
             <Link
               href={`/mobile-bike-shop/book?plan=${encodeURIComponent(plan.slug)}`}
-              className="inline-flex items-center justify-center gap-2 rounded-[2px] bg-av-accent px-5 py-3 text-xs uppercase tracking-[0.14em] text-av-canvas hover:bg-pb-orange-bright transition-colors"
+              className="btn btn-primary"
             >
               Book {plan.name}
               <ArrowRight className="h-3.5 w-3.5" />
@@ -128,5 +125,6 @@ export default async function MobileServicePlansPage() {
       </div>
 
     </div>
+    </>
   )
 }

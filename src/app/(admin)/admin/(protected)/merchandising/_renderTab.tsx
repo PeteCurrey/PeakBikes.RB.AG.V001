@@ -8,7 +8,7 @@ export async function renderMerchandisingStudioTab(tab: StudioTab) {
   const payload = await loadMerchandisingStudioPayload()
   if (!payload.authorized) {
     return (
-      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-200">
+      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700">
         403 Forbidden — Missing permission: <code>cms:read</code>
       </div>
     )

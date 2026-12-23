@@ -8,6 +8,7 @@ import { getServiceCatalog, getServiceCategories } from '@/lib/services/catalog'
 import { MOBILE_WORKSHOP_MEDIA } from '@/lib/services/mobile-media'
 import { MobileWorkshopImage } from '@/components/services/MobileWorkshopImage'
 import { RepairsDirectoryClient } from '@/components/services/RepairsDirectoryClient'
+import { PageHero } from '@/components/layout/PageHero'
 
 export const metadata: Metadata = {
   title: 'Mobile Bicycle Services & Repairs | Peak Bikes Mobile',
@@ -26,36 +27,17 @@ export default async function MobileServicesCataloguePage() {
   ])
 
   return (
-    <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 py-14 pb-24 space-y-12">
-      <header className="border-b border-white/10 pb-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div className="space-y-4">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-av-accent">
-            Mobile Service Catalogue
-          </p>
-          <h1 className="pb-title text-4xl sm:text-5xl text-av-ivory max-w-3xl">
-            Services Delivered to Your Door
-          </h1>
-          <p className="text-sm sm:text-base text-av-mist max-w-2xl leading-relaxed">
-            These are the jobs we can do at your home or workplace. Other work is done at our Chesterfield workshop.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3 shrink-0">
-          <Link
-            href="/mobile-bike-shop/book"
-            className="inline-flex items-center gap-2 rounded-[2px] bg-av-accent px-5 py-3 text-xs uppercase tracking-[0.14em] text-av-canvas hover:bg-pb-orange-bright transition-colors"
-          >
-            Book Mobile Service
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-          <Link
-            href="/services/repairs"
-            className="inline-flex items-center gap-2 rounded-[2px] border border-white/20 px-5 py-3 text-xs uppercase tracking-[0.14em] text-av-ivory hover:border-av-accent transition-colors"
-          >
-            <Wrench className="h-3.5 w-3.5" />
-            View Workshop-Only Work
-          </Link>
-        </div>
-      </header>
+    <>
+      <PageHero
+        title="What we do at your door"
+        intro="These are the jobs we can do at your home or workplace. Other work is done at our Chesterfield workshop."
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Mobile', href: '/mobile-bike-shop' }, { label: 'Services' }]}
+        offset={false}
+      >
+        <Link href="/mobile-bike-shop/book" className="btn btn-primary">Book a mobile service</Link>
+        <Link href="/services/repairs" className="btn btn-secondary">See workshop jobs</Link>
+      </PageHero>
+    <div className="wrap pt-10 lg:pt-14 pb-24 space-y-12">
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <MobileWorkshopImage
@@ -72,5 +54,6 @@ export default async function MobileServicesCataloguePage() {
 
       <RepairsDirectoryClient categories={categories} services={mobileServices} mode="mobile" mobileLive />
     </div>
+    </>
   )
 }

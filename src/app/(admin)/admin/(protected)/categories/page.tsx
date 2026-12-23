@@ -12,7 +12,7 @@ export default async function AdminCategoriesPage() {
 
   if (isConfigured && (!ctx.profile || !hasPermission(ctx.profile.permissions, 'products:read'))) {
     return (
-      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-200">
+      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700">
         403 Forbidden — Missing permission: <code>products:read</code>
       </div>
     )
@@ -38,27 +38,27 @@ export default async function AdminCategoriesPage() {
   return (
     <div className="space-y-5 w-full">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+        <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
           <FolderTree size={18} />
         </div>
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">Categories & Merchandising Order</h1>
-          <p className="text-xs text-av-graphite">
+          <h1 className="text-xl text-ink tracking-tight">Categories & Merchandising Order</h1>
+          <p className="text-xs text-muted">
             Hierarchical product categories and storefront display ordering
           </p>
         </div>
       </div>
 
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
+      <div className="rounded-lg bg-surface border border-line overflow-hidden">
         {!isDbReady ? (
-          <div className="p-5 text-xs text-av-mist">
-            Awaiting Supabase schema migration (<code className="text-av-ivory">categories</code> table).
+          <div className="p-5 text-xs text-body">
+            Awaiting Supabase schema migration (<code className="text-ink">categories</code> table).
           </div>
         ) : categories.length === 0 ? (
-          <div className="p-5 text-xs text-av-graphite">No categories created yet.</div>
+          <div className="p-5 text-xs text-muted">No categories created yet.</div>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+            <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
               <tr>
                 <th className="px-4 py-2.5">Name</th>
                 <th className="px-4 py-2.5">Slug</th>
@@ -66,13 +66,13 @@ export default async function AdminCategoriesPage() {
                 <th className="px-4 py-2.5">Sort Order</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-pb-border/60">
+            <tbody className="divide-y divide-line">
               {categories.map((c) => (
-                <tr key={c.id} className="hover:bg-av-raised/40">
-                  <td className="px-4 py-2.5 text-av-ivory">{c.name}</td>
-                  <td className="px-4 py-2.5 font-mono text-av-graphite">/{c.slug}</td>
-                  <td className="px-4 py-2.5 text-av-mist">{c.parent_slug ?? '—'}</td>
-                  <td className="px-4 py-2.5 text-av-mist">{c.sort_order ?? 0}</td>
+                <tr key={c.id} className="hover:bg-sunken/40">
+                  <td className="px-4 py-2.5 text-ink">{c.name}</td>
+                  <td className="px-4 py-2.5 font-mono text-muted">/{c.slug}</td>
+                  <td className="px-4 py-2.5 text-body">{c.parent_slug ?? '—'}</td>
+                  <td className="px-4 py-2.5 text-body">{c.sort_order ?? 0}</td>
                 </tr>
               ))}
             </tbody>

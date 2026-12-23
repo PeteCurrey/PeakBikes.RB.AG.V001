@@ -4,11 +4,11 @@ import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import Stripe from 'stripe'
 import { chromium } from '@playwright/test'
+import { SITE, SITE_PORT } from '../support/ports.mjs'
 import { createTestDatabase, seedCatalogue } from '../support/database.mjs'
 import { startFakeSupabase } from '../support/fake-supabase.mjs'
 import { startFakeProviders } from '../support/fake-providers.mjs'
 
-const SITE = 'http://127.0.0.1:3199'
 const stripe = new Stripe('sk_test_local')
 let db, cat, supabase, providers, server, adminCookie
 let ip = 0
@@ -78,7 +78,7 @@ before(async () => {
   users.set(token, user)
   adminCookie = `sb-127-auth-token=base64-${b64({ access_token: token, refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: exp, user })}`
 
-  server = spawn(process.execPath, ['--import', './tests/support/redirect-providers.mjs', 'node_modules/next/dist/bin/next', 'start', '-p', '3199', '-H', '127.0.0.1'], { env: process.env, stdio: ['ignore', 'pipe', 'pipe'] })
+  server = spawn(process.execPath, ['--import', './tests/support/redirect-providers.mjs', 'node_modules/next/dist/bin/next', 'start', '-p', String(SITE_PORT), '-H', '127.0.0.1'], { env: process.env, stdio: ['ignore', 'pipe', 'pipe'] })
   let log = ''
   server.stdout.on('data', (d) => (log += d)); server.stderr.on('data', (d) => (log += d))
   server.log = () => log
@@ -346,7 +346,7 @@ test('in the browser: choose, add, pay, and the basket empties', async (t) => {
   assert.equal(await page.getByRole('button', { name: 'L, sold out' }).isDisabled(), true)
   assert.equal(await page.getByText('height guide').count(), 0)
   await page.getByRole('button', { name: 'S', exact: true }).click()
-  await page.getByText('SKU: TJ-S').waitFor()
+  await page.getByText('Product code TJ-S').waitFor()
   await page.getByText('In stock: 2 left').waitFor()
   await page.getByRole('button', { name: 'Increase quantity' }).first().click()
   assert.equal(await page.getByRole('button', { name: 'Increase quantity' }).first().isDisabled(), true)

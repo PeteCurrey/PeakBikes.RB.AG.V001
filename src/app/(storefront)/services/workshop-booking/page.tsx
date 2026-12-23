@@ -8,6 +8,7 @@ import {
   ServiceBookingFlow,
   type CustomerGarageBikeOption,
 } from '@/components/services/ServiceBookingFlow'
+import { PageHero } from '@/components/layout/PageHero'
 
 export const metadata: Metadata = {
   title: 'Book a Workshop Service | Peak Bikes Chesterfield',
@@ -55,27 +56,13 @@ export default async function WorkshopBookingPage({
   }
 
   return (
-    <div className="pt-[112px] pb-24">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 space-y-10">
-        <header className="relative overflow-hidden rounded-[4px] border border-white/10 p-8 sm:p-10 space-y-3">
-          <img
-            src="/images/login/supplier-workshop.jpg"
-            alt=""
-            className="absolute inset-0 w-full h-full object-cover opacity-40"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#17191B]/90 via-[#17191B]/75 to-[#17191B]/45" />
-          <div className="relative z-10 space-y-3">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#739376] font-semibold">
-              Chesterfield Workshop
-            </p>
-            <h1 className="pb-title text-3xl sm:text-5xl text-white">
-              Book a Workshop Service
-            </h1>
-            <p className="text-sm text-[#E5E5E2] max-w-2xl">
-              Unit 2 Old Brick Works Lane, Chesterfield, S41 7JD. Choose a service, then pick a free slot or send us a request.
-            </p>
-          </div>
-        </header>
+    <div className="pb-24">
+      <PageHero
+        title="Book a workshop service"
+        intro="Choose a service, then pick a free slot or send us a request. We are at Unit 2 Old Brick Works Lane, Chesterfield, S41 7JD."
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Workshop', href: '/services' }, { label: 'Book' }]}
+      />
+      <div className="wrap pt-10 lg:pt-14 space-y-10">
 
         <ServiceBookingFlow
           channel="workshop"

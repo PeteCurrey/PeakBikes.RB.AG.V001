@@ -28,38 +28,38 @@ const CARDS: {
   {
     group: 'RIDER',
     label: 'Rider',
-    eyebrow: 'RIDER ACCOUNT',
+    eyebrow: 'Customers',
     description: 'Track your bike orders, saved builds, service history and delivery updates.',
     cta: 'Continue as Rider',
     imageSrc: '/images/login/rider-trail.jpg',
     imageAlt: 'Mountain biker descending an alpine forest trail at dusk',
     objectPosition: 'center center',
-    accentText: 'text-[#739376]',
-    accentBorder: 'border-[#739376]/45 group-hover:border-[#739376]',
+    accentText: 'text-brand-light',
+    accentBorder: 'border-brand/45 group-hover:border-brand',
   },
   {
     group: 'SUPPLIER',
     label: 'Trade & Supplier',
-    eyebrow: 'SUPPLIER PORTAL',
+    eyebrow: 'Suppliers',
     description: 'Manage purchase orders, stock allocations, lead times and product feeds.',
     cta: 'Continue as Supplier',
     imageSrc: '/images/login/supplier-workshop.jpg',
     imageAlt: 'Precision mountain bike suspension forks and carbon components',
     objectPosition: 'center 35%',
-    accentText: 'text-[#A9B2C3]',
-    accentBorder: 'border-white/30 group-hover:border-[#739376]',
+    accentText: 'text-on-dark-soft',
+    accentBorder: 'border-white/30 group-hover:border-brand',
   },
   {
     group: 'STAFF',
     label: 'Staff & Admin',
-    eyebrow: 'STORE & OPERATIONS',
+    eyebrow: 'Our team',
     description: 'Access catalogue merchandising, inventory ledger, fulfilment, CRM and BI.',
     cta: 'Continue as Staff',
     imageSrc: '/images/login/staff-operations.jpg',
     imageAlt: 'Peak Bikes workshop mechanic inspecting a carbon mountain bike',
     objectPosition: 'center 35%',
-    accentText: 'text-[#739376]',
-    accentBorder: 'border-[#739376]/45 group-hover:border-[#739376]',
+    accentText: 'text-brand-light',
+    accentBorder: 'border-brand/45 group-hover:border-brand',
   },
 ]
 
@@ -78,7 +78,7 @@ export function LoginGatewayClient({
   const [hoveredGroup, setHoveredGroup] = useState<LoginGroup | null>(null)
 
   return (
-    <div className="relative min-h-screen bg-[#060A14]">
+    <div className="relative min-h-screen bg-page">
       {/* Minimal transparent header — images bleed behind it */}
       <header className="fixed inset-x-0 top-0 z-30 flex h-[68px] items-center justify-between px-6 sm:px-10">
         <Link href="/" aria-label="Peak Bikes home" className="inline-flex items-center">
@@ -93,14 +93,15 @@ export function LoginGatewayClient({
         </Link>
         <Link
           href="/"
-          className="rounded-[2px] border border-white/15 bg-[#060A14]/50 px-3.5 py-1.5 text-xs tracking-[0.06em] text-[#A9B2C3] backdrop-blur-sm transition-colors hover:border-[#739376] hover:text-[#F2EEE6]"
+          className="btn btn-on-dark"
         >
-          ← Back to Storefront
+          Back to the shop
         </Link>
       </header>
 
       {/* Three-panel gateway */}
-      <main className="flex min-h-screen flex-col lg:flex-row">
+      <main className="flex min-h-screen flex-col bg-night lg:flex-row">
+        <h1 className="sr-only">Sign in</h1>
         {CARDS.map((card) => {
           const isHovered = hoveredGroup === card.group
 
@@ -111,8 +112,7 @@ export function LoginGatewayClient({
               onClick={() => setActiveGroup(card.group)}
               onMouseEnter={() => setHoveredGroup(card.group)}
               onMouseLeave={() => setHoveredGroup(null)}
-              aria-label={`Sign in as ${card.label}`}
-              className="group relative flex flex-1 flex-col justify-end overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#739376]"
+              className="group relative flex flex-1 flex-col justify-end overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
               style={{ minHeight: '33.333vh' }}
             >
               <Image
@@ -138,25 +138,25 @@ export function LoginGatewayClient({
               />
 
               {/* Vertical separator on desktop */}
-              <div className="absolute inset-y-0 right-0 hidden w-px bg-white/10 lg:block" />
+              <div className="absolute inset-y-0 right-0 hidden w-px bg-sunken lg:block" />
 
               {/* Content */}
               <div className="relative px-8 pb-14 pt-20 sm:px-10 sm:pb-16 lg:px-8 xl:px-12">
                 <span
-                  className={`mb-4 block text-[10px] uppercase tracking-[0.22em] transition-colors duration-300 ${card.accentText}`}
+                  className={`mb-4 block text-sm transition-colors duration-300 ${card.accentText}`}
                 >
                   {card.eyebrow}
                 </span>
 
                 <h2
-                  className={`mb-3 text-4xl font-extralight leading-none tracking-tight text-[#F2EEE6] transition-transform duration-500 sm:text-5xl ${
+                  className={`mb-3 text-4xl font-light leading-none tracking-tight text-on-dark transition-transform duration-500 sm:text-5xl ${
                     isHovered ? '-translate-y-0.5' : ''
                   }`}
                 >
                   {card.label}
                 </h2>
 
-                <p className="mb-6 max-w-xs text-sm leading-relaxed text-[#A9B2C3]/90">
+                <p className="mb-6 max-w-xs text-sm leading-relaxed text-on-dark-soft">
                   {card.description}
                 </p>
 
@@ -175,13 +175,6 @@ export function LoginGatewayClient({
           )
         })}
       </main>
-
-      {/* Footer */}
-      <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-[#060A14]/75 px-6 py-2.5 text-center backdrop-blur-sm">
-        <p className="text-[11px] tracking-[0.04em] text-[#7C869A]">
-          Peak Bikes Unified Access · Protected by RBAC &amp; TOTP MFA (aal2) · All operational access is audited
-        </p>
-      </footer>
 
       <LoginAuthModal
         group={activeGroup}

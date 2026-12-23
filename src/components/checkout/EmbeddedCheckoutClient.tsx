@@ -129,38 +129,20 @@ export function EmbeddedCheckoutClient() {
     }
   }
 
-  if (!ready) return <div className="min-h-screen bg-av-canvas" />
+  if (!ready) return <div className="min-h-screen bg-page" />
 
   return (
-    <div className="min-h-screen bg-av-canvas text-av-ivory py-10 px-4 sm:px-6 lg:px-10">
-      <div className="max-w-5xl mx-auto space-y-8">
-        <div className="flex items-center flex-wrap justify-between gap-x-4 gap-y-2 border-b border-pb-border pb-5">
-          <div>
-            <Link
-              href="/bikes"
-              className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-av-mist hover:text-av-ivory"
-            >
-              <ArrowLeft size={14} />
-              <span>Continue Shopping</span>
-            </Link>
-            <h1 className="font-display text-2xl sm:text-3xl text-av-ivory mt-2">
-              Secure Checkout
-            </h1>
-          </div>
-          <div className="inline-flex items-center gap-1.5 text-xs text-av-mist">
-            <Lock size={14} className="text-av-accent" />
-            <span>Prices in pounds sterling</span>
-          </div>
-        </div>
-
+    <div className="min-h-screen bg-page">
+      <div className="wrap max-w-6xl py-8 lg:py-12">
+        <h1 className="title-section mb-7">Checkout</h1>
         <div className="grid lg:grid-cols-5 gap-8">
           <div className="lg:col-span-3 space-y-6">
             {clientSecret && stripePromise ? (
               <div className="space-y-3">
-              <button type="button" onClick={editDetails} className="min-h-11 text-sm text-av-ivory underline">
+              <button type="button" onClick={editDetails} className="min-h-11 text-sm text-ink underline">
                 Change my details
               </button>
-              <div className="bg-white rounded-sm p-2">
+              <div className="bg-white rounded p-2">
                 <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
                   <EmbeddedCheckout />
                 </EmbeddedCheckoutProvider>
@@ -169,19 +151,19 @@ export function EmbeddedCheckoutClient() {
             ) : (
               <form
                 onSubmit={handleCreateCheckout}
-                className="bg-av-panel border border-pb-border rounded-sm p-6 space-y-4"
+                className="bg-surface border border-line rounded p-6 space-y-4"
               >
-                <h2 className="text-xs uppercase tracking-[0.16em] text-av-accent">
-                  Delivery &amp; Contact Details
+                <h2 className="text-xl font-medium">
+                  Your details
                 </h2>
                 {error && (
-                  <div role="alert" className="p-3 border border-red-500/40 bg-red-500/10 text-red-200 text-sm rounded-sm">
+                  <div role="alert" className="p-3 border border-red-500/40 bg-red-500/10 text-red-700 text-sm rounded">
                     {error}
                   </div>
                 )}
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="checkout-1" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                    <label htmlFor="checkout-1" className="field-label">
                       Full Name *
                     </label>
                     <input
@@ -189,11 +171,11 @@ export function EmbeddedCheckoutClient() {
                       required
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                      className="field"
                     />
                   </div>
                   <div>
-                    <label htmlFor="checkout-2" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                    <label htmlFor="checkout-2" className="field-label">
                       Email Address *
                     </label>
                     <input
@@ -202,12 +184,12 @@ export function EmbeddedCheckoutClient() {
                       required
                       value={customerEmail}
                       onChange={(e) => setCustomerEmail(e.target.value)}
-                      className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                      className="field"
                     />
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="checkout-3" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                  <label htmlFor="checkout-3" className="field-label">
                     Address Line 1 *
                   </label>
                   <input
@@ -215,12 +197,12 @@ export function EmbeddedCheckoutClient() {
                     required
                     value={line1}
                     onChange={(e) => setLine1(e.target.value)}
-                    className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                    className="field"
                   />
                 </div>
                 <div className="grid sm:grid-cols-3 gap-4">
                   <div>
-                    <label htmlFor="checkout-4" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                    <label htmlFor="checkout-4" className="field-label">
                       City *
                     </label>
                     <input
@@ -228,11 +210,11 @@ export function EmbeddedCheckoutClient() {
                       required
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                      className="field"
                     />
                   </div>
                   <div>
-                    <label htmlFor="checkout-5" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                    <label htmlFor="checkout-5" className="field-label">
                       UK Postcode *
                     </label>
                     <input
@@ -240,57 +222,56 @@ export function EmbeddedCheckoutClient() {
                       required
                       value={postcode}
                       onChange={(e) => setPostcode(e.target.value)}
-                      className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                      className="field"
                     />
                   </div>
                   <div>
-                    <label htmlFor="checkout-6" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                    <label htmlFor="checkout-6" className="field-label">
                       Phone (Optional)
                     </label>
                     <input
                       id="checkout-6"
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
-                      className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                      className="field"
                     />
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="checkout-7" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1">
+                  <label htmlFor="checkout-7" className="field-label">
                     Discount Code (Optional)
                   </label>
                   <input
                       id="checkout-7"
                     value={discountCode}
                     onChange={(e) => setDiscountCode(e.target.value)}
-                    className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-sm text-av-ivory"
+                    className="field"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={submitting || isEmpty}
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-av-accent text-av-ink text-xs font-semibold uppercase tracking-[0.14em] rounded-sm disabled:opacity-50"
+                  className="btn btn-primary"
                 >
-                  <ShieldCheck size={15} />
                   <span>{submitting ? 'Reserving your items...' : 'Continue to payment'}</span>
                 </button>
               </form>
             )}
           </div>
 
-          <aside className="lg:col-span-2 bg-av-panel border border-pb-border rounded-sm p-6 space-y-4 h-fit">
-            <h2 className="text-sm font-medium text-av-ivory">Order summary</h2>
+          <aside className="lg:col-span-2 bg-surface border border-line rounded p-6 space-y-4 h-fit">
+            <h2 className="text-xl font-medium">Order summary</h2>
             {isEmpty ? (
-              <p className="text-sm text-av-mist">
+              <p className="text-sm text-body">
                 Your basket is empty.{' '}
-                <Link href="/bikes" className="text-av-ivory underline">Continue shopping</Link>
+                <Link href="/bikes" className="text-ink underline">Continue shopping</Link>
               </p>
             ) : (
               <>
-                <ul className="space-y-2 text-sm text-av-mist">
+                <ul className="space-y-2 text-base text-body">
                   {cartItems.map((item: any) => (
                     <li key={item.variantId} className="flex justify-between gap-3">
-                      <span className="text-av-ivory">
+                      <span className="text-ink">
                         {item.product.name}
                         {item.product.variants?.length > 1 ? ` (${item.variantTitle})` : ''} × {item.quantity}
                       </span>
@@ -298,7 +279,7 @@ export function EmbeddedCheckoutClient() {
                     </li>
                   ))}
                 </ul>
-                <dl className="space-y-2 border-t border-pb-border pt-3 text-sm text-av-mist">
+                <dl className="space-y-2 border-t border-line pt-3 text-base text-body">
                   {summary.discount > 0 && (
                     <div className="flex justify-between">
                       <dt>Discount</dt>
@@ -309,7 +290,7 @@ export function EmbeddedCheckoutClient() {
                     <dt>{orderSummary ? 'Delivery' : 'Delivery (estimated)'}</dt>
                     <dd className="tabular-nums">{summary.delivery > 0 ? `£${summary.delivery.toFixed(2)}` : 'Free'}</dd>
                   </div>
-                  <div className="flex justify-between border-t border-pb-border pt-3 text-base font-medium text-av-ivory">
+                  <div className="flex justify-between border-t border-line pt-3 text-base font-medium text-ink">
                     <dt>{orderSummary ? 'Total' : 'Estimated total'}</dt>
                     <dd className="tabular-nums">£{summary.total.toFixed(2)}</dd>
                   </div>

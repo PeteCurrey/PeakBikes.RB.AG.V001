@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { isMobileServiceLive } from '@/config/facts'
 import { Link } from '@/lib/next-link'
 import { ArrowRight } from 'lucide-react'
+import { PageHero } from '@/components/layout/PageHero'
 
 export const metadata: Metadata = {
   title: 'Mobile Bike Shop FAQs | Peak Bikes Mobile',
@@ -59,32 +60,27 @@ export default function MobileFaqPage() {
   }
 
   return (
-    <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 py-14 pb-24 space-y-12">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-
-      <header className="border-b border-white/10 pb-10 space-y-4">
-        <p className="text-[11px] uppercase tracking-[0.2em] text-av-accent">
-          Frequently Asked Questions
-        </p>
-        <h1 className="pb-title text-4xl sm:text-5xl text-av-ivory max-w-3xl">
-          Peak Bikes Mobile FAQs
-        </h1>
-        <p className="text-sm sm:text-base text-av-mist max-w-2xl">
-          Clear answers on coverage, parts, e-bike servicing, and appointment bookings.
-        </p>
-      </header>
+      <PageHero
+        title="Mobile service questions"
+        intro="Coverage, parts, e-bikes and appointments."
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Mobile', href: '/mobile-bike-shop' }, { label: 'Questions' }]}
+        offset={false}
+      />
+    <div className="wrap pt-10 lg:pt-14 pb-24 space-y-12">
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {MOBILE_FAQS.map((item) => (
           <article
             key={item.q}
-            className="rounded-[2px] border border-white/10 bg-[#111A2E]/70 p-7 space-y-3"
+            className="rounded-[2px] border border-line bg-surface p-7 space-y-3"
           >
-            <h2 className="text-lg font-light text-av-ivory">{item.q}</h2>
-            <p className="text-sm text-av-mist leading-relaxed">{item.a}</p>
+            <h2 className="text-lg font-normal text-ink">{item.q}</h2>
+            <p className="text-sm text-body leading-relaxed">{item.a}</p>
           </article>
         ))}
       </div>
@@ -92,12 +88,13 @@ export default function MobileFaqPage() {
       <div className="pt-4">
         <Link
           href="/mobile-bike-shop/book"
-          className="inline-flex items-center gap-2 rounded-[2px] bg-av-accent px-6 py-3.5 text-xs uppercase tracking-[0.14em] text-av-canvas hover:bg-pb-orange-bright transition-colors"
+          className="btn btn-primary"
         >
           Book Your Mobile Service
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
     </div>
+    </>
   )
 }

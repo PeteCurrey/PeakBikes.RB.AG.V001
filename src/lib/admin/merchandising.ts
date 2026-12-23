@@ -396,7 +396,7 @@ export function buildDefaultBlocksForManagedPage(slug: string): {
   return {
     title: cat.name,
     routePath: `/bikes/${cat.slug}`,
-    heroImageUrl: cat.heroImage,
+    heroImageUrl: cat.heroImage?.src ?? '',
     blocks: [
       {
         id: `${slug}-hero`,
@@ -405,8 +405,8 @@ export function buildDefaultBlocksForManagedPage(slug: string): {
         eyebrow: cat.heroEyebrow,
         heading: cat.heroHeadline,
         subheading: cat.heroCopy,
-        desktopImageUrl: cat.heroImage,
-        mobileImageUrl: cat.heroImage,
+        desktopImageUrl: cat.heroImage?.src ?? '',
+        mobileImageUrl: cat.heroImage?.src ?? '',
         focalPoint: 'center center',
         textAlignment: 'left',
         overlayTreatment: 'dark-gradient',

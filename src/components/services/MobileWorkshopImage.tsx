@@ -20,7 +20,7 @@ export function MobileWorkshopImage({
   showCaption = false,
 }: MobileWorkshopImageProps) {
   return (
-    <figure className={`overflow-hidden rounded-[4px] border border-[#E5E5E2] bg-white ${className}`}>
+    <figure className={`overflow-hidden rounded-[4px] border border-line bg-white ${className}`}>
       <div className={`relative w-full overflow-hidden ${aspectClassName}`}>
         <Image
           src={asset.src}
@@ -33,10 +33,10 @@ export function MobileWorkshopImage({
         />
       </div>
       {showCaption && (
-        <figcaption className="border-t border-[#E5E5E2] bg-white px-4 py-2.5 text-[11px] font-medium text-[#373B3E] flex items-center justify-between gap-2">
+        <figcaption className="border-t border-line bg-white px-4 py-2.5 text-sm font-medium text-body flex items-center justify-between gap-2">
           <span>{asset.title}</span>
           {asset.isConceptual && (
-            <span className="text-[10px] uppercase tracking-[0.12em] text-[#74787B]">
+            <span className="text-sm text-muted">
               Concept Visualisation
             </span>
           )}

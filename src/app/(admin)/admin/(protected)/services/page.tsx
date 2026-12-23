@@ -45,13 +45,13 @@ export default async function AdminServicesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent">
+        <p className="text-xs uppercase tracking-[0.18em] text-brand">
           Service Operations
         </p>
-        <h1 className="font-display text-2xl text-av-ivory mt-1">
+        <h1 className="text-2xl text-ink mt-1">
           Workshop &amp; Mobile Services
         </h1>
-        <p className="text-xs text-av-mist mt-1">
+        <p className="text-xs text-body mt-1">
           Manage workshop &amp; mobile bookings, service categories, repair catalogue, service plans, coverage postcodes, and appointment slots.
         </p>
       </div>

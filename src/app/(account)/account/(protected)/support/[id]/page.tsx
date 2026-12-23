@@ -65,20 +65,20 @@ export default async function CustomerSupportDetailPage({
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-pb-border pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="border-b border-line pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <Link href="/account/support" className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] text-av-mist hover:text-av-ivory mb-2">
+          <Link href="/account/support" className="inline-flex items-center gap-1.5 text-sm text-body hover:text-ink mb-2">
             <ArrowLeft size={13} />
             <span>Back to Support Centre</span>
           </Link>
-          <h1 className="text-2xl font-light text-av-ivory tracking-tight">{ticket.subject}</h1>
-          <p className="text-xs text-av-graphite mt-1">
+          <h1 className="text-2xl font-normal text-ink tracking-tight">{ticket.subject}</h1>
+          <p className="text-sm text-muted mt-1">
             {ticket.ticket_number} · Opened {new Date(ticket.created_at).toLocaleDateString('en-GB')}
             {(ticket.orders as any)?.order_number ? ` · Order ${(ticket.orders as any).order_number}` : ''}
             {(ticket.order_returns as any)?.return_number ? ` · Return ${(ticket.order_returns as any).return_number}` : ''}
           </p>
         </div>
-        <span className="px-3 py-1 rounded-sm bg-av-panel border border-av-accent/40 text-xs uppercase tracking-[0.12em] text-av-accent self-start sm:self-auto">
+        <span className="px-3 py-1 rounded-sm bg-surface border border-brand/40 text-sm text-brand self-start sm:self-auto">
           {String(ticket.status).replace(/_/g, ' ')}
         </span>
       </div>

@@ -104,23 +104,23 @@ function GlobalSearchPanel({
   }
 
   const getCategoryIcon = (cat: SearchResultItem['category']) => {
-    if (cat === 'product') return <Bike size={15} className="text-av-accent" />
-    if (cat === 'lead') return <UserPlus size={15} className="text-pb-success" />
-    return <FileText size={15} className="text-av-mist" />
+    if (cat === 'product') return <Bike size={15} className="text-brand" />
+    if (cat === 'lead') return <UserPlus size={15} className="text-success" />
+    return <FileText size={15} className="text-body" />
   }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-av-abyss/80 backdrop-blur-sm pt-20 px-4"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-surface/80 backdrop-blur-sm pt-20 px-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-av-panel border border-pb-border rounded-lg shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl bg-surface border border-line rounded-lg shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-pb-border">
-          <Search size={18} className="text-av-mist shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
+          <Search size={18} className="text-body shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -130,26 +130,26 @@ function GlobalSearchPanel({
               setActiveIndex(0)
             }}
             placeholder="Search products, SKUs, orders, customers, leads, suppliers, pages..."
-            className="w-full bg-transparent text-sm text-av-ivory placeholder:text-av-graphite focus:outline-none"
+            className="w-full bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none"
           />
           <button
             onClick={onClose}
-            className="p-1 text-av-mist hover:text-av-ivory rounded"
+            className="p-1 text-body hover:text-ink rounded"
             aria-label="Close global search"
           >
             <X size={16} />
           </button>
         </div>
 
-        <div className="max-h-96 overflow-y-auto divide-y divide-pb-border/60">
+        <div className="max-h-96 overflow-y-auto divide-y divide-line">
           {query.trim().length < 2 ? (
-            <div className="px-4 py-6 text-xs text-av-graphite">
+            <div className="px-4 py-6 text-xs text-muted">
               Type at least 2 characters to search across permitted admin modules and records.
             </div>
           ) : loading ? (
-            <div className="px-4 py-6 text-xs text-av-mist">Searching...</div>
+            <div className="px-4 py-6 text-xs text-body">Searching...</div>
           ) : results.length === 0 ? (
-            <div className="px-4 py-6 text-xs text-av-graphite">
+            <div className="px-4 py-6 text-xs text-muted">
               No matching records found for &ldquo;{query}&rdquo;.
             </div>
           ) : (
@@ -158,21 +158,21 @@ function GlobalSearchPanel({
                 key={item.id}
                 onClick={() => handleSelect(item)}
                 className={`w-full flex items-center justify-between px-4 py-2.5 text-left transition-colors ${
-                  idx === activeIndex ? 'bg-av-raised' : 'hover:bg-av-raised/60'
+                  idx === activeIndex ? 'bg-sunken' : 'hover:bg-sunken/60'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   {getCategoryIcon(item.category)}
                   <div className="min-w-0">
-                    <div className="text-sm text-av-ivory truncate">{item.title}</div>
-                    <div className="text-xs text-av-graphite truncate">{item.subtitle}</div>
+                    <div className="text-sm text-ink truncate">{item.title}</div>
+                    <div className="text-xs text-muted truncate">{item.subtitle}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0 ml-3">
-                  <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-av-canvas border border-pb-border text-av-mist">
+                  <span className="text-xs uppercase tracking-wider px-1.5 py-0.5 rounded bg-page border border-line text-body">
                     {item.category}
                   </span>
-                  <ArrowRight size={14} className="text-av-graphite" />
+                  <ArrowRight size={14} className="text-muted" />
                 </div>
               </button>
             ))

@@ -15,7 +15,7 @@ test('021: zero Unsplash URLs or ThreeDCanScroll/Red Bull artifacts remain in sr
   assert.equal(fs.existsSync(path.resolve(process.cwd(), 'src/utils/canTextureGenerator.js')), false)
 
   const homeSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/views/HomePage.jsx'), 'utf8')
-  assert.equal(homeSrc.includes('EmptyCatalogueState'), true)
+  assert.equal(homeSrc.includes('Our online shop opens soon'), true)
   assert.equal(homeSrc.includes('Best Sellers'), false)
 
   const pdpSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/views/PdpPage.jsx'), 'utf8')

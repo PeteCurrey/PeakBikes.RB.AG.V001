@@ -1,44 +1,128 @@
 "use client"
 
-import React, { useState, useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { Link } from "@/lib/next-link"
-import { Search, Heart, ShoppingCart, ArrowRight, User } from 'lucide-react'
-import { ExploreNavigation } from './ExploreNavigation'
-import SiteWideBanner from './SiteWideBanner.jsx'
+import { ChevronDown, Heart, Menu, Search, ShoppingCart, User } from 'lucide-react'
+import { Link } from '@/lib/next-link'
+import { PEAK_MEGA_MENU } from '@/data/mega-menu'
+import { FREE_DELIVERY_THRESHOLD_GBP } from '@/config/facts'
 import { useCart } from '../../context/CartContext.jsx'
+import { ExploreNavigation } from './ExploreNavigation'
 
-function PeakLogo({ lightSurface = false }) {
+export const BOOKING_PATH = '/services/workshop-booking'
+
+const iconButton =
+  'relative flex h-11 w-11 items-center justify-center rounded text-body transition-colors hover:bg-page hover:text-ink'
+
+function Count({ value }) {
+  if (!value) return null
   return (
-    <Link to="/" className="flex items-center group flex-shrink-0" aria-label="Peak Bikes Home">
-      <img
-        src="/peak-bikes-logo.png"
-        alt="Peak Bikes"
-        className={`h-9 w-auto object-contain transition-opacity duration-200 group-hover:opacity-80 ${
-          lightSurface ? 'brightness-0' : ''
-        }`}
+    <span className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-xs font-semibold text-white">
+      {value}
+    </span>
+  )
+}
+
+function SearchField() {
+  const { openSearch } = useCart()
+  const [query, setQuery] = useState('')
+  return (
+    <form
+      role="search"
+      className="relative hidden max-w-xl flex-1 lg:block"
+      onSubmit={(e) => {
+        e.preventDefault()
+        openSearch(query)
+        setQuery('')
+      }}
+    >
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        aria-label="Search the shop"
+        placeholder="Search bikes, parts and brands"
+        className="h-11 w-full rounded border border-line-strong bg-surface pl-4 pr-12 text-base text-ink placeholder:text-muted focus:border-brand"
       />
-    </Link>
+      <button
+        type="submit"
+        aria-label="Search"
+        className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-body hover:text-ink"
+      >
+        <Search size={18} />
+      </button>
+    </form>
+  )
+}
+
+function CategoryItem({ category, open, onOpen, onClose, current }) {
+  const panelId = `nav-${category.id}`
+  return (
+    <li onMouseEnter={onOpen} onMouseLeave={onClose} className="flex h-full items-center">
+      <Link
+        to={category.href}
+        onClick={onClose}
+        aria-current={current ? 'page' : undefined}
+        className={`flex h-full items-center border-b-2 pt-0.5 text-sm font-medium transition-colors hover:text-brand ${
+          current ? 'border-brand text-brand' : 'border-transparent text-ink'
+        }`}
+      >
+        {category.shortLabel}
+      </Link>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={`${category.shortLabel} menu`}
+        onClick={open ? onClose : onOpen}
+        className="flex h-8 w-6 items-center justify-center text-muted hover:text-ink"
+      >
+        <ChevronDown size={14} />
+      </button>
+
+      <div
+        id={panelId}
+        hidden={!open}
+        className="absolute inset-x-0 top-full border-b border-t border-line bg-surface shadow-lg"
+      >
+        <div className="wrap flex gap-12 py-8">
+          {category.columns.map((column) => (
+            <div key={column.heading} className="w-64">
+              <p className="mb-3 text-sm font-semibold text-ink">{column.heading}</p>
+              <ul>
+                {column.links.map((link) => (
+                  <li key={link.href + link.label}>
+                    <Link to={link.href} onClick={onClose} className="group block py-2">
+                      <span className="block text-sm font-medium text-ink group-hover:text-brand group-hover:underline">
+                        {link.label}
+                      </span>
+                      {link.detail && <span className="block text-sm text-muted">{link.detail}</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </li>
   )
 }
 
 export default function Header() {
   const pathname = usePathname()
   const { openCart, openSearch, cartCount, wishlist } = useCart()
-  const [scrolled, setScrolled] = useState(false)
-  const [exploreOpenPath, setExploreOpenPath] = useState(null)
-  const exploreOpen = exploreOpenPath === pathname
-  const [isCustomerAuthed, setIsCustomerAuthed] = useState(false)
-
-  const isHomeHero = pathname === '/' && !scrolled
-  const isLightHeader = !isHomeHero
+  const [openId, setOpenId] = useState(null)
+  const [menuPath, setMenuPath] = useState(null)
+  const [signedIn, setSignedIn] = useState(false)
+  const menuOpen = menuPath === pathname
 
   useEffect(() => {
     let active = true
     fetch('/api/account/session')
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (active && d?.authenticated) setIsCustomerAuthed(true)
+        if (active) setSignedIn(Boolean(d?.authenticated))
       })
       .catch(() => {})
     return () => {
@@ -47,115 +131,92 @@ export default function Header() {
   }, [pathname])
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 80)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+    if (!openId) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpenId(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [openId])
 
-  const iconCls = isLightHeader
-    ? 'text-[#373B3E] hover:text-[#17191B]'
-    : 'text-[#E5E5E2] hover:text-white'
+  const isCurrent = (href) => pathname === href || pathname?.startsWith(`${href}/`)
+  const accountLabel = signedIn ? 'My account' : 'Sign in'
+
+  const categoryItem = (category) => (
+    <CategoryItem
+      key={category.id}
+      category={category}
+      current={isCurrent(category.href)}
+      open={openId === category.id}
+      onOpen={() => setOpenId(category.id)}
+      onClose={() => setOpenId(null)}
+    />
+  )
 
   return (
     <>
-      <div className="fixed top-0 left-0 right-0 z-40">
-        <SiteWideBanner />
-        <header
-          className={`w-full transition-all duration-300 ease-out ${
-            isLightHeader
-              ? 'border-b border-[#E5E5E2] bg-white/95 backdrop-blur-md text-[#17191B]'
-              : 'border-b border-transparent bg-gradient-to-b from-[#17191B]/75 to-transparent text-white'
-          }`}
-          style={{ height: 'var(--pb-header-height)' }}
-        >
-          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 h-full flex items-center justify-between gap-4">
-            {/* Logo */}
-            <PeakLogo lightSurface={isLightHeader} />
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-surface text-ink">
+        <div className="wrap flex h-16 items-center justify-between gap-3 lg:gap-8">
+          <Link to="/" aria-label="Peak Bikes home" className="flex-shrink-0">
+            <img src="/peak-bikes-logo.png" alt="" className="h-8 w-auto object-contain brightness-0 lg:h-9" />
+          </Link>
 
-            {/* Right Actions */}
-            <div className="flex items-center gap-1 sm:gap-2.5 min-w-0">
-              <button
-                onClick={openSearch}
-                className={`w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center transition-colors ${iconCls}`}
-                aria-label="Search"
-              >
-                <Search size={18} />
-              </button>
+          <SearchField />
 
-              <Link
-                to="/bikes"
-                className={`relative w-9 h-9 sm:w-10 sm:h-10 hidden sm:flex items-center justify-center transition-colors ${iconCls}`}
-                aria-label={`Wishlist (${wishlist.length} items)`}
-              >
-                <Heart size={18} className={wishlist.length > 0 ? 'text-[#739376]' : ''} />
-                {wishlist.length > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#739376] text-[#0A1020] rounded-full flex items-center justify-center text-[9px] font-semibold">
-                    {wishlist.length}
-                  </span>
-                )}
-              </Link>
-
-              <button
-                onClick={openCart}
-                className={`relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center transition-colors ${iconCls}`}
-                aria-label={`Basket (${cartCount} items)`}
-              >
-                <ShoppingCart size={18} />
-                {cartCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#739376] rounded-full flex items-center justify-center text-[#0A1020] text-[9px] font-semibold">
-                    {cartCount}
-                  </span>
-                )}
-              </button>
-
-              <Link
-                to={isCustomerAuthed ? '/account' : '/login'}
-                className={`relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center transition-colors ${iconCls}`}
-                aria-label={isCustomerAuthed ? 'My Account' : 'Sign In'}
-                title={isCustomerAuthed ? 'My Account' : 'Sign In'}
-              >
-                <User size={18} className={isCustomerAuthed ? 'text-[#739376]' : ''} />
-                {isCustomerAuthed && (
-                  <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                )}
-              </Link>
-
-              {/* Explore Full-Screen Menu Button */}
-              <button
-                type="button"
-                onClick={() => setExploreOpenPath((v) => (v === pathname ? null : pathname))}
-                aria-expanded={exploreOpen}
-                aria-controls="peak-mega-menu"
-                aria-label="Open full-screen navigation menu"
-                className={`explore-btn inline-flex h-10 items-center gap-2 rounded-[4px] border px-3 sm:px-3.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors ${
-                  isLightHeader
-                    ? 'border-[#E5E5E2] bg-[#F7F7F5] text-[#17191B] hover:border-[#739376]'
-                    : 'border-white/25 bg-white/10 text-white hover:border-[#739376] hover:bg-white/15'
-                }`}
-              >
-                <span>Menu</span>
-                <span className="flex w-3.5 flex-col gap-[3.5px]" aria-hidden="true">
-                  <span className={`burger-bar-1 block h-px origin-left ${isLightHeader ? 'bg-[#4A6B4E]' : 'bg-[#739376]'}`} />
-                  <span className={`burger-bar-2 block h-px origin-left ${isLightHeader ? 'bg-[#17191B]' : 'bg-white'}`} />
-                  <span className={`burger-bar-3 block h-px origin-left ${isLightHeader ? 'bg-[#17191B]' : 'bg-white'}`} />
-                </span>
-              </button>
-
-              <Link
-                to="/bikes"
-                className="hidden sm:inline-flex h-10 items-center gap-2 rounded-[4px] bg-[#739376] px-4 text-[13px] font-medium text-[#0A1020] transition-colors duration-200 hover:bg-[#87A88A]"
-              >
-                Shop Bikes
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+          <div className="flex items-center lg:gap-1">
+            <button type="button" onClick={() => openSearch()} aria-label="Search" className={`${iconButton} lg:hidden`}>
+              <Search size={20} />
+            </button>
+            <Link to={signedIn ? '/account' : '/login'} aria-label={accountLabel} title={accountLabel} className={`${iconButton} hidden sm:flex`}>
+              <User size={20} />
+            </Link>
+            <Link to="/wishlist" aria-label={`Wishlist (${wishlist.length} items)`} title="Wishlist" className={iconButton}>
+              <Heart size={20} />
+              <Count value={wishlist.length} />
+            </Link>
+            <button type="button" onClick={openCart} aria-label={`Basket (${cartCount} items)`} title="Basket" className={iconButton}>
+              <ShoppingCart size={20} />
+              <Count value={cartCount} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setMenuPath(pathname)}
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              aria-label="Open menu"
+              className={`${iconButton} lg:hidden`}
+            >
+              <Menu size={22} />
+            </button>
+            <Link to={BOOKING_PATH} className="btn btn-primary ml-3 hidden lg:inline-flex">
+              Book a service
+            </Link>
           </div>
-        </header>
-      </div>
+        </div>
 
-      {/* Full-Screen Mega Menu */}
-      <ExploreNavigation open={exploreOpen} onClose={() => setExploreOpenPath(null)} />
+        {/* Desktop: every shop category and the workshop, side by side */}
+        <nav aria-label="Main" className="relative hidden h-12 border-t border-line lg:block">
+          <div className="wrap flex h-full items-center justify-between">
+            <ul className="flex h-full items-center gap-4 xl:gap-6">
+              {PEAK_MEGA_MENU.filter((c) => c.id !== 'services').map(categoryItem)}
+              <li aria-hidden="true" className="h-5 w-px bg-line-strong" />
+              {PEAK_MEGA_MENU.filter((c) => c.id === 'services').map(categoryItem)}
+            </ul>
+            <p className="hidden text-sm text-muted xl:block">Free delivery on orders of £{FREE_DELIVERY_THRESHOLD_GBP} or more</p>
+          </div>
+        </nav>
+
+        {/* Phone and tablet: the two halves of the business, plus booking */}
+        <nav aria-label="Main" className="grid h-12 grid-cols-3 border-t border-line text-sm font-semibold lg:hidden">
+          <Link to="/bikes" className="flex items-center justify-center border-r border-line hover:bg-page">Shop</Link>
+          <Link to="/services" className="flex items-center justify-center hover:bg-page">Workshop</Link>
+          <Link to={BOOKING_PATH} className="flex items-center justify-center bg-brand text-white hover:bg-brand-dark">
+            Book a service
+          </Link>
+        </nav>
+      </header>
+
+      <ExploreNavigation open={menuOpen} onClose={() => setMenuPath(null)} signedIn={signedIn} />
     </>
   )
 }

@@ -66,30 +66,30 @@ export function PeakClubUpgradeClient({
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div className="space-y-1 border-b border-pb-border pb-5">
+      <div className="space-y-1 border-b border-line pb-5">
         <Link
           href="/account/peak-club"
-          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-av-mist hover:text-av-ivory"
+          className="inline-flex items-center gap-1.5 text-sm text-body hover:text-ink"
         >
           <ArrowLeft size={14} />
           <span>Back to Peak Club</span>
         </Link>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent pt-1">
+        <p className="text-sm text-brand pt-1">
           Peak Club Plus · Staging Test Mode
         </p>
-        <h1 className="font-display text-2xl sm:text-3xl text-av-ivory">
+        <h1 className="text-2xl sm:text-3xl text-ink">
           Compare &amp; Select Billing Plan
         </h1>
       </div>
 
       {hasActiveSub && (
         <div className="p-4 border border-emerald-500/40 bg-emerald-500/10 rounded-sm flex items-center justify-between gap-4">
-          <span className="text-xs text-emerald-200">
+          <span className="text-sm text-emerald-700">
             You already have an active Peak Club Plus subscription.
           </span>
           <Link
             href="/account/peak-club/manage"
-            className="px-3 py-1.5 bg-av-accent text-av-ink text-xs font-semibold uppercase tracking-[0.12em] rounded-sm"
+            className="px-3 py-1.5 bg-brand text-white text-sm font-semibold rounded-sm"
           >
             Manage Subscription
           </Link>
@@ -97,7 +97,7 @@ export function PeakClubUpgradeClient({
       )}
 
       {!stripeConfigured && (
-        <div className="p-4 border border-amber-500/40 bg-amber-500/10 text-amber-200 text-xs rounded-sm">
+        <div className="p-4 border border-amber-500/40 bg-amber-500/10 text-amber-800 text-sm rounded-sm">
           Staging Notice: Stripe test-mode credentials (<code>STRIPE_SECRET_KEY</code> /{' '}
           <code>stripe_price_id</code>) are not configured in this environment. Checkout will fail
           closed with HTTP 503 until test-mode Stripe keys are supplied.
@@ -115,24 +115,24 @@ export function PeakClubUpgradeClient({
                 onClick={() => setSelectedSlug(plan.slug)}
                 className={`text-left p-5 rounded-sm border transition-colors ${
                   active
-                    ? 'bg-av-panel border-av-accent'
-                    : 'bg-av-obsidian/60 border-pb-border hover:border-av-mist/50'
+                    ? 'bg-surface border-brand'
+                    : 'bg-surface border-line hover:border-body/50'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-[0.14em] text-av-accent">
+                  <span className="text-sm text-brand">
                     {plan.billing_interval === 'year' ? 'Annual (Save £16.88)' : 'Monthly'}
                   </span>
-                  {active && <CheckCircle2 size={16} className="text-av-accent" />}
+                  {active && <CheckCircle2 size={16} className="text-brand" />}
                 </div>
-                <div className="text-2xl font-light text-av-ivory mt-2">
+                <div className="text-2xl font-normal text-ink mt-2">
                   £{Number(plan.price_gbp).toFixed(2)}
-                  <span className="text-xs text-av-mist">
+                  <span className="text-sm text-body">
                     {' '}
                     / {plan.billing_interval === 'year' ? 'year' : 'month'}
                   </span>
                 </div>
-                <p className="text-xs text-av-mist mt-2">
+                <p className="text-sm text-body mt-2">
                   {plan.billing_interval === 'year'
                     ? 'Billed annually. Auto-renews every 12 months unless cancelled.'
                     : 'Billed monthly. Auto-renews every month unless cancelled.'}
@@ -143,9 +143,9 @@ export function PeakClubUpgradeClient({
         </div>
 
         {/* UK Pre-Contract Subscription Summary */}
-        <div className="bg-av-panel border border-pb-border rounded-sm p-5 space-y-3 text-xs text-av-mist">
-          <div className="flex items-center gap-2 text-av-ivory uppercase tracking-[0.14em]">
-            <ShieldCheck size={15} className="text-av-accent" />
+        <div className="bg-surface border border-line rounded-sm p-5 space-y-3 text-sm text-body">
+          <div className="flex items-center gap-2 text-ink">
+            <ShieldCheck size={15} className="text-brand" />
             <span>Pre-Contract Subscription Summary (UK Consumer Terms)</span>
           </div>
           {selectedPlan && (
@@ -167,7 +167,7 @@ export function PeakClubUpgradeClient({
             </ul>
           )}
 
-          <label className="flex items-start gap-2.5 pt-2 text-av-ivory cursor-pointer">
+          <label className="flex items-start gap-2.5 pt-2 text-ink cursor-pointer">
             <input
               type="checkbox"
               checked={acceptedTerms}
@@ -181,7 +181,7 @@ export function PeakClubUpgradeClient({
         </div>
 
         {error && (
-          <div className="p-3 border border-red-500/40 bg-red-500/10 text-red-200 text-xs rounded-sm">
+          <div className="p-3 border border-red-500/40 bg-red-500/10 text-red-700 text-sm rounded-sm">
             {error}
           </div>
         )}
@@ -189,7 +189,7 @@ export function PeakClubUpgradeClient({
         <button
           type="submit"
           disabled={loading || hasActiveSub}
-          className="inline-flex items-center gap-2 px-5 py-3 bg-av-accent text-av-ink text-xs font-semibold uppercase tracking-[0.14em] rounded-sm disabled:opacity-50"
+          className="btn btn-primary"
         >
           <CreditCard size={15} />
           <span>{loading ? 'Preparing Checkout...' : 'Continue to Stripe Test Checkout'}</span>

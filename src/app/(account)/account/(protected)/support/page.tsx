@@ -51,16 +51,16 @@ export default async function CustomerSupportPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-pb-border pb-5 flex flex-wrap items-end justify-between gap-4">
+      <div className="border-b border-line pb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent mb-1.5">My Ownership</p>
-          <h1 className="text-2xl font-light text-av-ivory tracking-tight">Support Centre</h1>
-          <p className="text-sm text-av-mist mt-1">
+          <p className="text-sm text-brand mb-1.5">My Ownership</p>
+          <h1 className="text-2xl font-normal text-ink tracking-tight">Support Centre</h1>
+          <p className="text-sm text-body mt-1">
             Start a conversation with Peak Bikes specialists or track your existing support requests.
           </p>
         </div>
         {prioritySupportActive && (
-          <div className="px-3 py-1.5 rounded-sm border border-av-accent/50 bg-av-accent/10 text-xs text-av-accent uppercase tracking-[0.12em]">
+          <div className="px-3 py-1.5 rounded-sm border border-brand/50 bg-brand/10 text-sm text-brand">
             Priority Club Support · {plusSla?.firstResponseTargetHours ?? 12}h Target
           </div>
         )}

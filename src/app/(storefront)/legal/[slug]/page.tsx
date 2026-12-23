@@ -27,7 +27,7 @@ function WithLinks({ text }: { text: string }) {
     return (
       <React.Fragment key={i}>
         {match[1]}
-        <Link href={match[3]} className="underline underline-offset-2 hover:text-av-accent">
+        <Link href={match[3]} className="underline underline-offset-2 hover:text-brand">
           {match[2]}
         </Link>
       </React.Fragment>
@@ -69,7 +69,6 @@ export default async function LegalPolicyPage({ params }: PageProps) {
   return (
     <LegalLayout
       title={policy.title}
-      eyebrow={policy.eyebrow}
       categorySlug={policy.categorySlug}
       categoryTitle={policy.categoryTitle}
       summary={policy.summary}
@@ -81,16 +80,16 @@ export default async function LegalPolicyPage({ params }: PageProps) {
     >
       {policy.sections.map((section) => (
         <section key={section.id} id={section.id} className="scroll-mt-28 space-y-4">
-          <h2 className="text-xl sm:text-2xl font-light text-av-ivory border-b border-white/10 pb-2">
+          <h2 className="text-xl sm:text-2xl font-normal text-ink border-b border-line pb-2">
             {section.heading}
           </h2>
 
-          <p className="text-sm sm:text-base font-light text-av-mist leading-relaxed">
+          <p className="text-sm sm:text-base font-normal text-body leading-relaxed">
             <WithLinks text={section.body} />
           </p>
 
           {section.bullets && section.bullets.length > 0 && (
-            <ul className="list-disc pl-5 space-y-2 text-sm font-light text-av-mist">
+            <ul className="list-disc pl-5 space-y-2 text-sm font-normal text-body">
               {section.bullets.map((bullet, idx) => (
                 <li key={idx}>{bullet}</li>
               ))}
@@ -98,11 +97,11 @@ export default async function LegalPolicyPage({ params }: PageProps) {
           )}
 
           {section.callout && (
-            <div className="rounded-[4px] border border-av-accent/35 bg-av-raised p-5">
-              <p className="text-xs font-light uppercase tracking-[0.14em] text-av-accent mb-1.5">
+            <div className="rounded-[4px] border border-brand/35 bg-sunken p-5">
+              <p className="text-sm font-normal text-brand mb-1.5">
                 {section.callout.title}
               </p>
-              <p className="text-sm font-light text-av-ivory leading-relaxed">
+              <p className="text-sm font-normal text-ink leading-relaxed">
                 {section.callout.body}
               </p>
             </div>
@@ -112,9 +111,9 @@ export default async function LegalPolicyPage({ params }: PageProps) {
 
       {/* Render live Cookie Inventory table on /legal/cookies */}
       {slug === 'cookies' && (
-        <div className="overflow-x-auto rounded-[4px] border border-white/10 bg-av-panel">
-          <table className="w-full text-left text-xs font-light">
-            <thead className="border-b border-white/10 bg-[#060A14] text-av-graphite uppercase tracking-[0.12em]">
+        <div tabIndex={0} role="region" aria-label="Table" className="overflow-x-auto rounded-[4px] border border-line bg-surface">
+          <table className="w-full text-left text-sm font-normal">
+            <thead className="border-b border-line bg-page text-muted">
               <tr>
                 <th className="px-4 py-3">Key / Cookie</th>
                 <th className="px-4 py-3">Provider</th>
@@ -123,12 +122,12 @@ export default async function LegalPolicyPage({ params }: PageProps) {
                 <th className="px-4 py-3">Purpose</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10 text-av-mist">
+            <tbody className="divide-y divide-line text-body">
               {COOKIE_INVENTORY.map((item) => (
                 <tr key={item.name}>
-                  <td className="px-4 py-3 text-av-ivory font-mono">{item.name}</td>
+                  <td className="px-4 py-3 text-ink font-mono">{item.name}</td>
                   <td className="px-4 py-3">{item.provider}</td>
-                  <td className="px-4 py-3 text-av-accent">{item.category}</td>
+                  <td className="px-4 py-3 text-brand">{item.category}</td>
                   <td className="px-4 py-3">{item.duration}</td>
                   <td className="px-4 py-3">{item.purpose}</td>
                 </tr>
@@ -140,20 +139,20 @@ export default async function LegalPolicyPage({ params }: PageProps) {
 
       {/* Render live Subprocessors Register table on /legal/subprocessors */}
       {slug === 'subprocessors' && (
-        <div className="overflow-x-auto rounded-[4px] border border-white/10 bg-av-panel">
-          <table className="w-full text-left text-xs font-light">
-            <thead className="border-b border-white/10 bg-[#060A14] text-av-graphite uppercase tracking-[0.12em]">
+        <div tabIndex={0} role="region" aria-label="Table" className="overflow-x-auto rounded-[4px] border border-line bg-surface">
+          <table className="w-full text-left text-sm font-normal">
+            <thead className="border-b border-line bg-page text-muted">
               <tr>
                 <th className="px-4 py-3">Company</th>
                 <th className="px-4 py-3">What for</th>
                 <th className="px-4 py-3">What it does</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10 text-av-mist">
+            <tbody className="divide-y divide-line text-body">
               {PUBLIC_SUBPROCESSOR_REGISTER.map((sub) => (
                 <tr key={sub.id}>
-                  <td className="px-4 py-3 text-av-ivory">{sub.name}</td>
-                  <td className="px-4 py-3 text-av-accent">{sub.category}</td>
+                  <td className="px-4 py-3 text-ink">{sub.name}</td>
+                  <td className="px-4 py-3 text-brand">{sub.category}</td>
                   <td className="px-4 py-3">{sub.purpose}</td>
                 </tr>
               ))}

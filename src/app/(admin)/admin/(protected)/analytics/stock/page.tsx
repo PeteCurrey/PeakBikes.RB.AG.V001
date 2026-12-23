@@ -13,7 +13,7 @@ export default async function StockIntelligencePage() {
 
   if (isConfigured && (!ctx.profile || !hasPermission(ctx.profile.permissions, 'analytics:read'))) {
     return (
-      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-200">
+      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700">
         403 Forbidden — Missing permission: <code>analytics:read</code>
       </div>
     )
@@ -55,42 +55,42 @@ export default async function StockIntelligencePage() {
   return (
     <div className="space-y-5 w-full">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+        <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
           <PackageSearch size={18} />
         </div>
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">Stock Intelligence</h1>
-          <p className="text-xs text-av-graphite">
+          <h1 className="text-xl text-ink tracking-tight">Stock Intelligence</h1>
+          <p className="text-xs text-muted">
             Reorder alerts, suggested reorder quantities, ageing stock, and estimated demand forecasts
           </p>
         </div>
       </div>
 
-      <div className="p-4 rounded-lg bg-av-panel border border-pb-border flex items-start gap-3 text-xs text-av-mist">
-        <AlertTriangle size={15} className="text-amber-400 shrink-0 mt-0.5" />
+      <div className="p-4 rounded-lg bg-surface border border-line flex items-start gap-3 text-xs text-body">
+        <AlertTriangle size={15} className="text-amber-800 shrink-0 mt-0.5" />
         <div>
-          <strong className="text-av-ivory">Forecasting & Sales History Note:</strong> Demand
+          <strong className="text-ink">Forecasting & Sales History Note:</strong> Demand
           forecasts are clearly labelled estimates derived from 30-day trailing order velocity and
           supplier lead times. Live velocity estimates activate once Phase 4 (Orders) records
           completed sales.
         </div>
       </div>
 
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
-        <div className="px-4 py-3 border-b border-pb-border text-sm text-av-ivory">
+      <div className="rounded-lg bg-surface border border-line overflow-hidden">
+        <div className="px-4 py-3 border-b border-line text-sm text-ink">
           Low-Stock & Reorder Suggestions
         </div>
         {!isDbReady ? (
-          <div className="p-5 text-xs text-av-mist">
-            Awaiting Supabase migration <code className="text-av-ivory">202612210004_inventory_suppliers_po.sql</code>.
+          <div className="p-5 text-xs text-body">
+            Awaiting Supabase migration <code className="text-ink">202612210004_inventory_suppliers_po.sql</code>.
           </div>
         ) : lowStockRows.length === 0 ? (
-          <div className="p-5 text-xs text-av-graphite">
+          <div className="p-5 text-xs text-muted">
             No variants currently below reorder threshold.
           </div>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+            <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
               <tr>
                 <th className="px-4 py-2.5">SKU</th>
                 <th className="px-4 py-2.5 text-right">Available</th>
@@ -99,17 +99,17 @@ export default async function StockIntelligencePage() {
                 <th className="px-4 py-2.5 text-right">Suggested Reorder</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-pb-border/60">
+            <tbody className="divide-y divide-line">
               {lowStockRows.map((r) => (
-                <tr key={r.id} className="hover:bg-av-raised/40">
+                <tr key={r.id} className="hover:bg-sunken/40">
                   <td className="px-4 py-2.5">
-                    <div className="text-av-ivory">{r.product_variants?.products?.name}</div>
-                    <div className="font-mono text-av-graphite">{r.product_variants?.sku}</div>
+                    <div className="text-ink">{r.product_variants?.products?.name}</div>
+                    <div className="font-mono text-muted">{r.product_variants?.sku}</div>
                   </td>
-                  <td className="px-4 py-2.5 text-right text-amber-300">{r.available_to_sell}</td>
-                  <td className="px-4 py-2.5 text-right text-av-accent">{r.incoming}</td>
-                  <td className="px-4 py-2.5 text-right text-av-mist">{r.reorder_point}</td>
-                  <td className="px-4 py-2.5 text-right text-pb-success">+{r.suggestedQty}</td>
+                  <td className="px-4 py-2.5 text-right text-amber-800">{r.available_to_sell}</td>
+                  <td className="px-4 py-2.5 text-right text-brand">{r.incoming}</td>
+                  <td className="px-4 py-2.5 text-right text-body">{r.reorder_point}</td>
+                  <td className="px-4 py-2.5 text-right text-success">+{r.suggestedQty}</td>
                 </tr>
               ))}
             </tbody>

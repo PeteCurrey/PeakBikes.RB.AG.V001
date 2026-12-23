@@ -1,5 +1,5 @@
 /** Builds the site against local stand-ins and runs the purchase, booking and content tests. Needs no keys. */
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 
 const env = {
   ...process.env,
@@ -22,9 +22,22 @@ const env = {
   CRON_SECRET: 'local-cron',
   MOBILE_SERVICE_LIVE: 'true',
 }
-const steps = [['npx', ['next', 'build']], [process.execPath, ['--test', 'tests/integration/buying.test.mjs']],
-  [process.execPath, ['--test', 'tests/integration/claims.test.mjs']], [process.execPath, ['tests/integration/browser.mjs']]]
-for (const [cmd, args] of steps.slice(process.argv.includes('--no-build') ? 1 : 0)) {
-  const { status } = spawnSync(cmd, args, { stdio: 'inherit', env })
+if (!process.argv.includes('--no-build')) {
+  const { status } = spawnSync('npx', ['next', 'build'], { stdio: 'inherit', env })
   if (status !== 0) process.exit(status ?? 1)
 }
+
+/** The suites share the build but not ports or data, so they run together and print when they finish. */
+const PAGES = '--test-name-pattern=readable'
+const suites = [['--test', 'tests/integration/buying.test.mjs'], ['--test', 'tests/integration/claims.test.mjs'],
+  ['--test', PAGES, 'tests/integration/design.test.mjs'], ['--test', '--test-skip-pattern=readable', 'tests/integration/design.test.mjs'], ['tests/integration/browser.mjs']]
+const results = await Promise.all(suites.map((args, slot) => new Promise((resolve) => {
+  const child = spawn(process.execPath, args, { env: { ...env, TEST_SLOT: String(slot) } })
+  let output = ''
+  for (const stream of [child.stdout, child.stderr]) stream.on('data', (chunk) => { output += chunk })
+  child.on('exit', (code) => {
+    console.log(`\n=== ${args.at(-1)}: ${code === 0 ? 'passed' : 'FAILED'}\n${output}`)
+    resolve(code ?? 1)
+  })
+})))
+process.exit(results.some((code) => code !== 0) ? 1 : 0)

@@ -131,9 +131,9 @@ export function AdminBrandsManager({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-x-auto">
+      <div className="rounded-lg bg-surface border border-line overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+          <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
             <tr>
               <th className="px-4 py-2.5">Brand</th>
               <th className="px-4 py-2.5">Slug</th>
@@ -143,24 +143,24 @@ export function AdminBrandsManager({
               <th className="px-4 py-2.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-pb-border/60">
+          <tbody className="divide-y divide-line">
             {brands.map((b) => (
-              <tr key={b.id} className="hover:bg-av-raised/40">
-                <td className="px-4 py-2.5 text-av-ivory font-medium">{b.name}</td>
-                <td className="px-4 py-2.5 font-mono text-av-graphite">/brands/{b.slug}</td>
-                <td className="px-4 py-2.5 text-av-mist">
+              <tr key={b.id} className="hover:bg-sunken/40">
+                <td className="px-4 py-2.5 text-ink font-medium">{b.name}</td>
+                <td className="px-4 py-2.5 font-mono text-muted">/brands/{b.slug}</td>
+                <td className="px-4 py-2.5 text-body">
                   {b.brand_kind || 'manufacturer'} · {b.priority_tier || 'P3'}
                 </td>
                 <td className="px-4 py-2.5">
                   <span
                     className={
-                      b.publication_status === 'published' ? 'text-pb-success' : 'text-amber-300'
+                      b.publication_status === 'published' ? 'text-success' : 'text-amber-800'
                     }
                   >
                     {b.publication_status || 'draft'}
                   </span>
                 </td>
-                <td className="px-4 py-2.5 text-av-mist">
+                <td className="px-4 py-2.5 text-body">
                   {b.is_indexed ? 'Indexable' : 'Noindex'}
                 </td>
                 <td className="px-4 py-2.5 text-right space-x-2">
@@ -168,7 +168,7 @@ export function AdminBrandsManager({
                     href={`/brands/${b.slug}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-av-graphite hover:text-av-ivory"
+                    className="inline-flex items-center gap-1 text-muted hover:text-ink"
                   >
                     <ExternalLink size={12} /> Preview
                   </a>
@@ -176,7 +176,7 @@ export function AdminBrandsManager({
                     <button
                       type="button"
                       onClick={() => openEditor(b)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-av-raised border border-pb-border text-av-ivory hover:border-av-accent"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sunken border border-line text-ink hover:border-brand"
                     >
                       <Edit3 size={12} /> Edit
                     </button>
@@ -191,17 +191,17 @@ export function AdminBrandsManager({
       {selected && (
         <form
           onSubmit={handleSave}
-          className="p-6 rounded-lg bg-av-panel border border-pb-border space-y-4 text-xs"
+          className="p-6 rounded-lg bg-surface border border-line space-y-4 text-xs"
         >
-          <div className="flex items-center justify-between border-b border-pb-border pb-3">
+          <div className="flex items-center justify-between border-b border-line pb-3">
             <div>
-              <h2 className="text-base text-av-ivory font-medium">Edit Brand: {selected.name}</h2>
-              <p className="text-av-graphite">UUID: {selected.id}</p>
+              <h2 className="text-base text-ink font-medium">Edit Brand: {selected.name}</h2>
+              <p className="text-muted">UUID: {selected.id}</p>
             </div>
             <button
               type="button"
               onClick={() => setSelected(null)}
-              className="p-1.5 rounded text-av-graphite hover:text-av-ivory"
+              className="p-1.5 rounded text-muted hover:text-ink"
             >
               <X size={16} />
             </button>
@@ -211,8 +211,8 @@ export function AdminBrandsManager({
             <div
               className={`p-3 rounded border flex items-center gap-2 ${
                 message.type === 'ok'
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
-                  : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700'
+                  : 'bg-rose-500/10 border-rose-500/30 text-rose-700'
               }`}
             >
               <CheckCircle2 size={14} />
@@ -222,35 +222,35 @@ export function AdminBrandsManager({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <label className="space-y-1">
-              <span className="text-av-mist">Name</span>
+              <span className="text-body">Name</span>
               <input
                 value={selected.name}
                 onChange={(e) => setSelected({ ...selected, name: e.target.value })}
-                className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-surface border border-line text-ink"
               />
             </label>
             <label className="space-y-1">
-              <span className="text-av-mist">Slug (Changing requires 301 redirect)</span>
+              <span className="text-body">Slug (Changing requires 301 redirect)</span>
               <input
                 value={selected.slug}
                 onChange={(e) => setSelected({ ...selected, slug: e.target.value })}
-                className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-av-ivory font-mono"
+                className="w-full px-3 py-2 rounded bg-surface border border-line text-ink font-mono"
               />
             </label>
             <label className="space-y-1">
-              <span className="text-av-mist">Tagline</span>
+              <span className="text-body">Tagline</span>
               <input
                 value={selected.tagline || ''}
                 onChange={(e) => setSelected({ ...selected, tagline: e.target.value })}
-                className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-surface border border-line text-ink"
               />
             </label>
             <label className="space-y-1">
-              <span className="text-av-mist">Visual Theme</span>
+              <span className="text-body">Visual Theme</span>
               <select
                 value={selected.visual_theme || 'light'}
                 onChange={(e) => setSelected({ ...selected, visual_theme: e.target.value as any })}
-                className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-surface border border-line text-ink"
               >
                 <option value="light">Light</option>
                 <option value="dark">Dark</option>
@@ -258,21 +258,21 @@ export function AdminBrandsManager({
               </select>
             </label>
             <label className="space-y-1">
-              <span className="text-av-mist">Accent Hex</span>
+              <span className="text-body">Accent Hex</span>
               <input
                 value={accentHex}
                 onChange={(e) => setAccentHex(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-av-ivory font-mono"
+                className="w-full px-3 py-2 rounded bg-surface border border-line text-ink font-mono"
               />
             </label>
             <label className="space-y-1">
-              <span className="text-av-mist">Publication Status</span>
+              <span className="text-body">Publication Status</span>
               <select
                 value={selected.publication_status || 'draft'}
                 onChange={(e) =>
                   setSelected({ ...selected, publication_status: e.target.value as any })
                 }
-                className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-surface border border-line text-ink"
               >
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
@@ -283,71 +283,71 @@ export function AdminBrandsManager({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="space-y-1">
-              <span className="text-av-mist">Logo URL</span>
+              <span className="text-body">Logo URL</span>
               <input
                 value={selected.logo_url || ''}
                 onChange={(e) => setSelected({ ...selected, logo_url: e.target.value })}
-                className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-surface border border-line text-ink"
               />
             </label>
             <label className="space-y-1">
-              <span className="text-av-mist">Hero Image URL</span>
+              <span className="text-body">Hero Image URL</span>
               <input
                 value={selected.hero_image_url || ''}
                 onChange={(e) => setSelected({ ...selected, hero_image_url: e.target.value })}
-                className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-surface border border-line text-ink"
               />
             </label>
             <label className="space-y-1">
-              <span className="text-av-mist">SEO Title</span>
+              <span className="text-body">SEO Title</span>
               <input
                 value={seoTitle}
                 onChange={(e) => setSeoTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-surface border border-line text-ink"
               />
             </label>
             <label className="space-y-1">
-              <span className="text-av-mist">SEO Description</span>
+              <span className="text-body">SEO Description</span>
               <input
                 value={seoDescription}
                 onChange={(e) => setSeoDescription(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-surface border border-line text-ink"
               />
             </label>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="space-y-1">
-              <span className="text-av-mist">Editorial Summary</span>
+              <span className="text-body">Editorial Summary</span>
               <textarea
                 rows={3}
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-surface border border-line text-ink"
               />
             </label>
             <label className="space-y-1">
-              <span className="text-av-mist">Buying Guidance</span>
+              <span className="text-body">Buying Guidance</span>
               <textarea
                 rows={3}
                 value={buyingGuidance}
                 onChange={(e) => setBuyingGuidance(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-surface border border-line text-ink"
               />
             </label>
           </div>
 
           <label className="block space-y-1">
-            <span className="text-av-mist">FAQs (JSON array of question/answer objects)</span>
+            <span className="text-body">FAQs (JSON array of question/answer objects)</span>
             <textarea
               rows={3}
               value={faqJson}
               onChange={(e) => setFaqJson(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-av-abyss border border-pb-border text-av-ivory font-mono"
+              className="w-full px-3 py-2 rounded bg-surface border border-line text-ink font-mono"
             />
           </label>
 
-          <label className="inline-flex items-center gap-2 text-av-ivory">
+          <label className="inline-flex items-center gap-2 text-ink">
             <input
               type="checkbox"
               checked={Boolean(selected.is_indexed)}
@@ -360,7 +360,7 @@ export function AdminBrandsManager({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded bg-av-accent text-av-abyss font-semibold hover:opacity-90 disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded bg-brand text-white font-semibold hover:opacity-90 disabled:opacity-50"
             >
               <Save size={14} /> {saving ? 'Saving…' : 'Save Brand'}
             </button>

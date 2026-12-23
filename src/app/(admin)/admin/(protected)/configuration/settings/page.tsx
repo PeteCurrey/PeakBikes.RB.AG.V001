@@ -14,7 +14,7 @@ export default async function AdminStoreSettingsPage() {
 
   if (isConfigured && (!ctx.profile || !hasPermission(ctx.profile.permissions, 'settings:read'))) {
     return (
-      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-200">
+      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700">
         403 Forbidden — Missing permission: <code>settings:read</code>
       </div>
     )
@@ -75,12 +75,12 @@ export default async function AdminStoreSettingsPage() {
   return (
     <div className="space-y-6 w-full">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+        <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
           <Settings size={18} />
         </div>
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">Store & AI Assistant Settings</h1>
-          <p className="text-xs text-av-graphite">
+          <h1 className="text-xl text-ink tracking-tight">Store & AI Assistant Settings</h1>
+          <p className="text-xs text-muted">
             Manage AI assistant persona, avatar, provider guardrails, external research domains, and operational telemetry
           </p>
         </div>

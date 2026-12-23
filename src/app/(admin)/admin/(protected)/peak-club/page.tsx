@@ -51,55 +51,55 @@ export default async function AdminPeakClubPage() {
   return (
     <div className="space-y-6 w-full">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+        <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
           <Award size={18} />
         </div>
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">
+          <h1 className="text-xl text-ink tracking-tight">
             Peak Club Subscriptions &amp; Entitlements
           </h1>
-          <p className="text-xs text-av-graphite">
+          <p className="text-xs text-muted">
             Peak Club Free vs Peak Club Plus subscriptions, MRR/ARR (annual normalised /12), and lifecycle status
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 rounded-lg bg-av-panel border border-pb-border">
-          <div className="text-xs text-av-graphite">Peak Club Free Customers</div>
-          <div className="text-2xl text-av-ivory mt-1 font-light">{freeMembers}</div>
+        <div className="p-4 rounded-lg bg-surface border border-line">
+          <div className="text-xs text-muted">Peak Club Free Customers</div>
+          <div className="text-2xl text-ink mt-1 font-normal">{freeMembers}</div>
         </div>
-        <div className="p-4 rounded-lg bg-av-panel border border-pb-border">
-          <div className="text-xs text-av-graphite">Active Plus (Monthly / Annual)</div>
-          <div className="text-2xl text-av-ivory mt-1 font-light">
+        <div className="p-4 rounded-lg bg-surface border border-line">
+          <div className="text-xs text-muted">Active Plus (Monthly / Annual)</div>
+          <div className="text-2xl text-ink mt-1 font-normal">
             {activeMonthly.length} / {activeAnnual.length}
           </div>
         </div>
-        <div className="p-4 rounded-lg bg-av-panel border border-pb-border">
-          <div className="text-xs text-av-graphite">Gross MRR / ARR (inc. VAT)</div>
-          <div className="text-2xl text-av-ivory mt-1 font-light">
+        <div className="p-4 rounded-lg bg-surface border border-line">
+          <div className="text-xs text-muted">Gross MRR / ARR (inc. VAT)</div>
+          <div className="text-2xl text-ink mt-1 font-normal">
             £{mrrGross.toFixed(2)} / £{arrGross.toFixed(2)}
           </div>
         </div>
-        <div className="p-4 rounded-lg bg-av-panel border border-pb-border">
-          <div className="text-xs text-av-graphite">Past Due / Scheduled Cancel</div>
-          <div className="text-2xl text-av-ivory mt-1 font-light">
+        <div className="p-4 rounded-lg bg-surface border border-line">
+          <div className="text-xs text-muted">Past Due / Scheduled Cancel</div>
+          <div className="text-2xl text-ink mt-1 font-normal">
             {pastDue.length} / {scheduledCancel.length}
           </div>
         </div>
       </div>
 
-      <div className="p-5 rounded-lg bg-av-panel border border-pb-border space-y-3">
-        <h2 className="text-xs uppercase tracking-[0.14em] text-av-accent">
+      <div className="p-5 rounded-lg bg-surface border border-line space-y-3">
+        <h2 className="text-xs uppercase tracking-[0.14em] text-brand">
           Customer Subscriptions
         </h2>
         {subs.length === 0 ? (
-          <p className="text-xs text-av-mist">No Peak Club Plus subscriptions recorded in staging.</p>
+          <p className="text-xs text-body">No Peak Club Plus subscriptions recorded in staging.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-pb-border text-av-graphite">
+                <tr className="border-b border-line text-muted">
                   <th className="py-2">Customer</th>
                   <th className="py-2">Plan</th>
                   <th className="py-2">Status</th>
@@ -107,7 +107,7 @@ export default async function AdminPeakClubPage() {
                   <th className="py-2">Period End</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pb-border/50 text-av-mist">
+              <tbody className="divide-y divide-line text-body">
                 {subs.map((s) => {
                   const cust = Array.isArray(s.customers) ? s.customers[0] : s.customers
                   const plan = Array.isArray(s.membership_plans)
@@ -115,7 +115,7 @@ export default async function AdminPeakClubPage() {
                     : s.membership_plans
                   return (
                     <tr key={s.id}>
-                      <td className="py-2 text-av-ivory">{cust?.email ?? '—'}</td>
+                      <td className="py-2 text-ink">{cust?.email ?? '—'}</td>
                       <td className="py-2">{plan?.name ?? s.billing_interval}</td>
                       <td className="py-2 uppercase">
                         {s.status}
