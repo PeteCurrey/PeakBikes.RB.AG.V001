@@ -32,7 +32,7 @@ export function Project01EngineeringView({ brand }: { brand: BrandEcosystemEntry
             Project 01 Engineering Overview
           </h1>
           <p className="text-base text-[#373B3E] max-w-2xl leading-relaxed">
-            Verified R00 engineering baseline data. Development targets and provisional architectures are explicitly distinguished from validated production specifications.
+            The first complete design for Project 01, as published by ALKOTA. These are targets and may change after testing.
           </p>
         </div>
       </section>
@@ -42,11 +42,11 @@ export function Project01EngineeringView({ brand }: { brand: BrandEcosystemEntry
         <div className="p-4 rounded-[4px] bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-start gap-3">
           <ShieldAlert size={16} className="shrink-0 mt-0.5 text-amber-700" />
           <div>
-            <strong>Engineering Status Notice:</strong> {project.geometryLargeMaster.disclaimer}. Physical lab fatigue, stiffness figures, and final frame weight are not yet published.
+            <strong>Still in development.</strong> ALKOTA has not published test results or a frame weight, and its geometry is not final.
           </div>
         </div>
 
-        {/* Verified R00 Specifications */}
+        {/* R00 targets */}
         <section className="space-y-4">
           <h2 className="text-2xl font-semibold text-[#17191B]">Frame, Suspension &amp; Materials</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -54,7 +54,7 @@ export function Project01EngineeringView({ brand }: { brand: BrandEcosystemEntry
               <div key={spec.id} className="p-5 rounded-[4px] bg-white border border-[#E5E5E2] space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-[#74787B]">
-                    {spec.category} · {spec.id}
+                    {spec.category}
                   </span>
                   <span className="px-2 py-0.5 rounded-[3px] bg-[#F7F7F5] border border-[#E5E5E2] text-[10px] font-semibold uppercase tracking-wider text-[#E65B27]">
                     {spec.statusLabel}
@@ -67,21 +67,6 @@ export function Project01EngineeringView({ brand }: { brand: BrandEcosystemEntry
                   </span>
                 </div>
                 <p className="text-xs text-[#373B3E] leading-relaxed">{spec.note}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* R00 Large Master Geometry */}
-        <section className="space-y-4">
-          <h2 className="text-2xl font-semibold text-[#17191B]">R00 Large Master Geometry</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {project.geometryLargeMaster.values.map((g) => (
-              <div key={g.label} className="p-4 rounded-[4px] bg-white border border-[#E5E5E2]">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#74787B]">
-                  {g.label}
-                </div>
-                <div className="text-xl font-semibold text-[#17191B] mt-1">{g.value}</div>
               </div>
             ))}
           </div>
@@ -100,42 +85,6 @@ export function Project01EngineeringView({ brand }: { brand: BrandEcosystemEntry
                 <div className="text-[11px] text-[#E65B27] font-medium">{st.status}</div>
               </div>
             ))}
-          </div>
-        </section>
-
-        {/* Testing & Validation Visuals */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-[4px] bg-white border border-[#E5E5E2] overflow-hidden">
-            <div className="aspect-[16/10] bg-[#17191B]">
-              <img
-                src="/images/brands/alkota/project-01/kinematic-dynamics-analysis.jpg"
-                alt="Project 01 suspension kinematic dynamics analysis"
-                loading="lazy"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="p-5">
-              <h3 className="text-base font-semibold text-[#17191B]">Kinematic Dynamics Analysis</h3>
-              <p className="text-xs text-[#373B3E] mt-1">
-                Four-bar Horst-style leverage and anti-squat modelling prior to physical prototype build.
-              </p>
-            </div>
-          </div>
-          <div className="rounded-[4px] bg-white border border-[#E5E5E2] overflow-hidden">
-            <div className="aspect-[16/10] bg-[#17191B]">
-              <img
-                src="/images/brands/alkota/project-01/laboratory-stress-fatigue-bench.jpg"
-                alt="Project 01 laboratory stress fatigue bench"
-                loading="lazy"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="p-5">
-              <h3 className="text-base font-semibold text-[#17191B]">Testing &amp; Validation Programme</h3>
-              <p className="text-xs text-[#373B3E] mt-1">
-                Physical prototype fatigue and trail validation planned ahead of 2027 race programme.
-              </p>
-            </div>
           </div>
         </section>
 

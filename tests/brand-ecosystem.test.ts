@@ -24,15 +24,29 @@ test('Brand ecosystem exposes ALKOTA published hub and 3-state component mapping
 })
 
 test('Product-to-brand discovery links only named components', () => {
-  const exact = getBrandDiscoveryLinksForProduct('fox-38-factory-grip2')
+  const exact = getBrandDiscoveryLinksForProduct('maxxis-assegai-29-maxx-grip')
   assert.equal(exact[0]?.relationship, 'exact_spec')
   assert.equal(exact[0]?.href, '/brands/alkota/project-01/components')
+
+  // The GRIP2 fork is not the GRIP X2 fork that ALKOTA lists.
+  assert.equal(getBrandDiscoveryLinksForProduct('fox-38-factory-grip2')[0]?.relationship, 'related_alternative')
 
   const alt = getBrandDiscoveryLinksForProduct('rockshox-super-deluxe-ultimate-coil')
   assert.equal(alt[0]?.relationship, 'related_alternative')
 
   // We have no partner agreements, so a brand alone creates no link.
   assert.deepEqual(getBrandDiscoveryLinksForProduct('fox-proframe-rs-helmet'), [])
+})
+
+test('Project 01 facts match the ALKOTA site, and disputed geometry is left out', () => {
+  const alkota = getPublishedBrand('alkota')
+  assert.ok(alkota)
+  const { milestones, specs, standards } = alkota.flagshipProject
+  assert.deepEqual(milestones.map((m) => [m.timeline, m.status]), [['2026', 'CURRENT'], ['2027', 'PLANNED'], ['2028', 'PLANNED']])
+  assert.deepEqual(specs.slice(0, 3).map((s) => s.value), ['160', '150', '29 / 29'])
+  assert.deepEqual(standards.map((s) => s.value), ['BSA 73 mm Threaded', '12 × 148 mm Boost', 'ZS44 / ZS56', 'SRAM UDH'])
+  // ALKOTA publishes three different sets of geometry, so we show none.
+  assert.doesNotMatch(JSON.stringify(alkota), /485|640\.7|1,278|63\.8|78\.1|verified/i)
 })
 
 test('Merchandising Studio manages all ALKOTA brand ecosystem routes', () => {

@@ -50,12 +50,12 @@ export async function generateMetadata({
     },
     engineering: {
       title: cms?.seoTitle || `${brand.name} ${project.name} Engineering (${project.revision}) | Peak Bikes`,
-      description: cms?.seoDescription || `R00 engineering baseline, geometry, suspension kinematics, and interface standards for ${brand.name} ${project.name}.`,
+      description: cms?.seoDescription || `Travel targets, materials, suspension layout and frame standards for ${brand.name} ${project.name}.`,
       image: cms?.ogImageUrl || '/images/brands/alkota/project-01/technical-cad-engineering-material.jpg',
     },
     components: {
       title: cms?.seoTitle || `${brand.name} ${project.name} Component Architecture | Peak Bikes`,
-      description: cms?.seoDescription || `Explore the ${brand.name} ${project.name} R00 component specification and linked in-stock parts on Peak Bikes.`,
+      description: cms?.seoDescription || `Explore the ${brand.name} ${project.name} planned components, still under review.`,
       image: cms?.ogImageUrl || '/images/brands/alkota/project-01/component-fox-38-factory.jpg',
     },
     journal: {

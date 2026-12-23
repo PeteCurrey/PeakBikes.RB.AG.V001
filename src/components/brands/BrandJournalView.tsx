@@ -73,6 +73,7 @@ export function BrandJournalView({ brand }: { brand: BrandEcosystemEntry }) {
                 className="w-full h-full object-cover"
               />
             </div>
+            <p className="px-6 sm:px-8 pt-3 text-xs text-[#74787B]">Concept visualisation</p>
             <div className="p-6 sm:p-8 space-y-4">
               <div className="flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-wider text-[#E65B27]">
                 <span>{entry.sequence} · {entry.category}</span>

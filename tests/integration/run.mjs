@@ -22,7 +22,8 @@ const env = {
   CRON_SECRET: 'local-cron',
   MOBILE_SERVICE_LIVE: 'true',
 }
-const steps = [['npx', ['next', 'build']], [process.execPath, ['--test', 'tests/integration/buying.test.mjs']], [process.execPath, ['--test', 'tests/integration/claims.test.mjs']]]
+const steps = [['npx', ['next', 'build']], [process.execPath, ['--test', 'tests/integration/buying.test.mjs']],
+  [process.execPath, ['--test', 'tests/integration/claims.test.mjs']], [process.execPath, ['tests/integration/browser.mjs']]]
 for (const [cmd, args] of steps.slice(process.argv.includes('--no-build') ? 1 : 0)) {
   const { status } = spawnSync(cmd, args, { stdio: 'inherit', env })
   if (status !== 0) process.exit(status ?? 1)

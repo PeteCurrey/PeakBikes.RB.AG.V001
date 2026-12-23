@@ -105,7 +105,7 @@ export function Project01CinematicExperience({ brand }: { brand: BrandEcosystemE
               Project 01 — R00 Platform
             </h2>
             <p className="font-body text-base sm:text-lg font-extralight text-[#E5E5E2] leading-relaxed max-w-xl">
-              Full-carbon all-mountain chassis engineered around 160 mm front and 150 mm rear travel targets, a low-pivot four-bar layout, and 63.8° head angle.
+              A full-carbon all-mountain bike, designed around targets of 160 mm front and 150 mm rear travel. Concept image: physical prototypes come next.
             </p>
           </div>
 
