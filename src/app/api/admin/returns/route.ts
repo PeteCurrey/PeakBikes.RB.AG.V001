@@ -10,7 +10,7 @@ import { createCustomerNotification } from '@/lib/customer/notifications'
 import { recordAuditLog } from '@/lib/admin/audit'
 import {
   getStripeServerClient,
-  isStripeTestModeConfigured,
+  isStripeCheckoutConfigured,
   toPence,
 } from '@/lib/payments/stripe-client'
 
@@ -67,6 +67,24 @@ export async function POST(req: Request) {
       0
     )
 
+    const orderItems = (order.order_items as any[]) ?? []
+    const returning = new Map<string, number>()
+    for (const item of input.items) {
+      returning.set(item.orderItemId, (returning.get(item.orderItemId) ?? 0) + item.qtyReturned)
+    }
+    for (const [lineId, qty] of returning) {
+      const line = orderItems.find((i) => i.id === lineId)
+      if (!line || qty > Number(line.qty_fulfilled) - Number(line.qty_returned)) {
+        return NextResponse.json(
+          { ok: false, error: 'You can only return items that have been sent and not already returned.' },
+          { status: 400 }
+        )
+      }
+    }
+    if (input.refundAmountGbp > 0 && toPence(alreadyRefunded + input.refundAmountGbp) > toPence(Number(order.total_gbp))) {
+      return NextResponse.json({ ok: false, error: 'That is more than the customer has left to be refunded.' }, { status: 400 })
+    }
+
     const { nextPaymentStatus } = computePaymentStatusAfterRefund({
       orderTotalGbp: Number(order.total_gbp),
       alreadyRefundedGbp: alreadyRefunded,
@@ -91,7 +109,45 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: retErr?.message ?? 'Return failed.' }, { status: 500 })
     }
 
-    const orderItems = (order.order_items as any[]) ?? []
+    // Money first: if Stripe refuses, no stock has moved and staff can simply try again
+    let providerRefundId: string | null = null
+    let refundStatus: 'pending_provider' | 'succeeded' = 'pending_provider'
+    let confirmedAt: string | null = null
+    const stripe =
+      input.refundAmountGbp > 0 && order.payment_intent_id && isStripeCheckoutConfigured().configured
+        ? getStripeServerClient()
+        : null
+    if (stripe) {
+      try {
+        const stripeRefund = await stripe.refunds.create(
+          {
+            payment_intent: order.payment_intent_id,
+            amount: toPence(input.refundAmountGbp),
+            reason: 'requested_by_customer',
+            metadata: { order_id: order.id, return_id: ret.id, return_number: returnNumber },
+          },
+          { idempotencyKey: `pk-refund-${ret.id}` }
+        )
+        if (stripeRefund.status === 'failed' || stripeRefund.status === 'canceled') {
+          await db.from('order_returns').delete().eq('id', ret.id)
+          return NextResponse.json({ ok: false, error: 'Stripe could not make this refund. Nothing was changed.' }, { status: 502 })
+        }
+        providerRefundId = stripeRefund.id
+        if (stripeRefund.status === 'succeeded') {
+          refundStatus = 'succeeded'
+          confirmedAt = new Date().toISOString()
+        }
+      } catch (err: any) {
+        console.error('[returns] Stripe refund failed', { orderId: order.id, type: err?.type })
+        // A clear refusal is safe to undo. After a lost connection or a Stripe fault the refund
+        // may have gone through, so it stays pending until the webhook or a person confirms it.
+        if (err?.type === 'StripeInvalidRequestError' || err?.type === 'StripeCardError') {
+          await db.from('order_returns').delete().eq('id', ret.id)
+          return NextResponse.json({ ok: false, error: 'Stripe refused this refund. Nothing was changed.' }, { status: 502 })
+        }
+      }
+    }
+
     for (const item of input.items) {
       const line = orderItems.find((i) => i.id === item.orderItemId)
       if (!line) continue
@@ -145,30 +201,6 @@ export async function POST(req: Request) {
 
     let refundRecord: any = null
     if (input.refundAmountGbp > 0) {
-      let providerRefundId: string | null = null
-      let refundStatus: 'pending_provider' | 'succeeded' = 'pending_provider'
-      let confirmedAt: string | null = null
-
-      if (order.payment_intent_id && isStripeTestModeConfigured()) {
-        const stripe = getStripeServerClient()
-        if (stripe) {
-          const stripeRefund = await stripe.refunds.create(
-            {
-              payment_intent: order.payment_intent_id,
-              amount: toPence(input.refundAmountGbp),
-              reason: 'requested_by_customer',
-              metadata: { order_id: order.id, return_id: ret.id, return_number: returnNumber },
-            },
-            { idempotencyKey: `pk-refund-${ret.id}` }
-          )
-          providerRefundId = stripeRefund.id
-          if (stripeRefund.status === 'succeeded') {
-            refundStatus = 'succeeded'
-            confirmedAt = new Date().toISOString()
-          }
-        }
-      }
-
       const { data: refundRow, error: refErr } = await db
         .from('order_refunds')
         .insert({

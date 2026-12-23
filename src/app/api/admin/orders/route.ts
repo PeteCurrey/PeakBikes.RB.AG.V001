@@ -4,6 +4,7 @@ import { hasPermission } from '@/lib/admin/permissions'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { computeOrderStatusAfterFulfilment, fulfilOrderSchema } from '@/lib/admin/orders'
 import { recordAuditLog } from '@/lib/admin/audit'
+import { emailOrderDispatched, emailOrderReady } from '@/lib/email/events'
 
 export async function GET(req: Request) {
   try {
@@ -91,6 +92,7 @@ export async function PATCH(req: Request) {
         }
       }
 
+      await db.rpc('release_discount_reservation', { p_order_id: order.id })
       await db
         .from('orders')
         .update({
@@ -110,6 +112,29 @@ export async function PATCH(req: Request) {
       })
 
       return NextResponse.json({ ok: true, status: 'cancelled' })
+    }
+
+    if (body?.action === 'ready_to_collect') {
+      const { data: ready } = await db
+        .from('orders')
+        .update({ ready_to_collect_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq('id', String(body.orderId || ''))
+        .in('status', ['confirmed', 'partially_fulfilled'])
+        .select('*')
+        .maybeSingle()
+      if (!ready) {
+        return NextResponse.json({ ok: false, error: 'Only a confirmed order can be ready to collect.' }, { status: 400 })
+      }
+      await emailOrderReady(db, ready)
+      await recordAuditLog({
+        actorId: profile.id,
+        actorEmail: profile.email,
+        action: 'order.ready_to_collect',
+        entityType: 'order',
+        entityId: ready.id,
+        afterData: { orderNumber: ready.order_number },
+      })
+      return NextResponse.json({ ok: true, status: ready.status })
     }
 
     // Partial or full fulfilment
@@ -149,6 +174,7 @@ export async function PATCH(req: Request) {
     }
 
     const orderItems = (order.order_items as any[]) ?? []
+    const shipped: Array<[string, string]> = []
     for (const reqLine of input.items) {
       const line = orderItems.find((i) => i.id === reqLine.orderItemId)
       if (!line) continue
@@ -198,6 +224,7 @@ export async function PATCH(req: Request) {
       }
 
       line.qty_fulfilled += qtyToShip
+      shipped.push([`${line.product_name} (${line.variant_title})`, `× ${qtyToShip}`])
     }
 
     const nextStatus = computeOrderStatusAfterFulfilment(
@@ -208,6 +235,17 @@ export async function PATCH(req: Request) {
       .from('orders')
       .update({ status: nextStatus, updated_at: new Date().toISOString() })
       .eq('id', order.id)
+
+    // A collected order was announced by the ready-to-collect email
+    if (order.channel !== 'pos' && !order.ready_to_collect_at && shipped.length > 0) {
+      await emailOrderDispatched(db, order, {
+        id: fulfilment.id,
+        carrier: input.carrier,
+        trackingNumber: input.trackingNumber,
+        partial: nextStatus !== 'fulfilled',
+        lines: shipped,
+      })
+    }
 
     await recordAuditLog({
       actorId: profile.id,

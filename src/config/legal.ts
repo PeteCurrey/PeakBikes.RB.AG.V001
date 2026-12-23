@@ -80,6 +80,11 @@ export const LEGAL_CONFIG: LegalEntityConfig = {
   },
 }
 
+/** VAT is shown to customers only once a real VAT number has been entered above. */
+export function isVatRegistered(): boolean {
+  return /^(GB)?\s*\d{3}\s*\d{4}\s*\d{2}$/i.test(LEGAL_CONFIG.vatNumber.trim())
+}
+
 export const PUBLIC_SUBPROCESSOR_REGISTER: SubprocessorEntry[] = [
   {
     id: 'vercel',

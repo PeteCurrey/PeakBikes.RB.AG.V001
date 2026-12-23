@@ -6,11 +6,17 @@ import {
   DEFAULT_SHIPPING_RULE,
   roundGbp,
 } from '@/lib/admin/orders'
+import { getStripeServerClient, isStripeCheckoutConfigured } from '@/lib/payments/stripe-client'
+import { computeOrderVat } from '@/lib/checkout/vat'
 import {
-  buildOrderCheckoutLineItems,
-  getStripeServerClient,
-  isStripeCheckoutConfigured,
-} from '@/lib/payments/stripe-client'
+  cancelUnpaidOrder,
+  checkoutFingerprint,
+  holdExpiry,
+  openCheckoutSession,
+  ORDER_COLUMNS,
+  publicOrder,
+} from '@/lib/checkout/session'
+import { getClientIp, isRateLimited } from '@/lib/rate-limit'
 import { getCustomerSessionContext } from '@/lib/customer/auth'
 import { getCustomerEntitlementContext } from '@/lib/customer/entitlements'
 import {
@@ -20,6 +26,67 @@ import {
   loadActiveBenefitsConfig,
   recordMemberBenefitUsage,
 } from '@/lib/customer/benefits'
+
+/** Stripe will not take a card payment below this. */
+const MINIMUM_CHARGE_GBP = 0.3
+
+function fail(status: number, code: string, error: string) {
+  return NextResponse.json({ ok: false, code, error }, { status })
+}
+
+/** Handles a repeated request: carries on with an open session, or says why it cannot. */
+async function resumeOrder(db: any, stripe: any, stripeMode: string, order: any, fingerprint: string) {
+  if (order.checkout_fingerprint !== fingerprint) {
+    return fail(409, 'checkout_changed', 'Your basket or details changed. Please try again.')
+  }
+  if (order.payment_status === 'paid' || ['confirmed', 'fulfilled', 'partially_fulfilled'].includes(order.status)) {
+    return fail(409, 'already_paid', `Order ${order.order_number} has already been paid.`)
+  }
+  if (order.status !== 'pending_payment') {
+    return fail(409, 'checkout_expired', 'That checkout has expired. Please try again.')
+  }
+
+  try {
+    let clientSecret: string | null = null
+    if (order.stripe_checkout_session_id) {
+      const session = await stripe.checkout.sessions.retrieve(order.stripe_checkout_session_id)
+      if (session.status === 'complete') {
+        return fail(409, 'already_paid', `Payment for order ${order.order_number} is being processed.`)
+      }
+      if (session.status !== 'open') {
+        await cancelUnpaidOrder(db, order.id, 'reservation_expired')
+        return fail(409, 'checkout_expired', 'That checkout has expired. Please try again.')
+      }
+      clientSecret = session.client_secret
+    } else {
+      clientSecret = (await openCheckoutSession(db, stripe, order)).clientSecret
+    }
+    return NextResponse.json({ ok: true, resumed: true, order: publicOrder(order), clientSecret, stripeMode })
+  } catch (err: any) {
+    console.error('[checkout] resume failed', { orderId: order.id, message: err?.message })
+    if (!order.stripe_checkout_session_id) {
+      await cancelUnpaidOrder(db, order.id, 'checkout_session_failed').catch(() => null)
+    }
+    return fail(502, 'payment_unavailable', 'We could not reach our payment provider. You have not been charged. Please try again.')
+  }
+}
+
+/**
+ * Drops the customer's earlier unpaid checkout when they change their basket, so their own
+ * hold does not block them. The key is a random value only their browser knows.
+ */
+async function replaceOrder(db: any, stripe: any, key: string): Promise<boolean> {
+  const { data: old } = await db.from('orders').select(ORDER_COLUMNS).eq('idempotency_key', key).maybeSingle()
+  if (!old) return true
+  if (old.status !== 'pending_payment') return old.payment_status !== 'paid'
+  if (old.stripe_checkout_session_id) {
+    const session = await stripe.checkout.sessions.retrieve(old.stripe_checkout_session_id)
+    if (session.status === 'complete') return false
+    if (session.status === 'open') await stripe.checkout.sessions.expire(session.id)
+  }
+  await cancelUnpaidOrder(db, old.id, 'checkout_replaced')
+  return true
+}
 
 export async function POST(req: Request) {
   const db = createSupabaseServiceClient()
@@ -41,41 +108,48 @@ export async function POST(req: Request) {
   const input = parsed.data
   const normalizedEmail = input.customerEmail.trim().toLowerCase()
 
-  // 1. Idempotency check: prevent duplicate order creation on retries
-  const { data: existingOrder } = await db
-    .from('orders')
-    .select(
-      'id, order_number, status, payment_status, subtotal_gbp, discount_total_gbp, shipping_total_gbp, vat_total_gbp, total_gbp, reservation_expires_at, stripe_checkout_session_id'
-    )
-    .eq('idempotency_key', input.idempotencyKey)
-    .maybeSingle()
-
+  // 1. Refuse before touching orders or stock if payment cannot be taken
   const stripeEnv = isStripeCheckoutConfigured()
-
-  if (existingOrder) {
-    let clientSecret: string | null = null
-    if (
-      existingOrder.status === 'pending_payment' &&
-      existingOrder.stripe_checkout_session_id &&
-      stripeEnv.configured
-    ) {
-      const stripe = getStripeServerClient()
-      if (stripe) {
-        const existingSession = await stripe.checkout.sessions
-          .retrieve(existingOrder.stripe_checkout_session_id)
-          .catch(() => null)
-        clientSecret = existingSession?.client_secret ?? null
-      }
-    }
-    return NextResponse.json({
-      ok: true,
-      deduplicated: true,
-      order: existingOrder,
-      clientSecret,
-      stripeConfigured: stripeEnv.configured,
-      stripeMode: stripeEnv.mode,
-    })
+  const stripe = stripeEnv.configured ? getStripeServerClient() : null
+  if (!stripe) {
+    return fail(503, 'payment_unavailable', 'Online payment is not available at the moment.')
   }
+
+  if (await isRateLimited(db, 'checkout', getClientIp(req), 15, 600)) {
+    return fail(429, 'rate_limited', 'Too many attempts. Please wait a few minutes and try again.')
+  }
+
+  const discountCode = input.discountCode?.trim().toUpperCase() || null
+  const quantities = new Map<string, number>()
+  for (const item of input.items) {
+    quantities.set(item.variantId, (quantities.get(item.variantId) ?? 0) + item.qty)
+  }
+  const sortedItems = [...quantities]
+    .map(([variantId, qty]) => ({ variantId, qty }))
+    .sort((x, y) => x.variantId.localeCompare(y.variantId))
+  const fingerprint = checkoutFingerprint([
+    sortedItems, normalizedEmail, input.customerName, input.customerPhone ?? null, input.shippingAddress, discountCode,
+  ])
+
+  const findExisting = () =>
+    db.from('orders').select(ORDER_COLUMNS).eq('idempotency_key', input.idempotencyKey).maybeSingle()
+
+  const { data: existingOrder } = await findExisting()
+  if (existingOrder) return resumeOrder(db, stripe, stripeEnv.mode, existingOrder, fingerprint)
+
+  if (input.replacesKey && input.replacesKey !== input.idempotencyKey) {
+    try {
+      if (!(await replaceOrder(db, stripe, input.replacesKey))) {
+        return fail(409, 'already_paid', 'Your previous checkout has already been paid.')
+      }
+    } catch (err: any) {
+      console.error('[checkout] replace failed', { message: err?.message })
+      return fail(502, 'payment_unavailable', 'We could not reach our payment provider. You have not been charged. Please try again.')
+    }
+  }
+
+  // Free any stock whose hold has run out before checking availability
+  await db.rpc('release_expired_order_reservations', { p_limit: 50 })
 
   // 2. Resolve default stock location, shipping rule, and tax classes from DB
   const [locRes, shipRes, taxRes] = await Promise.all([
@@ -109,25 +183,7 @@ export async function POST(req: Request) {
     (taxRes.data ?? []).map((t: any) => [t.code, Number(t.rate)])
   )
 
-  // 3. Upsert customer record by normalized email (prevents duplicate customers)
-  const nameParts = input.customerName.trim().split(/\s+/)
-  const { data: customer } = await db
-    .from('customers')
-    .upsert(
-      {
-        email: normalizedEmail,
-        first_name: nameParts[0] || input.customerName,
-        last_name: nameParts.slice(1).join(' ') || null,
-        phone: input.customerPhone ?? null,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'email' }
-    )
-    .select('id')
-    .single()
-
   // 4. Load authoritative variants & product tax classes
-  const sortedItems = [...input.items].sort((a, b) => a.variantId.localeCompare(b.variantId))
   const variantIds = sortedItems.map((i) => i.variantId)
 
   const { data: variants, error: varErr } = await db
@@ -147,8 +203,19 @@ export async function POST(req: Request) {
     )
   }
 
-  // 4b. Resolve authenticated customer session & Peak Club Plus benefits server-side
+  // 4b. Resolve the signed-in customer and any Peak Club Plus benefits
   const sessionCtx = await getCustomerSessionContext()
+  let customerId: string | null = sessionCtx.customer?.id ?? null
+  if (!customerId) {
+    // A guest may create a customer record, never edit one. Their details stay on the order.
+    const nameParts = input.customerName.trim().split(/\s+/)
+    const { data: linkedId } = await db.rpc('link_unverified_enquiry_customer', {
+      p_email: normalizedEmail,
+      p_first_name: nameParts[0] || input.customerName,
+      p_last_name: nameParts.slice(1).join(' ') || null,
+    })
+    customerId = linkedId ? String(linkedId) : null
+  }
   const entitlementCtx =
     sessionCtx.status === 'authenticated' && sessionCtx.customer
       ? await getCustomerEntitlementContext(sessionCtx.customer)
@@ -164,19 +231,25 @@ export async function POST(req: Request) {
   let memberPricingSavingsTotal = 0
   const appliedMemberRules: Array<{ ruleId: string; ruleName: string; savingsGbp: number }> = []
 
-  // Pre-check discount code if provided so non-stacking best-offer rule can be evaluated accurately
-  let promoEstimateRatio = 0
-  if (input.discountCode) {
-    const codeUpper = input.discountCode.trim().toUpperCase()
-    const { data: preDisc } = await db
+  // Look the code up once. Member pricing needs it to apply the better offer, not both.
+  let discount: { id: string; type: string; value: number; minOrder: number } | null = null
+  if (discountCode) {
+    const { data: row } = await db
       .from('discounts')
-      .select('discount_type, value')
-      .eq('code', codeUpper)
+      .select('id, discount_type, value, min_order_gbp, is_active')
+      .eq('code', discountCode)
       .maybeSingle()
-    if (preDisc && preDisc.discount_type === 'percentage') {
-      promoEstimateRatio = Math.max(0, Number(preDisc.value ?? 0)) / 100
+    if (!row?.is_active || !['percentage', 'fixed_gbp', 'free_shipping'].includes(row.discount_type)) {
+      return fail(400, 'invalid_discount', 'That discount code is not valid.')
+    }
+    discount = {
+      id: row.id,
+      type: row.discount_type,
+      value: Number(row.value ?? 0),
+      minOrder: Number(row.min_order_gbp ?? 0),
     }
   }
+  const promoEstimateRatio = discount?.type === 'percentage' ? discount.value / 100 : 0
 
   for (const reqItem of sortedItems) {
     const v: any = variantMap.get(reqItem.variantId)
@@ -219,7 +292,6 @@ export async function POST(req: Request) {
     }
 
     const lineGross = roundGbp(effectiveUnitPrice * reqItem.qty)
-    const vatAmount = taxRate > 0 ? roundGbp(lineGross - lineGross / (1 + taxRate)) : 0
 
     calcLines.push({
       unitPriceGbp: effectiveUnitPrice,
@@ -243,7 +315,7 @@ export async function POST(req: Request) {
       unit_price_gbp: effectiveUnitPrice,
       unit_cost_gbp: v.cost_price_gbp !== null ? Number(v.cost_price_gbp) : null,
       tax_rate: taxRate,
-      vat_amount_gbp: vatAmount,
+      vat_amount_gbp: 0,
       discount_amount_gbp: memberEval.totalMemberSavingsGbp,
       line_total_gbp: lineGross,
       qty_ordered: reqItem.qty,
@@ -259,158 +331,87 @@ export async function POST(req: Request) {
     baseTotals.shippingTotalGbp
   )
 
-  const effectiveShippingGbp = deliveryEval.qualifiesForPlusFree
+  let shippingGbp = deliveryEval.qualifiesForPlusFree
     ? deliveryEval.shippingFeeGbp
     : baseTotals.shippingTotalGbp
+  const subtotalGbp = baseTotals.subtotalGbp
+  let discountGbp = 0
 
-  const totals = {
-    ...baseTotals,
-    shippingTotalGbp: effectiveShippingGbp,
-    totalGbp: roundGbp(baseTotals.subtotalGbp + effectiveShippingGbp),
+  if (discount) {
+    if (subtotalGbp < discount.minOrder) {
+      return fail(400, 'invalid_discount', `That code needs a minimum spend of £${discount.minOrder.toFixed(2)}.`)
+    }
+    if (discount.type === 'free_shipping') shippingGbp = 0
+    else if (discount.type === 'percentage') discountGbp = roundGbp((subtotalGbp * discount.value) / 100)
+    else discountGbp = discount.value
+    discountGbp = Math.min(subtotalGbp, discountGbp)
   }
-  const orderNumber = `PB-${Date.now().toString().slice(-6)}`
-  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString()
 
-  // 5. Create pending_payment order
-  const { data: order, error: orderErr } = await db
-    .from('orders')
-    .insert({
-      order_number: orderNumber,
+  const vat = computeOrderVat(
+    snapshotItems.map((i) => ({ grossGbp: i.line_total_gbp, taxRate: i.tax_rate })),
+    discountGbp,
+    shippingGbp
+  )
+  snapshotItems.forEach((item, i) => {
+    item.vat_amount_gbp = vat.lineVatGbp[i]
+  })
+  const totalGbp = roundGbp(subtotalGbp - discountGbp + shippingGbp)
+  if (totalGbp < MINIMUM_CHARGE_GBP) {
+    return fail(400, 'below_minimum', 'This order is too small to pay for online.')
+  }
+
+  // 5. Order, lines, stock hold and discount hold succeed or fail together
+  const { data: created, error: orderErr } = await db.rpc('create_checkout_order', {
+    p_order: {
       idempotency_key: input.idempotencyKey,
-      customer_id: customer?.id ?? null,
+      checkout_fingerprint: fingerprint,
+      customer_id: customerId,
       customer_email: normalizedEmail,
       customer_name: input.customerName,
-      customer_phone: input.customerPhone ?? null,
+      customer_phone: input.customerPhone || null,
       shipping_address: input.shippingAddress,
-      billing_address: input.shippingAddress,
-      status: 'pending_payment',
-      payment_status: 'unpaid',
-      discount_code: input.discountCode ?? null,
-      subtotal_gbp: totals.subtotalGbp,
-      discount_total_gbp: totals.discountTotalGbp,
-      shipping_total_gbp: totals.shippingTotalGbp,
-      vat_total_gbp: totals.vatTotalGbp,
-      total_gbp: totals.totalGbp,
-      reservation_expires_at: expiresAt,
-    })
-    .select(
-      'id, order_number, status, payment_status, subtotal_gbp, discount_total_gbp, shipping_total_gbp, vat_total_gbp, total_gbp, reservation_expires_at'
-    )
-    .single()
-
-  if (orderErr || !order) {
-    return NextResponse.json(
-      { ok: false, error: orderErr?.message ?? 'Failed to create order.' },
-      { status: 500 }
-    )
-  }
-
-  // 6. Single-transaction atomic basket reservation via reserve_order_stock()
-  const { error: resErr } = await db.rpc('reserve_order_stock', {
-    p_order_id: order.id,
-    p_lines: snapshotItems.map((si) => ({
-      variant_id: si.variant_id,
-      location_id: si.location_id,
-      qty: si.qty_ordered,
-    })),
-    p_actor_id: null,
-    p_actor_type: 'customer',
+      discount_code: discountCode,
+      subtotal_gbp: subtotalGbp,
+      discount_total_gbp: discountGbp,
+      shipping_total_gbp: shippingGbp,
+      vat_total_gbp: vat.totalVatGbp,
+      total_gbp: totalGbp,
+      reservation_expires_at: holdExpiry(),
+    },
+    p_lines: snapshotItems,
+    p_discount_id: discount?.id ?? null,
   })
 
-  if (resErr) {
-    await db
-      .from('orders')
-      .update({
-        status: 'cancelled',
-        cancellation_reason: 'insufficient_stock',
-        cancelled_at: new Date().toISOString(),
-      })
-      .eq('id', order.id)
+  if (orderErr) {
+    // The same request arrived twice at once: carry on with the order the other one made
+    if (orderErr.code === '23505') {
+      const { data: twin } = await findExisting()
+      if (twin) return resumeOrder(db, stripe, stripeEnv.mode, twin, fingerprint)
+    }
+    const message = orderErr.message ?? ''
+    if (/Insufficient available stock|No inventory record/.test(message)) {
+      const item = snapshotItems.find((i) => message.includes(i.variant_id))
+      return fail(409, 'out_of_stock', `Sorry, we no longer have enough stock of ${item ? `${item.product_name} (${item.variant_title})` : 'an item in your basket'}.`)
+    }
+    if (/discount/i.test(message)) return fail(409, 'invalid_discount', message)
+    console.error('[checkout] order failed', { code: orderErr.code, message })
+    return fail(500, 'order_failed', 'We could not create your order. You have not been charged. Please try again.')
+  }
+  const order: any = Array.isArray(created) ? created[0] : created
 
-    return NextResponse.json({ ok: false, error: resErr.message }, { status: 409 })
+  // 6. Open the Stripe session. On failure release everything.
+  let session: { id: string; clientSecret: string }
+  try {
+    session = await openCheckoutSession(db, stripe, order)
+  } catch (err: any) {
+    console.error('[checkout] session failed', { orderId: order.id, message: err?.message })
+    await cancelUnpaidOrder(db, order.id, 'checkout_session_failed').catch((e) =>
+      console.error('[checkout] release failed; the hold will expire', { orderId: order.id, message: e?.message })
+    )
+    return fail(502, 'payment_unavailable', 'We could not reach our payment provider. You have not been charged. Please try again.')
   }
 
-  // 6b. Server-side atomic discount reservation (if discountCode provided)
-  if (input.discountCode) {
-    const codeUpper = input.discountCode.trim().toUpperCase()
-    const { data: discRow } = await db
-      .from('discounts')
-      .select('id, discount_type, value, min_order_gbp')
-      .eq('code', codeUpper)
-      .maybeSingle()
-
-    if (!discRow || totals.subtotalGbp < Number(discRow.min_order_gbp ?? 0)) {
-      // Roll back inventory reservation if invalid discount code was supplied
-      for (const si of snapshotItems) {
-        await db.rpc('release_variant_stock', {
-          p_variant_id: si.variant_id,
-          p_location_id: si.location_id,
-          p_qty: si.qty_ordered,
-          p_order_id: order.id,
-          p_actor_id: null,
-          p_actor_type: 'system',
-          p_idempotency_key: `disc_rollback:${order.id}:${si.variant_id}`,
-        })
-      }
-      await db
-        .from('orders')
-        .update({ status: 'cancelled', cancellation_reason: 'invalid_discount', cancelled_at: new Date().toISOString() })
-        .eq('id', order.id)
-
-      return NextResponse.json({ ok: false, error: 'Discount code is invalid or minimum spend not met.' }, { status: 400 })
-    }
-
-    const discAmount =
-      discRow.discount_type === 'percentage'
-        ? roundGbp((totals.subtotalGbp * Number(discRow.value)) / 100)
-        : discRow.discount_type === 'fixed_gbp'
-          ? Math.min(totals.subtotalGbp, Number(discRow.value))
-          : 0
-
-    const { error: discErr } = await db.rpc('reserve_discount_atomic', {
-      p_discount_id: discRow.id,
-      p_order_id: order.id,
-      p_customer_email: normalizedEmail,
-      p_discount_amount_gbp: discAmount,
-    })
-
-    if (discErr) {
-      for (const si of snapshotItems) {
-        await db.rpc('release_variant_stock', {
-          p_variant_id: si.variant_id,
-          p_location_id: si.location_id,
-          p_qty: si.qty_ordered,
-          p_order_id: order.id,
-          p_actor_id: null,
-          p_actor_type: 'system',
-          p_idempotency_key: `disc_rollback:${order.id}:${si.variant_id}`,
-        })
-      }
-      await db
-        .from('orders')
-        .update({ status: 'cancelled', cancellation_reason: 'discount_limit_reached', cancelled_at: new Date().toISOString() })
-        .eq('id', order.id)
-
-      return NextResponse.json({ ok: false, error: discErr.message }, { status: 409 })
-    }
-
-    if (discAmount > 0) {
-      await db
-        .from('orders')
-        .update({
-          discount_total_gbp: discAmount,
-          total_gbp: roundGbp(Math.max(0, totals.totalGbp - discAmount)),
-        })
-        .eq('id', order.id)
-    }
-  }
-
-  // 7. Persist immutable order_items snapshots
-  await db.from('order_items').insert(
-    snapshotItems.map((si) => ({ ...si, order_id: order.id }))
-  )
-
-  // 7b. Record Peak Club Plus benefit usages for reporting & audit
+  // 7. Record Peak Club Plus benefit use for reporting
   if (entitlementCtx?.customer) {
     if (memberPricingSavingsTotal > 0) {
       await recordMemberBenefitUsage({
@@ -434,77 +435,8 @@ export async function POST(req: Request) {
     }
   }
 
-  const { data: finalOrder } = await db
-    .from('orders')
-    .select(
-      'id, order_number, status, payment_status, subtotal_gbp, discount_total_gbp, shipping_total_gbp, vat_total_gbp, total_gbp, reservation_expires_at'
-    )
-    .eq('id', order.id)
-    .single()
-
-  const orderSummary = finalOrder ?? order
-
-  // 8. Create Stripe Embedded Checkout Session (Test or verified Live Mode)
-  let clientSecret: string | null = null
-  let stripeSessionId: string | null = null
-  const stripeConfigured = stripeEnv.configured
-
-  if (stripeConfigured) {
-    const stripe = getStripeServerClient()
-    if (stripe) {
-      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'
-      const lineItems = buildOrderCheckoutLineItems({
-        orderNumber: orderSummary.order_number,
-        totalGbp: Number(orderSummary.total_gbp),
-        subtotalGbp: Number(orderSummary.subtotal_gbp ?? totals.subtotalGbp),
-        shippingTotalGbp: Number(orderSummary.shipping_total_gbp ?? totals.shippingTotalGbp),
-        discountTotalGbp: Number(orderSummary.discount_total_gbp ?? totals.discountTotalGbp),
-        items: snapshotItems,
-      })
-
-      const session = await stripe.checkout.sessions.create(
-        {
-          ui_mode: 'embedded',
-          mode: 'payment',
-          customer_email: normalizedEmail,
-          client_reference_id: orderSummary.id,
-          line_items: lineItems,
-          return_url: `${siteUrl}/checkout/return?session_id={CHECKOUT_SESSION_ID}`,
-          metadata: {
-            order_id: orderSummary.id,
-            order_number: orderSummary.order_number,
-            channel: 'online',
-          },
-          payment_intent_data: {
-            metadata: {
-              order_id: orderSummary.id,
-              order_number: orderSummary.order_number,
-              channel: 'online',
-            },
-          },
-        },
-        { idempotencyKey: `pk-checkout-${orderSummary.id}` }
-      )
-
-      clientSecret = session.client_secret
-      stripeSessionId = session.id
-
-      await db
-        .from('orders')
-        .update({ stripe_checkout_session_id: session.id })
-        .eq('id', orderSummary.id)
-    }
-  }
-
   return NextResponse.json(
-    {
-      ok: true,
-      order: orderSummary,
-      clientSecret,
-      sessionId: stripeSessionId,
-      stripeConfigured,
-      stripeMode: stripeEnv.mode,
-    },
+    { ok: true, order: publicOrder(order), clientSecret: session.clientSecret, stripeMode: stripeEnv.mode },
     { status: 201 }
   )
 }

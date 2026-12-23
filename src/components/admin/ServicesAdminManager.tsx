@@ -157,6 +157,22 @@ export function ServicesAdminManager({
     }
   }
 
+  const emailBooking = async (b: any, kind: 'estimate' | 'awaiting_parts') => {
+    setBusy(true)
+    try {
+      const res = await fetch('/api/admin/services', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'email_booking', bookingId: b.id, kind }),
+      })
+      const data = await res.json()
+      if (res.ok && data.ok) notify('ok', `Email queued for ${b.customer_name}.`)
+      else notify('err', data.error || 'Could not send the email.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const updatePlan = async (plan: any) => {
     setBusy(true)
     try {
@@ -546,6 +562,25 @@ export function ServicesAdminManager({
 
                   {isEditing && (
                     <div className="border-t border-pb-border pt-4 space-y-3 text-xs">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => emailBooking(b, 'estimate')}
+                          className="px-3 py-1.5 rounded border border-pb-border text-av-ivory disabled:opacity-50"
+                        >
+                          Email saved estimate
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => emailBooking(b, 'awaiting_parts')}
+                          className="px-3 py-1.5 rounded border border-pb-border text-av-ivory disabled:opacity-50"
+                        >
+                          Email: awaiting parts
+                        </button>
+                        <span className="text-av-mist">Save changes before emailing an estimate.</span>
+                      </div>
                       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                         <div>
                           <label className="block text-av-graphite mb-1">Status</label>

@@ -78,6 +78,8 @@
 ## Migration History & Storage Bucket Security Notes
 
 - **Production history may not match these file names.** The base tables came from the old `supabase/schema.sql`, applied outside the migration history. Never run `supabase db push` against production until its history has been compared and reconciled.
+- **`202612230001_safe_checkout.sql` must be applied before the code that uses it is deployed.** Checkout, payment webhooks, bookings and enquiries depend on it.
+- **`202612220003_services_operationalisation_017.sql`** was already run on production by hand, under the name `202612220002_services_operationalisation_017.sql`.
 - **`supabase/apply_all.sql` is an old combined copy.** For a new environment, run the files in this folder instead.
 
 - **Migration History Tracking:** If deploying via `supabase db push`, the Supabase CLI tracks applied timestamps in `supabase_migrations.schema_migrations`. If you apply `supabase/apply_all.sql` manually in the SQL Editor, avoid mixing both methods without recording the migration versions in `supabase_migrations.schema_migrations`.

@@ -24,9 +24,10 @@ test('020B: resolveProductVariant resolves variantId, sku, and display price by 
   assert.equal(large.sku, 'PB-END-L')
   assert.equal(large.displayPrice, 4099)
 
-  // When requested size does not exist, falls back to first in-stock variant
-  const fallback = resolveProductVariant(product, 'XL')
-  assert.equal(fallback.variantId, '11111111-1111-4111-8111-111111111102')
+  // A size that does not exist, or no size at all, never becomes a different size
+  assert.equal(resolveProductVariant(product, 'XL').variantId, null)
+  assert.equal(resolveProductVariant(product).variantId, null)
+  assert.equal(resolveProductVariant(product, 'XL', { id: 'not-a-variant' }).variantId, null)
 })
 
 test('020B: planVariantSync preserves existing variant UUIDs, soft-deactivates removed, inserts new', () => {

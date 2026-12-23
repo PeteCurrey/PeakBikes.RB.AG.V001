@@ -2,6 +2,7 @@ import crypto from 'crypto'
 import { NextResponse } from 'next/server'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { verifyAndParseStripeWebhook } from '@/lib/payments/stripe-webhook'
+import { emailOrderConfirmed, emailOrderNeedsReview, emailOrderRefunded } from '@/lib/email/events'
 import {
   buildWebhookLeasePayload,
   evaluateWebhookReclaim,
@@ -106,7 +107,7 @@ export async function POST(req: Request) {
 
   const { data: order } = await db
     .from('orders')
-    .select('*, order_items(id, variant_id, location_id, qty_ordered)')
+    .select('*, order_items(product_name, variant_title, qty_ordered, line_total_gbp)')
     .eq('id', orderId)
     .single()
 
@@ -153,94 +154,32 @@ export async function POST(req: Request) {
       )
     }
 
-    const { data: existingPay } = await db
-      .from('order_payments')
-      .select('id')
-      .eq('provider_event_id', providerEventId)
-      .maybeSingle()
+    const { data: outcome, error: confirmErr } = await db.rpc('confirm_order_payment', {
+      p_order_id: order.id,
+      p_provider: provider,
+      p_event_id: providerEventId,
+      p_payment_intent_id: paymentIntentId ?? null,
+      p_amount_gbp: amountGbp ?? null,
+    })
+    if (confirmErr) throw new Error(confirmErr.message)
 
-    if (!existingPay) {
-      await db.from('order_payments').insert({
-        order_id: order.id,
-        provider,
-        provider_event_id: providerEventId,
-        payment_intent_id: paymentIntentId ?? null,
-        amount_gbp: amountGbp ?? order.total_gbp,
-        status: 'succeeded',
-      })
-    }
-
-    // Delayed payment reconciliation: payment succeeded after reservation expired
-    if (order.status === 'cancelled' && order.cancellation_reason === 'reservation_expired') {
-      const lines = ((order.order_items as any[]) ?? [])
-        .filter((i) => i.variant_id && i.location_id)
-        .map((i) => ({ variant_id: i.variant_id, location_id: i.location_id, qty: i.qty_ordered }))
-
-      const { error: reReserveErr } = await db.rpc('reserve_order_stock', {
-        p_order_id: order.id,
-        p_lines: lines,
-        p_actor_id: null,
-        p_actor_type: 'webhook',
-      })
-
-      if (!reReserveErr) {
-        await db
-          .from('orders')
-          .update({
-            status: 'confirmed',
-            payment_status: 'paid',
-            payment_intent_id: paymentIntentId ?? order.payment_intent_id,
-            reconciliation_status: 'reconciled',
-            confirmed_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          })
-          .eq('id', order.id)
-
-        await db
-          .from('webhook_events')
-          .update({ status: 'processed', processed_at: new Date().toISOString() })
-          .eq('provider', provider)
-          .eq('event_id', providerEventId)
-
-        return NextResponse.json({ ok: true, status: 'confirmed', reconciled: true })
+    if (order.channel !== 'pos') {
+      // Also runs for a repeated event, in case the first attempt stopped before queueing
+      if (outcome === 'needs_review' || order.reconciliation_status === 'delayed_payment_after_expiry_needs_review') {
+        await emailOrderNeedsReview(db, order)
+      } else if (outcome !== 'already_recorded' || order.status === 'confirmed') {
+        await emailOrderConfirmed(db, order)
       }
-
-      // Stock was sold to someone else after expiry -> flag for manual refund/review
-      await db
-        .from('orders')
-        .update({
-          payment_status: 'paid',
-          payment_intent_id: paymentIntentId ?? order.payment_intent_id,
-          reconciliation_status: 'delayed_payment_after_expiry_needs_review',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', order.id)
-
-      await db
-        .from('webhook_events')
-        .update({ status: 'processed', processed_at: new Date().toISOString() })
-        .eq('provider', provider)
-        .eq('event_id', providerEventId)
-
-      return NextResponse.json({
-        ok: true,
-        status: 'cancelled',
-        reconciliationStatus: 'delayed_payment_after_expiry_needs_review',
-      })
     }
-
-    if (order.status === 'pending_payment') {
-      await db.rpc('confirm_discount_redemption', { p_order_id: order.id })
-      await db
-        .from('orders')
-        .update({
-          status: 'confirmed',
-          payment_status: 'paid',
-          payment_intent_id: paymentIntentId ?? order.payment_intent_id,
-          confirmed_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', order.id)
+    if (outcome === 'confirmed' || outcome === 'reconciled' || outcome === 'needs_review') {
+      await db.from('admin_notifications').insert({
+        title: outcome === 'needs_review'
+          ? `Action needed: paid order ${order.order_number} has no stock`
+          : `New order: ${order.order_number}`,
+        body: `${order.customer_name} — £${Number(order.total_gbp).toFixed(2)}`,
+        severity: outcome === 'needs_review' ? 'warning' : 'info',
+        link_url: '/admin/orders',
+      })
     }
 
     await db
@@ -249,7 +188,7 @@ export async function POST(req: Request) {
       .eq('provider', provider)
       .eq('event_id', providerEventId)
 
-    return NextResponse.json({ ok: true, status: 'confirmed' })
+    return NextResponse.json({ ok: true, status: outcome })
   }
 
   if (eventType === 'refund_succeeded') {
@@ -257,7 +196,8 @@ export async function POST(req: Request) {
     const nextPayStatus =
       totalRefunded >= Number(order.total_gbp) - 0.01 ? 'refunded' : 'partially_refunded'
 
-    await db
+    // Events can arrive out of order: an older partial refund must not undo a full one
+    if (order.payment_status !== 'refunded' || nextPayStatus === 'refunded') await db
       .from('orders')
       .update({
         payment_status: nextPayStatus,
@@ -275,6 +215,8 @@ export async function POST(req: Request) {
       .eq('order_id', order.id)
       .eq('status', 'pending_provider')
 
+    if (order.channel !== 'pos') await emailOrderRefunded(db, order, totalRefunded)
+
     await db
       .from('webhook_events')
       .update({ status: 'processed', processed_at: new Date().toISOString() })
@@ -285,6 +227,12 @@ export async function POST(req: Request) {
   }
 
   if (eventType === 'payment_pending') {
+    // A slower payment method is still clearing: keep the stock until Stripe gives a result
+    await db
+      .from('orders')
+      .update({ reservation_expires_at: null, updated_at: new Date().toISOString() })
+      .eq('id', order.id)
+      .eq('status', 'pending_payment')
     await db
       .from('webhook_events')
       .update({ status: 'processed', processed_at: new Date().toISOString() })
@@ -311,50 +259,41 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, status: 'disputed' })
   }
 
-  // payment_failed or reservation_expired -> release reserved stock idempotently
-  const { data: existingFailedPay } = await db
-    .from('order_payments')
-    .select('id')
-    .eq('provider_event_id', providerEventId)
-    .maybeSingle()
-
-  if (!existingFailedPay) {
-    await db.from('order_payments').insert({
-      order_id: order.id,
-      provider,
-      provider_event_id: providerEventId,
-      payment_intent_id: paymentIntentId ?? null,
-      amount_gbp: amountGbp ?? 0,
-      status: 'failed',
-    })
+  // payment_failed or reservation_expired
+  if (eventType === 'payment_failed') {
+    const { data: recorded } = await db
+      .from('order_payments')
+      .select('id')
+      .eq('provider_event_id', providerEventId)
+      .maybeSingle()
+    if (!recorded) {
+      await db.from('order_payments').insert({
+        order_id: order.id,
+        provider,
+        provider_event_id: providerEventId,
+        payment_intent_id: paymentIntentId ?? null,
+        amount_gbp: amountGbp ?? 0,
+        status: 'failed',
+      })
+    }
   }
 
-  if (order.status === 'pending_payment') {
-    await db.rpc('release_discount_reservation', { p_order_id: order.id })
-    for (const item of (order.order_items as any[]) ?? []) {
-      if (item.variant_id && item.location_id) {
-        await db.rpc('release_variant_stock', {
-          p_variant_id: item.variant_id,
-          p_location_id: item.location_id,
-          p_qty: item.qty_ordered,
-          p_order_id: order.id,
-          p_actor_id: null,
-          p_actor_type: 'webhook',
-          p_idempotency_key: `release:${order.id}:${item.variant_id}`,
-        })
-      }
-    }
-
+  // Online, a declined card is one attempt: the customer can still pay with another card,
+  // so keep the order and its stock until the session expires.
+  const canRetry = verified.rawEventType === 'payment_intent.payment_failed' && order.channel !== 'pos'
+  if (canRetry) {
     await db
       .from('orders')
-      .update({
-        status: 'cancelled',
-        payment_status: 'failed',
-        cancellation_reason: eventType,
-        cancelled_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      })
+      .update({ payment_status: 'failed', updated_at: new Date().toISOString() })
       .eq('id', order.id)
+      .eq('status', 'pending_payment')
+  } else {
+    const { error: cancelErr } = await db.rpc('cancel_unpaid_order', {
+      p_order_id: order.id,
+      p_reason: eventType,
+      p_payment_status: eventType === 'payment_failed' ? 'failed' : 'unpaid',
+    })
+    if (cancelErr) throw new Error(cancelErr.message)
   }
 
   await db
@@ -363,7 +302,7 @@ export async function POST(req: Request) {
     .eq('provider', provider)
     .eq('event_id', providerEventId)
 
-  return NextResponse.json({ ok: true, status: 'cancelled' })
+  return NextResponse.json({ ok: true, status: canRetry ? 'pending_payment' : 'cancelled' })
   } catch (err: any) {
     await db
       .from('webhook_events')

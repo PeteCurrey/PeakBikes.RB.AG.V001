@@ -176,7 +176,10 @@ export async function POST(req: Request) {
       freeThresholdGbp: 0,
     })
 
-    const orderNumber = `POS-${Date.now().toString().slice(-6)}`
+    const { data: orderNumber, error: numberErr } = await db.rpc('next_order_number', { p_prefix: 'POS' })
+    if (numberErr || !orderNumber) {
+      return NextResponse.json({ ok: false, error: 'Could not create an order number.' }, { status: 500 })
+    }
     const { data: order, error: ordErr } = await db
       .from('orders')
       .insert({
@@ -218,7 +221,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: resErr.message }, { status: 409 })
     }
 
-    await db.from('order_items').insert(snapshotItems.map((si) => ({ ...si, order_id: order.id })))
+    const { error: itemsErr } = await db
+      .from('order_items')
+      .insert(snapshotItems.map((si) => ({ ...si, order_id: order.id })))
+    if (itemsErr) {
+      // cancel_unpaid_order reads the lines, which were not saved, so release the hold directly
+      for (const si of snapshotItems) {
+        await db.rpc('release_variant_stock', {
+          p_variant_id: si.variant_id, p_location_id: si.location_id, p_qty: si.qty_ordered, p_order_id: order.id,
+        })
+      }
+      await db.rpc('cancel_unpaid_order', { p_order_id: order.id, p_reason: 'order_lines_failed' })
+      return NextResponse.json({ ok: false, error: 'Could not save the order lines.' }, { status: 500 })
+    }
 
     // Create card_present PaymentIntent and hand off to S710 via Server-Driven Integration
     const pi = await stripe.paymentIntents.create(

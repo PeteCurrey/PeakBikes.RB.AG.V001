@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [lint, typecheck, test, build]
+        script: [lint, typecheck, test, build, 'test:buying']
     name: ${{ matrix.script }}
     env:
       NEXT_TELEMETRY_DISABLED: 1
@@ -32,4 +32,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - if: matrix.script == 'test:buying'
+        run: npx playwright install --with-deps chromium
       - run: npm run ${{ matrix.script }}

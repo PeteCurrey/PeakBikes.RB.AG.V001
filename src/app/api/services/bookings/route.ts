@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server'
+import { getClientIp, isRateLimited } from '@/lib/rate-limit'
+import { emailBooking } from '@/lib/email/events'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { getCustomerSessionContext } from '@/lib/customer/auth'
 import { createCustomerNotification } from '@/lib/customer/notifications'
@@ -9,22 +11,6 @@ import {
   generateBookingReference,
   serviceBookingCreateSchema,
 } from '@/lib/services/bookings'
-
-const RATE_WINDOW_MS = 10 * 60 * 1000
-const RATE_MAX_REQUESTS = 10
-const ipBuckets = new Map<string, number[]>()
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now()
-  const recent = (ipBuckets.get(ip) ?? []).filter((ts) => now - ts < RATE_WINDOW_MS)
-  if (recent.length >= RATE_MAX_REQUESTS) {
-    ipBuckets.set(ip, recent)
-    return true
-  }
-  recent.push(now)
-  ipBuckets.set(ip, recent)
-  return false
-}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -54,17 +40,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const ip =
-    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    req.headers.get('x-real-ip') ||
-    'unknown'
-
-  if (isRateLimited(ip)) {
-    return NextResponse.json(
-      { ok: false, error: 'Too many booking attempts. Please wait a few minutes and try again.' },
-      { status: 429 }
-    )
-  }
+  const ip = getClientIp(req)
 
   let rawBody: unknown
   try {
@@ -91,6 +67,13 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { ok: false, error: 'Booking system is not configured.' },
       { status: 503 }
+    )
+  }
+
+  if (await isRateLimited(db, 'booking', ip, 10, 600)) {
+    return NextResponse.json(
+      { ok: false, error: 'Too many booking attempts. Please wait a few minutes and try again.' },
+      { status: 429 }
     )
   }
 
@@ -312,6 +295,8 @@ export async function POST(req: Request) {
       userAgent: req.headers.get('user-agent'),
     }),
   ])
+
+  await emailBooking(db, inserted, bookingKind === 'confirmed_appointment' ? 'confirmed' : 'received', true)
 
   return NextResponse.json({
     ok: true,

@@ -32,7 +32,11 @@ export function EditorialProductShowcase({
   const secondaryProducts = products.slice(1, 5)
 
   const handleQuickAdd = (product: StorefrontProduct) => {
-    addToCart(product, 1)
+    if ((product.variants?.length ?? 0) > 1) {
+      openQuickView(product)
+      return
+    }
+    if (!addToCart(product, 1)) return
     setAddedId(product.id)
     setTimeout(() => setAddedId(null), 1400)
   }

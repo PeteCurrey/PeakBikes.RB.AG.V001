@@ -1,43 +1,25 @@
 import { NextResponse } from 'next/server'
+import { getClientIp, isRateLimited } from '@/lib/rate-limit'
+import { emailEnquiry } from '@/lib/email/events'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { ENQUIRY_TYPES } from '@/lib/admin/crm'
 
-// In-memory sliding window rate limit per IP (5 requests / 10 minutes)
-const RATE_WINDOW_MS = 10 * 60 * 1000
-const RATE_MAX_REQUESTS = 5
 const DUPLICATE_WINDOW_MS = 5 * 60 * 1000
-const ipBuckets = new Map<string, number[]>()
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now()
-  const recent = (ipBuckets.get(ip) ?? []).filter((ts) => now - ts < RATE_WINDOW_MS)
-  if (recent.length >= RATE_MAX_REQUESTS) {
-    ipBuckets.set(ip, recent)
-    return true
-  }
-  recent.push(now)
-  ipBuckets.set(ip, recent)
-  return false
-}
-
 export async function POST(req: Request) {
-  const ip =
-    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    req.headers.get('x-real-ip') ||
-    'unknown'
-
-  if (isRateLimited(ip)) {
-    return NextResponse.json(
-      { ok: false, error: 'Too many enquiries submitted. Please try again later.' },
-      { status: 429 }
-    )
-  }
+  const ip = getClientIp(req)
 
   const supabase = createSupabaseServiceClient()
   if (!supabase) {
     return NextResponse.json(
       { ok: false, error: 'Enquiry service is temporarily unavailable.' },
       { status: 503 }
+    )
+  }
+
+  if (await isRateLimited(supabase, 'enquiry', ip, 5, 600)) {
+    return NextResponse.json(
+      { ok: false, error: 'Too many enquiries submitted. Please try again later.' },
+      { status: 429 }
     )
   }
 
@@ -144,6 +126,10 @@ export async function POST(req: Request) {
 
   if (error) {
     return NextResponse.json({ ok: false, error: error.message }, { status: 500 })
+  }
+
+  if (inquiry?.id) {
+    await emailEnquiry(supabase, { id: inquiry.id, name, email: normalizedEmail, subject })
   }
 
   let leadNumber: string | null = null

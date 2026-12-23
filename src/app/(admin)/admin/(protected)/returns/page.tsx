@@ -35,7 +35,7 @@ export default async function AdminReturnsPage() {
         db
           .from('orders')
           .select('id, order_number, customer_email, order_items(id, sku, product_name)')
-          .in('status', ['confirmed', 'partially_fulfilled', 'fulfilled'])
+          .in('payment_status', ['paid', 'partially_refunded'])
           .order('created_at', { ascending: false })
           .limit(50),
       ])

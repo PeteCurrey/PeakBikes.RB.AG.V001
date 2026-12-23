@@ -14,7 +14,6 @@ export interface ProductLike {
   name?: string
   price: number
   variants?: ProductVariantLike[]
-  variantId?: string
 }
 
 export interface ResolvedCartVariant {
@@ -24,62 +23,47 @@ export interface ResolvedCartVariant {
   displayPrice: number
 }
 
+const NO_MATCH: ResolvedCartVariant = { variantId: null, sku: null, variantTitle: null, displayPrice: 0 }
+
 /**
- * Resolves the authoritative database variant for a storefront product and selected size/option.
- * Price returned here is strictly for client display; `/api/checkout` always re-validates from DB.
+ * Finds the exact variant a customer chose. When the choice is missing or does not exist it
+ * returns no match, never a different size. `/api/checkout` always re-checks price and stock.
  */
 export function resolveProductVariant(
   product: ProductLike | null | undefined,
   selectedSizeOrOption?: string | null,
   explicitVariant?: Partial<ProductVariantLike> | null
 ): ResolvedCartVariant {
-  if (!product) {
-    return { variantId: null, sku: null, variantTitle: null, displayPrice: 0 }
-  }
-
+  if (!product) return NO_MATCH
   const variants = Array.isArray(product.variants) ? product.variants : []
-
-  if (explicitVariant?.id) {
-    const matched = variants.find((v) => v.id === explicitVariant.id)
-    return {
-      variantId: explicitVariant.id,
-      sku: matched?.sku ?? explicitVariant.sku ?? null,
-      variantTitle: matched?.title ?? explicitVariant.title ?? selectedSizeOrOption ?? null,
-      displayPrice: Number(matched?.price ?? explicitVariant.price ?? product.price ?? 0),
-    }
-  }
-
   const target = String(selectedSizeOrOption ?? '').trim().toLowerCase()
 
-  if (variants.length > 0) {
-    let matched: ProductVariantLike | undefined
-
-    if (target) {
-      matched = variants.find((v) => {
-        const titleMatch = String(v.title ?? '').trim().toLowerCase() === target
-        const optionMatch = Object.values(v.optionValues ?? {}).some(
-          (val) => String(val ?? '').trim().toLowerCase() === target
-        )
-        return titleMatch || optionMatch
-      })
-    }
-
-    if (!matched) {
-      matched = variants.find((v) => Number(v.stockCount ?? 0) > 0) ?? variants[0]
-    }
-
-    return {
-      variantId: matched.id,
-      sku: matched.sku ?? null,
-      variantTitle: matched.title ?? (selectedSizeOrOption || null),
-      displayPrice: Number(matched.price ?? product.price ?? 0),
-    }
+  let matched: ProductVariantLike | undefined
+  if (explicitVariant?.id) {
+    matched = variants.find((v) => v.id === explicitVariant.id)
+  } else if (target) {
+    const matches = variants.filter(
+      (v) =>
+        String(v.title ?? '').trim().toLowerCase() === target ||
+        Object.values(v.optionValues ?? {}).some((val) => String(val ?? '').trim().toLowerCase() === target)
+    )
+    // "M" in two colours is not a complete choice
+    matched = matches.length === 1 ? matches[0] : undefined
+  } else if (variants.length === 1) {
+    matched = variants[0]
   }
+  if (!matched) return NO_MATCH
 
   return {
-    variantId: product.variantId ?? null,
-    sku: null,
-    variantTitle: selectedSizeOrOption ?? null,
-    displayPrice: Number(product.price ?? 0),
+    variantId: matched.id,
+    sku: matched.sku ?? null,
+    variantTitle: matched.title ?? null,
+    displayPrice: Number(matched.price ?? product.price ?? 0),
   }
+}
+
+/** Units of a variant that can be bought now. */
+export function getVariantStock(product: ProductLike | null | undefined, variantId?: string | null): number {
+  const variant = product?.variants?.find((v) => v.id === variantId)
+  return Math.max(0, Number(variant?.stockCount ?? 0))
 }
