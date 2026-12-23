@@ -28,7 +28,7 @@ export async function GET(req: Request) {
         stock_locations ( id, code, name ),
         product_variants (
           id, sku, title, price_gbp, cost_price_gbp,
-          products ( id, name, slug, brand_id, category_id, brands ( id, name ), categories ( id, name ) )
+          products ( id, name, slug, brand_id, category_id, brands!products_brand_id_fkey ( id, name ), categories!products_category_id_fkey ( id, name ) )
         )
       `
       )

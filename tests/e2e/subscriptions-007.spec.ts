@@ -2,24 +2,10 @@ import { test, expect } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import fs from 'node:fs'
 import path from 'node:path'
+import { loadEnv } from './load-env'
 
-const SCREENSHOT_DIR = path.join(process.cwd(), 'docs', 'screenshots', 'customer-dashboard')
+const SCREENSHOT_DIR = path.join(process.cwd(), 'test-results', 'screenshots', 'customer-dashboard')
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true })
-
-function loadEnv() {
-  const envPath = path.join(process.cwd(), '.env.local')
-  if (!fs.existsSync(envPath)) return {}
-  return Object.fromEntries(
-    fs
-      .readFileSync(envPath, 'utf8')
-      .split('\n')
-      .filter((l) => l && !l.startsWith('#') && l.includes('='))
-      .map((l) => {
-        const i = l.indexOf('=')
-        return [l.slice(0, i).trim(), l.slice(i + 1).trim()]
-      })
-  )
-}
 
 test.describe('Creative Directive 007 — Peak Club Plus Subscriptions Acceptance', () => {
   test('Upgrade & manage UI, fail-closed checkout/webhook, unauth rejection & Desktop/Mobile QA', async ({

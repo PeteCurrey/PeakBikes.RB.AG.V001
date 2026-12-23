@@ -67,7 +67,7 @@ export default async function AdminDashboardPage() {
       module: 'Payments (Stripe), Email (Resend) & Couriers',
       state: 'Requires External Credentials',
       tone: 'text-av-graphite bg-av-panel border-pb-border',
-      detail: 'Tracked in docs/PEAK_BIKES_INTEGRATION_REGISTER.md for Phase 4.',
+      detail: 'Tracked in docs/archive/PEAK_BIKES_INTEGRATION_REGISTER.md for Phase 4.',
     },
   ]
 

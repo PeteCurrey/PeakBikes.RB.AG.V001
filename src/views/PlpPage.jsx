@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo } from 'react'
 import { useParams, usePathname, useSearchParams } from 'next/navigation'
 import { Link } from '@/lib/next-link'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -149,12 +149,15 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
   const [gridView, setGridView] = useState('grid')
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
 
-  // Synchronize when route changes
-  useEffect(() => {
+  // Reset the filters when the route changes
+  const routeKey = JSON.stringify([defaultCategory, activeSubcatSlug, matchedBrand])
+  const [filtersRouteKey, setFiltersRouteKey] = useState(routeKey)
+  if (filtersRouteKey !== routeKey) {
+    setFiltersRouteKey(routeKey)
     setSelectedCategory(defaultCategory)
     setSelectedSubcat(subcatInfo?.subcat || null)
     setSelectedBrands(matchedBrand ? [matchedBrand] : [])
-  }, [defaultCategory, subcatInfo, matchedBrand])
+  }
 
   // Toggle helper
   const toggleItem = (list, setList, item) => {

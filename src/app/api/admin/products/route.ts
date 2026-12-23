@@ -29,8 +29,8 @@ export async function GET(req: Request) {
       id, slug, name, product_type, subtype, status, published_at, scheduled_publish_at,
       price_gbp, compare_at_gbp, in_stock, is_featured, image_url, tags, merchandising_flags,
       created_at, updated_at,
-      brands ( id, name, slug ),
-      categories ( id, name, slug ),
+      brands!products_brand_id_fkey ( id, name, slug ),
+      categories!products_category_id_fkey ( id, name, slug ),
       product_variants ( id, sku, title, price_gbp, cost_price_gbp, stock_count, is_active )
     `
     )

@@ -196,6 +196,8 @@ export function ProductsManager({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* A file download from an API route, so <Link> client navigation does not apply */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
             href="/api/admin/products/export"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-av-panel border border-pb-border text-xs text-av-mist hover:text-av-ivory"
@@ -374,7 +376,7 @@ export function ProductsManager({
           <div className="p-6 text-xs text-av-mist space-y-1">
             <div>Catalogue tables not yet created in Supabase.</div>
             <div className="text-av-graphite">
-              Apply <code className="text-av-ivory">supabase/schema.sql</code> and{' '}
+              Apply <code className="text-av-ivory">202612210000_base_schema.sql</code> and{' '}
               <code className="text-av-ivory">202612210003_catalogue_merchandising.sql</code> to
               manage live products, variants, and SKUs.
             </div>

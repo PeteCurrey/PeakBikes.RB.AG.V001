@@ -33,7 +33,7 @@ export default async function AccountBikesPage() {
           id, order_number, created_at, status,
           order_items (
             id, product_id, product_name, variant_title,
-            products ( name, image_url, brands ( name ) )
+            products ( name, image_url, brands!products_brand_id_fkey ( name ) )
           )
         `
         )

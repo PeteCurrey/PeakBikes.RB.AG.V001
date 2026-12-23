@@ -17,21 +17,25 @@ const categoryShortcuts = [
 ]
 
 export default function SearchModal() {
+  const { isSearchOpen } = useCart()
+  // Mounted only while open, so every search starts empty
+  return isSearchOpen ? <SearchPanel /> : null
+}
+
+function SearchPanel() {
   const { products } = useStorefrontCatalogue()
-  const { isSearchOpen, closeSearch } = useCart()
+  const { closeSearch } = useCart()
   const [query, setQuery] = useState('')
   const inputRef = useRef(null)
 
   useEffect(() => {
-    if (isSearchOpen) {
-      setTimeout(() => inputRef.current?.focus(), 80)
-      document.body.style.overflow = 'hidden'
-    } else {
+    const focusTimer = setTimeout(() => inputRef.current?.focus(), 80)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      clearTimeout(focusTimer)
       document.body.style.overflow = ''
-      setQuery('')
     }
-    return () => { document.body.style.overflow = '' }
-  }, [isSearchOpen])
+  }, [])
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') closeSearch() }
@@ -47,8 +51,6 @@ export default function SearchModal() {
         p.category.toLowerCase().includes(query.toLowerCase())
       )
     : []
-
-  if (!isSearchOpen) return null
 
   return (
     <AnimatePresence>
@@ -96,7 +98,7 @@ export default function SearchModal() {
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-av-ivory/60 text-xs font-display font-light uppercase tracking-widest flex items-center gap-2">
                     <Sparkles size={14} className="text-pb-orange" />
-                    Products matching "{query}" ({filteredProducts.length})
+                    Products matching &quot;{query}&quot; ({filteredProducts.length})
                   </h3>
                 </div>
 

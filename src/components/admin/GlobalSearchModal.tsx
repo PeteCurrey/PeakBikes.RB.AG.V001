@@ -14,83 +14,74 @@ interface SearchResultItem {
   href: string
 }
 
-export function GlobalSearchModal({
-  open,
-  onClose,
-  permissions,
-  isConfigured,
-}: {
+interface GlobalSearchModalProps {
   open: boolean
   onClose: () => void
   permissions: PermissionKey[]
   isConfigured: boolean
-}) {
+}
+
+function searchNavigation(query: string, permissions: PermissionKey[]): SearchResultItem[] {
+  const lowerQ = query.toLowerCase()
+  const matches: SearchResultItem[] = []
+  for (const group of ADMIN_NAVIGATION) {
+    for (const item of group.items) {
+      if (!hasPermission(permissions, item.permission)) continue
+      if (item.label.toLowerCase().includes(lowerQ) || group.section.toLowerCase().includes(lowerQ)) {
+        matches.push({
+          id: `nav:${item.href}`,
+          category: 'page',
+          title: item.label,
+          subtitle: `${group.section} · ${item.href}`,
+          href: item.href,
+        })
+      }
+    }
+  }
+  return matches.slice(0, 15)
+}
+
+export function GlobalSearchModal({ open, ...props }: GlobalSearchModalProps) {
+  // Mounted only while open, so every search starts empty
+  return open ? <GlobalSearchPanel {...props} /> : null
+}
+
+function GlobalSearchPanel({
+  onClose,
+  permissions,
+  isConfigured,
+}: Omit<GlobalSearchModalProps, 'open'>) {
   const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState<SearchResultItem[]>([])
-  const [loading, setLoading] = useState(false)
+  const [remote, setRemote] = useState<{ query: string; results: SearchResultItem[] }>({
+    query: '',
+    results: [],
+  })
   const [activeIndex, setActiveIndex] = useState(0)
 
-  useEffect(() => {
-    if (open) {
-      setQuery('')
-      setResults([])
-      setActiveIndex(0)
-      setTimeout(() => inputRef.current?.focus(), 20)
-    }
-  }, [open])
+  const q = query.trim()
+  const searchRemote = isConfigured && q.length >= 2
+  const loading = searchRemote && remote.query !== q
+  const results =
+    q.length < 2 ? [] : isConfigured ? remote.results : searchNavigation(q, permissions)
 
   useEffect(() => {
-    if (!open) return
-    const q = query.trim()
-    if (q.length < 2) {
-      setResults([])
-      return
-    }
+    const focusTimer = setTimeout(() => inputRef.current?.focus(), 20)
+    return () => clearTimeout(focusTimer)
+  }, [])
 
-    if (!isConfigured) {
-      const lowerQ = q.toLowerCase()
-      const navMatches: SearchResultItem[] = []
-      for (const group of ADMIN_NAVIGATION) {
-        for (const item of group.items) {
-          if (!hasPermission(permissions, item.permission)) continue
-          if (
-            item.label.toLowerCase().includes(lowerQ) ||
-            group.section.toLowerCase().includes(lowerQ)
-          ) {
-            navMatches.push({
-              id: `nav:${item.href}`,
-              category: 'page',
-              title: item.label,
-              subtitle: `${group.section} · ${item.href}`,
-              href: item.href,
-            })
-          }
-        }
-      }
-      setResults(navMatches.slice(0, 15))
-      setActiveIndex(0)
-      return
-    }
-
+  useEffect(() => {
+    if (!searchRemote) return
     const controller = new AbortController()
-    setLoading(true)
     fetch(`/api/admin/search?q=${encodeURIComponent(q)}`, { signal: controller.signal })
       .then((res) => res.json())
-      .then((data) => {
-        if (data?.ok) {
-          setResults(data.results ?? [])
-          setActiveIndex(0)
-        }
+      .then((data) => setRemote({ query: q, results: data?.ok ? (data.results ?? []) : [] }))
+      .catch(() => {
+        if (!controller.signal.aborted) setRemote({ query: q, results: [] })
       })
-      .catch(() => {})
-      .finally(() => setLoading(false))
-
     return () => controller.abort()
-  }, [query, open, isConfigured, permissions])
-
-  if (!open) return null
+  }, [q, searchRemote])
 
   const handleSelect = (item: SearchResultItem) => {
     onClose()
@@ -134,7 +125,10 @@ export function GlobalSearchModal({
             ref={inputRef}
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setActiveIndex(0)
+            }}
             placeholder="Search products, SKUs, orders, customers, leads, suppliers, pages..."
             className="w-full bg-transparent text-sm text-av-ivory placeholder:text-av-graphite focus:outline-none"
           />

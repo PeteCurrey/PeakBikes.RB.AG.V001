@@ -1,22 +1,24 @@
 "use client"
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useSyncExternalStore } from 'react'
 import { Link } from "@/lib/next-link"
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ArrowRight } from 'lucide-react'
 
-export default function SiteWideBanner() {
-  const [visible, setVisible] = useState(true)
+const subscribeToNothing = () => () => {}
 
-  useEffect(() => {
-    try {
-      if (sessionStorage.getItem('pb-banner-dismissed')) {
-        setVisible(false)
-      }
-    } catch {
-      // ignore storage errors
-    }
-  }, [])
+function wasDismissedThisSession() {
+  try {
+    return Boolean(sessionStorage.getItem('pb-banner-dismissed'))
+  } catch {
+    return false
+  }
+}
+
+export default function SiteWideBanner() {
+  const [dismissed, setDismissed] = useState(false)
+  const dismissedEarlier = useSyncExternalStore(subscribeToNothing, wasDismissedThisSession, () => false)
+  const visible = !dismissed && !dismissedEarlier
 
   // Sync CSS custom property for dynamic header height offsets
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function SiteWideBanner() {
   }, [visible])
 
   const dismiss = () => {
-    setVisible(false)
+    setDismissed(true)
     try {
       sessionStorage.setItem('pb-banner-dismissed', '1')
     } catch {

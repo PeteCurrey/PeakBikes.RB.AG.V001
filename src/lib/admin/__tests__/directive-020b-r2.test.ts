@@ -157,7 +157,7 @@ test('020B-R2: collection sync trigger handles all 11 INSERT and UPDATE scenario
 })
 
 test('020B-R2: migration SQL enforces search_path, safe RLS, draft seeds, and zero placeholders', () => {
-  const sqlPath = path.resolve(process.cwd(), 'supabase/migrations/202612220020b_media_merchandising_relationships.sql')
+  const sqlPath = path.resolve(process.cwd(), 'supabase/migrations/202612220020_media_merchandising_relationships.sql')
   const sql = fs.readFileSync(sqlPath, 'utf8')
 
   // No placeholder images anywhere in migration
