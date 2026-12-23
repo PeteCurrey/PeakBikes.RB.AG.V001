@@ -28,9 +28,9 @@ if (!process.argv.includes('--no-build')) {
 }
 
 /** The suites share the build but not ports or data, so they run together and print when they finish. */
-const PAGES = '--test-name-pattern=readable'
-const suites = [['--test', 'tests/integration/buying.test.mjs'], ['--test', 'tests/integration/claims.test.mjs'],
-  ['--test', PAGES, 'tests/integration/design.test.mjs'], ['--test', '--test-skip-pattern=readable', 'tests/integration/design.test.mjs'], ['tests/integration/browser.mjs']]
+const suites = [['--test', 'tests/integration/buying.test.mjs'], ['--test', 'tests/integration/workshop.test.mjs'], ['--test', 'tests/integration/claims.test.mjs'],
+  ['--test', 'tests/integration/shop.test.mjs'],
+  ['--test', '--test-name-pattern=readable.*half 1', 'tests/integration/design.test.mjs'], ['--test', '--test-name-pattern=readable.*half 2', 'tests/integration/design.test.mjs'], ['--test', '--test-skip-pattern=readable', 'tests/integration/design.test.mjs'], ['tests/integration/browser.mjs']]
 const results = await Promise.all(suites.map((args, slot) => new Promise((resolve) => {
   const child = spawn(process.execPath, args, { env: { ...env, TEST_SLOT: String(slot) } })
   let output = ''

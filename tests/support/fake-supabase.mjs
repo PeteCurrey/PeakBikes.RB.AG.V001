@@ -45,7 +45,7 @@ export async function startFakeSupabase(db, users) {
       else plain.push(part)
     }
     for (const n of nested) {
-      const link = fks.find((f) => (!n.hint || f.name === n.hint) &&
+      const link = fks.find((f) => (!n.hint || n.hint === 'inner' || f.name === n.hint) &&
         ((f.src === table && f.dst === n.table) || (f.dst === table && f.src === n.table)))
       if (!link) throw new Error(`No relationship ${table} -> ${n.table}`)
       const toOne = link.src === table && link.dst === n.table
@@ -69,24 +69,43 @@ export async function startFakeSupabase(db, users) {
     })
   }
 
-  function where(params, args) {
-    const ops = { eq: '=', neq: '<>', gt: '>', gte: '>=', lt: '<', lte: '<=' }
+  /** One PostgREST condition, such as `eq.5` or `not.in.(a,b)`, as SQL. */
+  function condition(column, raw, args) {
+    const ops = { eq: '=', neq: '<>', gt: '>', gte: '>=', lt: '<', lte: '<=', ilike: 'ilike' }
+    const not = raw.startsWith('not.')
+    const value = not ? raw.slice(4) : raw
+    const dot = value.indexOf('.')
+    const op = value.slice(0, dot)
+    const operand = value.slice(dot + 1)
+    let sql
+    if (op === 'is') sql = `${column} is ${['null', 'true', 'false'].includes(operand) ? operand : 'null'}`
+    else if (op === 'in') {
+      args.push(operand.slice(1, -1).split(',').map((v) => v.replace(/^"|"$/g, '')))
+      sql = `${column}::text = any($${args.length}::text[])`
+    } else if (op === 'ov' || op === 'cs') {
+      args.push(operand.slice(1, -1).split(',').map((v) => v.replace(/^"|"$/g, '')))
+      sql = `${column}::text[] ${op === 'ov' ? '&&' : '@>'} $${args.length}::text[]`
+    } else if (ops[op]) { args.push(op === 'ilike' ? operand.replaceAll('*', '%') : operand); sql = `${column} ${ops[op]} $${args.length}` }
+    else throw new Error(`Unsupported filter ${column}=${raw}`)
+    return not ? `not (${sql})` : sql
+  }
+
+  function where(params, args, table) {
     const clauses = []
     for (const [key, raw] of params) {
       if (['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'].includes(key)) continue
-      const not = raw.startsWith('not.')
-      const value = not ? raw.slice(4) : raw
-      const dot = value.indexOf('.')
-      const op = value.slice(0, dot)
-      const operand = value.slice(dot + 1)
-      let sql
-      if (op === 'is') sql = `${id(key)} is ${['null', 'true', 'false'].includes(operand) ? operand : 'null'}`
-      else if (op === 'in') {
-        args.push(operand.slice(1, -1).split(',').map((v) => v.replace(/^"|"$/g, '')))
-        sql = `${id(key)}::text = any($${args.length}::text[])`
-      } else if (ops[op]) { args.push(operand); sql = `${id(key)} ${ops[op]} $${args.length}` }
-      else throw new Error(`Unsupported filter ${key}=${raw}`)
-      clauses.push(not ? `not (${sql})` : sql)
+      if (key === 'or') {
+        clauses.push(`(${splitTop(raw.slice(1, -1)).map((part) => {
+          const dot = part.indexOf('.')
+          return condition(id(part.slice(0, dot)), part.slice(dot + 1), args)
+        }).join(' or ')})`)
+      } else if (key.includes('.')) {
+        // A filter on a joined table, as `products!inner ( … )` allows
+        const [other, column] = key.split('.')
+        const link = fks.find((f) => f.src === table && f.dst === other)
+        if (!link) throw new Error(`No relationship ${table} -> ${other}`)
+        clauses.push(`exists (select 1 from public.${id(other)} j where j.${id(link.ref)} = t.${id(link.col)} and ${condition(`j.${id(column)}`, raw, args)})`)
+      } else clauses.push(condition(id(key), raw, args))
     }
     return clauses.length ? ` where ${clauses.join(' and ')}` : ''
   }
@@ -97,17 +116,27 @@ export async function startFakeSupabase(db, users) {
       const user = users.get(token)
       return user ? [200, user] : [401, { code: 401, msg: 'Not signed in' }]
     }
+    if (url.pathname.startsWith('/storage/v1/object/')) {
+      const path = decodeURIComponent(url.pathname.slice('/storage/v1/object/'.length))
+      if (path.startsWith('sign/')) {
+        const bucket = path.slice(5)
+        return [200, JSON.parse(raw).paths.map((name) => (files.has(`${bucket}/${name}`)
+          ? { path: name, error: null, signedURL: `/object/sign/${bucket}/${name}?token=local` } : { path: name, error: 'not_found', signedURL: null }))]
+      }
+      files.set(path, raw.length)
+      return [200, { Key: path, Id: path }]
+    }
     const body = raw ? JSON.parse(raw) : undefined
     const rpc = url.pathname.match(/^\/rest\/v1\/rpc\/(\w+)$/)?.[1]
     if (rpc) {
       const { rows: [fn] } = await db.query(
-        `select p.proretset, t.typtype, t.typname from pg_proc p join pg_type t on t.oid=p.prorettype
+        `select p.proretset, p.proargmodes::text like '%t%' as has_columns, t.typtype, t.typname, (select jsonb_object_agg(a.name, a.type::regtype::text) from unnest(p.proargnames, p.proargtypes::oid[]) a(name, type) where a.name is not null) types from pg_proc p join pg_type t on t.oid=p.prorettype
          where p.proname=$1 and p.pronamespace='public'::regnamespace`, [rpc])
       if (!fn) return [404, { code: 'PGRST202', message: `No function ${rpc}` }]
       const names = Object.keys(body ?? {})
       const call = `public.${id(rpc)}(${names.map((n, i) => `${id(n)} => $${i + 1}`).join(', ')})`
-      const args = names.map((n) => (body[n] !== null && typeof body[n] === 'object' ? JSON.stringify(body[n]) : body[n]))
-      if (fn.proretset) return [200, (await db.query(`select to_jsonb(t) r from ${call} t`, args)).rows.map((x) => x.r)]
+      const args = names.map((n) => (body[n] !== null && typeof body[n] === 'object' && !fn.types?.[n]?.endsWith('[]') ? JSON.stringify(body[n]) : body[n]))
+      if (fn.proretset) return [200, (await db.query(`select to_jsonb(t) r from ${fn.has_columns ? `(select * from ${call})` : call} t`, args)).rows.map((x) => x.r)]
       if (fn.typname === 'void') { await db.query(`select ${call}`, args); return [204] }
       return [200, (await db.query(`select to_jsonb(${call}) r`, args)).rows[0].r]
     }
@@ -118,12 +147,19 @@ export async function startFakeSupabase(db, users) {
     const prefer = req.headers.prefer ?? ''
     const args = []
     let rows
+    let headers
     if (req.method === 'GET' || req.method === 'HEAD') {
-      let sql = `select to_jsonb(t) r from public.${id(table)} t${where(params, args)}`
+      let sql = `select to_jsonb(t) r from public.${id(table)} t${where(params, args, table)}`
       const order = url.searchParams.get('order')
       if (order) sql += ` order by ${order.split(',').map((o) => { const [c, d] = o.split('.'); return `${id(c)} ${d === 'desc' ? 'desc' : 'asc'}` }).join(', ')}`
       if (url.searchParams.get('limit')) sql += ` limit ${Number(url.searchParams.get('limit'))}`
+      if (url.searchParams.get('offset')) sql += ` offset ${Number(url.searchParams.get('offset'))}`
       rows = (await db.query(sql, args)).rows.map((x) => x.r)
+      if (prefer.includes('count=')) {
+        const counted = []
+        const { rows: [{ n }] } = await db.query(`select count(*)::int n from public.${id(table)} t${where(params, counted, table)}`, counted)
+        headers = { 'Content-Range': `${rows.length ? `0-${rows.length - 1}` : '*'}/${n}` }
+      }
     } else if (req.method === 'POST') {
       const list = Array.isArray(body) ? body : [body]
       const cols = [...new Set(list.flatMap(Object.keys))]
@@ -140,9 +176,9 @@ export async function startFakeSupabase(db, users) {
     } else if (req.method === 'PATCH') {
       args.push(JSON.stringify(body))
       const set = Object.keys(body).map((c) => `${id(c)} = (jsonb_populate_record(null::public.${id(table)}, $1)).${id(c)}`)
-      rows = (await db.query(`update public.${id(table)} t set ${set.join(', ')}${where(params, args)} returning to_jsonb(t) r`, args)).rows.map((x) => x.r)
+      rows = (await db.query(`update public.${id(table)} t set ${set.join(', ')}${where(params, args, table)} returning to_jsonb(t) r`, args)).rows.map((x) => x.r)
     } else if (req.method === 'DELETE') {
-      const filter = where(params, args)
+      const filter = where(params, args, table)
       if (!filter) throw new Error(`DELETE on ${table} without a filter`)
       rows = (await db.query(`delete from public.${id(table)} t${filter} returning to_jsonb(t) r`, args)).rows.map((x) => x.r)
     } else throw new Error(`Unsupported ${req.method} ${table}`)
@@ -155,24 +191,25 @@ export async function startFakeSupabase(db, users) {
       }
       return [200, shaped[0]]
     }
-    return [200, shaped]
+    return [200, shaped, headers]
   }
 
+  const files = new Map()
   const problems = []
   const server = http.createServer(async (req, res) => {
     const raw = await readBody(req)
     const url = new URL(req.url, 'http://local')
-    let status, body
+    let status, body, headers
     try {
-      ;[status, body] = await handle(req, url, raw)
+      ; [status, body, headers] = await handle(req, url, raw)
     } catch (error) {
       status = 400
       body = { code: error.code ?? 'FAKE', message: error.message }
       if (!error.code) problems.push(`${req.method} ${url.pathname}: ${error.message}`)
     }
-    res.writeHead(status, { 'Content-Type': 'application/json' })
+    res.writeHead(status, { 'Content-Type': 'application/json', ...headers })
     res.end(body === undefined ? undefined : JSON.stringify(body))
   })
   await new Promise((resolve) => server.listen(SUPABASE_PORT, '127.0.0.1', resolve))
-  return { server, problems }
+  return { server, problems, files }
 }

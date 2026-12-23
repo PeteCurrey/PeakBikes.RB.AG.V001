@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { getPublishedStorefrontProducts } from '@/lib/storefront/catalogue'
+import { standardDelivery } from '@/lib/checkout/delivery'
+import { getDeliveryRules } from '@/lib/checkout/rules'
+import { getChatCatalogue } from '@/lib/storefront/catalogue'
 import { getChatbotSettings } from '@/lib/chatbot/settings'
 import { processChatTurn, type AuthenticatedCustomerContext } from '@/lib/chatbot/engine'
 import { createKeyedSessionHash } from '@/lib/chatbot/retention'
@@ -127,8 +129,9 @@ export async function POST(req: Request) {
     )
   }
 
-  const [{ products }, custSession] = await Promise.all([
-    getPublishedStorefrontProducts(),
+  const [products, rules, custSession] = await Promise.all([
+    getChatCatalogue(),
+    getDeliveryRules(),
     getCustomerSessionContext().catch(() => null),
   ])
 
@@ -156,6 +159,7 @@ export async function POST(req: Request) {
   const result = await processChatTurn({
     message: parsed.data.message,
     products,
+    delivery: rules && standardDelivery(rules),
     settings,
     snapshot: safeSnapshot,
     customerContext,

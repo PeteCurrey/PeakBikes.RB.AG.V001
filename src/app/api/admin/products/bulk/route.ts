@@ -40,7 +40,8 @@ export async function POST(req: Request) {
 
     const { error } = await db.from('products').update(updates).in('id', productIds)
     if (error) {
-      return NextResponse.json({ ok: false, error: error.message }, { status: 500 })
+      // The database names the first product that is not ready. Nothing is published.
+      return NextResponse.json({ ok: false, error: error.message }, { status: error.code === '23514' ? 422 : 500 })
     }
 
     await recordAuditLog({

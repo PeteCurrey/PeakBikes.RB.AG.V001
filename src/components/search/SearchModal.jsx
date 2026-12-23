@@ -1,10 +1,10 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { Link } from '@/lib/next-link'
 import { useCart } from '../../context/CartContext.jsx'
-import { useStorefrontCatalogue } from '../../context/StorefrontCatalogueContext.jsx'
+import { availability, TONES } from '../../lib/storefront/availability'
 import { Modal } from '../ui/Modal'
 
 const SHORTCUTS = [
@@ -23,12 +23,24 @@ export default function SearchModal() {
 }
 
 function SearchPanel({ initialQuery }) {
-  const { products } = useStorefrontCatalogue()
   const { closeSearch } = useCart()
   const [query, setQuery] = useState(initialQuery || '')
+  const [found, setFound] = useState(null)
 
-  const term = query.trim().toLowerCase()
-  const matches = term ? products.filter((p) => [p.name, p.brand, p.category].some((text) => (text || '').toLowerCase().includes(term))) : []
+  const term = query.trim()
+  useEffect(() => {
+    if (!term) return
+    const stop = new AbortController()
+    const timer = setTimeout(() => {
+      fetch(`/api/catalogue?q=${encodeURIComponent(term)}`, { signal: stop.signal })
+        .then(async (res) => ({ term, ...(await res.json()) }))
+        .then(setFound)
+        .catch((error) => { if (error?.name !== 'AbortError') setFound({ term, ok: false }) })
+    }, 200)
+    return () => { clearTimeout(timer); stop.abort() }
+  }, [term])
+  const current = found?.term === term ? found : null
+  const matches = current?.products ?? []
 
   return (
     <Modal label="Search" onClose={closeSearch} placement="full">
@@ -59,13 +71,14 @@ function SearchPanel({ initialQuery }) {
         {term && (
           <section aria-label="Results">
             <h2 className="mb-4 text-base font-semibold" aria-live="polite">
-              {products.length === 0 ? 'Our online shop opens soon' : `${matches.length} ${matches.length === 1 ? 'product' : 'products'} for “${query.trim()}”`}
+              {!current ? 'Searching…' : current.ok ? `${current.total} ${current.total === 1 ? 'product' : 'products'} for “${term}”` : 'Search is not available at the moment'}
             </h2>
-            {products.length === 0 ? (
-              <p className="text-base text-body">Our product collection is being prepared. You can still book the workshop.</p>
+            {!current ? null : !current.ok ? (
+              <p className="text-base text-body">Please try again shortly.</p>
             ) : matches.length === 0 ? (
               <p className="text-base text-body">Check the spelling, or try a wider word such as “fork” or “helmet”.</p>
             ) : (
+              <>
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {matches.map((p) => (
                   <li key={p.id}>
@@ -76,12 +89,17 @@ function SearchPanel({ initialQuery }) {
                       <span className="min-w-0">
                         <span className="block text-sm text-muted">{p.brand}</span>
                         <span className="block text-base font-medium leading-snug">{p.name}</span>
-                        <span className="mt-1 block text-base font-semibold tabular-nums">£{p.price.toLocaleString()}</span>
+                        <span className="mt-1 block text-base font-semibold tabular-nums">{p.priceVaries ? 'From ' : ''}£{p.price.toLocaleString()}</span>
+                        <span className={`block text-sm ${TONES[availability(p).tone]}`}>{availability(p).label}</span>
                       </span>
                     </Link>
                   </li>
                 ))}
               </ul>
+              {current.total > matches.length && (
+                <Link to={`/shop?q=${encodeURIComponent(term)}`} onClick={closeSearch} className="btn btn-secondary mt-5">See all {current.total} products</Link>
+              )}
+              </>
             )}
           </section>
         )}

@@ -1,8 +1,7 @@
 import React from 'react'
 import { requireCustomerSession } from '@/lib/customer/auth'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
-import { isMobileServiceLive } from '@/config/facts'
-import { CustomerServiceBookingsClient } from '@/components/account/CustomerServiceBookingsClient'
+import { CustomerServiceBookings } from '@/components/account/CustomerServiceBookings'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,5 +20,5 @@ export default async function AccountServicesPage() {
     bookings = data ?? []
   }
 
-  return <CustomerServiceBookingsClient initialBookings={bookings} mobileLive={isMobileServiceLive()} />
+  return <CustomerServiceBookings bookings={bookings} />
 }

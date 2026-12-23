@@ -1,40 +1,34 @@
 import type { Metadata } from 'next'
 import React from 'react'
 import { Link } from '@/lib/next-link'
-import { ArrowRight } from 'lucide-react'
-import { isMobileServiceLive } from '@/config/facts'
-import { getServiceCatalog, getServiceCategories } from '@/lib/services/catalog'
-import { RepairsDirectoryClient } from '@/components/services/RepairsDirectoryClient'
 import { PageHero } from '@/components/layout/PageHero'
+import { JobDirectory } from '@/components/services/JobDirectory'
+import { getPartsLinks } from '@/lib/storefront/product-page'
+import { getServiceCategories, getWorkshopServices } from '@/lib/services/catalog'
 
 export const metadata: Metadata = {
-  title: 'Bicycle Repairs & Maintenance Directory | Peak Bikes',
-  description:
-    'Detailed directory of Peak Bikes bicycle repairs: punctures, brake bleeding, gear indexing, wheel truing, tubeless setup, e-bike mechanicals, and safety checks.',
+  title: 'Bike repairs and prices | Peak Bikes Chesterfield',
+  description: 'Find a repair by symptom or by name. Brakes, gears, wheels, tyres, bearings and more, with prices and times.',
   alternates: { canonical: 'https://peakbikes.co.uk/services/repairs' },
 }
-
 export const dynamic = 'force-dynamic'
 
-export default async function RepairsDirectoryPage() {
-  const [categories, services] = await Promise.all([
-    getServiceCategories(),
-    getServiceCatalog(),
-  ])
-
+export default async function RepairsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const [services, categories, partsLinks, { q }] = await Promise.all([getWorkshopServices(), getServiceCategories(), getPartsLinks(), searchParams])
   return (
     <div className="pb-24">
       <PageHero
-        title="Repairs and adjustments"
-        intro="See what each job involves and which bikes it suits. Parts are extra unless the job says otherwise."
+        title="Repairs and prices"
+        intro="Tell us what is wrong, or find the job by name. Prices cover labour. Parts are extra."
         crumbs={[{ label: 'Home', href: '/' }, { label: 'Workshop', href: '/services' }, { label: 'Repairs' }]}
       >
         <Link href="/services/workshop-booking" className="btn btn-primary">Book a service</Link>
-        <Link href="/services/plans" className="btn btn-secondary">See service plans</Link>
+        <Link href="/services/plans" className="btn btn-secondary">See full services</Link>
       </PageHero>
-      <div className="wrap pt-10 lg:pt-14 space-y-12">
-
-        <RepairsDirectoryClient categories={categories} services={services} mode="all" mobileLive={isMobileServiceLive()} />
+      <div className="wrap max-w-5xl pt-10 lg:pt-14">
+        {services
+          ? <JobDirectory services={services} categories={categories} partsLinks={partsLinks} bookingPath="/services/workshop-booking" initialQuery={typeof q === 'string' ? q.slice(0, 80) : ''} />
+          : <p className="text-body">Our prices are unavailable at the moment. Please try again shortly.</p>}
       </div>
     </div>
   )

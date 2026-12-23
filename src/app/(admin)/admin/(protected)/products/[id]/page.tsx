@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getAdminSessionContext } from '@/lib/admin/auth'
 import { hasPermission } from '@/lib/admin/permissions'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
+import { publishProblems } from '@/lib/admin/publish'
 import { ProductEditor } from '@/components/admin/ProductEditor'
 
 export const dynamic = 'force-dynamic'
@@ -34,18 +35,22 @@ export default async function AdminProductDetailPage({
   let brands: any[] = []
   let categories: any[] = []
   let otherProducts: any[] = []
+  let fittingTypes: string[] = []
+  let publishNeeds: string[] = []
 
   if (isConfigured) {
     const db = createSupabaseServiceClient()
     if (db) {
-      const [bRes, cRes, oRes] = await Promise.all([
+      const [bRes, cRes, oRes, fRes] = await Promise.all([
         db.from('brands').select('id, name').order('name'),
         db.from('categories').select('id, name').order('name'),
         db.from('products').select('id, name').neq('id', id === 'new' ? '00000000-0000-0000-0000-000000000000' : id).limit(50),
+        db.from('fitting_map').select('fits_product_type').order('fits_product_type'),
       ])
       brands = bRes.data ?? []
       categories = cRes.data ?? []
       otherProducts = oRes.data ?? []
+      fittingTypes = [...new Set((fRes.data ?? []).map((row) => row.fits_product_type))]
 
       if (id !== 'new') {
         const { data } = await db
@@ -71,6 +76,7 @@ export default async function AdminProductDetailPage({
           })
         }
         product = data
+        if (data.status !== 'published') publishNeeds = await publishProblems(db, id)
       }
     }
   }
@@ -82,6 +88,8 @@ export default async function AdminProductDetailPage({
       brands={brands}
       categories={categories}
       otherProducts={otherProducts}
+      fittingTypes={fittingTypes}
+      publishNeeds={publishNeeds}
       canWrite={canWrite}
       canPublish={canPublish}
       canReadCost={canReadCost}

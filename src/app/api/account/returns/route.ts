@@ -120,7 +120,7 @@ export async function POST(req: Request) {
       .select(
         `
         id, order_number, customer_id, status, payment_status,
-        order_items ( id, product_name, qty_ordered, qty_returned )
+        order_items ( id, product_name, qty_ordered, qty_returned, line_kind, cancelled_at )
       `
       )
       .eq('id', parsed.data.orderId)
@@ -161,7 +161,7 @@ export async function POST(req: Request) {
     }
 
     const orderItemMap = new Map(
-      ((order.order_items as any[]) ?? []).map((i) => [String(i.id), i])
+      ((order.order_items as any[]) ?? []).filter((i) => i.line_kind === 'product' && !i.cancelled_at).map((i) => [String(i.id), i])
     )
 
     for (const reqItem of parsed.data.items) {

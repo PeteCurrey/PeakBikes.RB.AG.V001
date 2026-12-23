@@ -34,7 +34,8 @@ export async function cancelUnpaidOrder(db: SupabaseClient, orderId: string, rea
 export async function openCheckoutSession(
   db: SupabaseClient,
   stripe: Stripe,
-  order: any
+  order: any,
+  returnPath = '/checkout/return?session_id={CHECKOUT_SESSION_ID}'
 ): Promise<{ id: string; clientSecret: string }> {
   const { data: items, error: itemsError } = await db
     .from('order_items')
@@ -62,7 +63,7 @@ export async function openCheckoutSession(
         items: items.map((i) => ({ ...i, line_total_gbp: Number(i.line_total_gbp) })),
       }),
       expires_at: expiresAt,
-      return_url: `${siteUrl}/checkout/return?session_id={CHECKOUT_SESSION_ID}`,
+      return_url: `${siteUrl}${returnPath}`,
       metadata,
       payment_intent_data: { metadata },
     },

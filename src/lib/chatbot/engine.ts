@@ -1,4 +1,3 @@
-import { FREE_DELIVERY_THRESHOLD_GBP, STANDARD_DELIVERY_GBP } from '@/config/facts'
 import type { StorefrontProduct } from '@/lib/storefront/catalogue'
 import type { ChatbotSettings } from './settings'
 import {
@@ -219,14 +218,22 @@ function findMatchingProducts(
   return scored.filter((s) => s.score > 1).slice(0, limit).map((s) => s.product)
 }
 
+function deliveryText(delivery: { priceGbp: number; freeFromGbp: number | null } | null | undefined): string {
+  if (!delivery) return 'The delivery price depends on what you buy and where you live.'
+  const free = delivery.freeFromGbp === null ? '' : `, or free from £${delivery.freeFromGbp}`
+  return `Small parcels cost **£${delivery.priceGbp.toFixed(2)}** to send on the UK mainland${free}. Bikes and large items cost more.`
+}
+
 export async function processChatTurn(params: {
   message: string
   products: StorefrontProduct[]
+  /** What a small parcel costs on the mainland, when a price is set. */
+  delivery?: { priceGbp: number; freeFromGbp: number | null } | null
   settings: ChatbotSettings
   snapshot?: ChatEngineSnapshot
   customerContext?: AuthenticatedCustomerContext | null
 }): Promise<ChatEngineResult> {
-  const { message, products, settings, snapshot, customerContext } = params
+  const { message, products, delivery, settings, snapshot, customerContext } = params
   const assistantName = settings.name || 'Sam'
   const requestedSpecialist: AiSpecialistMode = snapshot?.activeSpecialist || 'trail_assistant'
 
@@ -537,7 +544,7 @@ export async function processChatTurn(params: {
     if (fullCurrentProduct) {
       const inStock = Boolean(fullCurrentProduct.inStock && (fullCurrentProduct.stockCount ?? 0) > 0)
       const stockText = inStock
-        ? `Yes — the **${fullCurrentProduct.name}** is **in stock** (${fullCurrentProduct.stockCount} available) at **£${fullCurrentProduct.price.toLocaleString()}**. ${fullCurrentProduct.leadTime || 'Available via our standard UK checkout.'}`
+        ? `Yes — the **${fullCurrentProduct.name}** is **in stock** (${fullCurrentProduct.stockCount} available) at **£${fullCurrentProduct.price.toLocaleString()}**. You can order it online.`
         : `The **${fullCurrentProduct.name}** is **currently out of stock**. I cannot guarantee a restock date, but I can show you similar bikes that are in stock.`
 
       return {
@@ -741,7 +748,7 @@ export async function processChatTurn(params: {
   if (/\b(refund|return|returns|delivery|shipping|dispatch|warranty)\b/i.test(lower)) {
     return {
       reply:
-        `Delivery is **free on orders of £${FREE_DELIVERY_THRESHOLD_GBP} or more**, and £${STANDARD_DELIVERY_GBP.toFixed(2)} below that. You have **14 days** after delivery to change your mind. See \`/legal/shipping-delivery\` and \`/legal/returns-refunds\`.`,
+        `${deliveryText(delivery)} The checkout shows the price for your postcode before you pay, and you can collect from our workshop. You have **14 days** after delivery to change your mind. See \`/legal/shipping-delivery\` and \`/legal/returns-refunds\`.`,
       products: [],
       citations: [],
       researchStatus: 'not_needed',

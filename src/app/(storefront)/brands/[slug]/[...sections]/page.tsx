@@ -5,6 +5,7 @@ import { getPublishedBrand } from '@/lib/brands/ecosystem'
 import { getPublishedMerchandisingPage } from '@/lib/storefront/merchandising'
 import { Project01FlagshipView } from '@/components/brands/Project01FlagshipView'
 import { Project01EngineeringView } from '@/components/brands/Project01EngineeringView'
+import { getProductsBySlugs } from '@/lib/storefront/catalogue'
 import { Project01ComponentsView } from '@/components/brands/Project01ComponentsView'
 import { BrandJournalView } from '@/components/brands/BrandJournalView'
 
@@ -116,6 +117,11 @@ export default async function BrandNestedSectionPage({
     },
   ]
 
+  const parts =
+    view === 'components' && 'components' in project
+      ? await getProductsBySlugs((project.components as { peakBikesProductSlug?: string }[]).flatMap((part) => part.peakBikesProductSlug ?? []))
+      : []
+
   return (
     <>
       <script
@@ -124,7 +130,7 @@ export default async function BrandNestedSectionPage({
       />
       {view === 'flagship' && <Project01FlagshipView brand={brand} />}
       {view === 'engineering' && <Project01EngineeringView brand={brand} />}
-      {view === 'components' && <Project01ComponentsView brand={brand} />}
+      {view === 'components' && <Project01ComponentsView brand={brand} products={parts} />}
       {view === 'journal' && <BrandJournalView brand={brand} />}
     </>
   )

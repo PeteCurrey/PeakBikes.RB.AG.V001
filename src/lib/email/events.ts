@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { isVatRegistered } from '@/config/legal'
 import { queueEmails, type QueuedEmail } from './outbox'
-import { bookingEmails, enquiryReceived, formatDay, money, orderEmails, staffAlert } from './templates'
+import { backInStock, bookingEmails, enquiryReceived, formatDay, money, orderEmails, staffAlert } from './templates'
 
 const staff = () => process.env.STAFF_ALERT_EMAIL?.trim()
 const adminUrl = (path: string) => `${process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'}${path}`
@@ -89,8 +89,10 @@ export async function emailBooking(db: SupabaseClient, booking: any, kind: Booki
     kind === 'confirmed' || kind === 'reminder'
       ? `:${booking.requested_date}:${booking.requested_window}`
       : kind === 'estimate'
-        ? `:${booking.quoted_labour_gbp}:${booking.parts_estimate_gbp}`
-        : ''
+        ? `:${booking.estimate_at}`
+        : kind === 'message'
+          ? `:${booking.message_id}`
+          : ''
   const emails: QueuedEmail[] = [
     {
       key: `booking:${booking.id}:${kind}${detail}`,
@@ -112,7 +114,7 @@ export async function emailBooking(db: SupabaseClient, booking: any, kind: Booki
           ['Date', formatDay(booking.requested_date)],
           ['Status', kind === 'confirmed' ? 'Confirmed' : 'Needs confirming'],
         ],
-        adminUrl('/admin/services')
+        adminUrl(`/admin/services/${booking.id}`)
       ),
     })
   }
@@ -152,4 +154,35 @@ export async function queueBookingReminders(db: SupabaseClient, now = new Date()
   }
   for (const booking of data ?? []) await emailBooking(db, booking, 'reminder')
   return data?.length ?? 0
+}
+
+/** One reminder, months later, and only for customers who asked for it. */
+export async function queueServiceReminders(db: SupabaseClient, now = new Date()): Promise<number> {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(now)
+  const { data, error } = await db
+    .from('service_bookings').select('*').lte('reminder_due_on', today).not('reminder_consent_at', 'is', null).limit(200)
+  if (error) {
+    console.error('[email] service reminders failed', { message: error.message })
+    return 0
+  }
+  for (const booking of data ?? []) {
+    await emailBooking(db, booking, 'service_due')
+    await db.from('service_bookings').update({ reminder_due_on: null }).eq('id', booking.id)
+  }
+  return data?.length ?? 0
+}
+
+/** One email each when something is available again. The address is then deleted from the list. */
+export async function queueStockAlerts(db: SupabaseClient): Promise<number> {
+  const { data, error } = await db.rpc('stock_alerts_due', { p_limit: 100 })
+  if (error) {
+    console.error('[email] stock alerts failed', { message: error.message })
+    return 0
+  }
+  const alerts = (data ?? []) as any[]
+  if (alerts.length === 0) return 0
+  const saved = await queueEmails(db, alerts.map((alert) => ({ key: `stock_alert:${alert.id}`, template: 'back_in_stock', to: alert.email, content: backInStock(alert) })))
+  if (!saved) return 0
+  await db.from('back_in_stock_subscriptions').delete().in('id', alerts.map((alert) => alert.id))
+  return alerts.length
 }

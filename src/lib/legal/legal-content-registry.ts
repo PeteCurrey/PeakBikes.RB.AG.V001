@@ -1,6 +1,4 @@
 import {
-  FREE_DELIVERY_THRESHOLD_GBP,
-  STANDARD_DELIVERY_GBP,
   TRADING_NAME,
   WORKSHOP_ADDRESS_LINE,
 } from '@/config/facts'
@@ -122,15 +120,15 @@ const buying = group('ecommerce-orders', 'Buying and Booking', {
     metaDescription: 'Peak Bikes delivery charges and what happens after you order.',
     summary: 'What delivery costs and what happens after you order.',
     keyTakeaways: [
-      `Delivery is free when your order comes to ${money(FREE_DELIVERY_THRESHOLD_GBP)} or more.`,
-      `Below that, delivery costs ${money(STANDARD_DELIVERY_GBP)}.`,
+      'You see the delivery price for your postcode before you pay.',
+      'You can collect from our workshop instead.',
       'We email you when your order is sent.',
     ],
     sections: [
       {
         id: 'charges',
         heading: '1. What it costs',
-        body: `Delivery costs ${money(STANDARD_DELIVERY_GBP)}, or nothing when your order comes to ${money(FREE_DELIVERY_THRESHOLD_GBP)} or more. The checkout shows the charge before you pay.`,
+        body: 'The price depends on what you buy and where you live. The basket shows our usual price, and the checkout shows the price for your postcode before you pay. Complete bikes, e-bikes and batteries cost more to send than small parcels. If we cannot deliver something to your area online, the checkout says so, and you can collect it or ask us for a price.',
       },
       {
         id: 'timing',

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { getPublishedBrand } from '@/lib/brands/ecosystem'
 import { getPublishedMerchandisingPage } from '@/lib/storefront/merchandising'
 import { getPublishedCatalogueBrandPageData } from '@/lib/brands/catalogue-brands'
+import { getPublishedStorefrontBrands, searchCatalogue } from '@/lib/storefront/catalogue'
 import { BrandHubView } from '@/components/brands/BrandHubView'
 import { ManufacturerBrandView } from '@/components/brands/ManufacturerBrandView'
 
@@ -85,6 +86,11 @@ export default async function BrandHubPage({
         }
       : baseBrand
 
+    const slugs = (await getPublishedStorefrontBrands()).brands
+      .filter((b) => brand.relatedCatalogueBrands.some((name) => b.name.toLowerCase().includes(name.toLowerCase())))
+      .map((b) => b.slug)
+    const related = slugs.length > 0 ? (await searchCatalogue({ filters: { brand: slugs }, limit: 4 })).products : []
+
     const jsonLd = [
       {
         '@context': 'https://schema.org',
@@ -111,7 +117,7 @@ export default async function BrandHubPage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <BrandHubView brand={brand} />
+        <BrandHubView brand={brand} products={related} />
       </>
     )
   }

@@ -17,6 +17,8 @@ export interface CustomerOrderItemView {
   qtyReturned: number
   imageUrl: string | null
   productSlug: string | null
+  isFitting: boolean
+  isCancelled: boolean
 }
 
 export interface CustomerFulfilmentView {
@@ -50,6 +52,8 @@ export interface CustomerOrderDetail extends CustomerOrderSummary {
   shippingAddress: Record<string, string>
   billingAddress: Record<string, string>
   discountCode: string | null
+  isCollection: boolean
+  workshopJob: { reference: string; status: string; startsAt: string | null; link: string } | null
   documents: {
     id: string
     docType: string
@@ -78,6 +82,8 @@ function mapOrderItem(item: any): CustomerOrderItemView {
     qtyReturned: Number(item.qty_returned ?? 0),
     imageUrl: item.products?.image_url ?? null,
     productSlug: item.products?.slug ?? null,
+    isFitting: item.line_kind === 'fitting',
+    isCancelled: Boolean(item.cancelled_at),
   }
 }
 
@@ -125,7 +131,7 @@ export async function getCustomerOrders(params: {
       order_items (
         id, product_id, variant_id, product_name, variant_title, sku,
         unit_price_gbp, tax_rate, vat_amount_gbp, discount_amount_gbp,
-        line_total_gbp, qty_ordered, qty_fulfilled, qty_returned,
+        line_total_gbp, qty_ordered, qty_fulfilled, qty_returned, line_kind, cancelled_at,
         products ( image_url, slug )
       ),
       order_fulfilments (
@@ -182,11 +188,12 @@ export async function getCustomerOrderDetail(params: {
       `
       id, order_number, status, payment_status, subtotal_gbp, discount_total_gbp,
       shipping_total_gbp, vat_total_gbp, total_gbp, currency, created_at, confirmed_at,
-      shipping_address, billing_address, discount_code,
+      shipping_address, billing_address, discount_code, delivery_method,
+      service_bookings ( booking_reference, status, starts_at, access_token ),
       order_items (
         id, product_id, variant_id, product_name, variant_title, sku,
         unit_price_gbp, tax_rate, vat_amount_gbp, discount_amount_gbp,
-        line_total_gbp, qty_ordered, qty_fulfilled, qty_returned,
+        line_total_gbp, qty_ordered, qty_fulfilled, qty_returned, line_kind, cancelled_at,
         products ( image_url, slug )
       ),
       order_fulfilments (
@@ -203,6 +210,7 @@ export async function getCustomerOrderDetail(params: {
     .maybeSingle()
 
   if (error || !o) return null
+  const job = [o.service_bookings as any].flat()[0] ?? null
 
   return {
     id: String(o.id),
@@ -220,6 +228,8 @@ export async function getCustomerOrderDetail(params: {
     shippingAddress: (o.shipping_address as Record<string, string>) ?? {},
     billingAddress: (o.billing_address as Record<string, string>) ?? {},
     discountCode: o.discount_code ?? null,
+    isCollection: o.delivery_method === 'collection',
+    workshopJob: job ? { reference: job.booking_reference, status: job.status, startsAt: job.starts_at, link: `/workshop/job/${job.access_token}` } : null,
     items: ((o.order_items as any[]) ?? []).map(mapOrderItem),
     fulfilments: ((o.order_fulfilments as any[]) ?? []).map(mapFulfilment),
     documents: ((o.order_documents as any[]) ?? []).map((d) => ({

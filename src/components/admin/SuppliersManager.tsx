@@ -4,6 +4,11 @@ import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Factory, Plus, Edit3, CheckCircle2, AlertCircle, X } from 'lucide-react'
 
+const SUPPLIER_COLUMNS = [
+  ['barcode', 'Barcode'], ['supplier_sku', 'Supplier code'], ['stock', 'Stock'],
+  ['lead_time_days', 'Lead time in days'], ['cost', 'Trade cost'], ['rrp', 'RRP'],
+] as const
+
 export function SuppliersManager({
   initialSuppliers,
   canWrite,
@@ -25,6 +30,10 @@ export function SuppliersManager({
   const [leadTimeDays, setLeadTimeDays] = useState(7)
   const [notes, setNotes] = useState('')
   const [isActive, setIsActive] = useState(true)
+  const [sellsOnline, setSellsOnline] = useState(false)
+  const [maxAge, setMaxAge] = useState(24)
+  const [columnMap, setColumnMap] = useState<Record<string, string>>({})
+  const [stockFor, setStockFor] = useState<any | null>(null)
   const [saving, setSaving] = useState(false)
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null)
 
@@ -41,6 +50,9 @@ export function SuppliersManager({
       setLeadTimeDays(7)
       setNotes('')
       setIsActive(true)
+      setSellsOnline(false)
+      setMaxAge(24)
+      setColumnMap({})
     } else {
       setEditingId(supplier.id)
       setName(supplier.name ?? '')
@@ -52,6 +64,9 @@ export function SuppliersManager({
       setLeadTimeDays(Number(supplier.lead_time_days ?? 7))
       setNotes(supplier.notes ?? '')
       setIsActive(supplier.is_active !== false)
+      setSellsOnline(Boolean(supplier.sells_online))
+      setMaxAge(Number(supplier.stock_max_age_hours ?? 24))
+      setColumnMap(supplier.column_map ?? {})
     }
     setModalOpen(true)
   }
@@ -74,6 +89,9 @@ export function SuppliersManager({
         lead_time_days: Number(leadTimeDays),
         notes: notes || null,
         is_active: isActive,
+        sells_online: sellsOnline,
+        stock_max_age_hours: Number(maxAge),
+        column_map: Object.fromEntries(Object.entries(columnMap).filter(([, value]) => value.trim())),
       }),
     })
     const data = await res.json()
@@ -157,6 +175,8 @@ export function SuppliersManager({
                       <span className={s.is_active ? 'text-success' : 'text-muted'}>
                         {s.is_active ? 'Active' : 'Inactive'}
                       </span>
+                      <div className="text-muted">{s.sells_online ? 'Sells online' : 'Not sold online'}</div>
+                      {s.last_import_at && <div className="text-muted">Stock loaded {new Date(s.last_import_at).toLocaleString('en-GB')}: {s.last_import_status}</div>}
                     </td>
                     {canWrite && (
                       <td className="px-4 py-2.5 text-right">
@@ -165,6 +185,12 @@ export function SuppliersManager({
                           className="inline-flex items-center gap-1 px-2 py-1 rounded bg-page border border-line text-body hover:text-ink"
                         >
                           <Edit3 size={11} /> Edit
+                        </button>
+                        <button
+                          onClick={() => setStockFor(s)}
+                          className="ml-2 px-2 py-1 rounded bg-page border border-line text-body hover:text-ink"
+                        >
+                          Load stock
                         </button>
                       </td>
                     )}
@@ -176,9 +202,11 @@ export function SuppliersManager({
         )}
       </div>
 
+      {stockFor && <StockFileDialog supplier={stockFor} onClose={() => { setStockFor(null); router.refresh() }} />}
+
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface px-4">
-          <div className="w-full max-w-lg bg-surface border border-line rounded-lg p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-surface border border-line rounded-lg p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h2 className="text-sm text-ink">{editingId ? 'Edit Supplier' : 'New Supplier'}</h2>
               <button onClick={() => setModalOpen(false)} className="text-body">
@@ -258,6 +286,25 @@ export function SuppliersManager({
                 />
                 <span>Active Supplier</span>
               </label>
+              <label className="flex items-start gap-2 text-body">
+                <input type="checkbox" checked={sellsOnline} onChange={(e) => setSellsOnline(e.target.checked)} />
+                <span>We have an open account, and it lets us sell their stock online</span>
+              </label>
+              <label className="block text-body">
+                Stop showing their stock as available after this many hours
+                <input type="number" min={1} max={720} value={maxAge} onChange={(e) => setMaxAge(Number(e.target.value))} className="mt-1 block w-24 px-3 py-2 rounded bg-page border border-line text-ink" />
+              </label>
+              <details className="text-body">
+                <summary className="cursor-pointer">Column names in their stock file</summary>
+                <p className="py-1 text-muted">Leave blank to let us find the usual names.</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {SUPPLIER_COLUMNS.map(([key, label]) => (
+                    <label key={key}>{label}
+                      <input value={columnMap[key] ?? ''} onChange={(e) => setColumnMap((map) => ({ ...map, [key]: e.target.value }))} className="mt-1 block w-full px-3 py-2 rounded bg-page border border-line text-ink" />
+                    </label>
+                  ))}
+                </div>
+              </details>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
@@ -278,6 +325,59 @@ export function SuppliersManager({
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+function StockFileDialog({ supplier, onClose }: { supplier: any; onClose: () => void }) {
+  const [file, setFile] = useState<File | null>(null)
+  const [checkedAt, setCheckedAt] = useState('')
+  const [full, setFull] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState<{ ok: boolean; text: string; errors?: { row: number; message: string }[] } | null>(null)
+
+  const load = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!file) return
+    setBusy(true)
+    const res = await fetch('/api/admin/suppliers/stock', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ supplierId: supplier.id, file: await file.text(), checkedAt: new Date(checkedAt).toISOString(), full }),
+    }).catch(() => null)
+    const data = await res?.json().catch(() => null)
+    setBusy(false)
+    setResult(data?.ok
+      ? { ok: true, text: `${data.result.matched} matched. ${data.result.unknown} are not products we sell. ${data.result.unclear} matched more than one product and were left alone. ${data.result.gone} no longer listed, so set to none.` }
+      : { ok: false, text: data?.error ?? 'The file could not be loaded.', errors: data?.errors })
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface px-4">
+      <form onSubmit={load} className="w-full max-w-lg space-y-3 rounded-lg border border-line bg-surface p-5 text-sm shadow-2xl">
+        <h2 className="text-base text-ink">Load stock from {supplier.name}</h2>
+        <p className="text-body">This updates what the supplier has. It never changes our own stock.</p>
+        <label className="block">Stock file (CSV)
+          <input type="file" required accept=".csv,text/csv" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="mt-1 block w-full" />
+        </label>
+        <label className="block">When did the supplier make this file?
+          <input type="datetime-local" required value={checkedAt} onChange={(e) => setCheckedAt(e.target.value)} className="mt-1 block rounded border border-line bg-page px-3 py-2" />
+        </label>
+        <label className="flex gap-2">
+          <input type="checkbox" checked={full} onChange={(e) => setFull(e.target.checked)} />
+          This is their full list. Set anything missing from it to none.
+        </label>
+        {result && (
+          <div role="status" className={result.ok ? 'text-success' : 'text-rose-700'}>
+            {result.text}
+            {result.errors?.map((error, i) => <p key={i}>Row {error.row}: {error.message}</p>)}
+          </div>
+        )}
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="rounded border border-line px-3 py-2">Close</button>
+          <button type="submit" disabled={busy} className="rounded bg-brand px-4 py-2 text-white">{busy ? 'Loading…' : 'Load stock'}</button>
+        </div>
+      </form>
     </div>
   )
 }

@@ -1,10 +1,8 @@
-import { Suspense } from 'react'
-import PlpPage from '@/views/PlpPage.jsx'
+import { listMetadata, ShopList } from '@/components/shop/ShopList'
+import type { RawParams } from '@/lib/storefront/list-query'
 
-export default function HelmetsPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-page" />}>
-      <PlpPage title="MTB Helmets & Protection" category="Helmets" />
-    </Suspense>
-  )
+export const metadata = listMetadata('/helmets')
+
+export default function Page({ searchParams }: { searchParams: Promise<RawParams> }) {
+  return <ShopList path="/helmets" searchParams={searchParams} />
 }

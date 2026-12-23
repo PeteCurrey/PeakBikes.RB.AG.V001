@@ -54,7 +54,7 @@ test('a request email never says confirmed; an estimate says nothing starts with
   const b = { booking_reference: 'PB-BK-1', customer_name: 'Sam', selected_service_title: 'Test service', bike_type: 'Road', requested_date: '2027-01-05', channel: 'workshop', quoted_labour_gbp: 40, parts_estimate_gbp: 12.5 }
   assert.match(bookingEmails.received(b).text, /not a confirmed appointment/)
   assert.match(bookingEmails.confirmed(b).text, /Tuesday,? 5 January 2027/)
-  assert.match(bookingEmails.estimate(b).text, /Total: £52\.50/)
+  assert.match(bookingEmails.estimate({ ...b, estimate_lines: [["Brake pads", 40], ["Fitting", 12.5]] }).text, /Total to approve: £52\.50/)
   assert.match(bookingEmails.estimate(b).text, /will not start this work until you approve/)
   assert.ok(enquiryReceived().text.length > 0)
 })

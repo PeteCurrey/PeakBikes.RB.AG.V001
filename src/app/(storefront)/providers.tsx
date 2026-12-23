@@ -16,23 +16,17 @@ import { DEFAULT_CHATBOT_SETTINGS, type ChatbotSettings } from '@/lib/chatbot/sc
 
 export function Providers({
   children,
-  initialProducts = [],
-  initialBrands = [],
-  catalogueSource = 'supabase',
+  brands = [],
+  delivery = null,
   initialChatbotSettings = DEFAULT_CHATBOT_SETTINGS,
 }: {
   children: React.ReactNode
-  initialProducts?: unknown[]
-  initialBrands?: unknown[]
-  catalogueSource?: string
+  brands?: unknown[]
+  delivery?: { priceGbp: number; freeFromGbp: number | null } | null
   initialChatbotSettings?: ChatbotSettings
 }) {
   return (
-    <StorefrontCatalogueProvider
-      initialProducts={initialProducts}
-      initialBrands={initialBrands}
-      source={catalogueSource}
-    >
+    <StorefrontCatalogueProvider brands={brands} delivery={delivery}>
       <CookieConsentProvider>
       <CartProvider>
       <VisitorBehaviorProvider proactiveNudgesEnabled={initialChatbotSettings.proactiveNudgesEnabled}>

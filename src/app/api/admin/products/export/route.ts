@@ -18,8 +18,10 @@ export async function GET() {
       .from('products')
       .select(
         `
-        slug, name, product_type, subtype, status, price_gbp, compare_at_gbp, tags,
-        product_variants ( sku, title, price_gbp, cost_price_gbp, stock_count )
+        slug, name, product_type, subtype, status, compare_at_gbp, tax_class, tags, specs, geometry,
+        brands!products_brand_id_fkey ( name ), categories!products_category_id_fkey ( slug ),
+        product_variants ( sku, barcode_gtin, title, price_gbp, compare_at_gbp, cost_price_gbp, weight_grams, shipping_class, option_values, is_active,
+          inventory_levels ( on_hand ) )
       `
       )
       .order('name', { ascending: true })
@@ -28,66 +30,34 @@ export async function GET() {
       return NextResponse.json({ ok: false, error: error.message }, { status: 500 })
     }
 
-    const headers = [
-      'slug',
-      'name',
-      'product_type',
-      'subtype',
-      'status',
-      'sku',
-      'variant_title',
-      'price_gbp',
-      'compare_at_gbp',
-      ...(canReadCost ? ['cost_price_gbp'] : []),
-      'stock_count',
-      'tags',
-    ]
-
-    const lines = [headers.join(',')]
-    for (const p of data ?? []) {
-      const variants = (p.product_variants as any[]) ?? []
-      if (variants.length === 0) {
-        lines.push(
-          [
-            p.slug,
-            p.name,
-            p.product_type,
-            p.subtype ?? '',
-            p.status,
-            '',
-            '',
-            p.price_gbp,
-            p.compare_at_gbp ?? '',
-            ...(canReadCost ? [''] : []),
-            '',
-            Array.isArray(p.tags) ? p.tags.join('|') : '',
-          ]
-            .map(escapeCsvCell)
-            .join(',')
-        )
-      } else {
-        for (const v of variants) {
-          lines.push(
-            [
-              p.slug,
-              p.name,
-              p.product_type,
-              p.subtype ?? '',
-              p.status,
-              v.sku,
-              v.title,
-              v.price_gbp,
-              p.compare_at_gbp ?? '',
-              ...(canReadCost ? [v.cost_price_gbp ?? ''] : []),
-              v.stock_count,
-              Array.isArray(p.tags) ? p.tags.join('|') : '',
-            ]
-              .map(escapeCsvCell)
-              .join(',')
-          )
-        }
-      }
-    }
+    // The same columns the import reads, so a file can be changed and loaded back
+    const rows = (data ?? []).flatMap((p: any) =>
+      ((p.product_variants as any[]) ?? []).filter((v) => v.is_active !== false).map((v): Record<string, unknown> => ({
+        slug: p.slug,
+        name: p.name,
+        brand: p.brands?.name,
+        category: p.categories?.slug,
+        product_type: p.product_type,
+        subtype: p.subtype,
+        status: p.status === 'scheduled' ? '' : p.status,
+        sku: v.sku,
+        barcode: v.barcode_gtin,
+        variant_title: v.title,
+        price_gbp: v.price_gbp,
+        compare_at_gbp: v.compare_at_gbp ?? p.compare_at_gbp,
+        ...(canReadCost && { cost_price_gbp: v.cost_price_gbp }),
+        stock_count: ((v.inventory_levels as any[]) ?? []).reduce((sum, level) => sum + Number(level.on_hand), 0),
+        weight_grams: v.weight_grams,
+        shipping_class: v.shipping_class,
+        tax_class: p.tax_class,
+        tags: Array.isArray(p.tags) ? p.tags.join('|') : '',
+        ...Object.fromEntries(Object.entries(v.option_values ?? {}).map(([key, value]) => [`option:${key.toLowerCase()}`, value])),
+        ...Object.fromEntries(Object.entries(p.specs ?? {}).map(([key, value]) => [`spec:${key}`, value])),
+        ...Object.fromEntries(Object.entries(p.geometry ?? {}).map(([key, value]) => [`geometry:${key}`, value])),
+      }))
+    )
+    const headers = [...new Set(rows.flatMap((row) => Object.keys(row)))]
+    const lines = [headers, ...rows.map((row) => headers.map((header) => row[header]))].map((line) => line.map(escapeCsvCell).join(','))
 
     return new NextResponse(lines.join('\n'), {
       status: 200,

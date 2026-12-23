@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { BikesLandingView } from '@/components/editorial/BikesLandingView'
+import { searchCatalogue } from '@/lib/storefront/catalogue'
+import { pickFeatured } from '@/lib/storefront/featured'
 import { getPublishedMerchandisingPage } from '@/lib/storefront/merchandising'
 
 export const metadata: Metadata = {
@@ -28,14 +30,15 @@ const breadcrumbJsonLd = {
 }
 
 export default async function BikesPage() {
-  const cmsOverride = await getPublishedMerchandisingPage('bikes')
+  const [cmsOverride, found] = await Promise.all([getPublishedMerchandisingPage('bikes'), searchCatalogue({ types: ['bicycle'], limit: 4 })])
+  const featured = await pickFeatured(found.products, cmsOverride)
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <BikesLandingView cmsOverride={cmsOverride} />
+      <BikesLandingView cmsOverride={cmsOverride} featured={featured} />
     </>
   )
 }

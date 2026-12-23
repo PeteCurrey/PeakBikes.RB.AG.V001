@@ -24,9 +24,9 @@ export function getEmailConfig() {
 
 /**
  * Saves emails to the outbox, then sends after the response. Never throws: an email
- * problem must not undo an order or a booking.
+ * problem must not undo an order or a booking. Returns false when they could not be saved.
  */
-export async function queueEmails(db: SupabaseClient, emails: QueuedEmail[]): Promise<void> {
+export async function queueEmails(db: SupabaseClient, emails: QueuedEmail[]): Promise<boolean> {
   const rows = emails
     .filter((e) => e.to)
     .map((e) => ({
@@ -38,16 +38,17 @@ export async function queueEmails(db: SupabaseClient, emails: QueuedEmail[]): Pr
       html: e.content.html,
       body_text: e.content.text,
     }))
-  if (rows.length === 0) return
+  if (rows.length === 0) return true
 
   const { error } = await db
     .from('email_outbox')
     .upsert(rows, { onConflict: 'dedupe_key', ignoreDuplicates: true })
   if (error) {
     console.error('[email] could not queue', { templates: rows.map((r) => r.template), message: error.message })
-    return
+    return false
   }
   after(() => deliverDueEmails(db))
+  return true
 }
 
 /** Sends what is due. Safe to run at the same time in several places. */

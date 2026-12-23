@@ -34,8 +34,6 @@ export interface BikeBuildSummary {
   baseBike: StorefrontProduct | null
   components: BuilderSelectedItem[]
   subtotalGbp: number
-  estimatedDeliveryGbp: number
-  estimatedTotalGbp: number
   remainingBudgetGbp: number | null
   hasIncompatibleItems: boolean
   hasUnverifiedItems: boolean
@@ -166,8 +164,6 @@ export function summariseBuild(
     (baseBike ? baseBike.price : 0) +
     checkedComponents.reduce((sum, c) => sum + c.product.price, 0)
 
-  const estimatedDeliveryGbp = subtotalGbp === 0 ? 0 : subtotalGbp >= 50 ? 0 : 4.99
-  const estimatedTotalGbp = Number((subtotalGbp + estimatedDeliveryGbp).toFixed(2))
   const remainingBudgetGbp =
     typeof requirements.budgetGbp === 'number' ? requirements.budgetGbp - subtotalGbp : null
 
@@ -186,8 +182,6 @@ export function summariseBuild(
     baseBike,
     components: checkedComponents,
     subtotalGbp,
-    estimatedDeliveryGbp,
-    estimatedTotalGbp,
     remainingBudgetGbp,
     hasIncompatibleItems,
     hasUnverifiedItems,

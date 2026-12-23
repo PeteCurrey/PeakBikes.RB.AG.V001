@@ -1,4 +1,8 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { getDeliveryRules } from '@/lib/checkout/rules'
+import { getProductBySlug, getProductReviews, getRelatedProducts } from '@/lib/storefront/catalogue'
+import { fittingForProduct } from '@/lib/storefront/product-page'
 import PdpPage from '@/views/PdpPage.jsx'
 import { createSupabaseServerClient, isSupabaseConfigured } from '@/lib/supabase/server'
 
@@ -57,6 +61,11 @@ export async function generateMetadata({
   }
 }
 
-export default function ProductPage() {
-  return <PdpPage />
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const product = await getProductBySlug((await params).slug)
+  if (!product) notFound()
+  const [related, reviews, fitting, deliveryRules] = await Promise.all([
+    getRelatedProducts(product), getProductReviews(product.id), fittingForProduct(product), getDeliveryRules(),
+  ])
+  return <PdpPage key={product.slug} product={product} related={related} reviews={reviews} fitting={fitting} deliveryRules={deliveryRules} />
 }

@@ -1,10 +1,10 @@
-import { Suspense } from 'react'
-import PlpPage from '@/views/PlpPage.jsx'
+import { listMetadata, ShopList } from '@/components/shop/ShopList'
+import type { RawParams } from '@/lib/storefront/list-query'
 
-export default function ClothingSubcatPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-page" />}>
-      <PlpPage category="Clothing" />
-    </Suspense>
-  )
+type Props = { params: Promise<{ subcat: string }>; searchParams: Promise<RawParams> }
+
+export const generateMetadata = async ({ params }: Props) => listMetadata(`/clothing/${(await params).subcat}`)
+
+export default async function Page({ params, searchParams }: Props) {
+  return <ShopList path={`/clothing/${(await params).subcat}`} searchParams={searchParams} />
 }

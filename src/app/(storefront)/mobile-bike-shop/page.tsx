@@ -9,11 +9,8 @@ import {
   MapPin,
   Minus,
 } from 'lucide-react'
-import {
-  formatServicePrice,
-  getServiceCatalog,
-  getServicePlans,
-} from '@/lib/services/catalog'
+import { getWorkshopServices } from '@/lib/services/catalog'
+import { formatServicePrice, isPackage } from '@/lib/services/shared'
 import { getMobileServiceAreas } from '@/lib/services/areas'
 import { MOBILE_WORKSHOP_MEDIA } from '@/lib/services/mobile-media'
 import { MobileWorkshopImage } from '@/components/services/MobileWorkshopImage'
@@ -47,12 +44,10 @@ const MOBILE_FAQS = [
 export default async function MobileBikeShopHomePage() {
   if (!isMobileServiceLive()) return <MobileServiceClosed />
 
-  const [mobilePlans, mobileServices, workshopOnlyServices, areas] = await Promise.all([
-    getServicePlans('mobile'),
-    getServiceCatalog({ operationMode: 'mobile_capable' }),
-    getServiceCatalog({ operationMode: 'workshop_only' }),
-    getMobileServiceAreas(),
-  ])
+  const [services, areas] = await Promise.all([getWorkshopServices(), getMobileServiceAreas()])
+  const mobilePlans = (services ?? []).filter((service) => service.mobile && isPackage(service))
+  const mobileServices = (services ?? []).filter((service) => service.mobile && !isPackage(service))
+  const workshopOnlyServices = (services ?? []).filter((service) => !service.mobile && !isPackage(service))
 
   const featuredMobileServices = mobileServices.slice(0, 8)
   const mobileSchema = {
@@ -153,7 +148,7 @@ export default async function MobileBikeShopHomePage() {
                   <h3 className="text-lg font-normal text-ink group-hover:text-brand transition-colors">
                     {svc.name}
                   </h3>
-                  <p className="text-sm text-body leading-relaxed">{svc.shortDescription}</p>
+                  <p className="text-sm text-body leading-relaxed">{svc.summary}</p>
                 </div>
                 <ArrowRight className="h-4 w-4 text-muted group-hover:text-brand shrink-0 transition-transform group-hover:translate-x-1" />
               </Link>
@@ -275,27 +270,22 @@ export default async function MobileBikeShopHomePage() {
                     <div className="flex items-baseline justify-between gap-2">
                       <h3 className="text-2xl font-normal text-ink">{plan.name}</h3>
                       <span className="text-base font-medium text-brand">
-                        {formatServicePrice(plan.priceGbp, plan.isPriceConfirmed, plan.pricingMode)}
+                        {formatServicePrice(plan)}
                       </span>
                     </div>
-                    <p className="text-sm text-body leading-relaxed">{plan.tagline}</p>
+                    <p className="text-sm text-body leading-relaxed">{plan.summary}</p>
                   </div>
                   <ul className="space-y-2">
-                    {plan.inclusions.slice(0, 5).map((inc) => (
+                    {plan.included.slice(0, 5).map((inc) => (
                       <li key={inc} className="text-sm text-body flex items-start gap-2">
                         <Check className="h-3.5 w-3.5 text-brand shrink-0 mt-0.5" />
                         <span>{inc}</span>
                       </li>
                     ))}
                   </ul>
-                  {plan.labourNote && (
-                    <p className="text-sm text-muted pt-3 border-t border-line">
-                      {plan.labourNote}
-                    </p>
-                  )}
                 </div>
                 <Link
-                  href={`/mobile-bike-shop/book?plan=${encodeURIComponent(plan.slug)}`}
+                  href={`/mobile-bike-shop/book?service=${encodeURIComponent(plan.slug)}`}
                   className="btn btn-primary"
                 >
                   Book {plan.name}

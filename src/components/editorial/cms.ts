@@ -1,5 +1,4 @@
 import type { HeroImage } from '@/components/layout/PageHero'
-import type { StorefrontProduct } from '@/lib/storefront/catalogue'
 import type { PublishedStorefrontPageOverride } from '@/lib/storefront/merchandising'
 
 interface HeroContent {
@@ -28,11 +27,4 @@ export function heroFromCms(cms: PublishedStorefrontPageOverride | null, default
         }
       : defaults.image,
   }
-}
-
-/** Products chosen in admin, or the first ones in the catalogue when none are chosen. */
-export function pickFeatured(products: StorefrontProduct[], cms: PublishedStorefrontPageOverride | null) {
-  const chosen = visibleBlock(cms, 'featured_product_showcase')?.productSlugs ?? []
-  const picked = chosen.map((slug) => products.find((p) => p.slug === slug)).filter((p): p is StorefrontProduct => Boolean(p))
-  return picked.length > 0 ? picked : products
 }

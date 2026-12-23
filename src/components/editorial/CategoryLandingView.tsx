@@ -1,31 +1,17 @@
-'use client'
-
 import React from 'react'
 import { Link } from '@/lib/next-link'
-import { useStorefrontCatalogue } from '@/context/StorefrontCatalogueContext.jsx'
 import { BIKE_CATEGORIES, BIKE_CATEGORY_ORDER, type BikeCategorySlug } from '@/data/bikes-editorial'
 import type { StorefrontProduct } from '@/lib/storefront/catalogue'
 import type { PublishedStorefrontPageOverride } from '@/lib/storefront/merchandising'
 import { PageHero } from '@/components/layout/PageHero'
 import { LinkCard } from '@/components/ui/LinkCard'
 import ProductCard from '@/components/ui/ProductCard.jsx'
-import { heroFromCms, pickFeatured } from './cms'
+import { heroFromCms } from './cms'
 
-const MOUNTAIN = ['full-suspension', 'hardtail', 'downhill', 'dirt-jump']
-
-function inCategory(product: StorefrontProduct, slug: BikeCategorySlug) {
-  if (product.subcategory === slug) return true
-  if (slug === 'electric') return product.category === 'Electric MTB'
-  if (slug === 'mountain') {
-    return MOUNTAIN.includes(product.subcategory || '') || ((product.category === 'Full Suspension' || product.category === 'Hardtail') && product.subcategory !== 'kids')
-  }
-  return false
-}
-
-export function CategoryLandingView({ slug, cmsOverride = null }: { slug: BikeCategorySlug; cmsOverride?: PublishedStorefrontPageOverride | null }) {
+export function CategoryLandingView({ slug, cmsOverride = null, bikes, total }: {
+  slug: BikeCategorySlug; cmsOverride?: PublishedStorefrontPageOverride | null; bikes: StorefrontProduct[]; total: number
+}) {
   const config = BIKE_CATEGORIES[slug]
-  const { products } = useStorefrontCatalogue() as { products: StorefrontProduct[] }
-  const bikes = pickFeatured(products.filter((p) => inCategory(p, slug)), cmsOverride)
   const hero = heroFromCms(cmsOverride, {
     title: config.name,
     intro: config.heroCopy,
@@ -45,11 +31,11 @@ export function CategoryLandingView({ slug, cmsOverride = null }: { slug: BikeCa
       <section aria-label={config.name} className="wrap py-10 lg:py-16">
         {bikes.length > 0 ? (
           <>
-            <h2 className="title-section mb-7">{bikes.length === 1 ? '1 bike' : `${bikes.length} bikes`} to order online</h2>
+            <h2 className="title-section mb-7">{total === 1 ? '1 bike' : `${total} bikes`} to order online</h2>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
-              {bikes.slice(0, 8).map((product) => <ProductCard key={product.id} product={product} />)}
+              {bikes.map((product) => <ProductCard key={product.id} product={product} />)}
             </div>
-            <Link href={config.catalogueHref} className="btn btn-secondary mt-7">{config.catalogueCta}</Link>
+            <Link href={`/bikes/all?type=${slug}`} className="btn btn-secondary mt-7">{config.catalogueCta}</Link>
           </>
         ) : (
           <div className="rounded border border-line bg-surface p-6 sm:p-10">

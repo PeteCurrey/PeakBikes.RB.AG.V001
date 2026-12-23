@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 import { isMobileServiceLive } from '@/config/facts'
 import { LEGAL_POLICIES } from '@/lib/legal/legal-content-registry'
 import { getIndexableBrandSlugsForSitemap } from '@/lib/brands/catalogue-brands'
-import { getPublishedStorefrontBrands, getPublishedStorefrontProducts } from '@/lib/storefront/catalogue'
+import { getPublishedStorefrontBrands, getPublishedProductSlugs } from '@/lib/storefront/catalogue'
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://peakbikes.co.uk'
 
@@ -77,10 +77,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     : []
   const policyRoutes = Object.keys(LEGAL_POLICIES).map((slug) => `/legal/${slug}`)
 
-  const [indexableBrandSlugs, activeBrandsRes, prodRes] = await Promise.all([
+  const [indexableBrandSlugs, activeBrandsRes, productSlugs] = await Promise.all([
     getIndexableBrandSlugsForSitemap(),
     getPublishedStorefrontBrands(),
-    getPublishedStorefrontProducts(),
+    getPublishedProductSlugs(),
   ])
 
   const brandSlugs = Array.from(
@@ -90,7 +90,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ])
   )
   const brandRoutes = brandSlugs.map((slug) => `/brands/${slug}`)
-  const productRoutes = prodRes.products.map((p) => `/products/${p.slug}`)
+  const productRoutes = productSlugs.map((slug) => `/products/${slug}`)
 
   const allRoutes = Array.from(
     new Set([...staticRoutes, ...mobileRoutes, ...policyRoutes, ...brandRoutes, ...productRoutes])

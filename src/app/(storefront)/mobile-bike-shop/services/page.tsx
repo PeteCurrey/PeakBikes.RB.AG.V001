@@ -3,11 +3,10 @@ import React from 'react'
 import { redirect } from 'next/navigation'
 import { isMobileServiceLive } from '@/config/facts'
 import { Link } from '@/lib/next-link'
-import { ArrowRight, Wrench } from 'lucide-react'
-import { getServiceCatalog, getServiceCategories } from '@/lib/services/catalog'
+import { getServiceCategories, getWorkshopServices } from '@/lib/services/catalog'
 import { MOBILE_WORKSHOP_MEDIA } from '@/lib/services/mobile-media'
 import { MobileWorkshopImage } from '@/components/services/MobileWorkshopImage'
-import { RepairsDirectoryClient } from '@/components/services/RepairsDirectoryClient'
+import { JobDirectory } from '@/components/services/JobDirectory'
 import { PageHero } from '@/components/layout/PageHero'
 
 export const metadata: Metadata = {
@@ -23,7 +22,7 @@ export default async function MobileServicesCataloguePage() {
   if (!isMobileServiceLive()) redirect('/mobile-bike-shop')
   const [categories, mobileServices] = await Promise.all([
     getServiceCategories(),
-    getServiceCatalog({ operationMode: 'mobile_capable' }),
+    getWorkshopServices(),
   ])
 
   return (
@@ -52,7 +51,7 @@ export default async function MobileServicesCataloguePage() {
         />
       </div>
 
-      <RepairsDirectoryClient categories={categories} services={mobileServices} mode="mobile" mobileLive />
+      <JobDirectory categories={categories} services={(mobileServices ?? []).filter((service) => service.mobile)} bookingPath="/mobile-bike-shop/book" />
     </div>
     </>
   )

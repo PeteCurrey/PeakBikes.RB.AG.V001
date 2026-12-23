@@ -1,99 +1,16 @@
 import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import { randomUUID } from 'node:crypto'
-import Stripe from 'stripe'
 import { chromium } from '@playwright/test'
-import { SITE, SITE_PORT } from '../support/ports.mjs'
-import { createTestDatabase, seedCatalogue } from '../support/database.mjs'
-import { startFakeSupabase } from '../support/fake-supabase.mjs'
-import { startFakeProviders } from '../support/fake-providers.mjs'
+import { SITE } from '../support/ports.mjs'
+import { basket, openPage, startSite } from '../support/site.mjs'
 
-const stripe = new Stripe('sk_test_local')
-let db, cat, supabase, providers, server, adminCookie
-let ip = 0
-
-const q = async (sql, args) => (await db.query(sql, args)).rows
-const one = async (sql, args) => Object.values((await q(sql, args))[0])[0]
-const orderRow = async (id) => (await q('select to_jsonb(o) o from orders o where id=$1', [id]))[0].o
-const held = (v) => one('select reserved from inventory_levels where variant_id=$1', [v])
-
-async function api(path, body, { method = 'POST', cookie, headers = {} } = {}) {
-  ip += 1
-  const res = await fetch(SITE + path, {
-    method,
-    headers: { 'Content-Type': 'application/json', 'x-forwarded-for': `10.0.${ip >> 8}.${ip & 255}`, ...(cookie ? { cookie } : {}), ...headers },
-    body: typeof body === 'string' ? body : JSON.stringify(body),
-  })
-  return { ...(await res.json().catch(() => ({}))), status: res.status }
-}
-
-const basket = (items, extra = {}) => ({
-  idempotencyKey: randomUUID(), customerEmail: 'rider@example.com', customerName: 'Test Rider',
-  shippingAddress: { line1: '1 Test Lane', city: 'Chesterfield', postcode: 'S40 1AA' }, items, ...extra,
-})
-
-let events = 0
-async function webhook(type, object, id = `evt_${++events}`) {
-  const payload = JSON.stringify({ id, object: 'event', type, data: { object } })
-  const signature = stripe.webhooks.generateTestHeaderString({ payload, secret: 'whsec_local' })
-  return api('/api/webhooks/payments', payload, { headers: { 'stripe-signature': signature } })
-}
-const sessionOf = (orderId) => [...providers.state.sessions.values()].filter((s) => s.metadata.order_id === orderId).at(-1)
-const intent = (orderId, amount) => ({ id: `pi_${orderId}`, object: 'payment_intent', amount, amount_received: amount, metadata: { order_id: orderId } })
-
-async function pay(orderId) {
-  const s = sessionOf(orderId)
-  Object.assign(s, { status: 'complete', payment_status: 'paid', payment_intent: `pi_${orderId}` })
-  const first = await webhook('payment_intent.succeeded', intent(orderId, s.amount_total))
-  const second = await webhook('checkout.session.completed', s)
-  return [first, second]
-}
-
-async function emails(subject, count = 1) {
-  for (let i = 0; i < 40; i++) {
-    const found = providers.state.emails.filter((e) => e.subject.includes(subject))
-    if (found.length >= count) { await new Promise((r) => setTimeout(r, 150)); return providers.state.emails.filter((e) => e.subject.includes(subject)) }
-    await new Promise((r) => setTimeout(r, 100))
-  }
-  return providers.state.emails.filter((e) => e.subject.includes(subject))
-}
+let site, cat, supabase, providers, adminCookie, q, one, api, webhook, sessionOf, intent, pay, emails, orderRow, held
 
 before(async () => {
-  db = await createTestDatabase()
-  cat = await seedCatalogue(db)
-  const users = new Map()
-  supabase = await startFakeSupabase(db, users)
-  providers = await startFakeProviders()
-
-  // A staff member with every permission, signed in with MFA
-  const userId = randomUUID()
-  await q('insert into auth.users (id, email) values ($1,$2)', [userId, 'staff@example.com'])
-  await q('insert into admin_users (id, email, full_name) values ($1,$2,$3)', [userId, 'staff@example.com', 'Test Staff'])
-  await q(`insert into admin_user_roles (admin_user_id, role_id) select $1, id from roles where slug='owner'`, [userId])
-  const b64 = (v) => Buffer.from(JSON.stringify(v)).toString('base64url')
-  const exp = Math.floor(Date.now() / 1000) + 3600
-  const token = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: userId, exp, aal: 'aal2', amr: [] })}.c2ln`
-  const user = { id: userId, email: 'staff@example.com', aud: 'authenticated', factors: [] }
-  users.set(token, user)
-  adminCookie = `sb-127-auth-token=base64-${b64({ access_token: token, refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: exp, user })}`
-
-  server = spawn(process.execPath, ['--import', './tests/support/redirect-providers.mjs', 'node_modules/next/dist/bin/next', 'start', '-p', String(SITE_PORT), '-H', '127.0.0.1'], { env: process.env, stdio: ['ignore', 'pipe', 'pipe'] })
-  let log = ''
-  server.stdout.on('data', (d) => (log += d)); server.stderr.on('data', (d) => (log += d))
-  server.log = () => log
-  for (let i = 0; i < 60; i++) {
-    if (await fetch(SITE + '/robots.txt').then((r) => r.ok, () => false)) return
-    await new Promise((r) => setTimeout(r, 250))
-  }
-  throw new Error('Server did not start:\n' + log)
+  site = await startSite()
+  ;({ cat, supabase, providers, adminCookie, q, one, api, webhook, sessionOf, intent, pay, emails, orderRow, held } = site)
 })
-
-after(() => {
-  server?.kill()
-  supabase?.server.close()
-  providers?.server.close()
-})
+after(() => site?.stop())
 
 test('success: paid once, stock held, both emails sent once', async () => {
   const r = await api('/api/checkout', basket([{ variantId: cat.small, qty: 1 }]))
@@ -247,50 +164,6 @@ test('dispatch, then part and full refund: Stripe is asked, status and emails ag
   assert.equal(await one('select on_hand from inventory_levels where variant_id=$1', [cat.helmet]), 5)
 })
 
-const booking = (extra) => ({
-  channel: 'workshop', customerName: 'Sam Rider', customerEmail: 'sam@example.com', customerPhone: '07000000000',
-  bikeType: 'Mountain bike', selectedServiceTitle: 'Test service', issueDescription: 'Brakes are squealing badly', ...extra,
-})
-const setBooking = (id, status, extra = {}) =>
-  api('/api/admin/services', { action: 'update_booking', bookingId: id, status, ...extra }, { method: 'PATCH', cookie: adminCookie })
-
-test('workshop booking: request to ready to collect, one email per step', async () => {
-  const r = await api('/api/services/bookings', booking({ requestedDate: '2027-02-01' }))
-  assert.equal(r.status, 200, r.error)
-  const { id, bookingReference: ref } = r.booking
-  assert.match((await emails(`booking request ${ref}`))[0].text, /not a confirmed appointment/)
-  assert.equal((await emails(`New workshop booking ${ref}`)).length, 1)
-  assert.equal((await setBooking(id, 'confirmed')).status, 200)
-  assert.equal((await setBooking(id, 'confirmed')).status, 200)
-  assert.equal((await emails(`Booking ${ref} confirmed`)).length, 1)
-  const send = (kind) => api('/api/admin/services', { action: 'email_booking', bookingId: id, kind }, { method: 'PATCH', cookie: adminCookie })
-  assert.equal((await send('estimate')).status, 400)
-  await setBooking(id, 'in_progress', { quotedLabourGbp: 40, partsEstimateGbp: 12.5 })
-  assert.equal((await send('estimate')).status, 200)
-  assert.match((await emails(`Estimate to approve for ${ref}`))[0].text, /£52\.50/)
-  await send('awaiting_parts')
-  assert.equal((await emails(`Waiting for parts: ${ref}`)).length, 1)
-  await setBooking(id, 'completed')
-  assert.equal((await emails(`ready to collect (${ref})`)).length, 1)
-})
-
-test('mobile booking with a live slot confirms at once, and gets a reminder the day before', async () => {
-  await q(`insert into mobile_service_areas (postcode_prefix, zone_name) values ('S40','Test zone') on conflict do nothing`)
-  const tomorrow = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(Date.now() + 864e5))
-  const slot = await one(`insert into service_availability_slots (channel, slot_date, start_time, end_time, window_label, capacity) values ('mobile',$1,'09:00','12:00','Morning',1) returning id`, [tomorrow])
-  const mobile = booking({ channel: 'mobile', slotId: slot, servicePostcode: 'S40 1AA', serviceAddressLine1: '1 Test Lane', serviceCity: 'Chesterfield' })
-  const r = await api('/api/services/bookings', mobile)
-  assert.equal(r.status, 200, r.error)
-  assert.equal(r.booking.status, 'confirmed')
-  const ref = r.booking.bookingReference
-  assert.equal((await emails(`Booking ${ref} confirmed`)).length, 1)
-  assert.equal((await api('/api/services/bookings', { ...mobile, customerEmail: 'other@example.com' })).status, 409)
-  const cron = () => api('/api/internal/cron/orchestrator', undefined, { headers: { authorization: 'Bearer local-cron' } })
-  assert.equal((await cron()).status, 200)
-  await cron()
-  assert.equal((await emails(`tomorrow (${ref})`)).length, 1)
-})
-
 test('enquiry emails both sides without repeating the message', async () => {
   const r = await api('/api/inquiries', { name: 'Eve', email: 'eve@example.com', subject: 'Forks', message: 'SPAM-TEXT' })
   assert.equal(r.status, 200, r.error)
@@ -332,13 +205,7 @@ test('in the browser: choose, add, pay, and the basket empties', async (t) => {
   await q('update inventory_levels set reserved=0, on_hand=0 where variant_id=$1', [cat.large])
   const browser = await chromium.launch()
   t.after(() => browser.close())
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
-  page.setDefaultTimeout(10_000)
-  const errors = []
-  page.on('pageerror', (e) => errors.push(e.message))
-  await page.route(/^https:\/\//, (route) => route.request().url().includes('js.stripe.com')
-    ? route.fulfill({ contentType: 'text/javascript', body: `window.Stripe=()=>({elements(){},createToken(){},createPaymentMethod(){},confirmCardPayment(){},_registerWrapper(){},registerAppInfo(){},createEmbeddedCheckoutPage:async(o)=>{const s=o.clientSecret||await o.fetchClientSecret();return{mount(el){(typeof el==='string'?document.querySelector(el):el).textContent='PAY '+s},unmount(){},destroy(){}}}})` })
-    : route.abort())
+  const page = await openPage(browser)
 
   await page.goto(`${SITE}/products/test-jersey`)
   await page.getByRole('button', { name: 'Choose an option' }).waitFor()
@@ -347,20 +214,21 @@ test('in the browser: choose, add, pay, and the basket empties', async (t) => {
   assert.equal(await page.getByText('height guide').count(), 0)
   await page.getByRole('button', { name: 'S', exact: true }).click()
   await page.getByText('Product code TJ-S').waitFor()
-  await page.getByText('In stock: 2 left').waitFor()
+  await page.getByText('In stock in Chesterfield: 2 left').waitFor()
   await page.getByRole('button', { name: 'Increase quantity' }).first().click()
   assert.equal(await page.getByRole('button', { name: 'Increase quantity' }).first().isDisabled(), true)
   await page.getByRole('button', { name: 'Add to basket', exact: true }).click()
   await page.waitForFunction(() => JSON.parse(localStorage.pb_cart || '[]')[0]?.quantity === 2)
 
   await page.goto(`${SITE}/checkout`)
-  await page.getByText('£44.99').waitFor()
+  await page.getByText('Total before delivery').waitFor()
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/checkout.png`, fullPage: true })
   await page.getByLabel('Full Name').fill('Bea Rider')
   await page.getByLabel('Email Address').fill('bea@example.com')
   await page.getByLabel('Address Line 1').fill('2 Test Lane')
   await page.getByLabel('City').fill('Chesterfield')
   await page.getByLabel('UK Postcode').fill('S41 1AA')
+  await page.getByText('£44.99').waitFor()
   await page.getByRole('button', { name: 'Continue to payment' }).click()
   const secret = await page.getByText(/^PAY cs_test/).textContent()
 
@@ -378,7 +246,7 @@ test('in the browser: choose, add, pay, and the basket empties', async (t) => {
   await page.goto(`${SITE}/checkout`)
   await page.getByText('Your basket is empty.').waitFor()
   assert.equal(await page.getByText('£4.99').count(), 0)
-  assert.deepEqual(errors, [])
+  assert.deepEqual(page.problems, [])
 
   if (process.env.SCREENSHOTS) {
     await q('update inventory_levels set reserved=0, on_hand=2 where variant_id=$1', [cat.small])

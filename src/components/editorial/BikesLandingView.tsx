@@ -1,8 +1,5 @@
-'use client'
-
 import React from 'react'
 import { Link } from '@/lib/next-link'
-import { useStorefrontCatalogue } from '@/context/StorefrontCatalogueContext.jsx'
 import { BIKE_CATEGORIES, BIKE_CATEGORY_ORDER, MAIN_BIKES_EDITORIAL_ARTICLES, RIDE_YOUR_WAY_STYLES } from '@/data/bikes-editorial'
 import { MEDIA_REGISTRY } from '@/data/media'
 import type { StorefrontProduct } from '@/lib/storefront/catalogue'
@@ -12,17 +9,9 @@ import BrandBar from '@/components/sections/BrandBar.jsx'
 import { EmptyCatalogueState } from '@/components/ui/EmptyCatalogueState'
 import { LinkCard } from '@/components/ui/LinkCard'
 import ProductCard from '@/components/ui/ProductCard.jsx'
-import { heroFromCms, pickFeatured } from './cms'
+import { heroFromCms } from './cms'
 
-const BIKE_CATEGORY_NAMES = ['Full Suspension', 'Hardtail', 'Electric MTB']
-const BIKE_SUBCATEGORIES = ['full-suspension', 'hardtail', 'electric', 'downhill', 'dirt-jump', 'kids']
-
-export function BikesLandingView({ cmsOverride = null }: { cmsOverride?: PublishedStorefrontPageOverride | null }) {
-  const { products } = useStorefrontCatalogue() as { products: StorefrontProduct[] }
-  const bikes = products.filter(
-    (p) => BIKE_CATEGORY_NAMES.includes(p.category) || BIKE_SUBCATEGORIES.includes(p.subcategory || '')
-  )
-  const featured = pickFeatured(bikes, cmsOverride)
+export function BikesLandingView({ cmsOverride = null, featured }: { cmsOverride?: PublishedStorefrontPageOverride | null; featured: StorefrontProduct[] }) {
   const hero = heroFromCms(cmsOverride, {
     title: 'Find your next bike.',
     intro: 'Mountain, road, gravel, electric and kids. Choose a type, or filter every bike we list.',
@@ -55,9 +44,7 @@ export function BikesLandingView({ cmsOverride = null }: { cmsOverride?: Publish
           </div>
         </section>
       ) : (
-        <EmptyCatalogueState
-          {...(products.length > 0 && { heading: 'We have no bikes to order online at the moment', message: 'Tell us what you are looking for, or book the bike you have into the workshop.' })}
-        />
+        <EmptyCatalogueState heading="We have no bikes to order online at the moment" message="Tell us what you are looking for, or book the bike you have into the workshop." />
       )}
 
       <section aria-label="Riding styles" className="border-t border-line">

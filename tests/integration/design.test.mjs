@@ -7,12 +7,13 @@ import { chromium } from '@playwright/test'
 import { SITE, SITE_PORT } from '../support/ports.mjs'
 import { createTestDatabase, seedCatalogue } from '../support/database.mjs'
 import { startFakeSupabase } from '../support/fake-supabase.mjs'
+import { openWorkshop } from '../support/site.mjs'
 
 const SHOTS = process.env.SCREENSHOT_DIR
 const AXE = fs.readFileSync('node_modules/axe-core/axe.min.js', 'utf8')
 const SIZES = { phone: [390, 844], tablet: [768, 1024], desktop: [1440, 900] }
 const PAGES = {
-  home: '/', bikes: '/bikes', category: '/bikes/mountain', road: '/bikes/road', shop: '/shop', list: '/components', product: '/products/test-jersey', missing: '/products/nothing',
+  home: '/', bikes: '/bikes', category: '/bikes/mountain', road: '/bikes/road', shop: '/shop', list: '/components', product: '/products/test-jersey', missing: '/products/nothing', tyre: '/products/test-tyre', forks: '/components/forks',
   wishlist: '/wishlist', services: '/services', plans: '/services/plans', repairs: '/services/repairs', booking: '/services/workshop-booking',
   mobile: '/mobile-bike-shop', 'mobile-book': '/mobile-bike-shop/book', 'mobile-plans': '/mobile-bike-shop/service-plans',
   'mobile-services': '/mobile-bike-shop/services', 'mobile-areas': '/mobile-bike-shop/areas', 'mobile-how': '/mobile-bike-shop/how-it-works', 'mobile-faq': '/mobile-bike-shop/faq',
@@ -25,7 +26,15 @@ let supabase, server, browser
 
 before(async () => {
   const db = await createTestDatabase()
-  await seedCatalogue(db)
+  const { location } = await seedCatalogue(db)
+  await openWorkshop(db)
+  // A part the workshop fits
+  await db.exec(`insert into products (id, slug, name, product_type, subtype, status, price_gbp, in_stock, tax_class, specs, description) values
+      ('10000000-0000-4000-8000-000000000009','test-tyre','Test Tyre','component','tyres','published',40,true,'standard_vat_20','{"Wheel Size":"29\\""}','A tyre for testing.');
+    insert into product_variants (id, product_id, sku, title, price_gbp, option_values) values
+      ('20000000-0000-4000-8000-000000000009','10000000-0000-4000-8000-000000000009','TY-1','Default',40,'{}');
+    insert into inventory_levels (variant_id, location_id, on_hand) values ('20000000-0000-4000-8000-000000000009','${location}',4)
+      on conflict (variant_id, location_id) do update set on_hand = 4`)
   await db.query(`insert into brands (slug, name, is_active, publication_status) values ('shimano','Shimano',true,'published')
     on conflict (slug) do update set is_active=true, publication_status='published'`)
   supabase = await startFakeSupabase(db, new Map())
@@ -68,10 +77,10 @@ async function inspect(page, name, size, problems) {
   if (found.h1 !== 1) problems.push(`${name} ${size} has ${found.h1} main headings`)
 }
 
-/** Loads each page once and measures it at every size. */
-test('every kind of page is readable and usable at every size', async () => {
+/** Loads each page once and measures it at every size. Two halves, so they can run side by side. */
+for (const half of [1, 2]) test(`every kind of page is readable and usable at every size, half ${half}`, async () => {
   const context = await openContext('desktop')
-  const queue = Object.entries(PAGES)
+  const queue = Object.entries(PAGES).filter((_, n) => n % 2 === half - 1)
   const problems = []
   await Promise.all([1, 2, 3].map(async () => {
     const page = await context.newPage()
@@ -132,7 +141,7 @@ test('phone menu, search, wishlist and basket work by keyboard and touch', async
   assert.equal(await page.getByRole('dialog').count(), 0)
 
   await page.goto(SITE + '/shop')
-  await page.getByRole('button', { name: /^Save .* to wishlist$/ }).first().click()
+  await page.getByRole('button', { name: /^Save Test Jersey to wishlist$/ }).first().click()
   await page.goto(SITE + '/wishlist')
   await page.getByRole('button', { name: /^Remove .* from wishlist$/ }).waitFor()
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/wishlist-saved-390.png`, fullPage: true })
@@ -168,6 +177,39 @@ test('phone menu, search, wishlist and basket work by keyboard and touch', async
   await page.getByRole('button', { name: 'Close search' }).click()
   await context.close()
   assert.deepEqual(problems, [])
+})
+
+test('the filled-in booking and fitting checkout meet the same standard', async () => {
+  const context = await openContext('phone')
+  context.setDefaultTimeout(8000)
+  const page = await context.newPage()
+  const problems = []
+  const everySize = async (name) => {
+    for (const [size, [width, height]] of Object.entries(SIZES)) {
+      await page.setViewportSize({ width, height })
+      await page.waitForTimeout(100)
+      await inspect(page, name, size, problems)
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name.replaceAll(' ', '-')}-${width}.png`, fullPage: true })
+    }
+  }
+  await page.goto(`${SITE}/services/workshop-booking?service=chain-replacement`)
+  await page.getByRole('button', { name: 'Mountain', exact: true }).click()
+  await page.getByRole('group', { name: /^Times on/ }).getByRole('button').first().click()
+  await everySize('booking filled in')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`${SITE}/services/workshop-booking?service=performance-service`)
+  await page.getByRole('button', { name: 'Mountain', exact: true }).click()
+  await page.getByRole('button', { name: /^Chosen Performance/ }).waitFor()
+  await everySize('booking with a package')
+
+  await page.goto(`${SITE}/products/test-tyre`)
+  await page.getByLabel(/Fit it for me/).check()
+  await page.getByRole('button', { name: 'Add with fitting' }).click()
+  await page.getByRole('link', { name: 'Checkout' }).click()
+  await page.getByRole('group', { name: /^Times on/ }).getByRole('button').first().click()
+  await everySize('checkout with fitting')
+  await context.close()
+  assert.equal(problems.join('\n'), '')
 })
 
 test('product and checkout pages do not move', async () => {

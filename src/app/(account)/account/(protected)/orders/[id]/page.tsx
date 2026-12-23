@@ -1,3 +1,4 @@
+import { WORKSHOP_ADDRESS_LINE } from '@/config/facts'
 import { isVatRegistered } from '@/config/legal'
 import React from 'react'
 import Link from 'next/link'
@@ -5,6 +6,7 @@ import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ExternalLink, FileText, Package, Truck } from 'lucide-react'
 import { requireCustomerSession } from '@/lib/customer/auth'
+import { formatSlotDay, formatSlotTime } from '@/lib/services/shared'
 import { getCustomerOrderDetail } from '@/lib/customer/orders'
 import { InvoiceDownloadButton } from '@/components/account/InvoiceDownloadButton'
 
@@ -69,10 +71,20 @@ export default async function CustomerOrderDetailPage({
       <section className="bg-surface border border-line rounded-sm p-6 space-y-4">
         <div className="flex items-center gap-2.5 text-sm text-ink">
           <Truck size={15} className="text-brand" />
-          <h2>Delivery & Tracking</h2>
+          <h2>{order.isCollection ? 'Collection' : 'Delivery and tracking'}</h2>
         </div>
 
-        {order.fulfilments.length === 0 ? (
+        {order.workshopJob && (
+          <p className="text-base text-body">
+            Workshop booking {order.workshopJob.reference}{order.workshopJob.status === 'cancelled' ? ' was cancelled.' : order.workshopJob.startsAt ? `: ${formatSlotDay(order.workshopJob.startsAt)} at ${formatSlotTime(order.workshopJob.startsAt)}.` : '.'}{' '}
+            <Link href={order.workshopJob.link} className="font-medium text-brand underline underline-offset-4">See this booking</Link>
+          </p>
+        )}
+        {order.isCollection ? (
+          order.workshopJob && order.workshopJob.status !== 'cancelled' ? null : (
+            <p className="text-base text-body">{order.status === 'fulfilled' ? 'You have collected this order.' : 'You chose to collect this order. We email you when it is ready.'}</p>
+          )
+        ) : order.fulfilments.length === 0 ? (
           <p className="text-sm text-body">
             Tracking has not yet been provided for this order. Once your order is dispatched, courier details and tracking references will appear here.
           </p>
@@ -144,11 +156,11 @@ export default async function CustomerOrderDetailPage({
                 <div className="min-w-0">
                   <div className="text-sm text-ink truncate">{item.productName}</div>
                   <div className="text-sm text-body">
-                    {item.variantTitle} · SKU: {item.sku}
+                    {item.isFitting ? 'Fitted in our workshop' : `${item.variantTitle} · SKU: ${item.sku}`}{item.isCancelled ? ' · Cancelled' : ''}
                   </div>
                   <div className="text-sm text-muted mt-0.5">
                     Qty: {item.qtyOrdered} × £{item.unitPriceGbp.toFixed(2)}
-                    {item.qtyFulfilled > 0 ? ` · Fulfilled: ${item.qtyFulfilled}` : ''}
+                    {item.qtyFulfilled > 0 && !item.isFitting ? ` · ${order.isCollection ? 'Collected' : 'Sent'}: ${item.qtyFulfilled}` : ''}
                   </div>
                 </div>
               </div>
@@ -192,10 +204,10 @@ export default async function CustomerOrderDetailPage({
 
         <section className="bg-surface border border-line rounded-sm p-6 space-y-4">
           <h2 className="text-sm text-ink pb-2 border-b border-line">
-            Delivery Address & Documents
+            {order.isCollection ? 'Collection and documents' : 'Delivery address and documents'}
           </h2>
 
-          <div className="text-sm text-body space-y-1">
+          {order.isCollection ? <p className="text-sm text-body">Collect from {WORKSHOP_ADDRESS_LINE}.</p> : <div className="text-sm text-body space-y-1">
             <div className="text-ink">{order.shippingAddress.line1 || 'Not recorded'}</div>
             {order.shippingAddress.line2 && <div>{order.shippingAddress.line2}</div>}
             <div>
@@ -204,7 +216,7 @@ export default async function CustomerOrderDetailPage({
                 .join(', ')}
             </div>
             <div>{order.shippingAddress.country || 'GB'}</div>
-          </div>
+          </div>}
 
           <div className="pt-3 border-t border-line space-y-2">
             <div className="flex items-center gap-2 text-sm text-body">

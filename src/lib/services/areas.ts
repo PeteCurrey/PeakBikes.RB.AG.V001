@@ -95,20 +95,17 @@ export async function checkMobilePostcodeCoverage(rawPostcode: string): Promise<
       normalizedPostcode: normalized,
       matchedPrefix: null,
       area: null,
-      message: `${normalized} is currently outside our confirmed mobile workshop coverage area. You can still book into our Chesterfield workshop or submit an out-of-area enquiry.`,
+      message: `We do not visit ${normalized} yet. You can book our Chesterfield workshop instead.`,
     }
   }
 
-  const surchargeText =
-    matched.travelSurchargeGbp > 0
-      ? ` (Travel surcharge: £${matched.travelSurchargeGbp.toFixed(2)})`
-      : ' (No travel surcharge)'
+  const fee = matched.travelSurchargeGbp > 0 ? ` The call-out fee is £${matched.travelSurchargeGbp}, charged once for each visit.` : ''
 
   return {
     covered: true,
     normalizedPostcode: normalized,
     matchedPrefix: matched.postcodePrefix,
     area: matched,
-    message: `Good news — ${matched.zoneName} (${matched.postcodePrefix}) is within our mobile service area${surchargeText}.`,
+    message: `We visit ${matched.postcodePrefix}.${fee}`,
   }
 }

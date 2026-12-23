@@ -1,10 +1,8 @@
-import { Suspense } from 'react'
-import PlpPage from '@/views/PlpPage.jsx'
+import { listMetadata, ShopList } from '@/components/shop/ShopList'
+import type { RawParams } from '@/lib/storefront/list-query'
 
-export default function SalePage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-page" />}>
-      <PlpPage title="Seasonal Offers & Outlet" saleOnly={true} />
-    </Suspense>
-  )
+export const metadata = listMetadata('/sale')
+
+export default function Page({ searchParams }: { searchParams: Promise<RawParams> }) {
+  return <ShopList path="/sale" searchParams={searchParams} />
 }

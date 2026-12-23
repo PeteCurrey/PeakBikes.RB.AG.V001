@@ -8,7 +8,9 @@ import {
   Minus,
   Wrench,
 } from 'lucide-react'
-import { formatServicePrice, getServicePlans } from '@/lib/services/catalog'
+import { getWorkshopServices } from '@/lib/services/catalog'
+import { formatServiceDuration, formatServicePrice, formatSlotDay, formatSlotTime, isPackage } from '@/lib/services/shared'
+import { getNextSlot } from '@/lib/services/slots'
 import { MEDIA_REGISTRY } from '@/data/media'
 import { WORKSHOP_ADDRESS_LINE, isMobileServiceLive } from '@/config/facts'
 import { ConceptLabel } from '@/components/ui/ConceptLabel'
@@ -17,7 +19,7 @@ import { PageHero } from '@/components/layout/PageHero'
 export const metadata: Metadata = {
   title: 'Chesterfield Bicycle Workshop & Servicing | Peak Bikes',
   description:
-    'Bike servicing and repairs at our Chesterfield workshop, Unit 2 Old Brick Works Lane. Compare plans and book online.',
+    'Bike servicing and repairs at our Chesterfield workshop, Unit 2 Old Brick Works Lane. See prices and book online.',
   alternates: { canonical: 'https://peakbikes.co.uk/services' },
 }
 
@@ -37,7 +39,7 @@ const PROCESS_STEPS = [
     step: '01',
     title: 'Choose a service and book',
     description:
-      'Choose a tiered workshop plan or specific repair online, specify your bike model, and reserve a drop-off date.',
+      'Choose a full service or a single repair, then pick a time to bring your bike in.',
   },
   {
     step: '02',
@@ -60,7 +62,9 @@ const PROCESS_STEPS = [
 ]
 
 export default async function ServicesLandingPage() {
-  const workshopPlans = await getServicePlans('workshop')
+  const services = await getWorkshopServices()
+  const packages = (services ?? []).filter(isPackage)
+  const next = packages[0]?.maxMinutes ? await getNextSlot(packages[0].maxMinutes) : null
   const serviceSchema = {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -94,7 +98,7 @@ export default async function ServicesLandingPage() {
         image={{ src: MEDIA_REGISTRY.workshopHero.src, alt: MEDIA_REGISTRY.workshopHero.alt, concept: true }}
       >
         <Link href="/services/workshop-booking" className="btn btn-primary min-h-[52px] px-7 text-base">Book a service</Link>
-        <Link href="/services/plans" className="btn btn-on-dark min-h-[52px] px-7 text-base">See service plans</Link>
+        <Link href="/services/plans" className="btn btn-on-dark min-h-[52px] px-7 text-base">See prices</Link>
       </PageHero>
 
       {/* 2. Our Workshop and Approach (Alternating Image + Text) */}
@@ -176,65 +180,39 @@ export default async function ServicesLandingPage() {
         </div>
       </section>
 
-      {/* 4. Service Plan Comparison */}
+      {/* 4. Packages and prices */}
       <section className="bg-white border-b border-line py-16 sm:py-24">
-        <div className="wrap space-y-10">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-line">
+        <div className="wrap">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-ink">
-                Compare our service plans
-              </h2>
+              <h2 className="title-section">Services and prices</h2>
+              <p className="mt-3 text-lg text-body">
+                Labour only. Parts are extra.
+                {next && <> Next free slot: <strong className="font-medium text-ink">{formatSlotDay(next)} at {formatSlotTime(next)}</strong>.</>}
+              </p>
             </div>
-            <Link
-              href="/services/plans"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-ink hover:text-brand transition-colors"
-            >
-              See everything each plan includes
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <Link href="/services/plans" className="btn btn-secondary">Compare what is included</Link>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-px bg-line border border-line">
-            {workshopPlans.map((plan) => (
-              <div
-                key={plan.id}
-                className="bg-white p-7 flex flex-col justify-between gap-8"
-              >
-                <div className="space-y-5">
-                  <div className="space-y-1.5 pb-5 border-b border-line">
-                    <h3 className="text-2xl font-normal text-ink">{plan.name}</h3>
-                    <p className="text-lg font-medium text-ink pt-1">
-                      {formatServicePrice(plan.priceGbp, plan.isPriceConfirmed, plan.pricingMode)}
-                    </p>
-                    <p className="text-sm text-body leading-relaxed pt-1">{plan.tagline}</p>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    <p className="text-sm font-semibold text-muted">
-                      Includes
-                    </p>
-                    <ul className="space-y-2">
-                      {plan.inclusions.slice(0, 4).map((inc) => (
-                        <li key={inc} className="text-sm text-body flex items-start gap-2">
-                          <Check className="h-3.5 w-3.5 text-brand shrink-0 mt-0.5" />
-                          <span>{inc}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                </div>
-
-                <Link
-                  href={`/services/workshop-booking?plan=${encodeURIComponent(plan.slug)}`}
-                  className="btn btn-primary"
-                >
-                  Book {plan.name}
-                  <ArrowRight className="h-3.5 w-3.5" />
+          {packages.length === 0 && <p className="mt-8 text-body">Our prices are unavailable at the moment. Please try again shortly.</p>}
+          <ul className="mt-8 divide-y divide-line border-y border-line">
+            {packages.map((service) => (
+              <li key={service.slug}>
+                <Link href={`/services/workshop-booking?service=${service.slug}`} className="group grid grid-cols-[1fr_auto] items-center gap-x-6 py-5">
+                  <span>
+                    <span className="block text-lg font-medium text-ink group-hover:underline">{service.name}</span>
+                    <span className="block text-body">{service.summary}</span>
+                  </span>
+                  <span className="text-right">
+                    <span className="block text-xl font-medium text-ink">{formatServicePrice(service)}</span>
+                    <span className="block text-sm text-muted">{formatServiceDuration(service)}</span>
+                  </span>
                 </Link>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
+          <p className="mt-6 text-body">
+            Just need one thing fixed? <Link href="/services/repairs" className="font-medium text-ink underline underline-offset-4">See single repairs</Link>.
+          </p>
         </div>
       </section>
 
@@ -298,7 +276,7 @@ export default async function ServicesLandingPage() {
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href="/services/workshop-booking" className="btn btn-primary min-h-[52px] px-7 text-base">Book a service</Link>
-            <Link href="/services/plans" className="btn btn-on-dark min-h-[52px] px-7 text-base">Compare plans</Link>
+            <Link href="/services/plans" className="btn btn-on-dark min-h-[52px] px-7 text-base">See prices</Link>
           </div>
         </div>
       </section>

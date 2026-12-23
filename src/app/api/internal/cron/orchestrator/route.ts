@@ -5,7 +5,7 @@ import { AdminAuthorizationError, requireAdminSession } from '@/lib/admin/auth'
 import { canSendAutomationMessage } from '@/lib/admin/marketing'
 import { getChatbotSettings } from '@/lib/chatbot/settings'
 import { enforceAiDataRetention } from '@/lib/chatbot/retention'
-import { queueBookingReminders } from '@/lib/email/events'
+import { queueBookingReminders, queueServiceReminders, queueStockAlerts } from '@/lib/email/events'
 import { deliverDueEmails } from '@/lib/email/outbox'
 
 /**
@@ -105,7 +105,8 @@ async function handleOrchestrator(req: Request) {
   }
 
   // 4. Tomorrow's booking reminders, then any email that is due or needs another try
-  const remindersQueued = await queueBookingReminders(db)
+  const remindersQueued = (await queueBookingReminders(db)) + (await queueServiceReminders(db))
+  const stockAlertsQueued = await queueStockAlerts(db)
   const email = await deliverDueEmails(db, 50)
 
   // 5. AI telemetry & research cache retention enforcement
@@ -114,6 +115,7 @@ async function handleOrchestrator(req: Request) {
 
   return NextResponse.json({
     ok: true,
+    stockAlertsQueued,
     expiredReservationsReleased: Number(expiredCount ?? 0),
     cmsPagesPublished: Number(cmsCount ?? 0),
     automationsClaimed: items.length,
