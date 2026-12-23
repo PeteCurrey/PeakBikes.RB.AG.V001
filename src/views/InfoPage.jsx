@@ -72,7 +72,7 @@ export default function InfoPage({ pageType }) {
           {type === 'advice' && (
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-pb-orange/15 border border-pb-orange/30 text-xs font-display font-700 text-pb-orange uppercase tracking-wider mb-3">
-                <Ruler size={14} /> Technical Buyer's Resource
+                <Ruler size={14} /> Technical Buyer&apos;s Resource
               </div>
               <h1 className="pb-title text-av-ivory tracking-tight" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.5rem)' }}>
                 MTB Sizing & Geometry Guide
@@ -356,7 +356,7 @@ export default function InfoPage({ pageType }) {
                   </h3>
                   <div className="space-y-2 text-xs text-pb-silver font-body">
                     <p>1. Select your bike and note down the exact size and specifications.</p>
-                    <p>2. Request a Cycle to Work quote from our sales desk or apply via your employer's scheme portal.</p>
+                    <p>2. Request a Cycle to Work quote from our sales desk or apply via your employer&apos;s scheme portal.</p>
                     <p>3. Once your employer approves and issues the voucher code, email it to <strong className="text-av-ivory">schemes@peakbikes.com</strong>.</p>
                     <p>4. We allocate stock immediately and ship your bike with zero upfront payment required.</p>
                   </div>
@@ -389,30 +389,30 @@ export default function InfoPage({ pageType }) {
                   <tbody className="divide-y divide-pb-border/50 text-pb-silver">
                     <tr className="hover:bg-white/[0.02]">
                       <td className="py-3 px-4 font-light text-av-ivory font-mono">Small (S)</td>
-                      <td className="py-3 px-4">5'2" – 5'6"</td>
+                      <td className="py-3 px-4">5&apos;2&quot; – 5&apos;6&quot;</td>
                       <td className="py-3 px-4">157 – 168 cm</td>
-                      <td className="py-3 px-4">27" – 30" (68 – 76 cm)</td>
+                      <td className="py-3 px-4">27&quot; – 30&quot; (68 – 76 cm)</td>
                       <td className="py-3 px-4 font-mono">435 – 450 mm</td>
                     </tr>
                     <tr className="hover:bg-white/[0.02] bg-pb-orange/5">
                       <td className="py-3 px-4 font-light text-pb-orange font-mono">Medium (M)</td>
-                      <td className="py-3 px-4 text-av-ivory">5'6" – 5'10"</td>
+                      <td className="py-3 px-4 text-av-ivory">5&apos;6&quot; – 5&apos;10&quot;</td>
                       <td className="py-3 px-4 text-av-ivory">168 – 178 cm</td>
-                      <td className="py-3 px-4 text-av-ivory">30" – 32" (76 – 81 cm)</td>
+                      <td className="py-3 px-4 text-av-ivory">30&quot; – 32&quot; (76 – 81 cm)</td>
                       <td className="py-3 px-4 font-mono text-av-ivory">455 – 470 mm</td>
                     </tr>
                     <tr className="hover:bg-white/[0.02]">
                       <td className="py-3 px-4 font-light text-av-ivory font-mono">Large (L)</td>
-                      <td className="py-3 px-4">5'10" – 6'2"</td>
+                      <td className="py-3 px-4">5&apos;10&quot; – 6&apos;2&quot;</td>
                       <td className="py-3 px-4">178 – 188 cm</td>
-                      <td className="py-3 px-4">32" – 34" (81 – 86 cm)</td>
+                      <td className="py-3 px-4">32&quot; – 34&quot; (81 – 86 cm)</td>
                       <td className="py-3 px-4 font-mono">475 – 490 mm</td>
                     </tr>
                     <tr className="hover:bg-white/[0.02]">
                       <td className="py-3 px-4 font-light text-av-ivory font-mono">X-Large (XL)</td>
-                      <td className="py-3 px-4">6'2" – 6'6"</td>
+                      <td className="py-3 px-4">6&apos;2&quot; – 6&apos;6&quot;</td>
                       <td className="py-3 px-4">188 – 198 cm</td>
-                      <td className="py-3 px-4">34" – 36" (86 – 91 cm)</td>
+                      <td className="py-3 px-4">34&quot; – 36&quot; (86 – 91 cm)</td>
                       <td className="py-3 px-4 font-mono">495 – 515 mm</td>
                     </tr>
                   </tbody>
@@ -426,7 +426,7 @@ export default function InfoPage({ pageType }) {
                 <span className="text-pb-orange font-mono text-xs font-light uppercase tracking-widest">01 / STABILITY</span>
                 <h3 className="font-display font-light text-lg uppercase text-av-ivory">Head Tube Angle</h3>
                 <p className="text-xs text-pb-silver font-body leading-relaxed">
-                  Slacker angles (63°–64°) push the front wheel out ahead of you, preventing "over-the-bars" feelings on steep alpine chutes. Steeper angles (65°–67°) deliver quicker steering in tight singletrack.
+                  Slacker angles (63°–64°) push the front wheel out ahead of you, preventing &quot;over-the-bars&quot; feelings on steep alpine chutes. Steeper angles (65°–67°) deliver quicker steering in tight singletrack.
                 </p>
               </div>
 
@@ -481,7 +481,7 @@ export default function InfoPage({ pageType }) {
                 <div className="space-y-2">
                   <h3 className="font-display font-light text-av-ivory uppercase text-sm">Wheels & Braking</h3>
                   <p>✓ Spoke tension checked and rims trued within 0.5mm</p>
-                  <p>✓ Tubeless rim tape inspected & Peaty's sealant added</p>
+                  <p>✓ Tubeless rim tape inspected & Peaty&apos;s sealant added</p>
                   <p>✓ Hydraulic calipers centered with zero rotor rub</p>
                   <p>✓ Lever throw and bite point calibrated</p>
                 </div>

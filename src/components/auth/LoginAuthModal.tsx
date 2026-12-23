@@ -70,13 +70,21 @@ const URL_ERROR_MESSAGES: Record<string, string> = {
   inactive: 'Your account is not provisioned or is currently inactive.',
 }
 
-export function LoginAuthModal({
+export function LoginAuthModal(props: LoginAuthModalProps) {
+  if (!props.group) return null
+  // Keyed so the form starts clean for each sign-in group or new error
+  return (
+    <LoginAuthDialog key={`${props.group}:${props.initialError ?? ''}`} {...props} group={props.group} />
+  )
+}
+
+function LoginAuthDialog({
   group,
   onClose,
   initialError,
   redirectParam,
   supabaseConfig,
-}: LoginAuthModalProps) {
+}: LoginAuthModalProps & { group: NonNullable<LoginAuthModalProps['group']> }) {
   const router = useRouter()
   const configured = isBrowserSupabaseConfigured(supabaseConfig)
   const [showPassword, setShowPassword] = useState(false)
@@ -87,28 +95,20 @@ export function LoginAuthModal({
     initialError ? (URL_ERROR_MESSAGES[initialError] ?? null) : null
   )
   const inputRef = useRef<HTMLInputElement>(null)
-  const open = group !== null
 
   useEffect(() => {
-    if (open && group) {
-      setEmail('')
-      setPassword('')
-      setSubmitting(false)
-      setError(initialError ? (URL_ERROR_MESSAGES[initialError] ?? null) : null)
-      setTimeout(() => inputRef.current?.focus(), 100)
-    }
-  }, [open, group, initialError])
+    const focusTimer = setTimeout(() => inputRef.current?.focus(), 100)
+    return () => clearTimeout(focusTimer)
+  }, [])
 
   useEffect(() => {
-    if (!open) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  }, [onClose])
 
-  if (!group) return null
   const meta = GROUP_META[group]
 
   const destination =
