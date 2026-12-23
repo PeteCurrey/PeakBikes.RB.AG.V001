@@ -3,6 +3,7 @@ import path from 'node:path'
 import { createClient } from '@supabase/supabase-js'
 import { products as staticProducts } from '../src/data/products.js'
 import { brands as staticBrands } from '../src/data/brands.js'
+import { assertNotProduction } from './guard-production.mjs'
 
 function loadEnvLocal() {
   const envPath = path.resolve(process.cwd(), '.env.local')
@@ -34,6 +35,7 @@ function inferProductType(category) {
 
 async function main() {
   loadEnvLocal()
+  assertNotProduction(process.env, 'seed the database')
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !serviceKey) {

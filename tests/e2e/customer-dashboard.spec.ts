@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
 
-const SCREENSHOT_DIR = path.join(process.cwd(), 'docs', 'screenshots', 'customer-dashboard')
+const SCREENSHOT_DIR = path.join(process.cwd(), 'test-results', 'screenshots', 'customer-dashboard')
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true })
 
 async function assertNoHorizontalOverflow(page: import('@playwright/test').Page) {
