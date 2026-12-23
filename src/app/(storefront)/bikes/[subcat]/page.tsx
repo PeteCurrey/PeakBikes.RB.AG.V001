@@ -1,12 +1,14 @@
 import type { Metadata } from 'next'
-import { listMetadata, ShopList } from '@/components/shop/ShopList'
+import { listMetadata, sectionRobots, ShopList } from '@/components/shop/ShopList'
 import { shopSection } from '@/config/shop'
 import { CategoryLandingView } from '@/components/editorial/CategoryLandingView'
 import { pickFeatured } from '@/lib/storefront/featured'
 import { BIKE_CATEGORIES, isBikeCategorySlug } from '@/data/bikes-editorial'
-import { searchCatalogue } from '@/lib/storefront/catalogue'
+import { pageSearch } from '@/lib/storefront/page-data'
 import type { RawParams } from '@/lib/storefront/list-query'
 import { getPublishedMerchandisingPage } from '@/lib/storefront/merchandising'
+
+export const dynamic = 'force-dynamic'
 
 const SUBCAT_SEO: Record<string, { title: string; description: string }> = {
   'full-suspension': {
@@ -33,8 +35,10 @@ const SUBCAT_SEO: Record<string, { title: string; description: string }> = {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ subcat: string }>
+  searchParams: Promise<RawParams>
 }): Promise<Metadata> {
   const { subcat } = await params
 
@@ -44,6 +48,7 @@ export async function generateMetadata({
       title: cfg.seo.title,
       description: cfg.seo.description,
       alternates: { canonical: cfg.seo.canonical },
+      robots: await sectionRobots(`/bikes/${subcat}`),
       openGraph: {
         title: cfg.seo.title,
         description: cfg.seo.description,
@@ -53,7 +58,7 @@ export async function generateMetadata({
     }
   }
 
-  return { ...listMetadata(`/bikes/${subcat}`), ...SUBCAT_SEO[subcat] }
+  return { ...(await listMetadata(`/bikes/${subcat}`, searchParams)), ...SUBCAT_SEO[subcat] }
 }
 
 export default async function BikesSubcatPage({
@@ -70,27 +75,11 @@ export default async function BikesSubcatPage({
     const section = shopSection(`/bikes/${subcat}`)!
     const [cmsOverride, found] = await Promise.all([
       getPublishedMerchandisingPage(`bikes-${subcat}`),
-      searchCatalogue({ types: section.types, kinds: section.kinds, limit: 8 }),
+      pageSearch({ types: section.types, kinds: section.kinds, limit: 8 }),
     ])
     const bikes = await pickFeatured(found.products, cmsOverride)
-    const breadcrumbJsonLd = {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: '/' },
-        { '@type': 'ListItem', position: 2, name: 'Bikes', item: '/bikes' },
-        { '@type': 'ListItem', position: 3, name: cfg.name, item: `/bikes/${subcat}` },
-      ],
-    }
-
     return (
-      <>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-        />
-        <CategoryLandingView slug={subcat} cmsOverride={cmsOverride} bikes={bikes} total={found.total} />
-      </>
+      <CategoryLandingView slug={subcat} cmsOverride={cmsOverride} bikes={bikes} total={found.total} />
     )
   }
 

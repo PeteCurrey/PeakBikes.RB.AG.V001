@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/config/site'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
@@ -58,7 +59,7 @@ export async function POST(req: Request) {
       console.error('[newsletter] sign-up failed', { message: error.message })
       return NextResponse.json({ ok: false, error: 'We could not save that. Please try again.' }, { status: 500 })
     }
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'
+    const siteUrl = SITE_URL
     await queueEmails(db, [
       {
         key: `newsletter:${hashToken(token)}`,

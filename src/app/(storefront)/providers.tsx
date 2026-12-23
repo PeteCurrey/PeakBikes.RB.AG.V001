@@ -9,10 +9,12 @@ import CartDrawer from '@/components/cart/CartDrawer.jsx'
 import SearchModal from '@/components/search/SearchModal.jsx'
 import QuickViewModal from '@/components/ui/QuickViewModal.jsx'
 import { CookieConsentProvider } from '@/context/CookieConsentContext'
+import { Analytics } from '@/components/analytics/Analytics'
 import { CookieConsentBanner } from '@/components/legal/CookieConsentBanner'
 import { VisitorBehaviorProvider } from '@/context/VisitorBehaviorContext'
 import TrailAssistantWidget from '@/components/chat/TrailAssistantWidget'
-import { DEFAULT_CHATBOT_SETTINGS, type ChatbotSettings } from '@/lib/chatbot/schema'
+import { DEFAULT_CHATBOT_SETTINGS } from '@/lib/chatbot/defaults'
+import type { ChatbotSettings } from '@/lib/chatbot/schema'
 
 export function Providers({
   children,
@@ -38,6 +40,7 @@ export function Providers({
           <SearchModal />
           <QuickViewModal />
           <CookieConsentBanner />
+          <Analytics />
           <TrailAssistantWidget settings={initialChatbotSettings} />
         </div>
       </VisitorBehaviorProvider>

@@ -8,22 +8,24 @@ import {
   Minus,
   Wrench,
 } from 'lucide-react'
-import { getWorkshopServices } from '@/lib/services/catalog'
-import { formatServiceDuration, formatServicePrice, formatSlotDay, formatSlotTime, isPackage } from '@/lib/services/shared'
-import { getNextSlot } from '@/lib/services/slots'
+import { getServiceCategories, getWorkshopServices } from '@/lib/services/catalog'
+import { formatServiceDuration, formatServicePrice, formatSlotDay, formatSlotTime, isPackage, PACKAGES } from '@/lib/services/shared'
+import { getNextSlot, getOpeningHours } from '@/lib/services/slots'
 import { MEDIA_REGISTRY } from '@/data/media'
 import { WORKSHOP_ADDRESS_LINE, isMobileServiceLive } from '@/config/facts'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { shopJsonLd } from '@/lib/storefront/structured-data'
 import { ConceptLabel } from '@/components/ui/ConceptLabel'
 import { PageHero } from '@/components/layout/PageHero'
+import { Photo } from '@/components/ui/Photo'
 
 export const metadata: Metadata = {
-  title: 'Chesterfield Bicycle Workshop & Servicing | Peak Bikes',
+  title: 'Bike workshop in Chesterfield: servicing and repairs | Peak Bikes',
   description:
     'Bike servicing and repairs at our Chesterfield workshop, Unit 2 Old Brick Works Lane. See prices and book online.',
-  alternates: { canonical: 'https://peakbikes.co.uk/services' },
+  alternates: { canonical: '/services' },
 }
 
-export const dynamic = 'force-dynamic'
 
 const WORKSHOP_CAPABILITIES = [
   { code: '01', title: 'Servicing and safety checks', detail: 'Bolts, brakes, gears, tyres and bearings checked and adjusted.' },
@@ -62,35 +64,14 @@ const PROCESS_STEPS = [
 ]
 
 export default async function ServicesLandingPage() {
-  const services = await getWorkshopServices()
+  const [services, categories, hours] = await Promise.all([getWorkshopServices(), getServiceCategories(), getOpeningHours()])
+  const repairTypes = categories.filter((item) => item.slug !== PACKAGES && services?.some((service) => service.category === item.slug))
   const packages = (services ?? []).filter(isPackage)
   const next = packages[0]?.maxMinutes ? await getNextSlot(packages[0].maxMinutes) : null
-  const serviceSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    name: 'Peak Bikes Chesterfield Workshop',
-    serviceType: 'Bicycle Repair & Maintenance',
-    provider: {
-      '@type': 'LocalBusiness',
-      name: 'Peak Bikes',
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: 'Unit 2 Old Brick Works Lane',
-        addressLocality: 'Chesterfield',
-        postalCode: 'S41 7JD',
-        addressCountry: 'GB',
-      },
-    },
-    areaServed: ['Chesterfield'],
-    url: 'https://peakbikes.co.uk/services',
-  }
 
   return (
     <div className="bg-page">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
-      />
+      <JsonLd data={shopJsonLd(hours)} />
 
       <PageHero
         title="Precision behind every ride."
@@ -123,13 +104,13 @@ export default async function ServicesLandingPage() {
           </div>
           <div className="lg:col-span-6">
             <div className="relative aspect-[16/10] overflow-hidden rounded-[2px] border border-line bg-night">
-              <img
+              <Photo
                 src={MEDIA_REGISTRY.staffOperations.src}
                 alt={MEDIA_REGISTRY.staffOperations.alt}
                 width={MEDIA_REGISTRY.staffOperations.width}
                 height={MEDIA_REGISTRY.staffOperations.height}
-                loading="lazy"
                 className="w-full h-full object-cover"
+                sizes="(max-width: 1023px) 100vw, 50vw"
               />
               <ConceptLabel className="right-3 top-3" />
             </div>
@@ -150,13 +131,13 @@ export default async function ServicesLandingPage() {
               </p>
             </div>
             <div className="relative aspect-[4/3] overflow-hidden rounded-[2px] border border-line bg-night">
-              <img
+              <Photo
                 src={MEDIA_REGISTRY.componentsDetail.src}
                 alt={MEDIA_REGISTRY.componentsDetail.alt}
                 width={MEDIA_REGISTRY.componentsDetail.width}
                 height={MEDIA_REGISTRY.componentsDetail.height}
-                loading="lazy"
                 className="w-full h-full object-cover"
+                sizes="(max-width: 1023px) 100vw, 40vw"
               />
             </div>
             <Link
@@ -197,7 +178,7 @@ export default async function ServicesLandingPage() {
           <ul className="mt-8 divide-y divide-line border-y border-line">
             {packages.map((service) => (
               <li key={service.slug}>
-                <Link href={`/services/workshop-booking?service=${service.slug}`} className="group grid grid-cols-[1fr_auto] items-center gap-x-6 py-5">
+                <Link href={`/services/${service.slug}`} className="group grid grid-cols-[1fr_auto] items-center gap-x-6 py-5">
                   <span>
                     <span className="block text-lg font-medium text-ink group-hover:underline">{service.name}</span>
                     <span className="block text-body">{service.summary}</span>
@@ -210,9 +191,11 @@ export default async function ServicesLandingPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-6 text-body">
-            Just need one thing fixed? <Link href="/services/repairs" className="font-medium text-ink underline underline-offset-4">See single repairs</Link>.
-          </p>
+          <h3 className="mt-10 text-xl font-medium text-ink">Just need one thing fixed?</h3>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {repairTypes.map((item) => <Link key={item.slug} href={`/services/repairs/${item.slug}`} className="chip">{item.name}</Link>)}
+            <Link href="/services/repairs" className="chip">See every repair</Link>
+          </div>
         </div>
       </section>
 
@@ -242,13 +225,13 @@ export default async function ServicesLandingPage() {
         <div className="wrap grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
           <div className="lg:col-span-6 order-2 lg:order-1">
             <div className="relative aspect-[16/10] overflow-hidden rounded-[2px] border border-line bg-night">
-              <img
+              <Photo
                 src={MEDIA_REGISTRY.supplierWorkshop.src}
                 alt={MEDIA_REGISTRY.supplierWorkshop.alt}
                 width={MEDIA_REGISTRY.supplierWorkshop.width}
                 height={MEDIA_REGISTRY.supplierWorkshop.height}
-                loading="lazy"
                 className="w-full h-full object-cover"
+                sizes="(max-width: 1023px) 100vw, 50vw"
               />
               <ConceptLabel className="right-3 top-3" />
             </div>

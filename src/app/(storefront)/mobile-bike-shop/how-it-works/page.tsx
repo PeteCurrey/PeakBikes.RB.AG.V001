@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: 'How Mobile Bike Servicing Works | Peak Bikes Mobile',
   description:
     'Learn how Peak Bikes Mobile works in three steps: Book online, we arrive at your home or workplace, and ride away safely.',
-  alternates: { canonical: 'https://peakbikes.co.uk/mobile-bike-shop/how-it-works' },
+  alternates: { canonical: '/mobile-bike-shop/how-it-works' },
 }
 
 export default function MobileHowItWorksPage() {

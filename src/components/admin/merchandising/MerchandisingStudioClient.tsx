@@ -106,7 +106,7 @@ export function MerchandisingStudioClient({
   const [colInternalName, setColInternalName] = useState('New Season 2027')
   const [colPublicTitle, setColPublicTitle] = useState('New Season 2027')
   const [colDescription, setColDescription] = useState('')
-  const [colHeroUrl, setColHeroUrl] = useState('/peak-bikes-hero.png')
+  const [colHeroUrl, setColHeroUrl] = useState('/images/peak-bikes-hero.jpg')
   const [colStatus, setColStatus] = useState<'draft' | 'in_review' | 'scheduled' | 'published' | 'archived'>('draft')
   const [colProductSlugs, setColProductSlugs] = useState<string[]>(['enduro-carbon-pro-29'])
 
@@ -115,7 +115,7 @@ export function MerchandisingStudioClient({
   const [seoTitle, setSeoTitle] = useState('')
   const [seoDesc, setSeoDesc] = useState('')
   const [seoCanonical, setSeoCanonical] = useState('/bikes')
-  const [seoOgImage, setSeoOgImage] = useState('/peak-bikes-hero.png')
+  const [seoOgImage, setSeoOgImage] = useState('/images/peak-bikes-hero.jpg')
 
   const selectPageForEdit = (slug: string) => {
     setSelectedSlug(slug)
@@ -576,7 +576,7 @@ export function MerchandisingStudioClient({
                 >
                   <div className="relative h-56 overflow-hidden">
                     <img
-                      src={(previewMode === 'mobile' ? mobileHeroImageUrl || heroImageUrl : heroImageUrl) || '/peak-bikes-hero.png'}
+                      src={(previewMode === 'mobile' ? mobileHeroImageUrl || heroImageUrl : heroImageUrl) || '/images/peak-bikes-hero.jpg'}
                       alt={title}
                       className="w-full h-full object-cover"
                       style={{ objectPosition: heroFocalPoint }}

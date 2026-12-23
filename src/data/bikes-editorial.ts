@@ -87,7 +87,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
     heroHeadline: 'BUILT FOR THE TRAILS.',
     heroCopy:
       'Find a bike for the trails you ride, from flowing singletrack to steep descents.',
-    heroImage: { src: '/peak-bikes-hero.png', alt: 'Mountain biker descending a rocky trail' },
+    heroImage: { src: '/images/peak-bikes-hero.jpg', alt: 'Mountain biker descending a rocky trail' },
     cardDescription:
       'Full suspension, trail hardtails and gravity bikes.',
     editorialIntro: {

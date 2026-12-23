@@ -15,16 +15,17 @@ import { getMobileServiceAreas } from '@/lib/services/areas'
 import { MOBILE_WORKSHOP_MEDIA } from '@/lib/services/mobile-media'
 import { MobileWorkshopImage } from '@/components/services/MobileWorkshopImage'
 import { PostcodeChecker } from '@/components/services/PostcodeChecker'
+import { SITE_URL } from '@/config/site'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { PageHero } from '@/components/layout/PageHero'
 
 export const metadata: Metadata = {
   title: 'Mobile Bike Servicing Around Chesterfield | Peak Bikes',
   description:
     'Bike servicing at your home or workplace around Chesterfield. See the areas and whether bookings are open.',
-  alternates: { canonical: 'https://peakbikes.co.uk/mobile-bike-shop' },
+  alternates: { canonical: '/mobile-bike-shop' },
 }
 
-export const dynamic = 'force-dynamic'
 
 const MOBILE_FAQS = [
   {
@@ -55,21 +56,14 @@ export default async function MobileBikeShopHomePage() {
     '@type': 'Service',
     name: 'Peak Bikes Mobile Workshop',
     serviceType: 'Mobile Bicycle Servicing & Repair',
-    provider: {
-      '@type': 'LocalBusiness',
-      name: 'Peak Bikes',
-      url: 'https://peakbikes.co.uk/mobile-bike-shop',
-    },
+    provider: { '@id': `${SITE_URL}/#shop` },
     areaServed: areas.map((a) => `${a.postcodePrefix} (${a.zoneName})`),
-    url: 'https://peakbikes.co.uk/mobile-bike-shop',
+    url: `${SITE_URL}/mobile-bike-shop`,
   }
 
   return (
     <div className="bg-page text-ink pb-24">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(mobileSchema) }}
-      />
+      <JsonLd data={mobileSchema} />
 
       <PageHero
         offset={false}

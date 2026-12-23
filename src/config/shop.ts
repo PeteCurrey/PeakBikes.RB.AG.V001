@@ -76,6 +76,7 @@ const ALL: ShopSection[] = [
   gear('accessories', 'cleaning', 'Cleaning and lubricant', ['maintenance', 'cleaning']),
   gear('accessories', 'goggles', 'Goggles and glasses', ['goggles']),
 ]
+export const ALL_SECTIONS: readonly ShopSection[] = ALL
 const BY_PATH = new Map(ALL.map((section) => [section.path, section]))
 
 export const shopSection = (path: string): ShopSection | null => BY_PATH.get(path) ?? null

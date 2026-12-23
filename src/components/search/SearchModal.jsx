@@ -6,6 +6,7 @@ import { Link } from '@/lib/next-link'
 import { useCart } from '../../context/CartContext.jsx'
 import { availability, TONES } from '../../lib/storefront/availability'
 import { Modal } from '../ui/Modal'
+import { Photo } from '@/components/ui/Photo'
 
 const SHORTCUTS = [
   { label: 'Full suspension', url: '/bikes/full-suspension' },
@@ -84,7 +85,7 @@ function SearchPanel({ initialQuery }) {
                   <li key={p.id}>
                     <Link to={`/products/${p.slug}`} onClick={closeSearch} className="flex h-full gap-4 rounded border border-line p-3 hover:border-ink">
                       <span className="h-20 w-20 shrink-0 overflow-hidden rounded bg-sunken">
-                        {p.image && <img src={p.image} alt="" className="h-full w-full object-cover" />}
+                        {p.image && <Photo src={p.image} alt="" className="h-full w-full object-cover" sizes="64px" />}
                       </span>
                       <span className="min-w-0">
                         <span className="block text-sm text-muted">{p.brand}</span>

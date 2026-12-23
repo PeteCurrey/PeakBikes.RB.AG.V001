@@ -8,6 +8,7 @@ import { findSelectedVariant } from '../../lib/storefront/variant-options'
 import { Modal } from './Modal'
 import { availability, supplyForQuantity, TONES } from '../../lib/storefront/availability'
 import VariantPicker from './VariantPicker.jsx'
+import { Photo } from '@/components/ui/Photo'
 
 export default function QuickViewModal() {
   const { quickViewProduct } = useCart()
@@ -44,7 +45,7 @@ function QuickView({ p }) {
       </button>
       <div className="grid md:grid-cols-2">
         <div className="aspect-[4/3] bg-sunken md:aspect-auto">
-          {p.image && <img src={p.image} alt={p.name} className="h-full w-full object-cover" />}
+          {p.image && <Photo src={p.image} alt={p.name} className="h-full w-full object-cover" sizes="(max-width: 1023px) 100vw, 50vw" />}
         </div>
         <div className="flex flex-col gap-5 p-5 sm:p-7">
           <div className="md:pr-10">

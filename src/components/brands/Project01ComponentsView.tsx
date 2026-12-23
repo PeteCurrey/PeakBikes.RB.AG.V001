@@ -7,6 +7,7 @@ import type { BrandEcosystemEntry } from '@/lib/brands/ecosystem'
 import type { StorefrontProduct } from '@/lib/storefront/catalogue'
 import { setBrandAttribution, trackBrandEvent } from '@/lib/analytics/brand-events'
 import { useCookieConsent } from '@/context/CookieConsentContext'
+import { Photo } from '@/components/ui/Photo'
 
 export function Project01ComponentsView({ brand, products }: { brand: BrandEcosystemEntry; products: StorefrontProduct[] }) {
   const { consent } = useCookieConsent()
@@ -64,11 +65,11 @@ export function Project01ComponentsView({ brand, products }: { brand: BrandEcosy
               <div>
                 <div className="relative aspect-[16/10] bg-night overflow-hidden">
                   {comp.image ? (
-                    <img
+                    <Photo
                       src={comp.image}
                       alt={`${comp.manufacturer} ${comp.product}`}
-                      loading="lazy"
                       className="w-full h-full object-cover"
+                      sizes="(max-width: 767px) 100vw, 33vw"
                     />
                   ) : null}
                   <span className="absolute top-3 left-3 px-2 py-0.5 rounded-[3px] bg-night/85 text-white text-xs font-semibold uppercase tracking-wider">

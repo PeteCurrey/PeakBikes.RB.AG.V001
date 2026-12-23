@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  buildProductJsonLd,
   cmsPageSchema,
   detectDuplicateMetadata,
   detectRedirectLoop,
@@ -10,6 +9,7 @@ import {
   sanitizeHtmlContent,
   seoMetadataSchema,
 } from '../cms.ts'
+import { buildProductJsonLd } from '../../storefront/structured-data.ts'
 import { SYSTEM_ROLES, hasPermission } from '../permissions.ts'
 
 test('1. CMS draft, scheduled, and publication transitions validate cleanly', () => {
@@ -80,19 +80,18 @@ test('4. SEO health, duplicate metadata detection, and JSON-LD structured data',
   ])
   assert.deepEqual(dupes.duplicateTitles, ['same title'])
 
-  const ld = buildProductJsonLd({
-    name: 'Peak Enduro Pro',
-    slug: 'peak-enduro-pro',
-    brand: 'Peak Bikes',
-    price: 3999,
-    inStock: true,
-    rating: 4.9,
-    reviewsCount: 38,
-  })
+  const variant = { sku: 'A', price: 3999, supply: 'stock' as const }
+  const product = { name: 'Peak Enduro Pro', slug: 'peak-enduro-pro', brand: 'Peak Bikes', price: 3999, supply: 'stock' as const, variants: [variant] }
+  const ld = buildProductJsonLd(product) as any
   assert.equal(ld['@type'], 'Product')
-  assert.equal((ld.offers as any).price, '3999.00')
-  assert.equal((ld.offers as any).availability, 'https://schema.org/InStock')
-  assert.equal((ld.aggregateRating as any).reviewCount, 38)
+  assert.equal(ld.offers.price, '3999.00')
+  assert.equal(ld.offers.availability, 'https://schema.org/InStock')
+  assert.equal(ld.aggregateRating, undefined, 'no rating without a real review')
+
+  const range = buildProductJsonLd({ ...product, supply: 'unconfirmed', variants: [variant, { ...variant, price: 4199 }], reviews: [{ author: 'Ann', rating: 4, body: 'Good', date: '2026-12-01' }] }) as any
+  assert.deepEqual([range.offers.lowPrice, range.offers.highPrice], ['3999.00', '4199.00'])
+  assert.equal(range.offers.availability, undefined, 'unconfirmed stock makes no promise')
+  assert.equal(range.aggregateRating.reviewCount, 1)
 })
 
 test('5. Unauthorised roles cannot modify CMS or SEO content', () => {

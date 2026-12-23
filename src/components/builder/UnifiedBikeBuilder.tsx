@@ -2,7 +2,6 @@
 
 import { isPublicBrand } from '@/config/facts'
 import React, { useState, useMemo, useEffect, useRef } from 'react'
-import Image from 'next/image'
 import {
   Wrench,
   CheckCircle2,
@@ -35,6 +34,7 @@ import { evaluateComponentCompatibility, type CompatibilityStatus } from '@/lib/
 import { formatVatDisplayPrice } from '@/lib/pricing/vat'
 import { VatToggle } from '@/components/pricing/VatToggle'
 import type { StorefrontProduct } from '@/lib/storefront/catalogue'
+import { Photo } from '@/components/ui/Photo'
 
 type BuilderJourney = 'complete' | 'upgrade' | 'choose'
 
@@ -635,12 +635,13 @@ export default function UnifiedBikeBuilder({ products }: { products: StorefrontP
 
               {baseBike && (
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-2 border-t border-line">
-                  <Image
+                  <Photo
                     src={baseBike.image}
                     alt={baseBike.name}
                     width={140}
                     height={105}
                     className="w-full sm:w-36 h-28 object-cover rounded-[4px] bg-page shrink-0"
+                    sizes="(max-width: 639px) 100vw, 144px"
                   />
                   <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="text-sm font-semibold text-muted">
@@ -760,12 +761,13 @@ export default function UnifiedBikeBuilder({ products }: { products: StorefrontP
 
                       {selectedProd && compat && (
                         <div className="flex items-start gap-3 pt-1 bg-white p-3 rounded-[4px] border border-line">
-                          <Image
+                          <Photo
                             src={selectedProd.image}
                             alt={selectedProd.name}
                             width={56}
                             height={44}
                             className="w-14 h-11 object-cover rounded-[3px] bg-page shrink-0"
+                            sizes="56px"
                           />
                           <div className="text-sm text-body space-y-1">
                             <div className="font-semibold text-ink">
@@ -797,12 +799,13 @@ export default function UnifiedBikeBuilder({ products }: { products: StorefrontP
 
               {baseBike && (
                 <div className="overflow-hidden rounded-[4px] border border-line bg-page">
-                  <Image
+                  <Photo
                     src={baseBike.image}
                     alt={baseBike.name}
                     width={400}
                     height={240}
                     className="w-full h-40 object-cover"
+                    sizes="400px"
                   />
                 </div>
               )}

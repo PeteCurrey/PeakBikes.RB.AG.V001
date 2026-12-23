@@ -57,10 +57,59 @@ interface JobPickerProps {
   partsLinks?: Record<string, string>
 }
 
+type RowsProps = Pick<JobPickerProps, 'services' | 'selected' | 'onToggle' | 'bookHref' | 'partsLinks'>
+
+function JobRows({ services, selected = [], onToggle, bookHref, partsLinks = {} }: RowsProps) {
+  const [open, setOpen] = useState<string | null>(null)
+  const inputId = useId()
+  return (
+    <ul className="divide-y divide-line rounded border border-line bg-surface">
+      {services.map((service) => {
+        const chosen = selected.includes(service.slug)
+        const expanded = open === service.slug
+        return (
+          <li key={service.slug} className={chosen ? 'bg-sage' : ''}>
+            <div className="p-4 sm:p-5">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="text-base font-medium text-ink">{service.name}</h3>
+                  <p className="mt-0.5 text-sm text-body">{service.summary}</p>
+                </div>
+                <PriceAndTime service={service} />
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                {onToggle ? (
+                  <button type="button" className={`btn ${chosen ? 'btn-primary' : 'btn-secondary'} min-h-[44px]`} aria-pressed={chosen}
+                    aria-label={`${chosen ? 'Chosen' : 'Choose'} ${service.name}`} onClick={() => onToggle(service.slug)}>
+                    {chosen ? <><Check className="h-4 w-4" aria-hidden="true" />Chosen</> : 'Choose'}
+                  </button>
+                ) : (
+                  <a href={bookHref!(service.slug)} className="btn btn-secondary min-h-[44px]" aria-label={`Book ${service.name}`}>Book</a>
+                )}
+                <button type="button" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink underline underline-offset-4"
+                  aria-expanded={expanded} aria-controls={`${inputId}-${service.slug}`} onClick={() => setOpen(expanded ? null : service.slug)}>
+                  What is included<span className="sr-only"> in {service.name}</span>
+                  <ChevronDown className={`h-4 w-4 ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+                </button>
+                {service.bookingMode === 'assessment_first' && <span className="text-sm text-muted">We assess it first, then you approve the price</span>}
+              </div>
+              {expanded && <div id={`${inputId}-${service.slug}`} className="mt-4 border-t border-line pt-4"><ServiceDetails service={service} partsHref={service.fits ? partsLinks[service.fits] : undefined} /></div>}
+            </div>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** A plain list of jobs, each linking to a booking. */
+export function JobList({ services, partsLinks, bookingPath }: { services: WorkshopService[]; partsLinks?: Record<string, string>; bookingPath: string }) {
+  return <JobRows services={services} partsLinks={partsLinks} bookHref={(slug) => `${bookingPath}?service=${slug}`} />
+}
+
 export function JobPicker({ services, categories, selected = [], onToggle, bookHref, initialQuery = '', partsLinks = {} }: JobPickerProps) {
   const [query, setQuery] = useState(initialQuery)
   const [category, setCategory] = useState('')
-  const [open, setOpen] = useState<string | null>(null)
   const inputId = useId()
   const jobs = useMemo(() => services.filter((service) => !isPackage(service)), [services])
   const found = useMemo(() => {
@@ -109,54 +158,19 @@ export function JobPicker({ services, categories, selected = [], onToggle, bookH
 
       {!onToggle && <h2 className="sr-only">Jobs and prices</h2>}
       {shown.length > 0 && (
-        <ul className="divide-y divide-line rounded border border-line bg-surface">
-          {shown.map((service) => {
-            const chosen = selected.includes(service.slug)
-            const expanded = open === service.slug
-            return (
-              <li key={service.slug} className={chosen ? 'bg-sage' : ''}>
-                <div className="p-4 sm:p-5">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h3 className="text-base font-medium text-ink">{service.name}</h3>
-                      <p className="mt-0.5 text-sm text-body">{service.summary}</p>
-                    </div>
-                    <PriceAndTime service={service} />
-                  </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
-                    {onToggle ? (
-                      <button type="button" className={`btn ${chosen ? 'btn-primary' : 'btn-secondary'} min-h-[44px]`} aria-pressed={chosen}
-                        aria-label={`${chosen ? 'Chosen' : 'Choose'} ${service.name}`} onClick={() => onToggle(service.slug)}>
-                        {chosen ? <><Check className="h-4 w-4" aria-hidden="true" />Chosen</> : 'Choose'}
-                      </button>
-                    ) : (
-                      <a href={bookHref!(service.slug)} className="btn btn-secondary min-h-[44px]" aria-label={`Book ${service.name}`}>Book</a>
-                    )}
-                    <button type="button" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink underline underline-offset-4"
-                      aria-expanded={expanded} aria-controls={`${inputId}-${service.slug}`} onClick={() => setOpen(expanded ? null : service.slug)}>
-                      What is included<span className="sr-only"> in {service.name}</span>
-                      <ChevronDown className={`h-4 w-4 ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
-                    </button>
-                    {service.bookingMode === 'assessment_first' && <span className="text-sm text-muted">We assess it first, then you approve the price</span>}
-                  </div>
-                  {expanded && <div id={`${inputId}-${service.slug}`} className="mt-4 border-t border-line pt-4"><ServiceDetails service={service} partsHref={service.fits ? partsLinks[service.fits] : undefined} /></div>}
-                </div>
-              </li>
-            )
-          })}
-        </ul>
+        <JobRows services={shown} selected={selected} onToggle={onToggle} bookHref={bookHref} partsLinks={partsLinks} />
       )}
     </div>
   )
 }
 
 export function PackageCard({
-  service, action, selected = false,
-}: { service: WorkshopService; action: React.ReactNode; selected?: boolean }) {
+  service, action, selected = false, href,
+}: { service: WorkshopService; action: React.ReactNode; selected?: boolean; href?: string }) {
   return (
     <article className={`flex flex-col rounded border p-5 sm:p-6 ${selected ? 'border-brand bg-sage' : 'border-line bg-surface'}`}>
       <div className="flex items-start justify-between gap-4">
-        <h3 className="text-xl font-medium text-ink">{service.name}</h3>
+        <h3 className="text-xl font-medium text-ink">{href ? <a href={href} className="underline-offset-4 hover:underline">{service.name}</a> : service.name}</h3>
         <PriceAndTime service={service} />
       </div>
       <p className="mt-2 text-body">{service.summary}</p>

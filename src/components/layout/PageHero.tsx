@@ -1,7 +1,10 @@
 import React from 'react'
 import { ChevronRight } from 'lucide-react'
 import { Link } from '@/lib/next-link'
+import { Photo } from '@/components/ui/Photo'
 import { ConceptLabel } from '@/components/ui/ConceptLabel'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { breadcrumbJsonLd } from '@/lib/storefront/structured-data'
 
 export interface Crumb {
   label: string
@@ -19,14 +22,16 @@ export interface HeroImage {
 export function Breadcrumbs({ items, onDark = false }: { items: Crumb[]; onDark?: boolean }) {
   return (
     <nav aria-label="Breadcrumb">
-      <ol className={`flex flex-wrap items-center gap-1.5 text-sm ${onDark ? 'text-on-dark-soft' : 'text-muted'}`}>
+      <JsonLd data={breadcrumbJsonLd(items)} />
+      <ol className={`flex items-center gap-1.5 whitespace-nowrap text-sm ${onDark ? 'text-on-dark-soft' : 'text-muted'}`}>
         {items.map((item, index) => (
-          <li key={item.label} className="flex items-center gap-1.5">
-            {index > 0 && <ChevronRight size={14} aria-hidden="true" />}
+          // One line on a phone: the page above and this one. A second line made the page jump as the font loaded.
+          <li key={item.label} className={`items-center gap-1.5 ${index < items.length - 2 ? 'hidden sm:flex' : 'flex'} ${item.href ? '' : 'min-w-0'}`}>
+            {index > 0 && <ChevronRight size={14} aria-hidden="true" className={`shrink-0 ${index === items.length - 2 ? 'hidden sm:block' : ''}`} />}
             {item.href ? (
               <Link href={item.href} className="py-1 underline-offset-4 hover:underline">{item.label}</Link>
             ) : (
-              <span aria-current="page" className={`py-1 ${onDark ? 'text-white' : 'text-ink'}`}>{item.label}</span>
+              <span aria-current="page" className={`truncate py-1 ${onDark ? 'text-white' : 'text-ink'}`}>{item.label}</span>
             )}
           </li>
         ))}
@@ -72,16 +77,15 @@ export function PageHero({
 
   return (
     <section className={`${top} relative flex min-h-[440px] flex-col overflow-hidden bg-night lg:min-h-[560px]`}>
-      <picture>
-        {image.mobileSrc && <source media="(max-width: 767px)" srcSet={image.mobileSrc} />}
-        <img
-          src={image.src}
-          alt={image.alt}
-          fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover"
-          style={{ objectPosition: image.position || 'center' }}
-        />
-      </picture>
+      <Photo
+        src={image.src}
+        mobileSrc={image.mobileSrc}
+        alt={image.alt}
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{ objectPosition: image.position || 'center' }}
+        sizes="100vw"
+        priority
+      />
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/55 to-night/50 lg:bg-gradient-to-r lg:from-night/90 lg:via-night/60 lg:to-night/10" />
       {image.concept && <ConceptLabel className="right-4 top-4" />}
       <div className="wrap relative pt-6 lg:pt-8">{crumbs && <Breadcrumbs items={crumbs} onDark />}</div>

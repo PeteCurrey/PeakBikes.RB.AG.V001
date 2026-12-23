@@ -293,7 +293,7 @@ export function buildDefaultBlocksForManagedPage(slug: string): {
     return {
       title: 'Main Homepage',
       routePath: '/',
-      heroImageUrl: '/peak-bikes-hero.png',
+      heroImageUrl: '/images/peak-bikes-hero.jpg',
       blocks: [
         {
           id: 'home-hero',
@@ -301,8 +301,8 @@ export function buildDefaultBlocksForManagedPage(slug: string): {
           visible: true,
           heading: 'Ride Further. Go Harder.',
           subheading: 'Mountain bikes, electric bikes and a Chesterfield workshop.',
-          desktopImageUrl: '/peak-bikes-hero.png',
-          mobileImageUrl: '/peak-bikes-hero.png',
+          desktopImageUrl: '/images/peak-bikes-hero.jpg',
+          mobileImageUrl: '/images/peak-bikes-hero.jpg',
           focalPoint: 'center center',
           textAlignment: 'left',
           overlayTreatment: 'dark-gradient',
@@ -332,7 +332,7 @@ export function buildDefaultBlocksForManagedPage(slug: string): {
     return {
       title: 'Shop Bikes Editorial Hub',
       routePath: '/bikes',
-      heroImageUrl: '/peak-bikes-hero.png',
+      heroImageUrl: '/images/peak-bikes-hero.jpg',
       blocks: [
         {
           id: 'bikes-hero',
@@ -342,8 +342,8 @@ export function buildDefaultBlocksForManagedPage(slug: string): {
           heading: 'FIND YOUR NEXT RIDE.',
           subheading:
             'From technical mountain trails to open-road adventures, discover the bikes built for the way you ride.',
-          desktopImageUrl: '/peak-bikes-hero.png',
-          mobileImageUrl: '/peak-bikes-hero.png',
+          desktopImageUrl: '/images/peak-bikes-hero.jpg',
+          mobileImageUrl: '/images/peak-bikes-hero.jpg',
           focalPoint: 'center center',
           textAlignment: 'left',
           overlayTreatment: 'dark-gradient',

@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/config/site'
 import crypto from 'node:crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type Stripe from 'stripe'
@@ -43,7 +44,7 @@ export async function openCheckoutSession(
     .eq('order_id', order.id)
   if (itemsError || !items?.length) throw new Error('Order has no lines.')
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'
+  const siteUrl = SITE_URL
   const metadata = { order_id: order.id, order_number: order.order_number, channel: 'online' }
   const expiresAt =
     Math.floor(new Date(order.reservation_expires_at).getTime() / 1000) - HOLD_GRACE_MINUTES * 60

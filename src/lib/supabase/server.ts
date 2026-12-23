@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
+import { refreshingFetch } from '@/lib/storefront/refresh'
 
 const PLACEHOLDER_URLS = ['your-project-ref.supabase.co', 'example.supabase.co']
 const PLACEHOLDER_KEYS = ['your-supabase-anon-key', 'your-supabase-service-role-key']
@@ -40,6 +41,7 @@ export async function createSupabaseServerClient(): Promise<SupabaseClient | nul
   const { url, anonKey } = config
 
   return createServerClient(url, anonKey, {
+    global: { fetch: refreshingFetch },
     cookies: {
       getAll() {
         return cookieStore.getAll()
@@ -56,6 +58,16 @@ export async function createSupabaseServerClient(): Promise<SupabaseClient | nul
       },
     },
   })
+}
+
+/**
+ * For public pages: what any visitor may read, with no sign-in. It never looks at cookies,
+ * so the pages that use it can be stored and shared.
+ */
+export function createSupabasePublicClient(): SupabaseClient | null {
+  const config = getSupabasePublicConfig()
+  if (!config) return null
+  return createClient(config.url, config.anonKey, { auth: { autoRefreshToken: false, persistSession: false } })
 }
 
 /**
@@ -77,6 +89,7 @@ export function createSupabaseServiceClient(): SupabaseClient | null {
         autoRefreshToken: false,
         persistSession: false,
       },
+      global: { fetch: refreshingFetch },
     }
   )
 }

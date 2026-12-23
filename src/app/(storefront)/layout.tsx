@@ -1,17 +1,16 @@
 import React from 'react'
 import { Providers } from './providers'
-import { getPublishedStorefrontBrands } from '@/lib/storefront/catalogue'
-import { getChatbotSettings } from '@/lib/chatbot/settings'
 import { standardDelivery } from '@/lib/checkout/delivery'
-import { getDeliveryRules } from '@/lib/checkout/rules'
+import { pageBrands, pageChatbot, pageDelivery } from '@/lib/storefront/page-data'
 
-export const dynamic = 'force-dynamic'
+/** Pages are stored for a minute, and cleared at once when stock, prices or content change. */
+export const revalidate = 60
 
 export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
-  const [brandRes, chatbotRes, rules] = await Promise.all([getPublishedStorefrontBrands(), getChatbotSettings(), getDeliveryRules()])
+  const [brandRes, chatbotRes, rules] = await Promise.all([pageBrands(), pageChatbot(), pageDelivery()])
 
   return (
-    <Providers brands={brandRes.brands} delivery={rules && standardDelivery(rules)} initialChatbotSettings={chatbotRes.settings}>
+    <Providers brands={brandRes.brands} delivery={rules && standardDelivery(rules)} initialChatbotSettings={{ ...chatbotRes.settings, systemPrompt: '', approvedResearchDomains: [], escalationEmail: '' }}>
       {children}
     </Providers>
   )

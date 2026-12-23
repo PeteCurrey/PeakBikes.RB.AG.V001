@@ -2,10 +2,10 @@
 import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { spawn } from 'node:child_process'
 import { chromium } from '@playwright/test'
-import { SITE, SITE_PORT } from '../support/ports.mjs'
+import { SITE } from '../support/ports.mjs'
 import { createTestDatabase, seedCatalogue } from '../support/database.mjs'
+import { startServer } from '../support/server.mjs'
 import { startFakeSupabase } from '../support/fake-supabase.mjs'
 import { openWorkshop } from '../support/site.mjs'
 
@@ -14,7 +14,7 @@ const AXE = fs.readFileSync('node_modules/axe-core/axe.min.js', 'utf8')
 const SIZES = { phone: [390, 844], tablet: [768, 1024], desktop: [1440, 900] }
 const PAGES = {
   home: '/', bikes: '/bikes', category: '/bikes/mountain', road: '/bikes/road', shop: '/shop', list: '/components', product: '/products/test-jersey', missing: '/products/nothing', tyre: '/products/test-tyre', forks: '/components/forks',
-  wishlist: '/wishlist', services: '/services', plans: '/services/plans', repairs: '/services/repairs', booking: '/services/workshop-booking',
+  wishlist: '/wishlist', services: '/services', plans: '/services/plans', repairs: '/services/repairs', package: '/services/standard-service', brakes: '/services/repairs/brakes', booking: '/services/workshop-booking',
   mobile: '/mobile-bike-shop', 'mobile-book': '/mobile-bike-shop/book', 'mobile-plans': '/mobile-bike-shop/service-plans',
   'mobile-services': '/mobile-bike-shop/services', 'mobile-areas': '/mobile-bike-shop/areas', 'mobile-how': '/mobile-bike-shop/how-it-works', 'mobile-faq': '/mobile-bike-shop/faq',
   brands: '/brands', brand: '/brands/shimano', alkota: '/brands/alkota', project: '/brands/alkota/project-01',
@@ -38,9 +38,7 @@ before(async () => {
   await db.query(`insert into brands (slug, name, is_active, publication_status) values ('shimano','Shimano',true,'published')
     on conflict (slug) do update set is_active=true, publication_status='published'`)
   supabase = await startFakeSupabase(db, new Map())
-  server = spawn(process.execPath, ['--import', './tests/support/redirect-providers.mjs', 'node_modules/next/dist/bin/next', 'start', '-p', String(SITE_PORT), '-H', '127.0.0.1'],
-    { env: { ...process.env, MOBILE_SERVICE_LIVE: 'true' }, stdio: 'ignore' })
-  for (let i = 0; i < 80 && !(await fetch(SITE + '/robots.txt').then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 250))
+  server = await startServer({ MOBILE_SERVICE_LIVE: 'true' })
   browser = await chromium.launch()
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true })
 })
@@ -53,7 +51,7 @@ after(async () => {
 
 async function openContext(size) {
   const context = await browser.newContext({ viewport: { width: SIZES[size][0], height: SIZES[size][1] }, reducedMotion: 'reduce' })
-  await context.addInitScript(() => localStorage.setItem('pb_cookie_consent_v1', JSON.stringify({ status: 'rejected_non_essential', essential: true, functional: false, analytics: false, aiPersonalisation: false })))
+  await context.addInitScript(() => localStorage.setItem('pb_cookie_consent_v2', JSON.stringify({ status: 'rejected_non_essential', essential: true, functional: false, analytics: false, aiPersonalisation: false })))
   return context
 }
 

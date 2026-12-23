@@ -7,6 +7,7 @@ import { Link } from '@/lib/next-link'
 import type { BrandEcosystemEntry } from '@/lib/brands/ecosystem'
 import { Project01CinematicExperience } from './Project01CinematicExperience'
 import { Project01InterestForm } from './Project01InterestForm'
+import { Photo } from '@/components/ui/Photo'
 
 export function Project01FlagshipView({ brand }: { brand: BrandEcosystemEntry }) {
   const project = brand.flagshipProject
@@ -16,11 +17,12 @@ export function Project01FlagshipView({ brand }: { brand: BrandEcosystemEntry })
     <div className="bg-page text-ink">
       {/* 1. Full-Width Flagship Hero */}
       <section className="relative min-h-[88vh] w-full flex items-center overflow-hidden bg-night">
-        <img
+        <Photo
           src={leadFinish.heroImage}
           alt={leadFinish.alt}
           className="absolute inset-0 w-full h-full object-cover object-center"
-          fetchPriority="high"
+          sizes="100vw"
+          priority
         />
         <div
           aria-hidden="true"

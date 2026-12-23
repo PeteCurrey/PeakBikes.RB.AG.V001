@@ -18,6 +18,16 @@ export async function getWorkshopSettings(db: SupabaseClient): Promise<WorkshopS
   }
 }
 
+/** The hours set in admin, Monday first. Empty until they are set, so pages leave them out. */
+export async function getOpeningHours(): Promise<{ weekday: number; opens: string; closes: string }[]> {
+  const db = createSupabaseServiceClient()
+  if (!db) return []
+  const { data } = await db.from('workshop_opening_hours').select('weekday, opens, closes')
+  return (data ?? [])
+    .map((row: any) => ({ weekday: Number(row.weekday), opens: String(row.opens).slice(0, 5), closes: String(row.closes).slice(0, 5) }))
+    .sort((a, b) => ((a.weekday + 6) % 7) - ((b.weekday + 6) % 7))
+}
+
 /** Every free start time for work of this length. Empty when no hours or shifts are set. */
 export async function getFreeSlots(
   db: SupabaseClient,

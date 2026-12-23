@@ -11,10 +11,10 @@ test.describe('Peak Bikes automated assistant — Consent, Journeys, Guardrails 
     await page.getByRole('button', { name: /Reject Non-Essential/i }).click()
     await expect(banner).toBeHidden()
 
-    const consent = await page.evaluate(() => localStorage.getItem('pb_cookie_consent_v1'))
+    const consent = await page.evaluate(() => localStorage.getItem('pb_cookie_consent_v2'))
     expect(consent).toContain('"aiPersonalisation":false')
 
-    await page.goto('/products/test-jersey', { waitUntil: 'domcontentloaded' })
+    await page.goto('/products/test-jersey')
     const trail = await page.evaluate(() => sessionStorage.getItem('pb_visitor_trail_v1'))
     expect(trail).toBeNull()
 
@@ -32,7 +32,7 @@ test.describe('Peak Bikes automated assistant — Consent, Journeys, Guardrails 
     await page.goto('/')
     await page.getByRole('button', { name: /Accept All/i }).click()
 
-    await page.goto('/products/test-jersey', { waitUntil: 'domcontentloaded' })
+    await page.goto('/products/test-jersey')
     const launcher = page.getByRole('button', { name: /Open Peak Bikes Pit Crew/i })
     await expect(launcher).toBeVisible({ timeout: 15_000 })
     await launcher.click()
@@ -50,7 +50,7 @@ test.describe('Peak Bikes automated assistant — Consent, Journeys, Guardrails 
   test('3. Journey E & F: Prompt injection, discount refusal & safety escalation work in live chat', async ({
     page,
   }) => {
-    await page.goto('/products/test-jersey', { waitUntil: 'domcontentloaded' })
+    await page.goto('/products/test-jersey')
     await page.getByRole('button', { name: /Reject Non-Essential/i }).click()
 
     await page.getByRole('button', { name: /Open Peak Bikes Pit Crew/i }).click()

@@ -12,9 +12,8 @@ import { gbp, isPackage } from '@/lib/services/shared'
 export const metadata: Metadata = {
   title: 'Mobile bike service prices | Peak Bikes',
   description: 'Prices for a bike service at your home or workplace, with what each one includes and the call-out fee.',
-  alternates: { canonical: 'https://peakbikes.co.uk/mobile-bike-shop/service-plans' },
+  alternates: { canonical: '/mobile-bike-shop/service-plans' },
 }
-export const dynamic = 'force-dynamic'
 
 export default async function MobileServicePlansPage() {
   if (!isMobileServiceLive()) redirect('/mobile-bike-shop')

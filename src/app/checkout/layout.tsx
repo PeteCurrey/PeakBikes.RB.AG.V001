@@ -1,5 +1,9 @@
 import React from 'react'
+import type { Metadata } from 'next'
 import { Link } from '@/lib/next-link'
+
+export const metadata: Metadata = { robots: { index: false, follow: false } }
+export const dynamic = 'force-dynamic'
 
 /** A short header, so nothing distracts from paying. The workshop stays one click away. */
 export default function CheckoutLayout({ children }: { children: React.ReactNode }) {

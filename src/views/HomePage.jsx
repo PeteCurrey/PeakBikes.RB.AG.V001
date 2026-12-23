@@ -10,6 +10,7 @@ import ProductCard from '../components/ui/ProductCard.jsx'
 import { ConceptLabel } from '../components/ui/ConceptLabel'
 import { MEDIA_REGISTRY } from '../data/media'
 import { formatServiceDuration, formatServicePrice } from '../lib/services/shared'
+import { Photo } from '@/components/ui/Photo'
 
 const CATEGORIES = [
   { title: 'Bikes', detail: 'Mountain, road, gravel, electric and kids', href: '/bikes', media: MEDIA_REGISTRY.ridingExperience, large: true },
@@ -55,13 +56,13 @@ function CategoryTile({ category }) {
   }
   return (
     <Link to={category.href} className="img-zoom group relative col-span-full flex min-h-[220px] items-end overflow-hidden rounded bg-night sm:min-h-[340px] lg:col-span-3 lg:min-h-[420px]">
-      <img
+      <Photo
         src={category.media.src}
         alt=""
         width={category.media.width}
         height={category.media.height}
-        loading="lazy"
         className="absolute inset-0 h-full w-full object-cover"
+        sizes="(max-width: 1023px) 100vw, 50vw"
       />
       <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/25 to-transparent" />
       <span className="relative p-5 sm:p-8">
@@ -78,13 +79,13 @@ function WorkshopSection({ plans, nextSlot }) {
     <section aria-label="Workshop" className="bg-night text-on-dark">
       <div className="grid lg:grid-cols-2">
         <div className="relative">
-          <img
+          <Photo
             src={image.src}
             alt={image.alt}
             width={image.width}
             height={image.height}
-            loading="lazy"
             className="h-56 w-full object-cover object-right sm:h-80 lg:h-full"
+            sizes="(max-width: 1023px) 100vw, 50vw"
           />
           {image.isConceptVisualisation && <ConceptLabel />}
         </div>
@@ -129,7 +130,7 @@ function WorkshopSection({ plans, nextSlot }) {
   )
 }
 
-export default function HomePage({ plans = [], nextSlot = null, mobileLive = false, featured = [] }) {
+export default function HomePage({ plans = [], nextSlot = null, mobileLive = false, featured = [], shopOpen = true }) {
   const van = MEDIA_REGISTRY.mobileTechnicianHome
 
   return (
@@ -157,7 +158,7 @@ export default function HomePage({ plans = [], nextSlot = null, mobileLive = fal
             </Link>
           ))}
         </nav>
-        {featured.length === 0 && (
+        {shopOpen && featured.length === 0 && (
           <p className="mt-6 text-base text-body">Our online shop opens soon. The workshop is taking bookings now.</p>
         )}
       </section>
@@ -179,7 +180,7 @@ export default function HomePage({ plans = [], nextSlot = null, mobileLive = fal
         <section aria-label="Mobile service" className="border-t border-line bg-surface">
           <div className="wrap grid items-center gap-8 py-14 lg:grid-cols-2 lg:gap-16 lg:py-20">
             <div className="relative overflow-hidden rounded">
-              <img src={van.src} alt={van.alt} width={van.width} height={van.height} loading="lazy" className="aspect-[16/10] w-full object-cover" />
+              <Photo src={van.src} alt={van.alt} width={van.width} height={van.height} className="aspect-[16/10] w-full object-cover" sizes="(max-width: 1023px) 100vw, 50vw" />
               <ConceptLabel />
             </div>
             <div>

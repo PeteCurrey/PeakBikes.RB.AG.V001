@@ -1,12 +1,12 @@
 /** Starts the built site against local stand-ins for the database, Stripe and email. One per test file. */
-import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import Stripe from 'stripe'
 import { createTestDatabase, seedCatalogue } from './database.mjs'
 import { startFakeProviders } from './fake-providers.mjs'
 import { startFakeSupabase } from './fake-supabase.mjs'
-import { SITE, SITE_PORT } from './ports.mjs'
+import { SITE } from './ports.mjs'
+import { refreshPages, startServer } from './server.mjs'
 
 const stripe = new Stripe('sk_test_local')
 
@@ -21,7 +21,11 @@ export async function startSite({ workshop = false } = {}) {
   const supabase = await startFakeSupabase(db, users)
   const providers = await startFakeProviders()
 
-  const q = async (sql, args) => (await db.query(sql, args)).rows
+  const q = async (sql, args) => {
+    const { rows } = await db.query(sql, args)
+    if (server && !/^\s*select/i.test(sql)) await refreshPages()
+    return rows
+  }
   const one = async (sql, args) => Object.values((await q(sql, args))[0])[0]
   const orderRow = async (id) => (await q('select to_jsonb(o) o from orders o where id=$1', [id]))[0].o
   const held = (v) => one('select reserved from inventory_levels where variant_id=$1', [v])
@@ -84,17 +88,9 @@ export async function startSite({ workshop = false } = {}) {
     return { id, bikeId, cookie: signIn(authId, email) }
   }
 
-  server = spawn(process.execPath, ['--import', './tests/support/redirect-providers.mjs', 'node_modules/next/dist/bin/next', 'start', '-p', String(SITE_PORT), '-H', '127.0.0.1'], { env: process.env, stdio: ['ignore', 'pipe', 'pipe'] })
-  let log = ''
-  server.stdout.on('data', (d) => (log += d)); server.stderr.on('data', (d) => (log += d))
-  server.log = () => log
-  for (let i = 0; i < 60; i++) {
-    if (await fetch(SITE + '/robots.txt').then((r) => r.ok, () => false)) {
-      return { db, cat, supabase, providers, q, one, api, webhook, sessionOf, intent, pay, emails, orderRow, held, adminCookie, customer, log: () => server.log(), stop: () => { server.kill(); supabase.server.close(); providers.server.close() } }
-    }
-    await new Promise((r) => setTimeout(r, 250))
-  }
-  throw new Error('Server did not start:\n' + log)}
+  server = await startServer()
+  return { db, cat, supabase, providers, q, one, api, webhook, sessionOf, intent, pay, emails, orderRow, held, adminCookie, customer, log: () => server.log(), stop: () => { server.kill(); supabase.server.close(); providers.server.close() } }
+}
 
 export const basket = (items, extra = {}) => ({
   idempotencyKey: randomUUID(), customerEmail: 'rider@example.com', customerName: 'Test Rider',

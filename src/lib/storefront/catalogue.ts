@@ -2,7 +2,7 @@ import { provenText } from '@/config/claims'
 import { hasPublicBrandPage } from '@/config/facts'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { sectionsForProduct } from '@/config/shop'
-import { createSupabaseServerClient, createSupabaseServiceClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { createSupabasePublicClient, createSupabaseServiceClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import type { Supply } from './availability'
 
 export interface StorefrontProduct {
@@ -257,16 +257,19 @@ export async function getPublishedStorefrontProducts(query: CatalogueQuery = {})
 }
 const PAGE = 200
 
-/** Addresses of everything on sale, for the sitemap. */
-export async function getPublishedProductSlugs(): Promise<string[]> {
+/** Everything on sale, for the sitemap. */
+export async function getPublishedProductPages(): Promise<{ slug: string; updatedAt: string }[]> {
   const db = createSupabaseServiceClient()
   if (!db) return []
-  const slugs: string[] = []
+  const pages: { slug: string; updatedAt: string }[] = []
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await db.from('products').select('slug').eq('status', 'published').order('id').range(from, from + 999)
-    if (error) throw new Error(`products: ${error.message}`)
-    slugs.push(...(data ?? []).map((row) => row.slug))
-    if ((data ?? []).length < 1000) return slugs
+    const { data, error } = await db.from('products').select('slug, updated_at').eq('status', 'published').order('id').range(from, from + 999)
+    if (error) {
+      console.error('[catalogue] product addresses failed', { message: error.message })
+      return pages
+    }
+    pages.push(...(data ?? []).map((row) => ({ slug: row.slug, updatedAt: row.updated_at })))
+    if ((data ?? []).length < 1000) return pages
   }
 }
 
@@ -327,7 +330,7 @@ export async function getPublishedStorefrontBrands(): Promise<{
     return { source: 'unavailable', brands: [] }
   }
 
-  const supabase = await createSupabaseServerClient()
+  const supabase = createSupabasePublicClient()
   if (!supabase) {
     return { source: 'unavailable', brands: [] }
   }

@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/config/site'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { CustomerAuthorizationError, requireCustomerSession } from '@/lib/customer/auth'
@@ -110,7 +111,7 @@ export async function PATCH(req: Request) {
     }
 
     const input = parsed.data
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'
+    const siteUrl = SITE_URL
 
     if (input.action === 'billing_portal') {
       if (!sub.stripe_customer_id) {

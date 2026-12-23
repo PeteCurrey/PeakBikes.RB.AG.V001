@@ -7,6 +7,7 @@ import { availability } from '@/lib/storefront/availability'
 import { getVariantStock } from '@/lib/storefront/cart-utils'
 import { useCart } from '../../context/CartContext.jsx'
 import { Modal } from '../ui/Modal'
+import { Photo } from '@/components/ui/Photo'
 
 const money = (value) => `£${value.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
@@ -57,7 +58,7 @@ function Basket() {
               {cartItems.map((item) => (
                 <li key={item.variantId || `${item.product.id}-${item.size}`} className="flex gap-4 py-4">
                   <div className="h-20 w-20 shrink-0 overflow-hidden rounded bg-sunken">
-                    {item.product.image && <img src={item.product.image} alt="" className="h-full w-full object-cover" />}
+                    {item.product.image && <Photo src={item.product.image} alt="" className="h-full w-full object-cover" sizes="96px" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">

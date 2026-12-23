@@ -9,6 +9,7 @@ import type { StorefrontProduct } from '@/lib/storefront/catalogue'
 import ProductCard from '@/components/ui/ProductCard.jsx'
 import { setBrandAttribution, trackBrandEvent } from '@/lib/analytics/brand-events'
 import { useCookieConsent } from '@/context/CookieConsentContext'
+import { Photo } from '@/components/ui/Photo'
 
 export function BrandHubView({ brand, products }: { brand: BrandEcosystemEntry; products: StorefrontProduct[] }) {
   const { consent } = useCookieConsent()
@@ -29,11 +30,12 @@ export function BrandHubView({ brand, products }: { brand: BrandEcosystemEntry; 
     <div className="bg-page text-ink pb-20">
       {/* A. Brand Hero */}
       <section className="relative min-h-[82vh] w-full flex items-center overflow-hidden bg-night">
-        <img
+        <Photo
           src={brand.heroImage}
           alt={brand.heroAlt}
           className="absolute inset-0 w-full h-full object-cover object-center"
-          fetchPriority="high"
+          sizes="100vw"
+          priority
         />
         <div
           aria-hidden="true"
@@ -118,11 +120,11 @@ export function BrandHubView({ brand, products }: { brand: BrandEcosystemEntry; 
           </div>
           <div className="lg:col-span-6">
             <div className="relative aspect-[16/10] overflow-hidden rounded-[4px] border border-line">
-              <img
+              <Photo
                 src="/images/brands/alkota/project-01/laboratory-stress-fatigue-bench.jpg"
                 alt="Concept image: a design meeting with Project 01 in the background"
-                loading="lazy"
                 className="w-full h-full object-cover"
+                sizes="(max-width: 1023px) 100vw, 50vw"
               />
               <span className="absolute bottom-3 left-3 rounded-[3px] bg-night/85 px-2 py-1 text-sm text-white">Concept visualisation</span>
             </div>
@@ -135,11 +137,11 @@ export function BrandHubView({ brand, products }: { brand: BrandEcosystemEntry; 
         <div className="max-w-7xl mx-auto px-6">
           <div className="rounded-[4px] bg-white border border-line overflow-hidden grid grid-cols-1 lg:grid-cols-12">
             <div className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto bg-night">
-              <img
+              <Photo
                 src={project.finishes[1].studioImage}
                 alt={project.finishes[1].alt}
-                loading="lazy"
                 className="w-full h-full object-cover"
+                sizes="(max-width: 1023px) 100vw, 50vw"
               />
               <span className="absolute bottom-3 left-3 rounded-[3px] bg-night/85 px-2 py-1 text-sm text-white">Concept visualisation</span>
             </div>
@@ -245,11 +247,11 @@ export function BrandHubView({ brand, products }: { brand: BrandEcosystemEntry; 
                 className="group rounded-[4px] bg-white border border-line overflow-hidden flex flex-col hover:border-alkota transition-colors"
               >
                 <div className="aspect-[16/10] overflow-hidden bg-night">
-                  <img
+                  <Photo
                     src={entry.heroImage}
                     alt={entry.heroAlt}
-                    loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    sizes="(max-width: 767px) 100vw, 33vw"
                   />
                 </div>
                 <div className="p-5 flex-1 flex flex-col justify-between gap-3">

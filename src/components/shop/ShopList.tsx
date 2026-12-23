@@ -4,20 +4,37 @@ import { notFound } from 'next/navigation'
 import { Check, X } from 'lucide-react'
 import { Link } from '@/lib/next-link'
 import { facetLabel, sectionChildren, sectionParent, shopSection, SORTS, type ShopSection } from '@/config/shop'
-import { getCatalogueCounts, searchCatalogue } from '@/lib/storefront/catalogue'
+import type { CatalogueCount } from '@/lib/storefront/catalogue'
+import { pageCounts, pageSearch } from '@/lib/storefront/page-data'
 import { hasFilters, listHref, PAGE_SIZE, readListState, toCatalogueQuery, toggleFilter, typesFor, facetKeys, type ListState, type RawParams } from '@/lib/storefront/list-query'
 import { PageHero } from '@/components/layout/PageHero'
 import { EmptyCatalogueState } from '@/components/ui/EmptyCatalogueState'
 import ProductCard from '@/components/ui/ProductCard.jsx'
 import { FilterPanel, SortSelect } from './ListControls'
 
-export function listMetadata(path: string): Metadata {
+const sells = (section: ShopSection, counts: CatalogueCount[]) =>
+  counts.some((row) => (!section.types || section.types.includes(row.product_type as any)) && (!section.kinds || section.kinds.includes(row.subtype ?? '')))
+
+/** Empty sections, searches and filtered lists stay out of search engines. Their links are still followed. */
+export async function sectionRobots(path: string, params: RawParams = {}): Promise<Metadata['robots']> {
+  const section = shopSection(path)
+  const hidden = { index: false, follow: true }
+  if (!section || Object.keys(params).some((key) => key !== 'page')) return hidden
+  const found = await pageSearch({ types: section.types, kinds: section.kinds, sale: path === '/sale' || undefined, limit: 1 })
+  // A fault in the database must not take pages out of Google
+  return found.available && found.total === 0 ? hidden : undefined
+}
+
+export async function listMetadata(path: string, searchParams?: Promise<RawParams>): Promise<Metadata> {
   const section = shopSection(path)
   if (!section) return { title: 'Page not found | Peak Bikes', robots: { index: false } }
+  const params = (await searchParams) ?? {}
+  const page = Number(params.page) > 1 ? Math.floor(Number(params.page)) : 1
   return {
-    title: `${section.title} | Peak Bikes`,
-    description: `${section.title} from Peak Bikes in Chesterfield, with prices and stock shown on every product.`,
-    alternates: { canonical: path },
+    title: `${section.title}${page > 1 ? `, page ${page}` : ''} | Peak Bikes`,
+    description: `${section.title} from Peak Bikes in Chesterfield, with prices and stock shown on every product.${page > 1 ? ` Page ${page}.` : ''}`,
+    alternates: { canonical: page > 1 ? `${path}?page=${page}` : path },
+    robots: await sectionRobots(path, params),
   }
 }
 
@@ -42,7 +59,7 @@ export async function ShopList({ path, searchParams }: { path: string; searchPar
   const section = shopSection(path)
   if (!section) notFound()
   const state = readListState(section, await searchParams)
-  const [result, counts] = await Promise.all([searchCatalogue(toCatalogueQuery(section, state)), getCatalogueCounts()])
+  const [result, counts] = await Promise.all([pageSearch(toCatalogueQuery(section, state)), pageCounts()])
 
   const parent = sectionParent(section)
   const isBikeList = section.path === '/bikes/all'
@@ -51,8 +68,7 @@ export async function ShopList({ path, searchParams }: { path: string; searchPar
     ...(parent ? [{ label: parent.title, href: parent.path }] : []),
     { label: state.q ? `Search: ${state.q}` : section.title },
   ]
-  const stocked = (other: ShopSection) =>
-    counts.some((row) => (!other.types || other.types.includes(row.product_type as any)) && (!other.kinds || other.kinds.includes(row.subtype ?? '')))
+  const stocked = (other: ShopSection) => sells(other, counts)
   const types = typesFor(section).filter((type) => type === state.type || stocked(type))
   const siblings = section.path === '/shop' || section.path === '/sale' || isBikeList
     ? [] : sectionChildren(section).filter((other) => other.path === section.path || stocked(other))

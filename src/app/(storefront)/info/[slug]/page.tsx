@@ -12,6 +12,8 @@ const REDIRECTS: Record<string, string> = {
   sizing: '/info/advice',
 }
 
+export const generateStaticParams = () => Object.keys(INFO_PAGES).map((slug) => ({ slug }))
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
   if (!isInfoPage(slug)) return { title: 'Page Not Found | Peak Bikes', robots: { index: false } }

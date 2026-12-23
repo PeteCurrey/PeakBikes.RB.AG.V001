@@ -1,3 +1,4 @@
+import { GA_ID } from '@/lib/analytics'
 import { VAT_NUMBER } from './facts'
 
 export interface SubprocessorEntry {
@@ -55,6 +56,7 @@ export const PUBLIC_SUBPROCESSOR_REGISTER: SubprocessorEntry[] = [
     category: 'Email',
     purpose: 'Sends order, booking, enquiry and newsletter emails',
   },
+  ...(GA_ID ? [{ id: 'google-analytics', name: 'Google Analytics', category: 'Analytics', purpose: 'Counts visits and pages viewed, only if you allow analytics' }] : []),
 ]
 
 /** Everything the site keeps in the browser. Update this when the code changes. */
@@ -81,7 +83,7 @@ export const COOKIE_INVENTORY: CookieInventoryItem[] = [
     duration: 'Until you close the tab',
   },
   {
-    name: 'pb_cookie_consent_v1',
+    name: GA_ID ? 'pb_cookie_consent_v2' : 'pb_cookie_consent_v1',
     provider: 'Peak Bikes',
     category: 'Essential',
     purpose: 'Remembers your privacy choices',
@@ -129,6 +131,7 @@ export const COOKIE_INVENTORY: CookieInventoryItem[] = [
     purpose: 'Remembers which brand page led you to a product',
     duration: 'Until you close the tab',
   },
+  ...(GA_ID ? [{ name: '_ga, _ga_*', provider: 'Google Analytics', category: 'Optional' as const, purpose: 'Counts visits and the pages people use', duration: 'Up to 2 years, or until you turn analytics off' }] : []),
 ]
 
 export const LEGAL_CATEGORIES: LegalCategory[] = [

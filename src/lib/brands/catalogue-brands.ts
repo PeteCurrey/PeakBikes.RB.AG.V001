@@ -1,6 +1,7 @@
 import { provenText } from '@/config/claims'
 import { hasPublicBrandPage } from '@/config/facts'
-import { createSupabaseServerClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { SITE_URL } from '@/config/site'
+import { createSupabasePublicClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import { sectionsForProduct } from '@/config/shop'
 import { getCatalogueCounts, getPublishedStorefrontProducts, type StorefrontProduct } from '@/lib/storefront/catalogue'
 import {
@@ -51,7 +52,6 @@ export interface CatalogueBrandPageData {
   classificationNotes: string[]
 }
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://peakbikes.co.uk'
 
 /**
  * Excluded from Fox Racing curated merchandising until FOX Factory is separated by owner approval.
@@ -129,7 +129,7 @@ export async function getPublishedCatalogueBrandPageData(
 ): Promise<CatalogueBrandPageData | null> {
   if (!hasPublicBrandPage(slug)) return null
   if (!isSupabaseConfigured()) return null
-  const supabase = await createSupabaseServerClient()
+  const supabase = createSupabasePublicClient()
   if (!supabase) return null
 
   const { data: brandRow, error } = await supabase
@@ -290,7 +290,7 @@ export async function getPublishedCatalogueBrandPageData(
     seo: {
       title: seoTitle,
       description: seoDescription,
-      canonicalUrl: seoRes.data?.canonical_url || `${BASE_URL}/brands/${brandRow.slug}`,
+      canonicalUrl: seoRes.data?.canonical_url || `${SITE_URL}/brands/${brandRow.slug}`,
       ogImageUrl: seoRes.data?.og_image_url || brandRow.hero_image_url || null,
       robotsIndex: indexing.robotsIndex,
       robotsFollow: indexing.robotsFollow,
@@ -305,7 +305,7 @@ export async function getPublishedCatalogueBrandPageData(
 
 export async function getIndexableBrandSlugsForSitemap(): Promise<string[]> {
   if (!isSupabaseConfigured()) return []
-  const supabase = await createSupabaseServerClient()
+  const supabase = createSupabasePublicClient()
   if (!supabase) return []
 
   const [{ data: brands }, counts] = await Promise.all([
