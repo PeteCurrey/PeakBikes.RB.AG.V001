@@ -35,8 +35,8 @@ export default async function AdminProductsPage() {
           .select(
             `
             id, slug, name, product_type, subtype, status, price_gbp, compare_at_gbp, in_stock, updated_at,
-            brands ( id, name ),
-            categories ( id, name ),
+            brands!products_brand_id_fkey ( id, name ),
+            categories!products_category_id_fkey ( id, name ),
             product_variants ( id, sku, stock_count )
           `
           )

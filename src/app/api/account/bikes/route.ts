@@ -85,7 +85,7 @@ export async function GET() {
           id, order_number, created_at, status,
           order_items (
             id, product_id, variant_id, product_name, variant_title, sku, qty_ordered,
-            products ( id, name, image_url, specs, product_type, subtype, brands ( name ) )
+            products ( id, name, image_url, specs, product_type, subtype, brands!products_brand_id_fkey ( name ) )
           )
         `
         )

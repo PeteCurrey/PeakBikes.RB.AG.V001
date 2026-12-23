@@ -102,7 +102,7 @@ test.describe('Directive 022 Full Experience QA', () => {
   })
 
   test('6. Search overlay & Basket drawer handle zero products cleanly', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await page.goto('/', { waitUntil: 'networkidle' })
 
     // Basket drawer
     await page.getByRole('button', { name: /Basket/i }).click()
@@ -118,7 +118,7 @@ test.describe('Directive 022 Full Experience QA', () => {
   })
 
   test('7. Mobile coverage postcode check and workshop booking page render cleanly', async ({ page }) => {
-    await page.goto('/mobile-bike-shop/areas', { waitUntil: 'domcontentloaded' })
+    await page.goto('/mobile-bike-shop/areas', { waitUntil: 'networkidle' })
     const postcodeInput = page.locator('input[placeholder*="S41" i], input[name*="postcode" i]').first()
     if (await postcodeInput.count()) {
       await postcodeInput.fill('S41 7JD')
