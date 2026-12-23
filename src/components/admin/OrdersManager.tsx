@@ -17,7 +17,7 @@ export function OrdersManager({
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [activeOrder, setActiveOrder] = useState<any | null>(null)
-  const [carrier, setCarrier] = useState('DPD Next Day')
+  const [carrier, setCarrier] = useState('')
   const [trackingNumber, setTrackingNumber] = useState('')
   const [fulfilQty, setFulfilQty] = useState<Record<string, number>>({})
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null)
@@ -73,6 +73,22 @@ export function OrdersManager({
       router.refresh()
     } else {
       setFeedback({ ok: false, text: data.error || 'Fulfilment failed.' })
+    }
+  }
+
+  const handleReadyToCollect = async (orderId: string) => {
+    const res = await fetch('/api/admin/orders', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'ready_to_collect', orderId }),
+    })
+    const data = await res.json()
+    if (res.ok && data.ok) {
+      setActiveOrder(null)
+      setFeedback({ ok: true, text: 'Marked ready to collect. The customer will be emailed.' })
+      router.refresh()
+    } else {
+      setFeedback({ ok: false, text: data.error || 'Could not mark as ready.' })
     }
   }
 
@@ -288,12 +304,23 @@ export function OrdersManager({
                 ) : (
                   <span />
                 )}
+                {canFulfil &&
+                  !activeOrder.ready_to_collect_at &&
+                  ['confirmed', 'partially_fulfilled'].includes(activeOrder.status) && (
+                    <button
+                      type="button"
+                      onClick={() => handleReadyToCollect(activeOrder.id)}
+                      className="px-3 py-1.5 rounded border border-pb-border text-av-ivory"
+                    >
+                      Ready to collect
+                    </button>
+                  )}
                 {canFulfil && ['confirmed', 'partially_fulfilled'].includes(activeOrder.status) && (
                   <button
                     type="submit"
                     className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded bg-av-accent text-av-abyss font-normal"
                   >
-                    <Truck size={13} /> Dispatch / Fulfil
+                    <Truck size={13} /> {activeOrder.ready_to_collect_at ? 'Mark as collected' : 'Dispatch'}
                   </button>
                 )}
               </div>

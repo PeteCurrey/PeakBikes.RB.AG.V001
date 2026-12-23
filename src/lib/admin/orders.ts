@@ -132,6 +132,7 @@ export function computePaymentStatusAfterRefund(params: {
 
 export const checkoutInputSchema = z.object({
   idempotencyKey: z.string().trim().min(6).max(120),
+  replacesKey: z.string().trim().min(6).max(120).optional(),
   customerEmail: z.string().trim().email(),
   customerName: z.string().trim().min(2).max(140),
   customerPhone: z.string().trim().max(40).optional(),
@@ -198,5 +199,6 @@ export const returnOrderSchema = z.object({
         disposition: z.enum(['restock', 'damaged', 'quarantined']),
       })
     )
-    .min(1),
-})
+    // Empty when money is refunded for goods that were never sent
+    .default([]),
+}).refine((r) => r.items.length > 0 || r.refundAmountGbp > 0, 'Choose items to return or an amount to refund.')

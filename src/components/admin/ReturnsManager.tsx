@@ -23,6 +23,7 @@ export function ReturnsManager({
   const [disposition, setDisposition] = useState<'restock' | 'damaged' | 'quarantined'>('restock')
   const [refundAmountGbp, setRefundAmountGbp] = useState(0)
   const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null)
 
   const selectedOrder = eligibleOrders.find((o) => o.id === orderId)
@@ -30,7 +31,8 @@ export function ReturnsManager({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const targetItem = orderItemId || selectedOrder?.order_items?.[0]?.id
-    if (!orderId || !targetItem) return
+    if (!orderId || busy) return
+    setBusy(true)
 
     const res = await fetch('/api/admin/returns', {
       method: 'POST',
@@ -39,17 +41,26 @@ export function ReturnsManager({
         orderId,
         reason,
         refundAmountGbp: Number(refundAmountGbp),
-        items: [{ orderItemId: targetItem, qtyReturned: Number(qtyReturned), disposition }],
+        items:
+          targetItem && qtyReturned > 0
+            ? [{ orderItemId: targetItem, qtyReturned: Number(qtyReturned), disposition }]
+            : [],
       }),
-    })
-    const data = await res.json()
-    if (res.ok && data.ok) {
+    }).catch(() => null)
+    const data = (await res?.json().catch(() => null)) ?? {}
+    setBusy(false)
+    if (res?.ok && data.ok) {
       setModalOpen(false)
       setReason('')
-      setFeedback({ ok: true, text: `Return ${data.returnRecord.return_number} registered.` })
+      setFeedback({ ok: true, text:
+          data.refundRecord?.status === 'pending_provider'
+            ? `Return ${data.returnRecord.return_number} registered. The refund is not confirmed yet: check it in Stripe before trying again.`
+            : `Return ${data.returnRecord.return_number} registered.`,
+      })
       router.refresh()
     } else {
-      setFeedback({ ok: false, text: data.error || 'Return registration failed.' })
+      setModalOpen(false)
+      setFeedback({ ok: false, text: data.error || 'We could not confirm this. Check the list and Stripe before trying again.' })
     }
   }
 
@@ -159,10 +170,13 @@ export function ReturnsManager({
                   ))}
                 </select>
               )}
+              <p className="text-av-mist">Quantity returned (0 if never sent), condition, refund in £</p>
               <div className="grid grid-cols-3 gap-2">
                 <input
                   type="number"
-                  min={1}
+                  aria-label="Quantity returned (0 if the goods were never sent)"
+                  title="Quantity returned. Use 0 to refund goods that were never sent."
+                  min={0}
                   value={qtyReturned}
                   onChange={(e) => setQtyReturned(Number(e.target.value))}
                   className="px-2.5 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
@@ -205,7 +219,8 @@ export function ReturnsManager({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded bg-av-accent text-av-abyss font-normal"
+                  disabled={busy}
+                  className="disabled:opacity-50 px-4 py-1.5 rounded bg-av-accent text-av-abyss font-normal"
                 >
                   Submit Return
                 </button>

@@ -5,22 +5,8 @@ import { getChatbotSettings } from '@/lib/chatbot/settings'
 import { processChatTurn, type AuthenticatedCustomerContext } from '@/lib/chatbot/engine'
 import { createKeyedSessionHash } from '@/lib/chatbot/retention'
 import { getCustomerSessionContext } from '@/lib/customer/auth'
+import { getClientIp, isRateLimited } from '@/lib/rate-limit'
 import { createSupabaseServiceClient, isSupabaseConfigured } from '@/lib/supabase/server'
-
-const RATE_WINDOW_MS = 60 * 1000
-const ipBuckets = new Map<string, number[]>()
-
-function isRateLimited(ip: string, maxRequests: number): boolean {
-  const now = Date.now()
-  const recent = (ipBuckets.get(ip) ?? []).filter((ts) => now - ts < RATE_WINDOW_MS)
-  if (recent.length >= maxRequests) {
-    ipBuckets.set(ip, recent)
-    return true
-  }
-  recent.push(now)
-  ipBuckets.set(ip, recent)
-  return false
-}
 
 const ChatRequestSchema = z.object({
   message: z.string().trim().min(1).max(1000),
@@ -103,10 +89,7 @@ const ChatRequestSchema = z.object({
 
 export async function POST(req: Request) {
   const startedAt = Date.now()
-  const ip =
-    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    req.headers.get('x-real-ip') ||
-    'unknown'
+  const ip = getClientIp(req)
 
   const { settings } = await getChatbotSettings()
   if (!settings.enabled) {
@@ -116,17 +99,13 @@ export async function POST(req: Request) {
     )
   }
 
-  if (isRateLimited(ip, settings.rateLimitPerMinute || 30)) {
-    if (isSupabaseConfigured()) {
-      const db = createSupabaseServiceClient()
-      if (db) {
-        await db.from('ai_security_events').insert({
-          event_type: 'rate_limit',
-          severity: 'medium',
-          detail: 'Rate limit exceeded on /api/chat.',
-        })
-      }
-    }
+  const limiterDb = createSupabaseServiceClient()
+  if (limiterDb && (await isRateLimited(limiterDb, 'chat', ip, settings.rateLimitPerMinute || 30, 60))) {
+    await limiterDb.from('ai_security_events').insert({
+      event_type: 'rate_limit',
+      severity: 'medium',
+      detail: 'Rate limit exceeded on /api/chat.',
+    })
     return NextResponse.json(
       { ok: false, error: 'Too many messages. Please wait a moment and try again.' },
       { status: 429 }

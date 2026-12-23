@@ -1,18 +1,38 @@
 "use client"
 
 import React, { useState } from 'react'
+import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { ArrowRight, Mail, CheckCircle } from 'lucide-react'
+
+const CONSENT =
+  'Email me Peak Bikes news about bikes, parts and workshop offers. I can unsubscribe at any time.'
 
 export default function NewsletterBanner() {
   const [email, setEmail] = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const [consent, setConsent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
   const [focused, setFocused] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    if (email) {
-      setSubmitted(true)
+    setError('')
+    setBusy(true)
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, consent }),
+      })
+      const data = await res.json()
+      if (data.ok) setSubmitted(true)
+      else setError(data.error || 'We could not save that. Please try again.')
+    } catch {
+      setError('We could not save that. Please try again.')
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -48,7 +68,8 @@ export default function NewsletterBanner() {
             transition={{ duration: 0.45, delay: 0.15 }}
           >
             {!submitted ? (
-              <form onSubmit={handleSubmit} className="flex gap-0 max-w-md">
+              <form onSubmit={handleSubmit} className="max-w-md">
+                <div className="flex gap-0">
                 <div className="flex-1 relative">
                   <input
                     type="email"
@@ -69,11 +90,24 @@ export default function NewsletterBanner() {
                 </div>
                 <button
                   type="submit"
+                  disabled={busy}
                   className="bg-[#739376] hover:bg-[#87A88A] text-[#0A1020] font-medium text-sm uppercase tracking-wider rounded-r-[4px] h-12 px-5 flex items-center gap-2 flex-shrink-0 transition-colors"
                 >
                   Sign Up
                   <ArrowRight size={14} />
                 </button>
+                </div>
+                <label className="mt-4 flex items-start gap-3 text-sm leading-relaxed text-[#E5E5E2]">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                    className="mt-0.5 h-5 w-5 flex-shrink-0 accent-[#739376]"
+                  />
+                  {CONSENT}
+                </label>
+                {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}</p>}
               </form>
             ) : (
               <motion.div
@@ -82,12 +116,12 @@ export default function NewsletterBanner() {
                 className="flex items-center gap-3 text-emerald-400 font-medium"
               >
                 <CheckCircle size={20} className="flex-shrink-0" />
-                Thanks for subscribing to Peak Bikes updates.
+                Check your inbox and press the button to confirm.
               </motion.div>
             )}
 
-            <p className="mt-3 text-[#E5E5E2]/65 text-xs">
-              By signing up you agree to our Privacy Policy. Unsubscribe at any time.
+            <p className="mt-3 text-sm text-[#E5E5E2]/80">
+              See our <Link href="/legal/privacy" className="underline">privacy notice</Link>.
             </p>
           </motion.div>
         </div>

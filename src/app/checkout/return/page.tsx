@@ -3,11 +3,13 @@
 import React, { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+import { CartProvider, useCart } from '@/context/CartContext.jsx'
 import { AlertCircle, CheckCircle2, Clock } from 'lucide-react'
 
 function CheckoutReturnContent() {
   const searchParams = useSearchParams()
   const sessionId = searchParams.get('session_id')
+  const { clearCart } = useCart()
   const [state, setState] = useState<{
     loading: boolean
     ok?: boolean
@@ -34,6 +36,18 @@ function CheckoutReturnContent() {
       .catch(() => setState({ loading: false, ok: false, error: 'Unable to verify payment status.' }))
   }, [sessionId])
 
+  const isPaid = Boolean(state.ok && state.paymentStatus === 'paid')
+  useEffect(() => {
+    if (!isPaid) return
+    clearCart()
+    try {
+      sessionStorage.removeItem('pb_checkout_attempt')
+    } catch {
+      // Storage can be blocked
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- clearCart is new on every render
+  }, [isPaid])
+
   if (state.loading) {
     return (
       <div className="p-8 bg-av-panel border border-pb-border rounded-sm text-center text-sm text-av-mist">
@@ -42,8 +56,6 @@ function CheckoutReturnContent() {
       </div>
     )
   }
-
-  const isPaid = state.ok && state.paymentStatus === 'paid'
 
   return (
     <div className="p-8 bg-av-panel border border-pb-border rounded-sm space-y-4">
@@ -55,7 +67,7 @@ function CheckoutReturnContent() {
           </div>
           <p className="text-sm text-av-mist">
             Thank you for your order{state.order?.order_number ? ` (${state.order.order_number})` : ''}.
-            Order confirmation and fulfilment are driven by verified Stripe webhook events.
+            We will email your confirmation shortly.
           </p>
         </>
       ) : (
@@ -93,7 +105,9 @@ export default function CheckoutReturnPage() {
     <div className="min-h-screen bg-av-canvas text-av-ivory py-16 px-4">
       <div className="max-w-xl mx-auto">
         <Suspense fallback={<div className="text-sm text-av-mist">Loading...</div>}>
-          <CheckoutReturnContent />
+          <CartProvider>
+            <CheckoutReturnContent />
+          </CartProvider>
         </Suspense>
       </div>
     </div>

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireAdminSession } from '@/lib/admin/auth'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
+import { emailBooking } from '@/lib/email/events'
 import { recordAuditLog } from '@/lib/admin/audit'
 import { createCustomerNotification } from '@/lib/customer/notifications'
 import { generateServiceReference } from '@/lib/customer/bikes'
@@ -151,6 +152,12 @@ const updateBookingSchema = z.object({
   serviceNotes: z.string().trim().max(3000).optional().nullable(),
   completedWorkSummary: z.string().trim().max(3000).optional().nullable(),
   partsUsedSummary: z.string().trim().max(2000).optional().nullable(),
+})
+
+const emailBookingSchema = z.object({
+  action: z.literal('email_booking'),
+  bookingId: z.string().uuid(),
+  kind: z.enum(['estimate', 'awaiting_parts']),
 })
 
 const updatePlanSchema = z.object({
@@ -542,7 +549,49 @@ export async function PATCH(req: Request) {
       }),
     ])
 
+    const moved =
+      updated.requested_date !== existing.requested_date || updated.requested_window !== existing.requested_window
+    if (updated.status !== existing.status || moved) {
+      if (updated.status === 'confirmed' || updated.status === 'rescheduled') {
+        await emailBooking(db, updated, 'confirmed')
+      } else if (updated.status === 'completed' && updated.channel === 'workshop') {
+        await emailBooking(db, updated, 'ready')
+      } else if (updated.status === 'cancelled') {
+        await emailBooking(db, updated, 'cancelled')
+      }
+    }
+
     return NextResponse.json({ ok: true, booking: updated })
+  }
+
+  if (body?.action === 'email_booking') {
+    const admin = await requireAdminSession('orders:fulfil')
+    const parsed = emailBookingSchema.safeParse(body)
+    if (!parsed.success) {
+      return NextResponse.json({ ok: false, error: parsed.error.issues[0]?.message }, { status: 400 })
+    }
+    const { data: booking } = await db
+      .from('service_bookings')
+      .select('*')
+      .eq('id', parsed.data.bookingId)
+      .maybeSingle()
+    if (!booking) {
+      return NextResponse.json({ ok: false, error: 'Booking not found.' }, { status: 404 })
+    }
+    if (parsed.data.kind === 'estimate' && booking.quoted_labour_gbp === null && booking.parts_estimate_gbp === null) {
+      return NextResponse.json({ ok: false, error: 'Save a labour or parts amount first.' }, { status: 400 })
+    }
+    await emailBooking(db, booking, parsed.data.kind)
+    await db.from('service_booking_events').insert({
+      booking_id: booking.id,
+      event_type: `email_${parsed.data.kind}`,
+      previous_status: booking.status,
+      new_status: booking.status,
+      note: parsed.data.kind === 'estimate' ? 'Estimate emailed for approval.' : 'Customer told we are awaiting parts.',
+      actor_type: 'admin',
+      actor_id: admin.profile?.id ?? null,
+    })
+    return NextResponse.json({ ok: true })
   }
 
   if (body?.action === 'update_plan') {
