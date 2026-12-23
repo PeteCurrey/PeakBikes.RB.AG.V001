@@ -5,34 +5,37 @@ import { Link } from "@/lib/next-link"
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ShoppingCart, Star, Heart, ArrowRight, ShieldCheck, Zap } from 'lucide-react'
 import { useCart } from '../../context/CartContext.jsx'
-import { resolveProductVariant } from '../../lib/storefront/cart-utils'
-
-const sizes = ['S', 'M', 'L', 'XL']
+import { findSelectedVariant } from '../../lib/storefront/variant-options'
+import VariantPicker from './VariantPicker.jsx'
 
 export default function QuickViewModal() {
-  const { quickViewProduct, closeQuickView, addToCart, isWishlisted, toggleWishlist } = useCart()
-  const [selectedSize, setSelectedSize] = useState('M')
-  const [qty, setQty] = useState(1)
+  const { quickViewProduct } = useCart()
+  // Keyed so that a choice made for one product never carries over to the next
+  return quickViewProduct ? <QuickView key={quickViewProduct.id} p={quickViewProduct} /> : null
+}
+
+function QuickView({ p }) {
+  const { closeQuickView, addToCart, isWishlisted, toggleWishlist } = useCart()
+  const [selection, setSelection] = useState({})
 
   useEffect(() => {
-    if (!quickViewProduct) return
     const onKey = (e) => {
       if (e.key === 'Escape') closeQuickView()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [quickViewProduct, closeQuickView])
+  }, [closeQuickView])
 
-  if (!quickViewProduct) return null
-
-  const p = quickViewProduct
-  const hasSale = p.rrp && p.rrp > p.price
-  const saveAmount = hasSale ? p.rrp - p.price : null
+  const variant = findSelectedVariant(p, selection)
+  const price = variant?.price ?? p.price
+  const rrp = variant ? variant.compareAt : p.rrp
+  const hasSale = rrp && rrp > price
+  const saveAmount = hasSale ? Math.round((rrp - price) * 100) / 100 : null
+  const soldOut = p.inStock === false || (variant && !(variant.stockCount > 0))
   const wish = isWishlisted(p.id)
 
   const handleAdd = () => {
-    const resolved = resolveProductVariant(p, selectedSize)
-    addToCart(p, qty, selectedSize, resolved.variantId ? { id: resolved.variantId, sku: resolved.sku, title: resolved.variantTitle, price: resolved.displayPrice } : null)
+    if (!variant || !addToCart(p, 1, null, variant)) return
     closeQuickView()
   }
 
@@ -111,12 +114,12 @@ export default function QuickViewModal() {
                 {/* Pricing */}
                 <div className="flex items-baseline gap-3 mb-4">
                   <span className="font-display font-900 text-3xl text-av-ivory">
-                    £{p.price.toLocaleString()}
+                    £{price.toLocaleString()}
                   </span>
                   {hasSale && (
                     <>
                       <span className="text-pb-muted text-sm line-through">
-                        £{p.rrp.toLocaleString()}
+                        £{rrp.toLocaleString()}
                       </span>
                       <span className="text-pb-sale text-xs font-display font-700 uppercase">
                         Save £{saveAmount}
@@ -129,26 +132,8 @@ export default function QuickViewModal() {
                   {p.description}
                 </p>
 
-                {/* Size Selector */}
                 <div className="mb-6">
-                  <label className="block text-xs font-display font-700 uppercase tracking-wider text-pb-muted mb-2">
-                    Select Frame Size: <span className="text-av-ivory">{selectedSize}</span>
-                  </label>
-                  <div className="flex gap-2">
-                    {sizes.map((s) => (
-                      <button
-                        key={s}
-                        onClick={() => setSelectedSize(s)}
-                        className={`w-10 h-10 rounded-sm font-display font-700 text-xs uppercase border transition-all ${
-                          selectedSize === s
-                            ? 'bg-pb-orange border-pb-orange text-av-ivory'
-                            : 'bg-pb-black border-pb-border text-pb-silver hover:border-pb-orange/40 hover:text-av-ivory'
-                        }`}
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
+                  <VariantPicker product={p} selection={selection} onChange={setSelection} theme="dark" />
                 </div>
               </div>
 
@@ -157,15 +142,15 @@ export default function QuickViewModal() {
                 <div className="flex gap-3 mb-3">
                   <button
                     onClick={handleAdd}
-                    disabled={p.inStock === false}
+                    disabled={soldOut || !variant}
                     className={`flex-1 justify-center text-sm py-3 ${
-                      p.inStock === false
+                      soldOut || !variant
                         ? 'bg-pb-black-mid border border-pb-border text-pb-muted cursor-not-allowed flex items-center gap-2 rounded-sm font-display font-700 uppercase tracking-wider'
                         : 'pb-btn-primary'
                     }`}
                   >
                     <ShoppingCart size={16} />
-                    {p.inStock === false ? 'Out of Stock' : 'Add to Basket'}
+                    {soldOut ? 'Out of stock' : variant ? 'Add to basket' : 'Choose an option'}
                   </button>
                   <button
                     onClick={() => toggleWishlist(p.id)}

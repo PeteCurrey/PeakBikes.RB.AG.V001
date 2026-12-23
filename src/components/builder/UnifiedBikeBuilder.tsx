@@ -22,7 +22,6 @@ import {
 import { Link } from '@/lib/next-link'
 import { useStorefrontCatalogue } from '@/context/StorefrontCatalogueContext.jsx'
 import { useCart } from '@/context/CartContext.jsx'
-import { resolveProductVariant } from '@/lib/storefront/cart-utils'
 import {
   BUILDER_SLOTS,
   parseBuilderRequirements,
@@ -77,7 +76,7 @@ function CompatBadge({ status }: { status: CompatibilityStatus }) {
 export default function UnifiedBikeBuilder() {
   const { products } = useStorefrontCatalogue() as { products: StorefrontProduct[] }
   const { addToCart, openCart } = useCart() as {
-    addToCart: (product: StorefrontProduct, qty?: number, size?: string, explicitVariant?: any) => void
+    addToCart: (product: StorefrontProduct, qty?: number, size?: string | null, explicitVariant?: any) => boolean
     openCart: () => void
   }
 
@@ -304,9 +303,9 @@ export default function UnifiedBikeBuilder() {
   }
 
   const eligibleItemsForBasket = useMemo(() => {
-    const items: { product: StorefrontProduct; size: string }[] = []
+    const items: { product: StorefrontProduct; size: string | null }[] = []
     if (baseBike && baseBike.inStock && (baseBike.stockCount ?? 1) > 0) {
-      items.push({ product: baseBike, size: requirements.frameSize || 'M' })
+      items.push({ product: baseBike, size: baseBike.variants.length > 1 ? requirements.frameSize || null : null })
     }
     for (const c of summary.components) {
       if (
@@ -314,27 +313,21 @@ export default function UnifiedBikeBuilder() {
         (c.product.stockCount ?? 1) > 0 &&
         c.compatibility?.overallStatus !== 'INCOMPATIBLE'
       ) {
-        items.push({ product: c.product, size: 'One Size' })
+        items.push({ product: c.product, size: null })
       }
     }
     return items
   }, [baseBike, summary.components, requirements.frameSize])
 
+  const [notAdded, setNotAdded] = useState<StorefrontProduct[]>([])
+
   const handleConfirmAddToBasket = () => {
-    for (const item of eligibleItemsForBasket) {
-      const resolved = resolveProductVariant(item.product, item.size)
-      addToCart(
-        item.product,
-        1,
-        item.size,
-        resolved.variantId
-          ? { id: resolved.variantId, sku: resolved.sku, title: resolved.variantTitle, price: resolved.displayPrice }
-          : null
-      )
-    }
+    const missed = eligibleItemsForBasket.filter((item) => !addToCart(item.product, 1, item.size))
+    setNotAdded(missed.map((item) => item.product))
     setShowConfirmModal(false)
-    setBasketConfirmed(true)
-    openCart()
+    const added = missed.length < eligibleItemsForBasket.length
+    setBasketConfirmed(added)
+    if (added) openCart()
   }
 
   const overallCompatibilityStatus: CompatibilityStatus = summary.hasIncompatibleItems
@@ -970,6 +963,17 @@ export default function UnifiedBikeBuilder() {
               {basketConfirmed && (
                 <div className="p-2.5 rounded-[4px] bg-emerald-50 border border-emerald-300 text-xs text-emerald-800 flex items-center gap-2">
                   <CheckCircle2 size={14} /> Eligible items added to your Peak Bikes basket.
+                </div>
+              )}
+              {notAdded.length > 0 && (
+                <div role="alert" className="p-2.5 rounded-[4px] bg-amber-50 border border-amber-400 text-sm text-amber-900">
+                  Not added, because we need you to choose a size or option:{' '}
+                  {notAdded.map((p, i) => (
+                    <React.Fragment key={p.id}>
+                      {i > 0 && ', '}
+                      <Link href={`/products/${p.slug}`} className="underline">{p.name}</Link>
+                    </React.Fragment>
+                  ))}
                 </div>
               )}
             </div>

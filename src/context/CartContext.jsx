@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { trackBrandConversionEvent } from '@/lib/analytics/brand-events'
-import { resolveProductVariant } from '@/lib/storefront/cart-utils'
+import { getVariantStock, resolveProductVariant } from '@/lib/storefront/cart-utils'
 
 const CartContext = createContext(null)
 
@@ -14,6 +14,7 @@ function normalizeCartItem(item) {
     title: item.variantTitle,
     price: item.price,
   })
+  if (!resolved.variantId) return null
   return {
     ...item,
     productId: item.productId ?? item.product.id,
@@ -79,10 +80,17 @@ export function CartProvider({ children }) {
   const openQuickView = (product) => setQuickViewProduct(product)
   const closeQuickView = () => setQuickViewProduct(null)
 
-  const addToCart = (product, quantity = 1, size = 'M', explicitVariant = null) => {
-    if (!product || !product.id) return
+  /** Returns true when the item was added. Never adds a size the customer did not choose. */
+  const addToCart = (product, quantity = 1, size = null, explicitVariant = null) => {
+    if (!product || !product.id) return false
     const resolved = resolveProductVariant(product, size, explicitVariant)
-    if (!resolved.variantId) return
+    if (!resolved.variantId) return false
+    const stock = getVariantStock(product, resolved.variantId)
+    const inBasket = cartItems.find((i) => i.variantId === resolved.variantId)?.quantity ?? 0
+    if (inBasket >= stock) {
+      setIsCartOpen(true)
+      return false
+    }
     const displaySize = resolved.variantTitle || size || 'Standard'
 
     setCartItems(prev => {
@@ -95,7 +103,8 @@ export function CartProvider({ children }) {
         const updated = [...prev]
         updated[existingIndex] = {
           ...updated[existingIndex],
-          quantity: updated[existingIndex].quantity + quantity,
+          product,
+          quantity: Math.min(stock, updated[existingIndex].quantity + quantity),
           variantId: resolved.variantId ?? updated[existingIndex].variantId,
           sku: resolved.sku ?? updated[existingIndex].sku,
           price: resolved.displayPrice,
@@ -112,7 +121,7 @@ export function CartProvider({ children }) {
             variantTitle: displaySize,
             size: displaySize,
             price: resolved.displayPrice,
-            quantity,
+            quantity: Math.min(stock, quantity),
           },
         ]
       }
@@ -122,7 +131,10 @@ export function CartProvider({ children }) {
       quantity,
     })
     setIsCartOpen(true)
+    return true
   }
+
+  const clearCart = () => setCartItems([])
 
   const removeFromCart = (productId, size, variantId = null) => {
     setCartItems(prev =>
@@ -142,7 +154,9 @@ export function CartProvider({ children }) {
             ? item.variantId === variantId
             : item.product.id === productId && item.size === size
         if (isMatch) {
-          const newQty = item.quantity + delta
+          const newQty = delta > 0
+            ? Math.min(item.quantity + delta, Math.max(item.quantity, getVariantStock(item.product, item.variantId)))
+            : item.quantity + delta
           return newQty > 0 ? { ...item, quantity: newQty } : null
         }
         return item
@@ -182,6 +196,7 @@ export function CartProvider({ children }) {
         closeCart,
         addToCart,
         removeFromCart,
+        clearCart,
         updateQuantity,
         isSearchOpen,
         openSearch,

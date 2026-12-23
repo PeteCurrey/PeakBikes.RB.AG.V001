@@ -4,6 +4,7 @@ import React from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ShoppingBag, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck, CreditCard } from 'lucide-react'
+import { getVariantStock } from '@/lib/storefront/cart-utils'
 import { useCart } from '../../context/CartContext.jsx'
 
 export default function CartDrawer() {
@@ -167,7 +168,8 @@ export default function CartDrawer() {
                           </span>
                           <button
                             onClick={() => updateQuantity(item.product.id, item.size, 1, item.variantId)}
-                            className="w-6 h-6 flex items-center justify-center text-pb-silver hover:text-av-ivory hover:bg-pb-black-mid transition-colors text-xs"
+                            disabled={item.quantity >= getVariantStock(item.product, item.variantId)}
+                            className="disabled:opacity-40 disabled:cursor-not-allowed w-6 h-6 flex items-center justify-center text-pb-silver hover:text-av-ivory hover:bg-pb-black-mid transition-colors text-xs"
                             aria-label="Increase quantity"
                           >
                             <Plus size={11} />
@@ -176,7 +178,7 @@ export default function CartDrawer() {
 
                         {/* Price */}
                         <span className="font-display font-800 text-sm text-av-ivory">
-                          £{(item.product.price * item.quantity).toLocaleString()}
+                          £{(Number(item.price) * item.quantity).toLocaleString('en-GB', { minimumFractionDigits: 2 })}
                         </span>
                       </div>
                     </div>

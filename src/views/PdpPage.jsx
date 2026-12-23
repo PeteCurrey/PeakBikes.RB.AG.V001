@@ -10,7 +10,8 @@ import {
 } from 'lucide-react'
 import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
-import { resolveProductVariant } from '../lib/storefront/cart-utils'
+import { findSelectedVariant, getOptionGroups } from '../lib/storefront/variant-options'
+import VariantPicker from '../components/ui/VariantPicker.jsx'
 import ProductCard from '../components/ui/ProductCard.jsx'
 import { getBrandDiscoveryLinksForProduct } from '../lib/brands/ecosystem'
 
@@ -22,15 +23,19 @@ const sizeGuideData = [
 ]
 
 export default function PdpPage() {
-  const { products } = useStorefrontCatalogue()
   const { slug } = useParams()
+  return <ProductPage key={slug} slug={slug} />
+}
+
+function ProductPage({ slug }) {
+  const { products } = useStorefrontCatalogue()
   const { addToCart, toggleWishlist, isWishlisted } = useCart()
 
   // Strict slug lookup: never fall back to products[0]
   const product = products.find(p => p.slug === slug) || null
   const [selectedImage, setSelectedImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
-  const [selectedSize, setSelectedSize] = useState('M')
+  const [selection, setSelection] = useState({})
   const [activeTab, setActiveTab] = useState('specs')
   const [showSizeModal, setShowSizeModal] = useState(false)
   const [addedToCart, setAddedToCart] = useState(false)
@@ -66,8 +71,17 @@ export default function PdpPage() {
   }
 
   const wish = isWishlisted(product.id)
-  const hasSale = product.rrp && product.rrp > product.price
-  const saveAmount = hasSale ? product.rrp - product.price : null
+  const variant = findSelectedVariant(product, selection)
+  const price = variant?.price ?? product.price
+  const rrp = variant ? variant.compareAt : product.rrp
+  const hasSale = rrp && rrp > price
+  const saveAmount = hasSale ? Math.round((rrp - price) * 100) / 100 : null
+  const stock = variant?.stockCount ?? 0
+  const soldOut = !product.inStock || (variant && stock < 1)
+  const qty = Math.min(quantity, Math.max(1, stock))
+  const isBike = product.productType === 'bicycle'
+  const pricesVary = !variant && new Set((product.variants ?? []).map((v) => v.price)).size > 1
+  const hasFrameSizes = getOptionGroups(product).some((g) => g.values.some((v) => sizeGuideData.some((r) => r.size === v.toUpperCase())))
 
   // Authoritative product gallery from Supabase (zero hardcoded stock URLs)
   const images =
@@ -81,16 +95,10 @@ export default function PdpPage() {
   const relatedProducts = products.filter(p => p.id !== product.id).slice(0, 4)
 
   const handleAddToCart = () => {
-    const resolved = resolveProductVariant(product, selectedSize)
-    if (!product?.id || !resolved.variantId) return
-    addToCart(product, quantity, selectedSize, { id: resolved.variantId, sku: resolved.sku, title: resolved.variantTitle, price: resolved.displayPrice })
+    if (!variant || !addToCart(product, qty, null, variant)) return
     setAddedToCart(true)
     setTimeout(() => setAddedToCart(false), 2000)
   }
-
-  // Monthly 0% finance calculation
-  const monthlyFinance12 = Math.ceil(product.price / 12)
-  const monthlyFinance24 = Math.ceil(product.price / 24)
 
   return (
     <div className="pt-[var(--pb-nav-height,112px)] min-h-screen bg-[#F7F7F5] text-[#17191B]">
@@ -191,7 +199,9 @@ export default function PdpPage() {
                 <span className="text-xs font-semibold uppercase tracking-widest text-[#4A6B4E]">
                   {product.brand} · {product.category}
                 </span>
-                <span className="text-xs font-mono text-[#74787B]">SKU: PK-{product.id}9027</span>
+                {variant?.sku && (
+                  <span className="text-xs font-mono text-[#5B5F62]">SKU: {variant.sku}</span>
+                )}
               </div>
 
               <h1 className="text-2xl sm:text-4xl font-light text-[#17191B] tracking-tight leading-tight">
@@ -242,12 +252,12 @@ export default function PdpPage() {
             <div className="p-4 rounded-[4px] bg-white border border-[#E5E5E2] space-y-2">
               <div className="flex items-baseline gap-3">
                 <span className="font-semibold text-3xl sm:text-4xl text-[#17191B] tabular-nums">
-                  £{product.price.toLocaleString()}
+                  {pricesVary && <span className="text-base font-normal">From </span>}£{(pricesVary ? Math.min(...product.variants.map((v) => v.price)) : price).toLocaleString()}
                 </span>
                 {hasSale && (
                   <>
                     <span className="text-[#74787B] text-lg line-through tabular-nums">
-                      £{product.rrp.toLocaleString()}
+                      £{rrp.toLocaleString()}
                     </span>
                     <span className="text-[#4A6B4E] text-xs font-semibold uppercase tracking-wider">
                       Save £{saveAmount}
@@ -258,7 +268,7 @@ export default function PdpPage() {
 
               <div className="pt-2 border-t border-[#E5E5E2] flex items-center justify-between text-xs">
                 <span className="text-[#373B3E]">
-                  Includes UK VAT · Free UK delivery over £50
+                  Free UK delivery over £50
                 </span>
                 <Link to="/info/finance" className="text-[#4A6B4E] font-semibold uppercase tracking-wider hover:underline">
                   Payment &amp; Finance Info →
@@ -270,14 +280,16 @@ export default function PdpPage() {
             <div className="space-y-1.5 text-xs">
               <div
                 className={`flex items-center gap-2 font-semibold uppercase tracking-wider ${
-                  product.inStock ? 'text-emerald-700' : 'text-red-700'
+                  soldOut ? 'text-red-700' : 'text-emerald-700'
                 }`}
               >
                 <Clock size={15} />
                 <span>
-                  {product.inStock
-                    ? 'In stock — workshop dispatch available'
-                    : 'Currently out of stock'}
+                  {soldOut
+                    ? 'Out of stock'
+                    : variant && stock <= 3
+                      ? `In stock: ${stock} left`
+                      : 'In stock'}
                 </span>
               </div>
               <p className="text-[#74787B] text-xs">
@@ -285,44 +297,19 @@ export default function PdpPage() {
               </p>
             </div>
 
-            {/* Frame Size Selector with Size Guide */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="font-semibold text-xs uppercase tracking-wider text-[#17191B]">
-                  Select Frame Size: <span className="text-[#4A6B4E]">{selectedSize}</span>
-                </label>
+            {/* Options, built from the product's real variants */}
+            <div className="space-y-3">
+              <VariantPicker product={product} selection={selection} onChange={setSelection} />
+              {isBike && hasFrameSizes && (
                 <button
                   type="button"
                   onClick={() => setShowSizeModal(true)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold uppercase text-[#4A6B4E] hover:underline"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#4A6B4E] hover:underline"
                 >
-                  <Ruler size={13} />
-                  Size &amp; Rider Height Guide
+                  <Ruler size={15} />
+                  Size and rider height guide
                 </button>
-              </div>
-
-              <div className="grid grid-cols-4 gap-2.5">
-                {['S', 'M', 'L', 'XL'].map((size) => (
-                  <button
-                    key={size}
-                    type="button"
-                    onClick={() => setSelectedSize(size)}
-                    className={`py-3 rounded-[4px] border font-semibold text-sm uppercase transition-all flex flex-col items-center justify-center ${
-                      selectedSize === size
-                        ? 'bg-[#17191B] border-[#17191B] text-white'
-                        : 'bg-white border-[#E5E5E2] text-[#373B3E] hover:border-[#17191B] hover:text-[#17191B]'
-                    }`}
-                  >
-                    <span>{size}</span>
-                    <span className="text-[9px] opacity-75 font-normal normal-case">
-                      {size === 'S' && "5'2\"-5'6\""}
-                      {size === 'M' && "5'6\"-5'10\""}
-                      {size === 'L' && "5'10\"-6'2\""}
-                      {size === 'XL' && "6'2\"-6'6\""}
-                    </span>
-                  </button>
-                ))}
-              </div>
+              )}
             </div>
 
             {/* Quantity and Primary Add to Basket Button */}
@@ -331,17 +318,20 @@ export default function PdpPage() {
                 {/* Quantity Spinner */}
                 <div className="flex items-center border border-[#E5E5E2] rounded-[4px] overflow-hidden bg-white flex-shrink-0">
                   <button
-                    onClick={() => setQuantity(q => Math.max(1, q - 1))}
+                    onClick={() => setQuantity(Math.max(1, qty - 1))}
+                    aria-label="Decrease quantity"
                     className="w-11 h-12 flex items-center justify-center text-[#373B3E] hover:text-[#17191B] hover:bg-[#F7F7F5] text-sm font-medium"
                   >
                     −
                   </button>
                   <span className="w-10 h-12 flex items-center justify-center font-mono font-medium text-[#17191B] text-sm">
-                    {quantity}
+                    {qty}
                   </span>
                   <button
-                    onClick={() => setQuantity(q => q + 1)}
-                    className="w-11 h-12 flex items-center justify-center text-[#373B3E] hover:text-[#17191B] hover:bg-[#F7F7F5] text-sm font-medium"
+                    onClick={() => setQuantity(qty + 1)}
+                    disabled={!variant || qty >= stock}
+                    aria-label="Increase quantity"
+                    className="disabled:opacity-40 disabled:cursor-not-allowed w-11 h-12 flex items-center justify-center text-[#373B3E] hover:text-[#17191B] hover:bg-[#F7F7F5] text-sm font-medium"
                   >
                     +
                   </button>
@@ -350,10 +340,10 @@ export default function PdpPage() {
                 {/* Add to Basket */}
                 <motion.button
                   onClick={handleAddToCart}
-                  disabled={!product.inStock}
-                  whileTap={product.inStock ? { scale: 0.98 } : undefined}
+                  disabled={soldOut || !variant}
+                  whileTap={variant && !soldOut ? { scale: 0.98 } : undefined}
                   className={`flex-1 flex items-center justify-center gap-2 h-12 rounded-[4px] font-semibold text-sm uppercase tracking-wider transition-colors ${
-                    !product.inStock
+                    soldOut || !variant
                       ? 'bg-[#E5E5E2] border border-[#E5E5E2] text-[#74787B] cursor-not-allowed'
                       : addedToCart
                         ? 'bg-emerald-700 text-white'
@@ -361,7 +351,7 @@ export default function PdpPage() {
                   }`}
                 >
                   <ShoppingCart size={17} />
-                  {!product.inStock ? 'Out of Stock' : addedToCart ? 'Added to Basket!' : 'Add to Basket'}
+                  {soldOut ? 'Out of stock' : !variant ? 'Choose an option' : addedToCart ? 'Added to basket' : 'Add to basket'}
                 </motion.button>
               </div>
 
@@ -609,7 +599,7 @@ export default function PdpPage() {
                   </thead>
                   <tbody className="divide-y divide-pb-border/60">
                     {sizeGuideData.map(row => (
-                      <tr key={row.size} className={selectedSize === row.size ? 'bg-pb-orange/10 font-light' : ''}>
+                      <tr key={row.size} className={Object.values(selection).some((v) => v.toUpperCase() === row.size) ? 'bg-pb-orange/10 font-light' : ''}>
                         <td className="p-2.5 text-pb-orange font-mono font-light">{row.size}</td>
                         <td className="p-2.5 text-av-ivory">{row.heightImperial}</td>
                         <td className="p-2.5 text-pb-silver">{row.heightMetric}</td>
@@ -625,7 +615,7 @@ export default function PdpPage() {
                   onClick={() => setShowSizeModal(false)}
                   className="pb-btn-primary text-xs px-4 py-2"
                 >
-                  Confirm Size Selection
+                  Close
                 </button>
               </div>
             </motion.div>

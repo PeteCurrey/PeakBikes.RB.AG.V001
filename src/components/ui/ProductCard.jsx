@@ -15,10 +15,15 @@ export default function ProductCard({ product, className = '', theme = 'light' }
   const hasSale = product.rrp && product.rrp > product.price
   const saveAmount = hasSale ? product.rrp - product.price : null
   const wish = isWishlisted(product.id)
+  const needsChoice = (product.variants?.length ?? 0) > 1
 
   const handleAddToCart = (e) => {
     e.preventDefault()
-    addToCart(product, 1)
+    if (needsChoice) {
+      openQuickView(product)
+      return
+    }
+    if (!addToCart(product, 1)) return
     setAddedAnim(true)
     setTimeout(() => setAddedAnim(false), 1200)
   }
@@ -163,10 +168,10 @@ export default function ProductCard({ product, className = '', theme = 'light' }
                     : 'bg-pb-orange text-av-ivory hover:bg-pb-orange-dark'
             }`}
             whileTap={product.inStock === false ? undefined : { scale: 0.96 }}
-            aria-label={product.inStock === false ? 'Out of stock' : 'Add to basket'}
+            aria-label={product.inStock === false ? 'Out of stock' : needsChoice ? `Choose options for ${product.name}` : `Add ${product.name} to basket`}
           >
             <ShoppingCart size={13} />
-            {product.inStock === false ? 'Unavailable' : addedAnim ? 'Added' : 'Add'}
+            {product.inStock === false ? 'Unavailable' : addedAnim ? 'Added' : needsChoice ? 'Choose' : 'Add'}
           </motion.button>
         </div>
 

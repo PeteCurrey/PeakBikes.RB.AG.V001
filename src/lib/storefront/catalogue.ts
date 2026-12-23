@@ -7,6 +7,7 @@ export interface StorefrontProduct {
   brand: string
   category: string
   subcategory: string | null
+  productType?: 'bicycle' | 'component' | 'accessory'
   wheelSize?: string
   travel?: string
   frameMaterial?: string
@@ -141,6 +142,7 @@ export async function getPublishedStorefrontProducts(): Promise<{
       brand: p.brands?.name ?? 'Peak Bikes',
       category: p.categories?.name ?? p.subtype ?? 'Bikes',
       subcategory: p.subtype ?? p.categories?.slug ?? null,
+      productType: p.product_type,
       wheelSize: specs['Wheel Size'] || undefined,
       travel: specs['Suspension Travel'] || undefined,
       frameMaterial: specs['Frame Material'] || undefined,
