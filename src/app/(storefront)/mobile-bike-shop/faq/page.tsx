@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import React from 'react'
+import { redirect } from 'next/navigation'
+import { isMobileServiceLive } from '@/config/facts'
 import { Link } from '@/lib/next-link'
 import { ArrowRight } from 'lucide-react'
 
@@ -25,11 +27,11 @@ const MOBILE_FAQS = [
   },
   {
     q: 'What repairs cannot be done by the mobile workshop?',
-    a: 'Press-fit bottom bracket extraction, frame facing/chasing, full custom wheel builds, integrated internal-cockpit headset rebuilds, and specialist suspension damper rebuilds are carried out at our Chesterfield workshop.',
+    a: 'Some jobs need the tools in our Chesterfield workshop. The booking page lists only the work that we can do at your door.',
   },
   {
     q: 'Do you service electric bikes (e-bikes and e-MTBs)?',
-    a: 'Yes, we provide mechanical servicing for e-bikes—including brakes, drivetrains, wheels, tyres, and torque checks. Proprietary motor electrical diagnostics or firmware updates are only offered where verified manufacturer tooling applies.',
+    a: 'Yes, we provide mechanical servicing for e-bikes—including brakes, drivetrains, wheels, tyres, and bolt checks. We do not work on motors, batteries or firmware.',
   },
   {
     q: 'What is the difference between a Confirmed Appointment and a Booking Request?',
@@ -42,6 +44,7 @@ const MOBILE_FAQS = [
 ]
 
 export default function MobileFaqPage() {
+  if (!isMobileServiceLive()) redirect('/mobile-bike-shop')
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',

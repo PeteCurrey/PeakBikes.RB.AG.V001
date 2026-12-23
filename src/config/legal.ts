@@ -1,46 +1,18 @@
-export interface LegalEntityConfig {
-  legalName: string
-  brandName: string
-  tradingStatement: string
-  companyNumber: string
-  vatNumber: string
-  fcaStatement: string
-  registeredOffice: {
-    addressLines: string[]
-    city: string
-    postcode: string
-    country: string
-  }
-  dataProtectionOfficer: {
-    title: string
-    email: string
-    postalAddress: string
-  }
-  customerSupportEmail: string
-  statutoryJurisdiction: string
-  leadSupervisoryAuthority: {
-    name: string
-    acronym: string
-    website: string
-  }
-}
+import { VAT_NUMBER } from './facts'
 
 export interface SubprocessorEntry {
   id: string
   name: string
-  category: 'Hosting & Edge' | 'Database & Auth' | 'Payments & Finance' | 'Logistics & Couriers' | 'Communications'
+  category: string
   purpose: string
-  region: string
-  safeguard: string
 }
 
 export interface CookieInventoryItem {
   name: string
   provider: string
-  category: 'Essential' | 'Functional' | 'Analytics'
+  category: 'Essential' | 'Optional'
   purpose: string
   duration: string
-  basis: string
 }
 
 export interface LegalCategory {
@@ -48,188 +20,156 @@ export interface LegalCategory {
   slug: string
   title: string
   description: string
-  iconName: 'Globe' | 'ShoppingBag' | 'ShieldCheck' | 'Cpu' | 'Zap' | 'Scale'
+  iconName: 'Globe' | 'ShoppingBag' | 'ShieldCheck' | 'Zap' | 'Scale'
   policySlugs: string[]
 }
 
-export const LEGAL_CONFIG: LegalEntityConfig = {
-  legalName: 'Peak Bikes',
-  brandName: 'Peak Bikes',
-  tradingStatement: 'Peak Bikes (Unit 2 Old Brick Works Lane, Chesterfield)',
-  companyNumber: 'Pending owner verification',
-  vatNumber: 'Pending owner verification',
-  fcaStatement:
-    'Any retail finance or Cycle to Work options are subject to provider confirmation and eligibility checks.',
-  registeredOffice: {
-    addressLines: ['Peak Bikes', 'Unit 2 Old Brick Works Lane'],
-    city: 'Chesterfield',
-    postcode: 'S41 7JD',
-    country: 'United Kingdom',
-  },
-  dataProtectionOfficer: {
-    title: 'Data Protection Lead',
-    email: 'privacy@peakbikes.co.uk',
-    postalAddress: 'Data Protection Lead, Peak Bikes, Unit 2 Old Brick Works Lane, Chesterfield, S41 7JD',
-  },
-  customerSupportEmail: 'support@peakbikes.co.uk',
-  statutoryJurisdiction: 'England and Wales',
-  leadSupervisoryAuthority: {
-    name: "Information Commissioner's Office",
-    acronym: 'ICO',
-    website: 'https://ico.org.uk',
-  },
-}
-
-/** VAT is shown to customers only once a real VAT number has been entered above. */
+/** VAT is shown to customers only once a real VAT number has been entered in facts.ts. */
 export function isVatRegistered(): boolean {
-  return /^(GB)?\s*\d{3}\s*\d{4}\s*\d{2}$/i.test(LEGAL_CONFIG.vatNumber.trim())
+  return /^(GB)?\s*\d{3}\s*\d{4}\s*\d{2}$/i.test((VAT_NUMBER ?? '').trim())
 }
 
+/** Companies the code actually sends personal data to. */
 export const PUBLIC_SUBPROCESSOR_REGISTER: SubprocessorEntry[] = [
   {
     id: 'vercel',
-    name: 'Vercel Inc.',
-    category: 'Hosting & Edge',
-    purpose: 'Next.js application hosting, edge CDN delivery, and TLS termination',
-    region: 'London (lhr1) / EU & US Edge',
-    safeguard: 'UK Addendum to EU SCCs & SOC 2 Type II',
+    name: 'Vercel',
+    category: 'Website hosting',
+    purpose: 'Runs the website and handles each request to it',
   },
   {
     id: 'supabase',
-    name: 'Supabase Inc.',
-    category: 'Database & Auth',
-    purpose: 'Product catalogue database, enquiry storage, and admin authentication',
-    region: 'EU / UK Cloud Region',
-    safeguard: 'UK Addendum to EU SCCs & ISO 27001 / SOC 2 Type II',
+    name: 'Supabase',
+    category: 'Database and accounts',
+    purpose: 'Stores orders, bookings, enquiries and customer accounts',
   },
   {
-    id: 'stripe-paypal',
-    name: 'Stripe / PayPal / Klarna',
-    category: 'Payments & Finance',
-    purpose: 'PCI-DSS Level 1 card processing, wallet checkout, and instalment settlement',
-    region: 'UK / EEA',
-    safeguard: 'UK GDPR Adequacy & PCI-DSS Level 1',
+    id: 'stripe',
+    name: 'Stripe',
+    category: 'Payments',
+    purpose: 'Takes card payments and issues refunds',
   },
   {
-    id: 'novuna',
-    name: 'Novuna Personal Finance',
-    category: 'Payments & Finance',
-    purpose: '0% APR retail finance underwriting and credit agreement administration',
-    region: 'United Kingdom',
-    safeguard: 'UK Domestic Processing (FCA Regulated)',
-  },
-  {
-    id: 'couriers',
-    name: 'DPD UK / DX Freight / Royal Mail',
-    category: 'Logistics & Couriers',
-    purpose: 'Tracked parcel dispatch and boxed whole-bike courier delivery',
-    region: 'United Kingdom',
-    safeguard: 'UK Domestic Processing',
+    id: 'resend',
+    name: 'Resend',
+    category: 'Email',
+    purpose: 'Sends order, booking, enquiry and newsletter emails',
   },
 ]
 
+/** Everything the site keeps in the browser. Update this when the code changes. */
 export const COOKIE_INVENTORY: CookieInventoryItem[] = [
   {
-    name: 'pb-cart / pb-wishlist',
-    provider: 'Peak Bikes (First-Party)',
+    name: 'pb_cart',
+    provider: 'Peak Bikes',
     category: 'Essential',
-    purpose: 'Preserves your shopping basket, selected frame sizes, and saved wishlist items',
-    duration: 'Persistent (Local Storage)',
-    basis: 'Strictly Necessary (PECR Reg 6(4))',
+    purpose: 'Keeps your basket between visits',
+    duration: 'Until you clear it',
+  },
+  {
+    name: 'pb_wishlist',
+    provider: 'Peak Bikes',
+    category: 'Essential',
+    purpose: 'Keeps the items you saved',
+    duration: 'Until you clear it',
+  },
+  {
+    name: 'pb_checkout_attempt',
+    provider: 'Peak Bikes',
+    category: 'Essential',
+    purpose: 'Stops one checkout from creating two orders',
+    duration: 'Until you close the tab',
+  },
+  {
+    name: 'pb_cookie_consent_v1',
+    provider: 'Peak Bikes',
+    category: 'Essential',
+    purpose: 'Remembers your privacy choices',
+    duration: 'Until you clear it',
   },
   {
     name: 'pb-banner-dismissed',
-    provider: 'Peak Bikes (First-Party)',
-    category: 'Functional',
-    purpose: 'Remembers if you dismissed the seasonal site-wide announcement banner',
-    duration: 'Session',
-    basis: 'Strictly Necessary (PECR Reg 6(4))',
+    provider: 'Peak Bikes',
+    category: 'Essential',
+    purpose: 'Keeps the notice at the top of the page closed',
+    duration: 'Until you close the tab',
+  },
+  {
+    name: 'pb_trail_assistant_messages_v1, pb_chat_dismissed_nudges_v1',
+    provider: 'Peak Bikes',
+    category: 'Essential',
+    purpose: 'Keeps your chat with the shopping assistant and the prompts you closed',
+    duration: 'Until you close the tab',
   },
   {
     name: 'sb-*-auth-token',
-    provider: 'Supabase (First-Party)',
+    provider: 'Supabase, set on our site',
     category: 'Essential',
-    purpose: 'Maintains authenticated session integrity for protected admin/account routes',
-    duration: 'Session / 7 days',
-    basis: 'Strictly Necessary (PECR Reg 6(4))',
+    purpose: 'Keeps you signed in to your account',
+    duration: 'Until you sign out or it expires',
   },
   {
-    name: '__stripe_mid / __stripe_sid',
+    name: '__stripe_mid, __stripe_sid',
     provider: 'Stripe',
     category: 'Essential',
-    purpose: 'Fraud prevention and 3D Secure payment session verification at checkout',
-    duration: '1 year / 30 mins',
-    basis: 'Strictly Necessary (PECR Reg 6(4))',
+    purpose: 'Helps Stripe prevent card fraud at checkout',
+    duration: 'Set by Stripe',
+  },
+  {
+    name: 'pb_visitor_trail_v1',
+    provider: 'Peak Bikes',
+    category: 'Optional',
+    purpose: 'Remembers products you viewed, so the assistant can compare them',
+    duration: 'Until you close the tab',
+  },
+  {
+    name: 'pb_brand_attribution',
+    provider: 'Peak Bikes',
+    category: 'Optional',
+    purpose: 'Remembers which brand page led you to a product',
+    duration: 'Until you close the tab',
   },
 ]
 
 export const LEGAL_CATEGORIES: LegalCategory[] = [
   {
-    id: 'using-peak-bikes',
-    slug: 'using-peak-bikes',
-    title: 'Using Peak Bikes',
-    description:
-      'Terms governing access to the Peak Bikes storefront, account security, acceptable use, and WCAG 2.2 AA digital accessibility.',
-    iconName: 'Globe',
-    policySlugs: ['terms-of-use', 'acceptable-use', 'accessibility'],
-  },
-  {
     id: 'ecommerce-orders',
     slug: 'ecommerce-orders',
-    title: 'Ecommerce, Orders & Consumer Rights',
-    description:
-      'Conditions of sale, UK bike dispatch and workshop PDI, 30-day returns, manufacturer warranties, 0% finance, and Cycle to Work.',
+    title: 'Buying and Booking',
+    description: 'Terms of sale, delivery, returns, faulty goods and prices.',
     iconName: 'ShoppingBag',
-    policySlugs: [
-      'terms-of-sale',
-      'shipping-delivery',
-      'returns-refunds',
-      'warranty-crash-replacement',
-      'finance-cycle-to-work',
-      'pricing-promotions',
-    ],
+    policySlugs: ['terms-of-sale', 'shipping-delivery', 'returns-refunds', 'warranty', 'pricing'],
   },
   {
     id: 'privacy-data',
     slug: 'privacy-data',
-    title: 'Privacy & Data Protection',
-    description:
-      'UK GDPR customer privacy notice, cookie inventory, data protection governance, data subject rights, subprocessors, and PCI-DSS security.',
+    title: 'Privacy',
+    description: 'What we collect, why, who handles it and how to use your rights.',
     iconName: 'ShieldCheck',
-    policySlugs: [
-      'privacy',
-      'cookies',
-      'data-protection',
-      'data-rights',
-      'subprocessors',
-      'security',
-    ],
+    policySlugs: ['privacy', 'cookies', 'data-rights', 'subprocessors', 'security'],
   },
   {
-    id: 'ai-technology',
-    slug: 'ai-technology',
-    title: 'Artificial Intelligence & Automation',
-    description:
-      'Transparency on AI-assisted bike sizing, search ranking, automated order fraud screening, and human-in-the-loop oversight.',
-    iconName: 'Cpu',
-    policySlugs: ['ai', 'disclosures'],
+    id: 'using-peak-bikes',
+    slug: 'using-peak-bikes',
+    title: 'Using This Website',
+    description: 'Website terms, acceptable use, accessibility and the shopping assistant.',
+    iconName: 'Globe',
+    policySlugs: ['terms-of-use', 'acceptable-use', 'accessibility', 'automated-assistant'],
   },
   {
     id: 'safety-ebike',
     slug: 'safety-ebike',
-    title: 'Workshop, Safety & E-Bike Compliance',
-    description:
-      'E-MTB lithium-ion battery safety and transport, WEEE electrical & battery recycling, and product safety recall procedures.',
+    title: 'E-Bike Safety and Recycling',
+    description: 'Looking after batteries, and recycling electrical items.',
     iconName: 'Zap',
-    policySlugs: ['ebike-battery-safety', 'weee-recycling', 'product-recalls'],
+    policySlugs: ['ebike-battery-safety', 'weee-recycling'],
   },
   {
-    id: 'governance-ethics',
-    slug: 'governance-ethics',
-    title: 'Governance, Ethics & Complaints',
-    description:
-      'Formal customer complaints and ADR dispute resolution, Modern Slavery transparency, anti-bribery, and verified rider reviews.',
+    id: 'complaints',
+    slug: 'complaints',
+    title: 'Complaints',
+    description: 'How to tell us that something has gone wrong.',
     iconName: 'Scale',
-    policySlugs: ['complaints', 'modern-slavery', 'anti-bribery', 'reviews-community'],
+    policySlugs: ['complaints'],
   },
 ]

@@ -112,12 +112,9 @@ const CATEGORY_LABELS: Record<string, string> = {
 }
 
 const INFO_LABELS: Record<string, string> = {
-  finance: '0% APR Finance',
-  'cycle-to-work': 'Cycle to Work Scheme',
   advice: 'Sizing & Geometry Guide',
-  delivery: 'UK Delivery & Dispatch',
-  returns: 'Returns & Warranty',
-  contact: 'Contact & Workshop',
+  help: 'Help',
+  contact: 'Contact Us',
   about: 'About Peak Bikes',
   sale: 'Clearance & Sale',
 }
@@ -450,9 +447,6 @@ export function VisitorBehaviorProvider({
       list.push('near_free_shipping')
     }
     if (cartCount > 0 && cartSubtotal >= 1000) list.push('high_value_basket')
-    if (pageContext.infoTopic === 'finance' || pageContext.infoTopic === 'cycle-to-work') {
-      list.push('evaluating_payment_options')
-    }
     if (pageContext.infoTopic === 'advice') list.push('sizing_research')
     if (recentPages.length >= 4) list.push('multi_page_explorer')
     return list
@@ -487,7 +481,7 @@ export function VisitorBehaviorProvider({
               id,
               message: `Checking out the ${p.name}? I can help you nail the frame size or compare it with similar rigs.`,
               starterPrompt: `Tell me about sizing and setup for the ${p.name}`,
-              quickReplies: ['What size do I need?', 'Compare similar bikes', '0% finance options'],
+              quickReplies: ['What size do I need?', 'Compare similar bikes', 'How much is delivery?'],
             }
           : {
               id,
@@ -496,26 +490,6 @@ export function VisitorBehaviorProvider({
               quickReplies: ['Check compatibility', 'Delivery & returns', 'Ask a mechanic'],
             }
       }
-    } else if (pageContext.infoTopic === 'finance' && timeOnPageSec >= 10) {
-      const id = 'info_finance'
-      if (!dismissedIds.includes(id)) {
-        return {
-          id,
-          message: 'Looking at 0% APR finance? Tell me which bike you have in mind and I’ll break down the monthly payments.',
-          starterPrompt: 'How does 0% APR finance work on your bikes?',
-          quickReplies: ['Calculate monthly cost', 'Check eligibility', 'Compare with Cycle to Work'],
-        }
-      }
-    } else if (pageContext.infoTopic === 'cycle-to-work' && timeOnPageSec >= 10) {
-      const id = 'info_c2w'
-      if (!dismissedIds.includes(id)) {
-        return {
-          id,
-          message: 'Exploring Cycle to Work? I can check which schemes we accept and how much tax you’ll save.',
-          starterPrompt: 'Which Cycle to Work schemes do you accept?',
-          quickReplies: ['Accepted schemes', 'Can I include gear?', 'How to redeem'],
-        }
-      }
     } else if (pageContext.infoTopic === 'advice' && timeOnPageSec >= 10) {
       const id = 'info_sizing'
       if (!dismissedIds.includes(id)) {
@@ -523,7 +497,7 @@ export function VisitorBehaviorProvider({
           id,
           message: 'Between frame sizes? Share your height and riding style and I’ll recommend the best fit.',
           starterPrompt: 'Help me pick the right frame size for my height',
-          quickReplies: ["I'm 5'9\" (175cm)", 'Enduro vs Trail sizing', 'Book a bike fit'],
+          quickReplies: ["I'm 5'9\" (175cm)", 'Enduro vs Trail sizing', 'Talk to a human'],
         }
       }
     } else if (pageContext.pageType === 'plp' && viewedProducts.length >= 2 && timeOnPageSec >= 12) {
@@ -541,7 +515,7 @@ export function VisitorBehaviorProvider({
       if (!dismissedIds.includes(id)) {
         return {
           id,
-          message: `You’re only £${amountToFreeShipping} away from free UK delivery — want a quick trail essential recommendation?`,
+          message: `You’re only £${amountToFreeShipping} away from free delivery. Would you like some ideas?`,
           starterPrompt: `What can I add for around £${amountToFreeShipping} to get free delivery?`,
           quickReplies: ['Show trail essentials', 'Check delivery times', 'Open my basket'],
         }

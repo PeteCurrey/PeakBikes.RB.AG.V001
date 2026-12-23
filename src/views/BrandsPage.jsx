@@ -2,24 +2,9 @@
 
 import React from 'react'
 import { Link } from "@/lib/next-link"
-import { ChevronRight, ArrowRight, ShieldCheck, Compass } from 'lucide-react'
+import { ChevronRight, ArrowRight, Compass } from 'lucide-react'
 import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
 import { getAllPublishedEcosystemBrands } from '../lib/brands/ecosystem'
-
-const brandDescriptions = {
-  'fox': 'Industry standard suspension forks, rear shocks, full-face helmets and technical trail apparel.',
-  'rockshox': 'World Cup winning ZEB forks, Super Deluxe coil shocks and wireless Reverb AXS droppers.',
-  'shimano': 'Legendary Japanese precision engineering, Deore XT 12-speed and 4-piston hydraulic brakes.',
-  'sram': 'Transmission wireless AXS drivetrains and Maven extreme-power downhill braking systems.',
-  'maxxis': 'The undisputed tyre benchmark in World Cup downhill and enduro racing worldwide.',
-  'santa-cruz': 'Iconic California mountain bike heritage featuring legendary VPP virtual pivot suspension.',
-  'hope': 'Precision CNC machined brakes, floating rotors, stems, and flat pedals made in Barnoldswick, UK.',
-  'renthal': 'Aerospace aluminium and unidirectional carbon handlebars and apex stems.',
-  'endura': 'Engineered in Scotland, bombproof waterproof MT500 jackets, baggy shorts, and Merino layers.',
-  'five-ten': 'The original Stealth S1 rubber flat pedal shoe choice for riders who demand ultimate grip.',
-  'dt-swiss': 'Swiss precision engineered 350/240 Ratchet System hubs and indestructible EX 1700 wheelsets.',
-  'peatys': 'Created by downhill legend Steve Peat, biofibre sealant, tubeless valves and eco bike cleaners.'
-}
 
 export default function BrandsPage() {
   const { brands, products } = useStorefrontCatalogue()
@@ -34,14 +19,11 @@ export default function BrandsPage() {
             <ChevronRight size={12} />
             <span className="text-[#17191B] font-medium">Brands</span>
           </nav>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[3px] bg-[#739376]/15 border border-[#739376]/35 text-xs font-semibold text-[#4A6B4E] uppercase tracking-wider mb-3">
-            <ShieldCheck size={14} /> Specialist Brand Stockist
-          </div>
           <h1 className="text-3xl sm:text-5xl font-light text-[#17191B] tracking-tight">
-            World Class MTB Brands
+            Brands
           </h1>
           <p className="text-[#373B3E] max-w-2xl text-base mt-2">
-            We partner with the cycling industry&apos;s leading frame, suspension, drivetrain, and protection manufacturers, backed by our Chesterfield workshop.
+            The brands in our catalogue.
           </p>
         </div>
       </div>
@@ -51,10 +33,10 @@ export default function BrandsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
           <div className="mb-5">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E65B27] mb-1">
-              Featured Brand Worlds
+              Featured Brand
             </p>
             <h2 className="text-2xl font-semibold text-[#17191B]">
-              Engineering &amp; Flagship Stories
+              ALKOTA
             </h2>
           </div>
           <div className="grid grid-cols-1 gap-6">
@@ -106,7 +88,7 @@ export default function BrandsPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-10">
         {brands.length === 0 ? (
           <div className="p-8 bg-white border border-[#E5E5E2] rounded-[4px] text-sm text-[#373B3E]">
-            Manufacturer brand hubs are currently in editorial review. Explore our featured flagship brand above or browse{' '}
+            There are no manufacturer pages to show yet. Browse{' '}
             <Link to="/components" className="text-[#4A6B4E] font-semibold hover:underline">
               MTB Components
             </Link>{' '}
@@ -153,7 +135,7 @@ export default function BrandsPage() {
                       {b.name}
                     </h2>
                     <p className="text-xs text-[#373B3E] mt-2 leading-relaxed">
-                      {b.tagline || b.description || brandDescriptions[b.id] || 'High performance mountain bike components, bikes, and rider protection.'}
+                      {b.tagline || b.description}
                     </p>
                   </div>
 

@@ -234,7 +234,7 @@ export const MEDIA_REGISTRY: Record<string, MediaAsset> = {
   alkotaHero: {
     id: 'alkotaHero',
     src: '/alkota-hero.png',
-    alt: 'ALKOTA Project 01 pre-production R00 carbon chassis concept',
+    alt: 'Concept image: ALKOTA Project 01',
     width: 1920,
     height: 1080,
     category: 'brand-editorial',

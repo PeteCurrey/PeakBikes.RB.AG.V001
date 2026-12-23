@@ -42,7 +42,7 @@ export function CookieConsentBanner() {
                 </h2>
                 <p className="text-xs text-av-mist leading-relaxed mt-1">
                   We use strictly necessary cookies for your basket and security. With your
-                  permission, we also use session personalisation so our AI Shopping Assistant can
+                  permission, we also use session personalisation so our shopping assistant can
                   offer relevant bike comparisons and sizing help.{' '}
                   <Link to="/legal/cookies" className="text-av-accent hover:underline">
                     Cookie Policy
@@ -87,7 +87,7 @@ export function CookieConsentBanner() {
           className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-pb-black/80 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
-          aria-label="Cookie and AI Personalisation Preferences"
+          aria-label="Cookie and personalisation preferences"
         >
           <div className="w-full max-w-md bg-av-panel border border-pb-border rounded-lg p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-pb-border pb-3">
@@ -118,9 +118,9 @@ export function CookieConsentBanner() {
 
               <label className="p-3 rounded bg-av-canvas border border-pb-border flex items-center justify-between gap-3 cursor-pointer">
                 <div>
-                  <div className="font-medium text-av-ivory">AI Assistant Context & Personalisation</div>
+                  <div className="font-medium text-av-ivory">Personalisation</div>
                   <div className="text-av-graphite">
-                    Allows the AI assistant to notice recently viewed bikes & offer relevant comparisons.
+                    Lets the shopping assistant use the bikes you have viewed to offer comparisons.
                   </div>
                 </div>
                 <input

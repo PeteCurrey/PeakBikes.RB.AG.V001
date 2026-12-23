@@ -193,6 +193,6 @@ export function summariseBuild(
     hasUnverifiedItems,
     hasOutOfStockItems,
     pricingDisclaimer:
-      'Estimate based on live Peak Bikes catalogue pricing. Final delivery, Cycle to Work, or 0% finance terms are confirmed at /checkout.',
+      'Based on current catalogue prices. The checkout confirms the final price and delivery charge.',
   }
 }

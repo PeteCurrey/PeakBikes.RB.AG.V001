@@ -17,10 +17,10 @@ import type { PeakClubSummary } from '@/lib/customer/peak-club'
 
 const FREE_BENEFITS = [
   'Unlimited bike registrations across MTB, Road, Gravel, e-MTB, Hybrid & BMX',
-  'Digital bike ownership records with frame serial protection',
+  'Digital bike ownership records with frame serial numbers',
   'Full component & upgrade replacement history',
-  'Warranty tracking & private proof-of-purchase document vault',
-  'Workshop & home service history with receipt storage',
+  'Warranty records and private proof-of-purchase documents',
+  'Workshop and home service history with receipt storage',
   'Bike maintenance schedule & overdue task reminders',
   'Order history, delivery tracking, returns & UK support centre',
 ]
@@ -43,7 +43,7 @@ export interface PeakClubBenefitOverview {
 const PLUS_PLANNED_BENEFITS = [
   {
     title: 'Member Product Pricing',
-    desc: 'Exclusive member pricing on eligible parts, consumables, and accessories (VAT inclusive).',
+    desc: 'Exclusive member pricing on eligible parts, consumables, and accessories.',
   },
   {
     title: 'Enhanced Delivery',

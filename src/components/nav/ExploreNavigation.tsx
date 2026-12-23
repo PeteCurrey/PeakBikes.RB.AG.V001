@@ -80,12 +80,12 @@ export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
 
         <div className="flex items-center gap-3">
           <Link
-            href="/info/finance"
+            href="/services/workshop-booking"
             onClick={onClose}
             tabIndex={open ? 0 : -1}
             className="hidden rounded-[2px] border border-white/20 px-4 py-2 text-xs font-light uppercase tracking-[0.14em] text-av-mist transition-colors hover:border-av-accent hover:text-av-ivory sm:inline-flex"
           >
-            0% Finance
+            Book a Service
           </Link>
           <button
             ref={closeBtnRef}
@@ -201,10 +201,10 @@ export function ExploreNavigation({ open, onClose }: ExploreNavigationProps) {
 
           <div className="border-t border-white/10 pt-6">
             <p className="text-[11px] font-light uppercase tracking-[0.16em] text-av-graphite">
-              Peak Bikes UK
+              Peak Bikes
             </p>
             <p className="mt-1.5 text-xs font-light text-av-mist">
-              Precision builds. Free UK delivery over £50.
+              Free delivery on orders of £50 or more.
             </p>
           </div>
         </aside>

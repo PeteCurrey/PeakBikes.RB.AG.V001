@@ -177,19 +177,6 @@ function ProductPage({ slug }) {
                 </button>
               ))}
             </div>
-
-            {/* Workshop Preparation Box */}
-            <div className="p-4 rounded-[4px] bg-white border border-[#E5E5E2] flex items-start gap-3.5">
-              <Wrench size={20} className="text-[#4A6B4E] flex-shrink-0 mt-0.5" />
-              <div className="text-xs">
-                <h4 className="font-light text-sm text-[#17191B]">
-                  Workshop Pre-Delivery Inspection
-                </h4>
-                <p className="text-[#373B3E] mt-0.5 leading-relaxed">
-                  Every complete mountain bike is unboxed, built, indexed, and safety-checked by our Chesterfield workshop team before dispatch in protective bike packaging.
-                </p>
-              </div>
-            </div>
           </div>
 
           {/* Right Column: Commercial Buying Box (5 cols) */}
@@ -209,7 +196,7 @@ function ProductPage({ slug }) {
               </h1>
 
               {(() => {
-                const brandLinks = getBrandDiscoveryLinksForProduct(product.slug, product.brand)
+                const brandLinks = getBrandDiscoveryLinksForProduct(product.slug)
                 if (brandLinks.length === 0) return null
                 const primaryLink = brandLinks[0]
                 return (
@@ -268,10 +255,10 @@ function ProductPage({ slug }) {
 
               <div className="pt-2 border-t border-[#E5E5E2] flex items-center justify-between text-xs">
                 <span className="text-[#373B3E]">
-                  Free UK delivery over £50
+                  Free delivery on orders of £50 or more
                 </span>
-                <Link to="/info/finance" className="text-[#4A6B4E] font-semibold uppercase tracking-wider hover:underline">
-                  Payment &amp; Finance Info →
+                <Link to="/legal/shipping-delivery" className="text-[#4A6B4E] font-semibold uppercase tracking-wider hover:underline">
+                  Delivery details →
                 </Link>
               </div>
             </div>
@@ -293,7 +280,7 @@ function ProductPage({ slug }) {
                 </span>
               </div>
               <p className="text-[#74787B] text-xs">
-                30-day returns policy · Full manufacturer warranty
+                14 days to change your mind
               </p>
             </div>
 
@@ -359,18 +346,18 @@ function ProductPage({ slug }) {
               <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#E5E5E2] text-center text-xs">
                 <div className="p-2.5 rounded-[4px] bg-white border border-[#E5E5E2]">
                   <Truck size={16} className="mx-auto text-[#4A6B4E] mb-1" />
-                  <span className="block font-semibold uppercase text-[10px] text-[#17191B]">Free UK Delivery</span>
-                  <span className="text-[10px] text-[#74787B]">Over £50</span>
+                  <span className="block font-semibold uppercase text-[10px] text-[#17191B]">Free Delivery</span>
+                  <span className="text-[10px] text-[#74787B]">£50 or more</span>
                 </div>
                 <div className="p-2.5 rounded-[4px] bg-white border border-[#E5E5E2]">
                   <ShieldCheck size={16} className="mx-auto text-[#4A6B4E] mb-1" />
-                  <span className="block font-semibold uppercase text-[10px] text-[#17191B]">Warranty Included</span>
-                  <span className="text-[10px] text-[#74787B]">Manufacturer</span>
+                  <span className="block font-semibold uppercase text-[10px] text-[#17191B]">Faulty Goods</span>
+                  <span className="text-[10px] text-[#74787B]">Your rights</span>
                 </div>
                 <div className="p-2.5 rounded-[4px] bg-white border border-[#E5E5E2]">
                   <RotateCcw size={16} className="mx-auto text-[#4A6B4E] mb-1" />
-                  <span className="block font-semibold uppercase text-[10px] text-[#17191B]">30-Day Returns</span>
-                  <span className="text-[10px] text-[#74787B]">UK Policy</span>
+                  <span className="block font-semibold uppercase text-[10px] text-[#17191B]">14-Day Returns</span>
+                  <span className="text-[10px] text-[#74787B]">From delivery</span>
                 </div>
               </div>
             </div>
@@ -424,7 +411,7 @@ function ProductPage({ slug }) {
                   ))
                 ) : (
                   <div className="p-6 text-center text-[#74787B] text-sm">
-                    Detailed component specifications are available for complete builds.
+                    We have no specifications recorded for this product yet. Contact us if you need one.
                   </div>
                 )}
               </div>
@@ -436,28 +423,24 @@ function ProductPage({ slug }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
               <div className="space-y-4">
                 <h3 className="font-light text-lg text-[#17191B]">
-                  Engineered for the Mountains
+                  About This Product
                 </h3>
                 <p className="text-[#373B3E] text-sm leading-relaxed">
                   {product.description}
                 </p>
-                <div className="p-4 bg-[#F7F7F5] border border-[#E5E5E2] rounded-[4px] space-y-2 mt-4">
-                  <h4 className="font-light text-xs uppercase tracking-wider text-[#4A6B4E]">
-                    Performance Highlights
-                  </h4>
-                  <ul className="space-y-2">
-                    {(product.highlights || [
-                      'High-modulus carbon frame engineering',
-                      'Progressive enduro kinematics',
-                      'Boost 148 hub spacing with maximum tyre clearance'
-                    ]).map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-xs text-[#373B3E]">
-                        <CheckCircle2 size={14} className="text-[#4A6B4E] flex-shrink-0 mt-0.5" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                {product.highlights?.length > 0 && (
+                  <div className="p-4 bg-[#F7F7F5] border border-[#E5E5E2] rounded-[4px] space-y-2 mt-4">
+                    <h4 className="font-light text-xs uppercase tracking-wider text-[#4A6B4E]">Highlights</h4>
+                    <ul className="space-y-2">
+                      {product.highlights.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-xs text-[#373B3E]">
+                          <CheckCircle2 size={14} className="text-[#4A6B4E] flex-shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
 
               <div className="rounded-sm overflow-hidden border border-pb-border aspect-video bg-pb-black-mid">
@@ -474,7 +457,7 @@ function ProductPage({ slug }) {
           {activeTab === 'geometry' && (
             <div className="space-y-4">
               <h3 className="font-display font-light text-lg uppercase text-av-ivory mb-4">
-                Frame Geometry & Dimensions (Size M)
+                Frame Geometry
               </h3>
               <div className="border border-pb-border rounded-sm overflow-hidden divide-y divide-pb-border/70">
                 {product.geometry ? (
@@ -486,7 +469,7 @@ function ProductPage({ slug }) {
                   ))
                 ) : (
                   <div className="p-6 text-center text-pb-muted text-sm">
-                    Geometry charts available on complete frame models.
+                    We have no geometry recorded for this product.
                   </div>
                 )}
               </div>
@@ -536,10 +519,10 @@ function ProductPage({ slug }) {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h3 className="font-display font-light text-2xl uppercase tracking-tight text-av-ivory">
-              Recommended MTB Gear & Upgrades
+              More From the Shop
             </h3>
             <p className="text-pb-muted font-body text-xs mt-0.5">
-              Essential protection, tyres, and trail spares matched for this build
+              Other products in our catalogue
             </p>
           </div>
           <Link to="/bikes" className="hidden sm:inline-flex items-center gap-1 text-xs font-display font-700 uppercase text-pb-orange hover:underline">
@@ -584,7 +567,7 @@ function ProductPage({ slug }) {
               </div>
 
               <p className="text-xs text-pb-silver font-body leading-relaxed">
-                If you are between sizes: choose the smaller frame for a more agile, flickable trail ride, or choose the larger size for enhanced high-speed stability and reach.
+                This is general guidance. Check the maker’s own chart too. If you are between sizes: choose the smaller frame for a more agile, flickable trail ride, or choose the larger size for enhanced high-speed stability and reach.
               </p>
 
               <div className="border border-pb-border rounded overflow-hidden">

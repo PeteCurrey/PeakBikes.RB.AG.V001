@@ -21,7 +21,10 @@ const PUBLIC_ROUTES = [
   '/builder',
   '/brands',
   '/brands/alkota',
-  '/brands/fox',
+  '/brands/alkota/project-01',
+  '/brands/alkota/project-01/engineering',
+  '/brands/alkota/project-01/components',
+  '/brands/alkota/journal',
   '/services',
   '/services/plans',
   '/services/repairs',
@@ -30,8 +33,8 @@ const PUBLIC_ROUTES = [
   '/mobile-bike-shop/areas',
   '/mobile-bike-shop/book',
   '/info/advice',
-  '/info/finance',
-  '/info/cycle-to-work',
+  '/info/about',
+  '/info/contact',
   '/legal',
   '/login',
 ]
@@ -87,14 +90,14 @@ test.describe('Directive 022 Full Experience QA', () => {
   test('4. Empty catalogue state on /bikes/all, /components, /sale, and unavailable PDP', async ({ page }) => {
     for (const route of ['/bikes/all', '/components', '/sale']) {
       await page.goto(route, { waitUntil: 'domcontentloaded' })
-      await expect(page.locator('body')).toContainText('Explore the Collection')
+      await expect(page.locator('body')).toContainText('Our product collection is being prepared')
     }
 
     await page.goto('/products/non-existent-slug-022', { waitUntil: 'domcontentloaded' })
     await expect(page.locator('body')).toContainText('Product Unavailable')
   })
 
-  test('5. AI Bike Builder zero-catalogue mode disables purchasing and hides £0 build total', async ({ page }) => {
+  test('5. Bike Builder zero-catalogue mode disables purchasing and hides £0 build total', async ({ page }) => {
     await page.goto('/builder', { waitUntil: 'domcontentloaded' })
     await expect(page.locator('body')).toContainText(/Zero-Catalogue Planning Mode/i)
     const text = await page.locator('body').innerText()
@@ -149,8 +152,8 @@ test.describe('Directive 022 Full Experience QA', () => {
 
   test('9. Checkout handles empty basket gracefully without internal errors', async ({ page }) => {
     await page.goto('/checkout', { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('body')).toContainText(/basket is empty/i)
     const text = await page.locator('body').innerText()
-    expect(text.length).toBeGreaterThan(20)
     expect(text).not.toContain('Application error')
   })
 })

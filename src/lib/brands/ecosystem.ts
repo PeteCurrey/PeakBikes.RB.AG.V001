@@ -15,7 +15,6 @@ export interface BrandTechnicalSpec {
   status: EngineeringControlStatus
   statusLabel: string
   note: string
-  sourceRef: string
 }
 
 export type CatalogueMatchType = 'exact' | 'alternative' | 'not_stocked'
@@ -29,7 +28,6 @@ export interface BrandProjectComponent {
   status: 'BASELINE' | 'UNDER_REVIEW' | 'PLANNED'
   image: string | null
   description: string
-  whySelected: string
   technicalData: { label: string; value: string }[]
   catalogueMatchType: CatalogueMatchType
   peakBikesProductSlug?: string
@@ -90,10 +88,6 @@ export interface BrandEcosystemEntry {
       standaloneImage: string
       alt: string
     }[]
-    geometryLargeMaster: {
-      disclaimer: string
-      values: { label: string; value: string }[]
-    }
     specs: BrandTechnicalSpec[]
     components: BrandProjectComponent[]
     standards: { label: string; value: string; status: string }[]
@@ -110,24 +104,24 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
     tagline: 'ALKOTA Performance Engineering',
     headline: 'ENGINEERED TO GO FURTHER.',
     intro:
-      'An independent British mountain bike engineering project built around one carbon all-mountain platform: Project 01.',
+      'A mountain bike engineering project founded by Pete Currey. It is developing one carbon all-mountain bike: Project 01.',
     story: [
-      'Most bicycle brands launch with three models and expand to twelve. At ALKOTA, every engineering iteration, finite-element study, and suspension kinematic revision is focused on a single machine.',
-      'Project 01 is currently in R00 pre-production engineering development — shaped from ride goals backwards for technical alpine terrain, high-speed descents, and composed climbing.',
+      'ALKOTA is working on one bike instead of a full range, so every design change goes into the same machine.',
+      'Project 01 is still being engineered. The first complete design, called R00, is set. Physical prototypes come next, and the specification may change after testing.',
     ],
     logoDark: `${ALKOTA_ASSET_BASE}/alkota-logo-dark.png`,
     logoLight: `${ALKOTA_ASSET_BASE}/alkota-logo-light.png`,
     monogram: `${ALKOTA_ASSET_BASE}/alkota-monogram-dark.png`,
-    websiteUrl: 'https://alkotabikes-ag-v001.vercel.app',
+    websiteUrl: 'https://alkotabikes-ag-v001-five.vercel.app/uk',
     heroImage: `${ALKOTA_ASSET_BASE}/project01-glacier-white.jpg`,
-    heroAlt: 'ALKOTA Project 01 Glacier White pre-production development presentation',
+    heroAlt: 'Concept image: ALKOTA Project 01 in Glacier White',
     accentHex: '#E65B27',
     status: 'published',
-    relatedCatalogueBrands: ['Fox Racing', 'Hope Tech', 'DT Swiss', 'Maxxis', 'SRAM', 'Renthal'],
+    relatedCatalogueBrands: ['DT Swiss', 'Renthal'],
     seo: {
       title: 'ALKOTA Performance Engineering | Brand Hub & Project 01 | Peak Bikes',
       description:
-        'Explore ALKOTA Performance Engineering on Peak Bikes: the pre-production Project 01 carbon all-mountain platform, R00 engineering baseline, component architecture, and development journal.',
+        'Explore ALKOTA Performance Engineering on Peak Bikes: the pre-production Project 01 carbon all-mountain bike, its R00 design baseline, planned components and development journal.',
     },
     flagshipProject: {
       slug: 'project-01',
@@ -137,12 +131,11 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
       programmeStatus: 'PRE-PRODUCTION DEVELOPMENT',
       headline: "BUILT AROUND THE RIDE. ENGINEERED FOR WHAT'S NEXT.",
       summary:
-        'Project 01 is ALKOTA’s flagship 160 mm / 150 mm full-carbon all-mountain chassis currently in R00 engineering development. Not yet in production or available for retail purchase.',
+        'Project 01 is ALKOTA’s flagship 160 mm / 150 mm full-carbon all-mountain bike. It is still in development, at the R00 design stage. You cannot buy one yet.',
       intendedUse: 'Aggressive all-mountain / lightweight enduro',
       milestones: [
-        { label: 'Engineering Development (R00)', status: 'CURRENT', timeline: '2026' },
-        { label: 'Prototype Tooling & Testing', status: 'NEXT', timeline: '2026–2027' },
-        { label: 'Race-Development Programme', status: 'PLANNED', timeline: '2027' },
+        { label: 'Engineering and Prototype Development', status: 'CURRENT', timeline: '2026' },
+        { label: 'Race Development Programme', status: 'PLANNED', timeline: '2027' },
         { label: 'Production Launch', status: 'PLANNED', timeline: '2028' },
       ],
       finishes: [
@@ -152,30 +145,17 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           heroImage: `${ALKOTA_ASSET_BASE}/project01-glacier-white-hero.jpg`,
           studioImage: `${ALKOTA_ASSET_BASE}/project01-glacier-white.jpg`,
           standaloneImage: `${ALKOTA_ASSET_BASE}/standalone-white-bike-presentation.jpg`,
-          alt: 'ALKOTA Project 01 in Glacier White finish — pre-production development presentation',
+          alt: 'Concept image: ALKOTA Project 01 in Glacier White',
         },
         {
           id: 'carbon',
           label: 'Naked Carbon',
           heroImage: `${ALKOTA_ASSET_BASE}/project01-naked-carbon-hero.jpg`,
-          studioImage: `${ALKOTA_ASSET_BASE}/project01-naked-carbon-studio.png`,
+          studioImage: `${ALKOTA_ASSET_BASE}/project01-naked-carbon-hero.jpg`,
           standaloneImage: `${ALKOTA_ASSET_BASE}/standalone-black-bike-presentation.jpg`,
-          alt: 'ALKOTA Project 01 in Naked Carbon finish — pre-production development presentation',
+          alt: 'Concept image: ALKOTA Project 01 in Naked Carbon',
         },
       ],
-      geometryLargeMaster: {
-        disclaimer: 'R00 LARGE MASTER DEVELOPMENT GEOMETRY — SUBJECT TO PROTOTYPE VALIDATION (S & M PENDING)',
-        values: [
-          { label: 'Reach (Size L)', value: '485 mm' },
-          { label: 'Stack (Size L)', value: '640.7 mm' },
-          { label: 'Head Tube Angle', value: '63.8°' },
-          { label: 'Effective Seat Angle', value: '78.1°' },
-          { label: 'Rear Centre', value: '444 mm' },
-          { label: 'Wheelbase', value: '1,278.4 mm' },
-          { label: 'BB Drop', value: '28 mm' },
-          { label: 'Seat Tube Length', value: '430 mm' },
-        ],
-      },
       specs: [
         {
           id: 'APC-001001',
@@ -185,8 +165,7 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           unit: 'mm',
           status: 'DEVELOPMENT_BASELINE',
           statusLabel: 'Development Target',
-          note: 'Targeted balance of support and compliance for technical alpine terrain. Physical prototype data pending.',
-          sourceRef: 'claims.ts / APC-001001 (R00)',
+          note: 'A target, not a tested figure.',
         },
         {
           id: 'APC-001002',
@@ -196,8 +175,7 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           unit: 'mm',
           status: 'DEVELOPMENT_BASELINE',
           statusLabel: 'Development Target',
-          note: 'Calibrated for low-pivot four-bar / Horst-style kinematics family.',
-          sourceRef: 'claims.ts / APC-001002 (R00)',
+          note: 'A target, not a tested figure.',
         },
         {
           id: 'APC-001003',
@@ -207,8 +185,7 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           unit: 'inch',
           status: 'DEVELOPMENT_BASELINE',
           statusLabel: 'Primary Architecture',
-          note: 'MX (29F / 27.5R) remains under secondary engineering study.',
-          sourceRef: 'claims.ts / APC-001003 (R00)',
+          note: 'A 29-inch front and 27.5-inch rear option is also being studied.',
         },
         {
           id: 'APC-001004',
@@ -217,8 +194,7 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           value: 'Full Carbon (High-Modulus UD)',
           status: 'PROVISIONAL_ARCHITECTURE',
           statusLabel: 'Provisional Architecture',
-          note: 'Custom structural layup architecture under FEA study. Physical coupon & lab fatigue data pending.',
-          sourceRef: 'claims.ts / APC-001004 (R00)',
+          note: 'The carbon layup is being studied by computer simulation. No lab results are published.',
         },
         {
           id: 'APC-001005',
@@ -227,15 +203,14 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           value: 'Low-pivot four-bar / Horst-style',
           status: 'DEVELOPMENT_BASELINE',
           statusLabel: 'Development Kinematics',
-          note: 'Kinematic hard points subject to prototype validation.',
-          sourceRef: 'currentBaseline.ts (R00)',
+          note: 'Pivot positions may change after prototype testing.',
         },
       ],
       standards: [
         { label: 'Bottom Bracket', value: 'BSA 73 mm Threaded', status: 'R00 Engineering Baseline' },
         { label: 'Rear Axle Spacing', value: '12 × 148 mm Boost', status: 'R00 Engineering Baseline' },
         { label: 'Headset Standard', value: 'ZS44 / ZS56', status: 'R00 Engineering Baseline' },
-        { label: 'Derailleur Interface', value: 'UDH / Full Mount Hangerless', status: 'R00 Engineering Baseline' },
+        { label: 'Derailleur Interface', value: 'SRAM UDH', status: 'R00 Engineering Baseline' },
       ],
       components: [
         {
@@ -246,102 +221,95 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           variant: 'Full Carbon Development Chassis (R00)',
           status: 'BASELINE',
           image: `${ALKOTA_ASSET_BASE}/workshop-chassis-assembly.jpg`,
-          description: 'Full-carbon all-mountain chassis with low-pivot four-bar rear suspension family.',
-          whySelected: 'Designed from ride goals backwards for balanced stiffness, weight, and trail composure.',
+          description: 'Full-carbon frame with a low-pivot four-bar rear suspension layout.',
           technicalData: [
             { label: 'Front / Rear Travel Target', value: '160 mm / 150 mm' },
             { label: 'Wheel Platform', value: '29 / 29 Primary' },
           ],
           catalogueMatchType: 'not_stocked',
-          catalogueMatchNote: 'Pre-production development chassis — not commercially available.',
+          catalogueMatchNote: 'In development. Not for sale.',
         },
         {
           id: 'fork-fox38-factory',
           category: 'Fork',
           manufacturer: 'FOX',
           product: '38 Factory',
-          variant: '160 mm · GRIP X2 / GRIP2 · Kashima Coat · 44 mm offset',
+          variant: 'GRIP X2 · Kashima',
           status: 'BASELINE',
           image: `${ALKOTA_ASSET_BASE}/component-fox-38-factory.jpg`,
-          description: '160 mm travel enduro fork sized to match Project 01 chassis stiffness targets.',
-          whySelected: 'Adjustment range covers alpine all-mountain and competition use.',
+          description: 'Air-sprung fork with 38 mm legs.',
           technicalData: [
             { label: 'Travel', value: '160 mm' },
-            { label: 'Axle', value: '15 × 110 mm Boost' },
           ],
-          catalogueMatchType: 'exact',
+          catalogueMatchType: 'alternative',
           peakBikesProductSlug: 'fox-38-factory-grip2',
+          catalogueMatchNote: 'The same fork with the GRIP2 damper. Project 01 is planned with GRIP X2.',
         },
         {
           id: 'shock-fox-floatx2-factory',
           category: 'Rear Shock',
           manufacturer: 'FOX',
           product: 'FLOAT X2 Factory',
-          variant: 'Kashima Coat · High/Low-Speed Compression & Rebound',
+          variant: 'Trunnion · 205 × 65 mm',
           status: 'BASELINE',
           image: `${ALKOTA_ASSET_BASE}/component-fox-float-x2.jpg`,
-          description: 'Air-sprung gravity/all-mountain damper with independent 4-way adjustability.',
-          whySelected: 'Supports mid-stroke tuning alongside the four-bar leverage curve.',
+          description: 'Air-sprung rear shock.',
           technicalData: [{ label: 'System', value: '150 mm Rear Travel Target' }],
           catalogueMatchType: 'alternative',
           peakBikesProductSlug: 'rockshox-super-deluxe-ultimate-coil',
-          catalogueMatchNote: 'Related stocked enduro rear shock alternative (RockShox Super Deluxe Ultimate Coil RC2T) — not fitted to Project 01.',
+          catalogueMatchNote: 'A different part: RockShox Super Deluxe Ultimate Coil RC2T. Not planned for Project 01.',
         },
         {
           id: 'brake-front-hope-evov6ti',
           category: 'Brakes',
           manufacturer: 'Hope Technology',
           product: 'EVO V6Ti',
-          variant: 'CNC-Machined Hydraulic Disc Brake',
+          variant: '6-piston front brake',
           status: 'BASELINE',
           image: `${ALKOTA_ASSET_BASE}/component-hope-evo-v6ti.jpg`,
-          description: 'UK-machined hydraulic disc brake specified for high-heat alpine descents.',
-          whySelected: 'Consistent lever feel and serviceable UK-manufactured hardware.',
-          technicalData: [{ label: 'Origin', value: 'Barnoldswick, UK' }],
+          description: 'Hydraulic front disc brake with titanium pistons.',
+          technicalData: [{ label: 'Pistons', value: '6-piston' }],
           catalogueMatchType: 'alternative',
           peakBikesProductSlug: 'shimano-xt-m8120-4-piston-brakes',
-          catalogueMatchNote: 'Related stocked 4-piston hydraulic disc brakeset alternative (Shimano Deore XT M8120) — not fitted to Project 01.',
+          catalogueMatchNote: 'A different part: Shimano Deore XT M8120. Not planned for Project 01.',
         },
         {
           id: 'brake-rear-hope-tr4',
           category: 'Brakes',
           manufacturer: 'Hope Technology',
-          product: 'TR4',
-          variant: '4-Piston Rear Hydraulic Caliper',
+          product: 'EVO TR4',
+          variant: '4-piston rear brake',
           status: 'BASELINE',
           image: `${ALKOTA_ASSET_BASE}/component-hope-tr4.jpg`,
-          description: '4-piston trail/enduro rear brake caliper paired for balanced front-to-rear modulation.',
-          whySelected: 'Controlled rear traction modulation on steep, loose terrain.',
+          description: 'Hydraulic rear disc brake, with fewer pistons than the front.',
           technicalData: [{ label: 'Pistons', value: '4-Piston' }],
           catalogueMatchType: 'alternative',
           peakBikesProductSlug: 'shimano-xt-m8120-4-piston-brakes',
-          catalogueMatchNote: 'Related stocked 4-piston hydraulic disc brakeset alternative (Shimano Deore XT M8120) — not fitted to Project 01.',
+          catalogueMatchNote: 'A different part: Shimano Deore XT M8120. Not planned for Project 01.',
         },
         {
           id: 'wheels-dt-swiss-exc1200',
           category: 'Wheels',
           manufacturer: 'DT Swiss',
-          product: 'EXC 1200 Spline',
-          variant: '29" Carbon Enduro Wheelset',
+          product: 'EXC 1200 Classic',
+          variant: 'Carbon · 30 mm rim · 29"',
           status: 'BASELINE',
           image: `${ALKOTA_ASSET_BASE}/component-dt-swiss-exc-1200.jpg`,
-          description: 'Lightweight carbon enduro wheelset engineered for impact resistance and tracking precision.',
-          whySelected: 'Matches the 29/29 primary wheel architecture.',
+          description: 'Carbon wheelset.',
           technicalData: [{ label: 'Size', value: '29"' }],
           catalogueMatchType: 'alternative',
           peakBikesProductSlug: 'dt-swiss-ex-1700-spline-wheelset',
-          catalogueMatchNote: 'Related stocked DT Swiss enduro wheelset alternative (EX 1700 Spline 30 alloy) — not fitted to Project 01.',
+          catalogueMatchNote: 'A different part: EX 1700 Spline 30 alloy. Not planned for Project 01.',
         },
         {
           id: 'tyre-front-maxxis-assegai',
           category: 'Tyres',
           manufacturer: 'Maxxis',
           product: 'Assegai',
-          variant: '29 × 2.50" WT · 3C MaxxGrip',
+          variant: '29 × 2.50" WT · 3C MaxxGrip · EXO+',
           status: 'BASELINE',
           image: `${ALKOTA_ASSET_BASE}/component-maxxis-assegai.jpg`,
-          description: 'High-grip front trail/enduro tyre with predictable cornering transition.',
-          whySelected: 'Benchmark wet-root and loose-rock front traction.',
+          description: 'Front tyre.',
           technicalData: [{ label: 'Compound', value: '3C MaxxGrip' }],
           catalogueMatchType: 'exact',
           peakBikesProductSlug: 'maxxis-assegai-29-maxx-grip',
@@ -351,11 +319,10 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           category: 'Tyres',
           manufacturer: 'Maxxis',
           product: 'Minion DHR II',
-          variant: '29" Rear Trail / Enduro Tyre',
+          variant: '29 × 2.40" WT · 3C MaxxTerra · EXO+',
           status: 'BASELINE',
           image: `${ALKOTA_ASSET_BASE}/component-maxxis-minion-dhr.jpg`,
-          description: 'Rear-specific braking and climbing traction tread pattern.',
-          whySelected: 'Complements the front Assegai for balanced braking stability.',
+          description: 'Rear tyre.',
           technicalData: [{ label: 'Position', value: 'Rear' }],
           catalogueMatchType: 'not_stocked',
           catalogueMatchNote: 'Not currently stocked in the Peak Bikes catalogue.',
@@ -365,11 +332,10 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           category: 'Drivetrain',
           manufacturer: 'SRAM',
           product: 'XX Eagle AXS Transmission',
-          variant: '12-Speed Wireless T-Type Full Mount',
+          variant: 'Wireless T-Type · Full Mount',
           status: 'BASELINE',
           image: `${ALKOTA_ASSET_BASE}/component-sram-xx-eagle-axs.jpg`,
-          description: 'Hangerless direct-mount wireless 12-speed drivetrain.',
-          whySelected: 'Project 01 R00 chassis integrates the UDH / Full Mount interface.',
+          description: 'Wireless gears that mount straight to the frame.',
           technicalData: [{ label: 'Interface', value: 'Full Mount / T-Type' }],
           catalogueMatchType: 'exact',
           peakBikesProductSlug: 'sram-xx-eagle-axs-transmission',
@@ -379,11 +345,10 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           category: 'Cockpit',
           manufacturer: 'Renthal',
           product: 'Fatbar Carbon',
-          variant: '35 mm Clamp · Trail / Enduro Handlebar',
+          variant: '35 mm clamp',
           status: 'BASELINE',
           image: `${ALKOTA_ASSET_BASE}/component-renthal-fatbar.jpg`,
-          description: 'Unidirectional carbon handlebar tuned for front-end damping and steering precision.',
-          whySelected: 'Proven stiffness-to-compliance balance.',
+          description: 'Carbon handlebar.',
           technicalData: [{ label: 'Clamp', value: '35 mm' }],
           catalogueMatchType: 'exact',
           peakBikesProductSlug: 'renthal-fatbar-carbon-35-handlebar',
@@ -392,13 +357,12 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
           id: 'grips-ergon-ge1-evo',
           category: 'Contact Points',
           manufacturer: 'Ergon',
-          product: 'GE1 Evo',
-          variant: 'Ergonomic Enduro Lock-On Grips',
-          status: 'PLANNED',
+          product: 'GE1 Evo Factory',
+          variant: 'Slim',
+          status: 'BASELINE',
           image: `${ALKOTA_ASSET_BASE}/component-ergon-ge1-evo.jpg`,
-          description: 'Driver-oriented ergonomic grip supporting natural elbow-out riding posture.',
-          whySelected: 'Reduces arm fatigue on long alpine descents.',
-          technicalData: [{ label: 'Status', value: 'Planned Specification' }],
+          description: 'Grips.',
+          technicalData: [{ label: 'Size', value: 'Slim' }],
           catalogueMatchType: 'not_stocked',
           catalogueMatchNote: 'Not currently stocked in the Peak Bikes catalogue.',
         },
@@ -416,7 +380,7 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
         author: 'Pete Currey',
         status: 'published',
         heroImage: `${ALKOTA_ASSET_BASE}/pete-currey-workshop-laboratory.jpg`,
-        heroAlt: 'Pete Currey reviewing Project 01 chassis geometry in the workshop',
+        heroAlt: 'Concept image: three people talking beside a mountain bike',
         summary:
           'Why ALKOTA chose to focus 100% of its engineering bandwidth on one carbon all-mountain chassis rather than a multi-model catalogue.',
         body: [
@@ -436,7 +400,7 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
         author: 'Pete Currey',
         status: 'published',
         heroImage: `${ALKOTA_ASSET_BASE}/alkota-racing-hero-action.jpg`,
-        heroAlt: 'Rider descending technical alpine singletrack',
+        heroAlt: 'Concept image: rider descending a rocky alpine trail',
         summary:
           'Establishing three non-negotiable ride traits: stability at speed, intuitive cornering balance, and mid-stroke suspension support.',
         body: [
@@ -450,18 +414,18 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
         slug: '003-carbon-structure-before-weight',
         sequence: '008',
         title: 'CARBON: STRUCTURE BEFORE WEIGHT',
-        subtitle: 'Why layup durability and predictable compliance come ahead of headline gram-counting.',
+        subtitle: 'Prioritising impact resistance and stiffness over racing weight.',
         date: 'MAY 2026',
         category: 'CARBON',
         author: 'Pete Currey',
         status: 'published',
         heroImage: `${ALKOTA_ASSET_BASE}/carbon-fiber-layup-development.jpg`,
-        heroAlt: 'Carbon fibre layup development for Project 01',
+        heroAlt: 'Concept image: Project 01 beside a workshop bench',
         summary:
-          'Custom structural carbon layups engineered around impact durability and controlled lateral compliance prior to prototype tooling.',
+          'Why impact resistance and stiffness come before low weight.',
         body: [
-          'Headline frame weight numbers are easy to chase and expensive to regret on rocky trails. Project 01 prioritises structural integrity, bearing alignment tolerances, and predictable compliance.',
-          'All layup schedules remain in R00 engineering development ahead of physical prototype coupon and fatigue bench validation.',
+          'Chasing the lowest weight on an all-mountain bike leads to thin tube walls that flying rocks can damage. Project 01 puts strength first, with extra carbon along the down tube, bottom bracket and chainstays.',
+          'ALKOTA has not published any lab results for the layup yet.',
         ],
       },
       {
@@ -469,18 +433,18 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
         slug: '004-r00-baseline',
         sequence: '010',
         title: 'R00 ENGINEERING BASELINE',
-        subtitle: 'Locking the initial R00 baseline for prototype tooling and FEA.',
+        subtitle: 'Locking the first complete design before prototype tools are made.',
         date: 'JUNE 2026',
         category: 'PROTOTYPE',
         author: 'Pete Currey',
         status: 'published',
         heroImage: `${ALKOTA_ASSET_BASE}/technical-cad-engineering-material.jpg`,
-        heroAlt: 'Project 01 R00 CAD engineering documentation',
+        heroAlt: 'Concept image: Project 01 at an outdoor event',
         summary:
-          'Documenting the R00 Large Master baseline: 160 mm front / 150 mm rear travel targets, 29/29 wheel platform, and Full Mount interface.',
+          'The first complete design: 160 mm front and 150 mm rear travel targets, and 29-inch wheels.',
         body: [
-          'Revision R00 establishes our single source of truth for finite-element analysis and physical prototype tooling: 160 mm front travel target, 150 mm rear travel target, 29/29 primary wheel platform, and a 485 mm reach Large Master geometry.',
-          'Prototype testing is scheduled ahead of the planned 2027 race-development programme and planned 2028 production launch.',
+          'R00 is the first complete design for Project 01. The pivot positions, tube shapes and carbon layup for the first prototypes are set.',
+          'The next step is to build prototypes and test them in the lab, ahead of the race programme planned for 2027 and the production launch planned for 2028.',
         ],
       },
     ],
@@ -502,15 +466,13 @@ export interface ProductBrandDiscoveryLink {
   brandName: string
   label: string
   href: string
-  relationship: 'exact_spec' | 'related_alternative' | 'partner_brand'
+  relationship: 'exact_spec' | 'related_alternative'
 }
 
 export function getBrandDiscoveryLinksForProduct(
-  productSlug: string,
-  productBrand?: string
+  productSlug: string
 ): ProductBrandDiscoveryLink[] {
   const links: ProductBrandDiscoveryLink[] = []
-  const normalizedBrand = (productBrand || '').toLowerCase()
 
   for (const brand of getAllPublishedEcosystemBrands()) {
     const exactMatch = brand.flagshipProject.components.find(
@@ -541,18 +503,6 @@ export function getBrandDiscoveryLinksForProduct(
       continue
     }
 
-    if (
-      normalizedBrand &&
-      brand.relatedCatalogueBrands.some((b) => normalizedBrand.includes(b.toLowerCase()))
-    ) {
-      links.push({
-        brandSlug: brand.slug,
-        brandName: brand.name,
-        label: `Featured partner brand in ${brand.name} ${brand.flagshipProject.name}`,
-        href: `/brands/${brand.slug}`,
-        relationship: 'partner_brand',
-      })
-    }
   }
 
   return links

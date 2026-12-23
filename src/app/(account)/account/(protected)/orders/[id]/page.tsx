@@ -1,3 +1,4 @@
+import { isVatRegistered } from '@/config/legal'
 import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -177,10 +178,12 @@ export default async function CustomerOrderDetailPage({
             <span>Shipping</span>
             <span>£{order.shippingTotalGbp.toFixed(2)}</span>
           </div>
-          <div className="flex justify-between text-av-mist">
-            <span>Included VAT</span>
-            <span>£{order.vatTotalGbp.toFixed(2)}</span>
-          </div>
+          {isVatRegistered() && (
+            <div className="flex justify-between text-av-mist">
+              <span>Included VAT</span>
+              <span>£{order.vatTotalGbp.toFixed(2)}</span>
+            </div>
+          )}
           <div className="flex justify-between text-base text-av-ivory pt-3 border-t border-pb-border">
             <span>Total</span>
             <span>£{order.totalGbp.toFixed(2)}</span>

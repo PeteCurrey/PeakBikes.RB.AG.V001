@@ -2,7 +2,9 @@
 
 import React from 'react'
 import { Link } from "@/lib/next-link"
-import { Mountain, Instagram, Facebook, Youtube, Twitter, ArrowRight } from 'lucide-react'
+import { Instagram, Facebook, Youtube, Twitter } from 'lucide-react'
+import { SOCIAL_LINKS, WORKSHOP_ADDRESS_LINE } from '@/config/facts'
+import { useCookieConsent } from '@/context/CookieConsentContext'
 
 const footerLinks = {
   shop: {
@@ -22,40 +24,33 @@ const footerLinks = {
   help: {
     title: 'Workshop & Services',
     links: [
-      { label: 'Servicing Overview', url: '/services' },
-      { label: 'Workshop Service Plans', url: '/services/plans' },
+      { label: 'Book a Service', url: '/services/workshop-booking' },
+      { label: 'Workshop Overview', url: '/services' },
+      { label: 'Service Plans', url: '/services/plans' },
       { label: 'Repairs & Maintenance', url: '/services/repairs' },
-      { label: 'Book Workshop Service', url: '/services/workshop-booking' },
-      { label: 'Peak Bikes Mobile', url: '/mobile-bike-shop' },
-      { label: 'Mobile Coverage Areas', url: '/mobile-bike-shop/areas' },
-      { label: 'Book Mobile Service', url: '/mobile-bike-shop/book' },
-      { label: 'Mobile FAQs', url: '/mobile-bike-shop/faq' },
+      { label: 'Mobile Service', url: '/mobile-bike-shop' },
     ],
   },
   about: {
-    title: 'Policies & Legal',
+    title: 'Help & Policies',
     links: [
-      { label: 'Legal & Governance Centre', url: '/legal' },
-      { label: 'Terms & Conditions of Sale', url: '/legal/terms-of-sale' },
-      { label: 'Returns & 30-Day Exchanges', url: '/legal/returns-refunds' },
-      { label: 'UK GDPR Privacy Notice', url: '/legal/privacy' },
-      { label: 'Cookie Policy', url: '/legal/cookies' },
-      { label: 'Responsible AI Policy', url: '/legal/ai' },
-      { label: 'E-MTB Battery Safety', url: '/legal/ebike-battery-safety' },
+      { label: 'Contact Us', url: '/info/contact' },
+      { label: 'About Us', url: '/info/about' },
+      { label: 'Delivery', url: '/legal/shipping-delivery' },
+      { label: 'Returns & Refunds', url: '/legal/returns-refunds' },
+      { label: 'Terms of Sale', url: '/legal/terms-of-sale' },
+      { label: 'Privacy Notice', url: '/legal/privacy' },
+      { label: 'Cookies', url: '/legal/cookies' },
+      { label: 'E-Bike Battery Safety', url: '/legal/ebike-battery-safety' },
+      { label: 'All Terms & Policies', url: '/legal' },
     ],
   },
 }
 
-const socials = [
-  { icon: Instagram, label: 'Instagram', url: '#' },
-  { icon: Facebook,  label: 'Facebook',  url: '#' },
-  { icon: Youtube,   label: 'YouTube',   url: '#' },
-  { icon: Twitter,   label: 'X / Twitter', url: '#' },
-]
-
-const trustBadges = ['Visa', 'Mastercard', 'Amex', 'Stripe Checkout']
+const SOCIAL_ICONS = { Instagram, Facebook, YouTube: Youtube, X: Twitter }
 
 export default function Footer() {
+  const { openPreferences } = useCookieConsent()
   return (
     <footer className="bg-[#17191B] text-[#F7F7F5] border-t border-[#E5E5E2]/15">
       {/* Main footer */}
@@ -72,21 +67,26 @@ export default function Footer() {
               />
             </Link>
             <p className="font-body text-[#E5E5E2]/80 text-sm leading-relaxed mb-5">
-              Specialist mountain bikes, components, and workshop servicing in Chesterfield. Free UK delivery on orders over £50.
+              Bikes, components and clothing online, and a workshop in Chesterfield. Free delivery on orders of £50 or more.
             </p>
-            {/* Socials */}
-            <div className="flex items-center gap-2">
-              {socials.map(({ icon: Icon, label, url }) => (
-                <a
-                  key={label}
-                  href={url}
-                  aria-label={label}
-                  className="w-8 h-8 rounded-sm bg-white/5 border border-white/15 flex items-center justify-center text-[#E5E5E2]/70 hover:text-white hover:border-[#739376] hover:bg-[#739376]/15 transition-all duration-200"
-                >
-                  <Icon size={14} />
-                </a>
-              ))}
-            </div>
+            {/* Real profiles only: see SOCIAL_LINKS */}
+            {SOCIAL_LINKS.length > 0 && (
+              <div className="flex items-center gap-2">
+                {SOCIAL_LINKS.map(({ network, url }) => {
+                  const Icon = SOCIAL_ICONS[network]
+                  return (
+                    <a
+                      key={network}
+                      href={url}
+                      aria-label={network}
+                      className="w-8 h-8 rounded-sm bg-white/5 border border-white/15 flex items-center justify-center text-[#E5E5E2]/70 hover:text-white hover:border-[#739376] hover:bg-[#739376]/15 transition-all duration-200"
+                    >
+                      <Icon size={14} />
+                    </a>
+                  )
+                })}
+              </div>
+            )}
           </div>
 
           {/* Link columns */}
@@ -118,20 +118,17 @@ export default function Footer() {
           <p className="font-body text-[#E5E5E2]/70 text-xs text-center sm:text-left">
             © {new Date().getFullYear()} Peak Bikes. All Rights Reserved.
           </p>
-          <div className="flex items-center gap-3 flex-wrap justify-center">
-            {trustBadges.map((badge) => (
-              <span
-                key={badge}
-                className="text-[10px] font-medium uppercase tracking-wider text-[#E5E5E2]/70 border border-white/15 rounded px-2 py-0.5"
-              >
-                {badge}
-              </span>
-            ))}
-          </div>
+          <button
+            type="button"
+            onClick={openPreferences}
+            className="text-sm text-[#E5E5E2]/80 underline underline-offset-4 hover:text-white"
+          >
+            Cookie preferences
+          </button>
         </div>
         <div className="max-w-7xl mx-auto px-6 pb-5">
           <p className="font-body text-[#E5E5E2]/60 text-[11px] leading-relaxed">
-            Peak Bikes · Unit 2 Old Brick Works Lane, Chesterfield, S41 7JD, United Kingdom.
+            Peak Bikes · {WORKSHOP_ADDRESS_LINE}
           </p>
         </div>
       </div>

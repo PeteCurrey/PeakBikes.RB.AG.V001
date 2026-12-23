@@ -53,7 +53,7 @@ export default async function PeakClubPage() {
       customerId: customer.id,
       eventType: 'peak_club_welcome',
       title: 'Welcome to Peak Club Free',
-      body: 'Your Peak Club Free membership is active. Register your bikes to unlock serial tracking, warranties, and maintenance reminders.',
+      body: 'Your Peak Club Free membership is active. Register your bikes to keep their serial numbers, warranties and maintenance reminders in one place.',
       actionUrl: '/account/bikes',
       entityType: 'customer',
       entityId: customer.id,
@@ -78,7 +78,7 @@ export default async function PeakClubPage() {
       {
         key: 'member_product_pricing',
         title: 'Member Product Pricing',
-        description: 'Preferential member pricing on eligible parts, accessories & apparel (VAT inclusive).',
+        description: 'Preferential member pricing on eligible parts, accessories & apparel.',
         status: resolveBenefitStatus(
           hasPlus,
           Boolean(benefitsConfig.entitlementFlags.member_product_pricing),
@@ -111,8 +111,8 @@ export default async function PeakClubPage() {
       },
       {
         key: 'ai_pit_crew',
-        title: 'AI Pit Crew',
-        description: 'Bike-specific mechanical troubleshooting, torque guidance & compatibility intelligence.',
+        title: 'Bike-Specific Help',
+        description: 'Help with faults and part choices for the bikes saved in your account.',
         status: 'Planned',
       },
     ],

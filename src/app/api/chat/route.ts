@@ -94,7 +94,7 @@ export async function POST(req: Request) {
   const { settings } = await getChatbotSettings()
   if (!settings.enabled) {
     return NextResponse.json(
-      { ok: false, error: 'The AI Shopping Assistant is currently disabled.' },
+      { ok: false, error: 'The shopping assistant is switched off at the moment.' },
       { status: 503 }
     )
   }

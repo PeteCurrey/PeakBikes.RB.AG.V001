@@ -90,19 +90,6 @@ export default function CinematicHero() {
         style={{ y: textY, opacity: textOpacity }}
       >
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 w-full">
-          {/* Badge */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="flex items-center gap-2 mb-4"
-          >
-            <span className="flex items-center gap-1.5 bg-[#739376]/20 border border-[#739376]/45 rounded-[2px] px-2.5 py-1 text-white font-medium text-[11px] uppercase tracking-[0.16em]">
-              <Zap size={10} className="fill-[#739376] text-[#739376]" />
-              New Season 2027
-            </span>
-          </motion.div>
-
           {/* Main headline, staggered word reveal */}
           <motion.div
             className="overflow-hidden mb-3"
@@ -183,9 +170,9 @@ export default function CinematicHero() {
             className="flex items-center gap-6 mt-8"
           >
             {[
-              { value: 'Chesterfield', label: 'Workshop & Showroom' },
-              { value: 'Mobile Van', label: 'S40–S45, DE4 & DE45' },
-              { value: 'Free UK', label: 'Delivery over £50' },
+              { value: 'Chesterfield', label: 'Shop and workshop' },
+              { value: 'Servicing', label: 'Book online' },
+              { value: 'Free delivery', label: 'On orders of £50 or more' },
             ].map(({ value, label }) => (
               <div key={label} className="border-l border-white/20 pl-4 first:border-0 first:pl-0">
                 <span className="block text-base sm:text-lg font-medium text-white leading-none">{value}</span>

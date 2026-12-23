@@ -107,7 +107,7 @@ export function Project01FlagshipView({ brand }: { brand: BrandEcosystemEntry })
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {project.milestones.map((m) => (
               <div key={m.label} className="p-5 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2] space-y-1.5">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E65B27]">

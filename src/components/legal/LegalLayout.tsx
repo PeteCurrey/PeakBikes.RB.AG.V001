@@ -50,7 +50,7 @@ export function LegalLayout({
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
           <Link href="/legal" className="hover:text-av-ivory transition-colors">
-            Legal & Governance Centre
+            Terms and Policies
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
           <Link href={`/legal#${categorySlug}`} className="hover:text-av-ivory transition-colors">
@@ -69,7 +69,7 @@ export function LegalLayout({
             className="inline-flex items-center gap-2 text-xs font-light uppercase tracking-[0.16em] text-av-accent hover:underline mb-6"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            All Legal & Ecommerce Policies
+            All Terms and Policies
           </Link>
 
           <div className="max-w-3xl space-y-4">
@@ -85,7 +85,7 @@ export function LegalLayout({
             <div className="flex flex-wrap items-center gap-6 pt-2 text-xs font-light text-av-graphite">
               <span>Effective: {effectiveDate}</span>
               <span>Version {version}</span>
-              <span>Jurisdiction: England & Wales</span>
+              <span>Applies in the UK</span>
             </div>
           </div>
         </div>

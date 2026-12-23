@@ -1,4 +1,4 @@
-/** Builds the site against local stand-ins and runs the purchase and booking tests. Needs no keys. */
+/** Builds the site against local stand-ins and runs the purchase, booking and content tests. Needs no keys. */
 import { spawnSync } from 'node:child_process'
 
 const env = {
@@ -20,8 +20,10 @@ const env = {
   STAFF_ALERT_EMAIL: 'staff@example.com',
   EMAIL_TEST_RECIPIENT: 'inbox@example.com',
   CRON_SECRET: 'local-cron',
+  MOBILE_SERVICE_LIVE: 'true',
 }
-const steps = [['npx', ['next', 'build']], [process.execPath, ['--test', 'tests/integration/buying.test.mjs']]]
+const steps = [['npx', ['next', 'build']], [process.execPath, ['--test', 'tests/integration/buying.test.mjs']],
+  [process.execPath, ['--test', 'tests/integration/claims.test.mjs']], [process.execPath, ['tests/integration/browser.mjs']]]
 for (const [cmd, args] of steps.slice(process.argv.includes('--no-build') ? 1 : 0)) {
   const { status } = spawnSync(cmd, args, { stdio: 'inherit', env })
   if (status !== 0) process.exit(status ?? 1)

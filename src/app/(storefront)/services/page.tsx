@@ -10,53 +10,24 @@ import {
 } from 'lucide-react'
 import { formatServicePrice, getServicePlans } from '@/lib/services/catalog'
 import { MEDIA_REGISTRY } from '@/data/media'
+import { isMobileServiceLive } from '@/config/facts'
 
 export const metadata: Metadata = {
   title: 'Chesterfield Bicycle Workshop & Servicing | Peak Bikes',
   description:
-    'Specialist bicycle servicing, repairs and maintenance from our Chesterfield workshop at Unit 2 Old Brick Works Lane.',
+    'Bike servicing and repairs at our Chesterfield workshop, Unit 2 Old Brick Works Lane. Compare plans and book online.',
   alternates: { canonical: 'https://peakbikes.co.uk/services' },
 }
 
 export const dynamic = 'force-dynamic'
 
 const WORKSHOP_CAPABILITIES = [
-  {
-    code: '01',
-    title: 'Seasonal Servicing & Safety Audits',
-    detail:
-      'Structured M-check inspections, bolt torque verification across frame and cockpit, and pre-season readiness checks.',
-  },
-  {
-    code: '02',
-    title: 'Drivetrain & Gear Indexing',
-    detail:
-      'Derailleur hanger alignment, mechanical and electronic micro-adjustment, chain wear measurement, and cassette fitting.',
-  },
-  {
-    code: '03',
-    title: 'Hydraulic Braking Systems',
-    detail:
-      'Pad and rotor inspection, caliper centring, and full mineral oil or DOT hydraulic brake bleeds.',
-  },
-  {
-    code: '04',
-    title: 'Tyres, Tubeless & Wheel Truing',
-    detail:
-      'Tubeless rim taping, sealant refreshes, spoke replacement, and lateral/radial wheel truing.',
-  },
-  {
-    code: '05',
-    title: 'Frame Bearings & Suspension Care',
-    detail:
-      'Headset, bottom bracket, and pivot bearing service, plus lower-leg fork and air-sleeve maintenance.',
-  },
-  {
-    code: '06',
-    title: 'E-Bike Mechanicals & Boxed Assembly',
-    detail:
-      'Mechanical servicing for e-MTBs and commuter e-bikes alongside full boxed-bike assembly and PDI.',
-  },
+  { code: '01', title: 'Servicing & Safety Checks', detail: 'Bolts, brakes, gears, tyres and bearings checked and adjusted.' },
+  { code: '02', title: 'Gears & Drivetrain', detail: 'Gear adjustment, chain wear checks, and chains and cassettes fitted.' },
+  { code: '03', title: 'Brakes', detail: 'Pads and rotors checked, calipers aligned and hydraulic brakes bled.' },
+  { code: '04', title: 'Tyres & Wheels', detail: 'Punctures, tubeless setup, spokes and wheel truing.' },
+  { code: '05', title: 'Bearings & Basic Suspension Care', detail: 'Headsets, bottom brackets and pivot bearings, plus basic fork and shock care.' },
+  { code: '06', title: 'E-Bikes & Boxed Bikes', detail: 'Mechanical work on e-bikes, and boxed bikes assembled. We do not work on motors or batteries.' },
 ]
 
 const PROCESS_STEPS = [
@@ -68,21 +39,21 @@ const PROCESS_STEPS = [
   },
   {
     step: '02',
-    title: 'Bench Assessment',
+    title: 'Assessment',
     description:
-      'Our mechanics inspect wear items and frame interfaces on the stand, logging any recommended parts.',
+      'We check your bike and note any worn parts or extra work it needs.',
   },
   {
     step: '03',
     title: 'Upfront Parts Approval',
     description:
-      'Labour and parts remain strictly separated. Replacement components are quoted for your approval before fitting.',
+      'We send you a price for any parts or extra work, and wait for your answer before we go ahead.',
   },
   {
     step: '04',
-    title: 'Safety Sign-Off & Collection',
+    title: 'Collection',
     description:
-      'Every bike undergoes a torque check and functional test, with service notes saved to your Peak Bikes Garage.',
+      'We tell you when your bike is ready. If you saved it in your account, the work is added to its history.',
   },
 ]
 
@@ -104,7 +75,7 @@ export default async function ServicesLandingPage() {
         addressCountry: 'GB',
       },
     },
-    areaServed: ['Chesterfield', 'North Derbyshire', 'Peak District Edge'],
+    areaServed: ['Chesterfield'],
     url: 'https://peakbikes.co.uk/services',
   }
 
@@ -142,7 +113,7 @@ export default async function ServicesLandingPage() {
             PRECISION BEHIND EVERY RIDE.
           </h1>
           <p className="text-base sm:text-xl font-light text-[#E5E5E2] max-w-2xl mt-5 leading-relaxed">
-            Specialist bicycle servicing, repairs and maintenance from our Chesterfield workshop.
+            Bike servicing and repairs at our Chesterfield workshop.
           </p>
 
           <div className="mt-9 flex flex-wrap gap-3.5">
@@ -171,18 +142,20 @@ export default async function ServicesLandingPage() {
               01 · Our Workshop &amp; Approach
             </p>
             <h2 className="text-3xl sm:text-5xl font-extralight tracking-tight text-[#17191B] leading-[1.08]">
-              Methodical Bench Work, Built Around Real Trails.
+              Servicing and Repairs in Chesterfield.
             </h2>
             <p className="text-base text-[#373B3E] leading-relaxed">
-              Operating from Unit 2 Old Brick Works Lane in Chesterfield, our workshop is equipped for everything from routine seasonal safety checks to full frame-up rebuilds, press-fit bottom bracket work, and hydraulic bleeding.
+              Our workshop is at Unit 2 Old Brick Works Lane. We take on everything from a quick adjustment to a complete strip and rebuild.
             </p>
-            <p className="text-sm text-[#74787B] leading-relaxed">
-              Prefer servicing at your home or workplace? Our related{' '}
-              <Link href="/mobile-bike-shop" className="text-[#4A6B4E] font-medium underline underline-offset-4">
-                Peak Bikes Mobile
-              </Link>{' '}
-              operation brings mobile-capable servicing directly to your driveway across confirmed Derbyshire postcodes.
-            </p>
+            {isMobileServiceLive() && (
+              <p className="text-sm text-[#74787B] leading-relaxed">
+                Prefer us to come to you? See our{' '}
+                <Link href="/mobile-bike-shop" className="text-[#4A6B4E] font-medium underline underline-offset-4">
+                  mobile service
+                </Link>
+                .
+              </p>
+            )}
           </div>
           <div className="lg:col-span-6">
             <div className="relative aspect-[16/10] overflow-hidden rounded-[2px] border border-[#E5E5E2] bg-[#17191B]">
@@ -208,10 +181,10 @@ export default async function ServicesLandingPage() {
                 02 · Specialist Capabilities
               </p>
               <h2 className="text-3xl sm:text-4xl font-extralight tracking-tight text-[#17191B]">
-                What Our Bench Mechanics Maintain
+                What We Work On
               </h2>
               <p className="text-sm text-[#373B3E] leading-relaxed">
-                Every mechanical operation is carried out to manufacturer torque tolerances with clean component preparation.
+                See the full list for each job and what it involves.
               </p>
             </div>
             <div className="relative aspect-[4/3] overflow-hidden rounded-[2px] border border-[#E5E5E2] bg-[#17191B]">
@@ -254,7 +227,7 @@ export default async function ServicesLandingPage() {
                 03 · Service Plan Comparison
               </p>
               <h2 className="text-3xl sm:text-5xl font-extralight tracking-tight text-[#17191B]">
-                Essential, Performance, Complete &amp; Overhaul
+                Compare Our Service Plans
               </h2>
             </div>
             <Link
@@ -347,7 +320,7 @@ export default async function ServicesLandingPage() {
               04 · Service Process
             </p>
             <h2 className="text-3xl sm:text-4xl font-extralight tracking-tight text-[#17191B]">
-              From Drop-Off to Trail Ready
+              From Drop-Off to Collection
             </h2>
           </div>
 
@@ -383,13 +356,13 @@ export default async function ServicesLandingPage() {
               05 · Parts Approval &amp; Transparency
             </p>
             <h2 className="text-3xl sm:text-4xl font-extralight tracking-tight text-[#17191B]">
-              Zero Unapproved Parts or Surprise Invoices.
+              You Approve Parts and Extra Work First.
             </h2>
             <p className="text-base text-[#373B3E] leading-relaxed">
-              Service plan pricing covers mechanical labour and safety checks only. Whenever your bike needs new brake pads, bearings, cables, chains, or sealant, we quote the exact part cost and confirm with you before fitting.
+              Service prices cover labour. If your bike needs pads, bearings, cables, a chain or sealant, we send you the price and wait for your approval.
             </p>
             <p className="text-sm text-[#74787B] leading-relaxed">
-              Completed workshop records and replaced component notes are logged directly against your bicycle in your Peak Bikes Garage.
+              If you book with a bike saved in your account, the finished work is added to its history.
             </p>
           </div>
         </div>

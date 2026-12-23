@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import React from 'react'
+import { redirect } from 'next/navigation'
+import { isMobileServiceLive } from '@/config/facts'
 import { Link } from '@/lib/next-link'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import { MOBILE_WORKSHOP_MEDIA } from '@/lib/services/mobile-media'
@@ -13,6 +15,7 @@ export const metadata: Metadata = {
 }
 
 export default function MobileHowItWorksPage() {
+  if (!isMobileServiceLive()) redirect('/mobile-bike-shop')
   return (
     <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 py-14 pb-24 space-y-16">
       <header className="border-b border-white/10 pb-10 space-y-4">
@@ -23,7 +26,7 @@ export default function MobileHowItWorksPage() {
           How Peak Bikes Mobile Works
         </h1>
         <p className="text-sm sm:text-base text-av-mist max-w-2xl leading-relaxed">
-          From online booking to final safety sign-off, every step is designed around clear communication and minimal disruption to your day.
+          From online booking to handover, here is what to expect.
         </p>
       </header>
 
@@ -43,23 +46,23 @@ export default function MobileHowItWorksPage() {
           {
             step: '02 – WE ARRIVE',
             asset: MOBILE_WORKSHOP_MEDIA.workplaceService,
-            title: 'Professional servicing on-site',
+            title: 'We work on your bike',
             points: [
               'Our mechanic arrives within your confirmed appointment window.',
-              'We set up a clean, organised workspace with protective floor mats.',
-              'Your bike is inspected, tuned, and torqued to manufacturer specifications.',
+              'We need a safe, flat space to park and set up.',
+              'We do the work you booked.',
               'Any worn parts requiring replacement are quoted for your approval before fitting.',
             ],
           },
           {
             step: '03 – RIDE',
             asset: MOBILE_WORKSHOP_MEDIA.lifestyleHero,
-            title: 'Safety sign-off & permanent service history',
+            title: 'Handover and service history',
             points: [
-              'Every bolt, brake, and gear shift is checked before handover.',
-              'You receive a clear breakdown of work completed and any future wear notes.',
-              'Completed work is logged in your Peak Bikes account service dossier.',
-              'If workshop-only bench work is ever needed, we coordinate Chesterfield drop-off.',
+              'We check the bike with you before we leave.',
+              'We tell you what we did and what will need attention soon.',
+              'If you booked with a bike saved in your account, the work is added to its history.',
+              'If the bike needs the workshop, we agree the next step with you.',
             ],
           },
         ].map((item) => (

@@ -1,3 +1,5 @@
+import { provenText } from '@/config/claims'
+import { hasPublicBrandPage } from '@/config/facts'
 import { createSupabaseServerClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import { getPublishedStorefrontProducts, type StorefrontProduct } from '@/lib/storefront/catalogue'
 import {
@@ -136,6 +138,7 @@ function mapCategoryHref(categorySlug: string, brandName: string): string {
 export async function getPublishedCatalogueBrandPageData(
   slug: string
 ): Promise<CatalogueBrandPageData | null> {
+  if (!hasPublicBrandPage(slug)) return null
   if (!isSupabaseConfigured()) return null
   const supabase = await createSupabaseServerClient()
   if (!supabase) return null
@@ -220,9 +223,9 @@ export async function getPublishedCatalogueBrandPageData(
       : {}
 
   const editorial: BrandEditorialContent = {
-    summary: dbEditorial.summary || brandRow.description || fallback?.editorial.summary || '',
-    knownFor: dbEditorial.knownFor || fallback?.editorial.knownFor || '',
-    buyingGuidance: dbEditorial.buyingGuidance || fallback?.editorial.buyingGuidance || '',
+    summary: provenText(dbEditorial.summary) || provenText(brandRow.description) || fallback?.editorial.summary || '',
+    knownFor: provenText(dbEditorial.knownFor) || fallback?.editorial.knownFor || '',
+    buyingGuidance: provenText(dbEditorial.buyingGuidance) || fallback?.editorial.buyingGuidance || '',
     compatibilityNotes:
       Array.isArray(dbEditorial.compatibilityNotes) && dbEditorial.compatibilityNotes.length > 0
         ? dbEditorial.compatibilityNotes
@@ -231,19 +234,19 @@ export async function getPublishedCatalogueBrandPageData(
       Array.isArray(dbEditorial.keyFamilies) && dbEditorial.keyFamilies.length > 0
         ? dbEditorial.keyFamilies
         : fallback?.editorial.keyFamilies || [],
-    workshopNote: dbEditorial.workshopNote || fallback?.editorial.workshopNote || '',
+    workshopNote: provenText(dbEditorial.workshopNote) || fallback?.editorial.workshopNote || '',
   }
 
   const faqs: BrandFaqItem[] =
     Array.isArray(brandRow.faqs) && brandRow.faqs.length > 0
-      ? (brandRow.faqs as BrandFaqItem[])
+      ? (brandRow.faqs as BrandFaqItem[]).filter((f) => provenText(f.answer) && provenText(f.question))
       : fallback?.faqs || []
 
-  const seoTitle = seoRes.data?.meta_title || fallback?.seoTitle || `${brandRow.name} | Peak Bikes`
+  const seoTitle = provenText(seoRes.data?.meta_title) || fallback?.seoTitle || `${brandRow.name} | Peak Bikes`
   const seoDescription =
-    seoRes.data?.meta_description ||
+    provenText(seoRes.data?.meta_description) ||
     fallback?.seoDescription ||
-    brandRow.description ||
+    provenText(brandRow.description) ||
     editorial.summary.slice(0, 155)
 
   const indexing = evaluateBrandIndexingEligibility({
@@ -260,7 +263,7 @@ export async function getPublishedCatalogueBrandPageData(
 
   const relatedBrands = (relationsRes.data ?? [])
     .map((r: any) => r.brands)
-    .filter((b: any) => b && b.is_active && b.publication_status === 'published')
+    .filter((b: any) => b && b.is_active && b.publication_status === 'published' && hasPublicBrandPage(b.slug))
     .map((b: any) => ({
       slug: b.slug,
       name: b.name,
@@ -279,8 +282,8 @@ export async function getPublishedCatalogueBrandPageData(
     name: brandRow.name,
     brandKind: (brandRow.brand_kind || fallback?.brandKind || 'manufacturer') as BrandKind,
     priorityTier: (brandRow.priority_tier || fallback?.priorityTier || 'P3') as BrandPriorityTier,
-    tagline: brandRow.tagline || fallback?.tagline || '',
-    description: brandRow.description || editorial.summary,
+    tagline: provenText(brandRow.tagline) || fallback?.tagline || '',
+    description: provenText(brandRow.description) || editorial.summary,
     logoUrl: brandRow.logo_url || null,
     heroImageUrl: brandRow.hero_image_url || null,
     heroAlt: brandRow.hero_alt || `${brandRow.name} at Peak Bikes`,
@@ -331,6 +334,7 @@ export async function getIndexableBrandSlugsForSitemap(): Promise<string[]> {
 
   const eligibleSlugs: string[] = []
   for (const b of brands) {
+    if (!hasPublicBrandPage(b.slug)) continue
     const fallback = getBrandProfileFallback(b.slug)
     const count = prodRes.products.filter(
       (p) =>

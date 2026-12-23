@@ -60,19 +60,19 @@ export default async function WorkshopBookingPage({
         <header className="relative overflow-hidden rounded-[4px] border border-white/10 p-8 sm:p-10 space-y-3">
           <img
             src="/images/login/supplier-workshop.jpg"
-            alt="Peak Bikes Chesterfield Workshop"
+            alt=""
             className="absolute inset-0 w-full h-full object-cover opacity-40"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#17191B]/90 via-[#17191B]/75 to-[#17191B]/45" />
           <div className="relative z-10 space-y-3">
             <p className="text-[11px] uppercase tracking-[0.2em] text-[#739376] font-semibold">
-              Chesterfield Service Centre
+              Chesterfield Workshop
             </p>
             <h1 className="pb-title text-3xl sm:text-5xl text-white">
               Book a Workshop Service
             </h1>
             <p className="text-sm text-[#E5E5E2] max-w-2xl">
-              Unit 2 Old Brick Works Lane, Chesterfield, S41 7JD. Select a service plan or repair, pick an available workshop slot or submit a booking request, and link your bike from your Peak Bikes Garage.
+              Unit 2 Old Brick Works Lane, Chesterfield, S41 7JD. Choose a service, then pick a free slot or send us a request.
             </p>
           </div>
         </header>

@@ -9,22 +9,22 @@ const SUBCAT_SEO: Record<string, { title: string; description: string }> = {
   'full-suspension': {
     title: 'Full Suspension Mountain Bikes | Enduro & Trail | Peak Bikes',
     description:
-      'Shop 160mm–200mm full suspension mountain bikes built with Fox Factory and RockShox suspension, inspected by Cytech mechanics.',
+      'Full suspension mountain bikes for rough and steep trails, with sizing advice.',
   },
   hardtail: {
-    title: 'Hardtail Mountain Bikes | 140mm Trail | Peak Bikes',
+    title: 'Hardtail Mountain Bikes | Peak Bikes',
     description:
-      'Explore responsive 140mm trail hardtail mountain bikes engineered for UK singletrack efficiency and durability.',
+      'Hardtail mountain bikes for trail riding, with sizing advice.',
   },
   downhill: {
-    title: 'Downhill & Gravity Bikes | 200mm Dual-Crown | Peak Bikes',
+    title: 'Downhill Mountain Bikes | Peak Bikes',
     description:
-      'Shop 200mm World Cup-inspired downhill mountain bikes built for bike parks, uplifts, and steep gravity terrain.',
+      'Downhill mountain bikes for bike parks and uplift days.',
   },
   'dirt-jump': {
-    title: 'Dirt Jump & Pumptrack Bikes | 26" Alloy | Peak Bikes',
+    title: 'Dirt Jump & Pumptrack Bikes | Peak Bikes',
     description:
-      'Browse 26-inch dirt jump and slopestyle bikes engineered for pumptracks, skateparks, and big-line trails.',
+      'Dirt jump bikes for pumptracks, skateparks and jumps.',
   },
 }
 
@@ -56,7 +56,7 @@ export async function generateMetadata({
     title: subMeta?.title ?? fallbackTitle,
     description:
       subMeta?.description ??
-      'Browse Peak Bikes builds by discipline, wheel size, suspension travel, and live UK stock.',
+      'Browse bikes by type, wheel size, suspension travel and stock.',
     alternates: { canonical: `/bikes/${subcat}` },
   }
 }

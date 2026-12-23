@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import React from 'react'
+import { redirect } from 'next/navigation'
+import { isMobileServiceLive } from '@/config/facts'
 import { getCustomerSessionContext } from '@/lib/customer/auth'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { getServiceCatalog, getServicePlans } from '@/lib/services/catalog'
@@ -25,6 +27,7 @@ export default async function MobileBookingPage({
 }: {
   searchParams: Promise<{ plan?: string; service?: string; postcode?: string }>
 }) {
+  if (!isMobileServiceLive()) redirect('/mobile-bike-shop')
   const sp = await searchParams
   const [plans, services, slots, session] = await Promise.all([
     getServicePlans('mobile'),

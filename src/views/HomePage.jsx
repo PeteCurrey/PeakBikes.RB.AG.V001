@@ -7,7 +7,7 @@ import CinematicHero from '../components/hero/CinematicHero.jsx'
 import BrandBar from '../components/sections/BrandBar.jsx'
 import EditorialBannerSection from '../components/sections/EditorialBannerSection'
 import UspRibbon from '../components/sections/UspRibbon.jsx'
-import FinanceBanner from '../components/sections/FinanceBanner.jsx'
+import ServicesBanner from '../components/sections/ServicesBanner.jsx'
 import NewsletterBanner from '../components/sections/NewsletterBanner.jsx'
 import { EditorialProductShowcase } from '../components/editorial/EditorialProductShowcase'
 import { EditorialImageCard } from '../components/editorial/EditorialImageCard'
@@ -19,36 +19,36 @@ import { MEDIA_REGISTRY } from '../data/media'
 const RIDING_DISCIPLINES = [
   {
     title: 'Mountain Bikes',
-    eyebrow: 'Flagship Discipline',
-    subtitle: 'Enduro, trail, and gravity platforms engineered for technical UK singletrack and alpine descents.',
+    eyebrow: 'Trail, Enduro & Gravity',
+    subtitle: 'Full suspension, hardtail and downhill bikes.',
     href: '/bikes/mountain',
     media: MEDIA_REGISTRY.riderTrail,
   },
   {
     title: 'Electric Mountain Bikes',
     eyebrow: 'Assisted Climbing',
-    subtitle: 'High-torque trail e-MTB systems built for bigger elevation and longer backcountry loops.',
+    subtitle: 'Pedal-assist bikes for longer rides and bigger climbs.',
     href: '/bikes/electric',
     media: MEDIA_REGISTRY.heroMain,
   },
   {
     title: 'Components & Upgrades',
     eyebrow: 'Technical Hardware',
-    subtitle: 'Suspension forks, 4-piston brakes, drivetrains, and wheelsets selected by mechanics.',
+    subtitle: 'Forks, brakes, drivetrain parts and wheels.',
     href: '/components',
     media: MEDIA_REGISTRY.componentsDetail,
   },
   {
     title: 'Clothing & Protection',
     eyebrow: 'Rider Kit',
-    subtitle: 'MIPS helmets, D3O impact armour, waterproof shells, and trail footwear.',
+    subtitle: 'Helmets, pads, waterproofs and riding shoes.',
     href: '/clothing',
     media: MEDIA_REGISTRY.ridingExperience,
   },
   {
     title: 'Build Your Bike',
-    eyebrow: 'Workshop Configured',
-    subtitle: 'Configure your custom specification with verified frame and component compatibility.',
+    eyebrow: 'Bike Builder',
+    subtitle: 'Plan a bike and see which parts match and which need checking.',
     href: '/builder',
     media: MEDIA_REGISTRY.supplierWorkshop,
   },
@@ -57,22 +57,22 @@ const RIDING_DISCIPLINES = [
 const MTB_CATEGORIES = [
   {
     title: 'Trail & Enduro',
-    eyebrow: '140mm–170mm Full Suspension',
-    description: 'Progressive linkage chassis tuned for technical climbs, steep descents, and all-day mountain riding.',
+    eyebrow: 'Full Suspension',
+    description: 'For technical climbs, steep descents and long mountain days.',
     href: '/bikes/full-suspension',
     media: MEDIA_REGISTRY.platformEnduro,
   },
   {
     title: 'Downhill & Gravity',
-    eyebrow: '200mm Dual-Crown',
-    description: 'Uplift-ready downhill platforms engineered for bike parks, rocky chutes, and high-speed stability.',
+    eyebrow: 'Bike Park & Uplift',
+    description: 'Long-travel bikes for bike parks and uplift days.',
     href: '/bikes/downhill',
     media: MEDIA_REGISTRY.platformGravity,
   },
   {
     title: 'Electric Mountain Bikes',
-    eyebrow: 'Bosch & Shimano Drive',
-    description: 'Balanced e-MTB geometry combining full-power climb assistance with composed descending manners.',
+    eyebrow: 'Pedal Assist',
+    description: 'A motor adds to your own effort on the climbs.',
     href: '/bikes/electric',
     media: MEDIA_REGISTRY.lifestyleEnvironment,
   },
@@ -86,7 +86,7 @@ const MTB_CATEGORIES = [
   {
     title: "Kids' Cycling",
     eyebrow: '20"–26" Youth Sizing',
-    description: 'Lightweight frames and proportional braking ergonomics designed to build young rider confidence.',
+    description: 'Bikes sized for young riders, with controls that they can reach.',
     href: '/bikes/kids',
     media: MEDIA_REGISTRY.platformFoxGravity,
   },
@@ -101,13 +101,13 @@ const EQUIPMENT_DISCOVERY = [
   },
   {
     title: 'Drivetrains & Wheels',
-    description: '12-speed groupsets, carbon & alloy wheelsets, and tubeless tyres.',
+    description: 'Gears, wheels and tyres.',
     href: '/components/groupsets',
     cta: 'Drivetrain & Wheels',
   },
   {
     title: 'Helmets & Protection',
-    description: 'Full-face, open-face trail helmets, D3O pads, and eyewear.',
+    description: 'Full-face and trail helmets, pads and eyewear.',
     href: '/helmets',
     cta: 'Explore Protection',
   },
@@ -127,16 +127,16 @@ const TECHNICAL_GUIDES = [
     href: '/info/advice',
   },
   {
-    eyebrow: 'Flexible Ownership',
-    title: '0% APR Finance & Cycle to Work',
-    description: 'Explore monthly finance illustrations and employer Cycle to Work scheme savings.',
-    href: '/info/finance',
+    eyebrow: 'Delivery',
+    title: 'What Delivery Costs',
+    description: 'Free on orders of £50 or more, and £4.99 below that.',
+    href: '/legal/shipping-delivery',
   },
   {
-    eyebrow: 'Delivery & Care',
-    title: 'UK Delivery & Workshop Inspection',
-    description: 'Free UK delivery on orders over £50 and 42-point pre-delivery workshop preparation.',
-    href: '/info/delivery',
+    eyebrow: 'Returns',
+    title: 'Returns and Refunds',
+    description: 'How to send something back, and your rights if it is faulty.',
+    href: '/legal/returns-refunds',
   },
 ]
 
@@ -253,14 +253,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Live Published Catalogue Showcase — strictly empty-state when 0 products are published */}
+      {/* In the Catalogue Showcase — strictly empty-state when 0 products are published */}
       {publishedBikes.length > 0 ? (
         <div className="bg-[#0A1020] text-[#F2EEE6]">
           <EditorialProductShowcase
             products={publishedBikes}
-            eyebrow="Live Published Catalogue"
+            eyebrow="In the Catalogue"
             heading="Available Builds"
-            subheading="Published bikes currently available for UK dispatch or Chesterfield workshop collection."
+            subheading="Bikes and kit you can order online now."
             viewAllHref="/bikes/all"
             viewAllLabel="View Full Catalogue"
           />
@@ -269,8 +269,8 @@ export default function HomePage() {
         <EmptyCatalogueState
           theme="light"
           eyebrow="Peak Bikes Catalogue"
-          heading="Bikes & Equipment Preparing for Launch"
-          message="Our online product catalogue is currently being prepared by our Chesterfield workshop team. In the meantime, explore our riding disciplines, plan a build brief, or book workshop and mobile servicing."
+          heading="Our Online Shop Opens Soon"
+          message="There is nothing to order online yet. You can still book our Chesterfield workshop."
         />
       )}
 
@@ -278,7 +278,7 @@ export default function HomePage() {
       <EditorialBannerSection
         eyebrow="Components & Riding Equipment"
         headline="Every Detail Matters."
-        copy="Performance starts with the components you trust — suspension, brakes, wheels, helmets, and trail-proven apparel."
+        copy="Suspension, brakes, wheels, helmets and riding clothes."
         image={MEDIA_REGISTRY.componentsDetail.src}
         imageAlt={MEDIA_REGISTRY.componentsDetail.alt}
         objectPosition="object-center"
@@ -316,26 +316,26 @@ export default function HomePage() {
       {/* 5. Manufacturer Directory */}
       <BrandBar />
 
-      {/* 6. AI Bike Builder Introduction */}
+      {/* 6. Bike Builder */}
       <section className="py-16 sm:py-20 bg-[#0A1020] text-[#F2EEE6] border-y border-white/10">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-5">
             <div className="inline-flex items-center gap-2 rounded-[3px] border border-[#739376]/40 bg-[#739376]/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#739376]">
               <Cpu size={13} />
-              <span>AI Bike Builder &amp; Compatibility</span>
+              <span>Bike Builder</span>
             </div>
             <h2 className="text-3xl sm:text-5xl font-extralight tracking-tight text-white leading-tight">
-              Plan Your Custom Build Brief.
+              Plan Your Bike.
             </h2>
             <p className="text-base font-light text-[#A9B2C3] leading-relaxed max-w-2xl">
-              Use our interactive AI Bike Builder to define your riding discipline, target budget, frame sizing, and component compatibility requirements. As live catalogue stock is published, your saved brief pairs directly with compatible builds.
+              Set your budget and riding style, then choose a bike and parts from our catalogue. The builder compares their specifications and shows what still needs checking.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 to="/builder"
                 className="inline-flex items-center gap-2 rounded-[4px] bg-[#739376] hover:bg-[#87A88A] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0A1020] transition-colors"
               >
-                Open AI Bike Builder <ArrowRight size={14} />
+                Open the Bike Builder <ArrowRight size={14} />
               </Link>
               <Link
                 to="/info/advice"
@@ -364,15 +364,15 @@ export default function HomePage() {
       {/* 7. Chesterfield Workshop */}
       <EditorialBannerSection
         eyebrow="Chesterfield Workshop"
-        headline="Expertise Behind Every Ride."
-        copy="From routine safety checks to full suspension servicing and custom wheel builds, our Chesterfield workshop keeps your bike dialled."
+        headline="Servicing and Repairs in Chesterfield."
+        copy="From a quick adjustment to a complete strip and rebuild. Labour and parts are priced separately, and we ask before we do extra work."
         image={MEDIA_REGISTRY.workshopHero.src}
         imageAlt={MEDIA_REGISTRY.workshopHero.alt}
         objectPosition="object-center"
         align="left"
         ctas={[
           { label: 'Explore Workshop Services', href: '/services', variant: 'primary' },
-          { label: 'Request Workshop Booking', href: '/services/workshop-booking', variant: 'outline' },
+          { label: 'Book a Service', href: '/services/workshop-booking', variant: 'outline' },
         ]}
       />
 
@@ -397,39 +397,33 @@ export default function HomePage() {
           <div className="lg:col-span-6 space-y-5">
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#4A6B4E]">
               <MapPin size={14} />
-              <span>Peak Bikes Mobile · S40–S45, DE4 &amp; DE45</span>
+              <span>Mobile Service</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#17191B]">
-              The Workshop Comes to Your Driveway.
+              Servicing Where You Are.
             </h2>
             <p className="text-base text-[#373B3E] leading-relaxed">
-              Book mobile servicing at your home or workplace across Chesterfield and the Peak District. Check your postcode coverage and submit a booking request in minutes.
+              Our mobile service is for homes and workplaces around Chesterfield. See which areas it covers and whether bookings are open.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
                 to="/mobile-bike-shop"
                 className="inline-flex items-center gap-2 rounded-[4px] bg-[#17191B] hover:bg-[#4A6B4E] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white transition-colors"
               >
-                <Truck size={14} /> Explore Peak Bikes Mobile
-              </Link>
-              <Link
-                to="/mobile-bike-shop/areas"
-                className="inline-flex items-center gap-2 rounded-[4px] border border-[#17191B]/25 hover:border-[#4A6B4E] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#17191B] hover:text-[#4A6B4E] transition-colors"
-              >
-                Check Postcode Coverage
+                <Truck size={14} /> See the Mobile Service
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 9. Technical Advice, Finance & Riding Guides */}
+      {/* 9. Guides */}
       <section className="py-16 sm:py-20 bg-[#F7F7F5] border-b border-[#E5E5E2]">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#4A6B4E] mb-1.5">
-                Technical Advice &amp; Riding Guides
+                Help and Guides
               </p>
               <h2 className="text-2xl sm:text-4xl font-light tracking-tight text-[#17191B]">
                 Rider Resources
@@ -471,7 +465,7 @@ export default function HomePage() {
       </section>
 
       <ScrollReveal>
-        <FinanceBanner />
+        <ServicesBanner />
       </ScrollReveal>
 
       <ScrollReveal>

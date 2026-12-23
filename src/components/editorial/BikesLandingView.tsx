@@ -229,9 +229,9 @@ export function BikesLandingView({
       ) : (
         <EditorialProductShowcase
           products={featuredBikes}
-          eyebrow="Live Workshop Catalogue"
+          eyebrow="In the Catalogue"
           heading="Featured Bikes"
-          subheading="Selected builds currently in stock and prepared to our 42-point Cytech Pre-Delivery Inspection standard."
+          subheading="Bikes you can order online now."
           viewAllHref="/bikes/all"
           viewAllLabel="View All Bikes"
         />
@@ -248,8 +248,7 @@ export function BikesLandingView({
               <h2 className="pb-section-title text-av-ivory">Discovery by Discipline</h2>
             </div>
             <p className="max-w-md text-sm font-light text-av-mist leading-relaxed">
-              Every riding style below links directly to builds currently supported in the Peak Bikes
-              catalogue.
+              Pick the riding you do most, and see the bikes made for it.
             </p>
           </div>
 
@@ -272,7 +271,6 @@ export function BikesLandingView({
                     <span className="text-[11px] font-light uppercase tracking-[0.16em] text-av-accent">
                       {style.eyebrow}
                     </span>
-                    <span className="text-[11px] font-light text-av-mist">{style.stat}</span>
                   </div>
                   <h3 className="text-xl font-light text-av-ivory group-hover:text-av-accent transition-colors">
                     {style.title}
@@ -293,7 +291,7 @@ export function BikesLandingView({
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>
               <p className="text-[11px] font-light uppercase tracking-[0.2em] text-av-accent mb-3">
-                Component & Frame Partners
+                Brands
               </p>
               <h2 className="pb-section-title text-av-ivory">Featured Brands</h2>
             </div>
@@ -342,12 +340,11 @@ export function BikesLandingView({
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10">
           <div className="max-w-2xl mb-12">
             <p className="text-[11px] font-light uppercase tracking-[0.2em] text-av-accent mb-3">
-              Peak Bikes Journal & Guides
+              Guides
             </p>
-            <h2 className="pb-section-title text-av-ivory">Buying Guidance & Workshop Standards</h2>
+            <h2 className="pb-section-title text-av-ivory">Buying and Workshop Guides</h2>
             <p className="mt-3 text-sm sm:text-base font-light text-av-mist leading-relaxed">
-              Practical resources from our technical team to help you size your frame, understand
-              suspension, and plan your purchase.
+              Help with frame size, batteries and booking the workshop.
             </p>
           </div>
 
@@ -392,8 +389,7 @@ export function BikesLandingView({
                 Explore the Complete Peak Bikes Catalogue
               </h2>
               <p className="mt-4 text-sm sm:text-base font-light text-av-mist max-w-2xl leading-relaxed">
-                Filter every available build by wheel size, suspension travel, frame material, brand,
-                and live UK stock — backed by our 42-point Cytech Pre-Delivery Inspection.
+                Filter every bike by wheel size, suspension travel, frame material and stock.
               </p>
             </div>
             <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 lg:items-end">
@@ -405,11 +401,11 @@ export function BikesLandingView({
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/info/help"
+                href="/info/contact"
                 className="inline-flex items-center justify-center gap-2 rounded-[2px] border border-white/20 px-7 py-4 text-xs font-light uppercase tracking-[0.16em] text-av-ivory hover:border-av-accent hover:text-av-accent transition-colors min-h-[48px] w-full sm:w-auto lg:w-full"
               >
                 <ShieldCheck className="h-4 w-4 text-av-accent" />
-                <span>Speak to Workshop</span>
+                <span>Contact Us</span>
               </Link>
             </div>
           </div>

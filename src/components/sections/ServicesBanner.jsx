@@ -7,29 +7,29 @@ import { Bike, Wrench, Package } from 'lucide-react'
 
 const services = [
   {
-    icon: Bike,
-    title: 'Workshop & Mobile Servicing',
-    subtitle: 'Chesterfield & Surrounding Areas',
-    description: 'Book your bike into our Chesterfield workshop or schedule Peak Bikes Mobile to visit your home or workplace.',
-    cta: { text: 'Explore Servicing', url: '/services' },
+    icon: Wrench,
+    title: 'Workshop',
+    subtitle: 'In Chesterfield',
+    description: 'Book a service or a repair online. We ask for your approval before we fit parts or do extra work.',
+    cta: { text: 'See Workshop Services', url: '/services' },
   },
   {
-    icon: Wrench,
-    title: 'Pre-Delivery Inspection',
-    subtitle: 'Every bike built & checked',
-    description: 'Every complete bike is assembled, torque-checked, and safety-inspected by our workshop team before dispatch.',
-    cta: { text: 'Build Your Bike', url: '/builder' },
+    icon: Bike,
+    title: 'Bike Builder',
+    subtitle: 'Plan a build',
+    description: 'Choose a bike and parts, and see which specifications match and which need checking.',
+    cta: { text: 'Open the Bike Builder', url: '/builder' },
   },
   {
     icon: Package,
-    title: 'Free UK Delivery',
-    subtitle: 'On orders over £50',
-    description: 'Fast, tracked UK delivery on orders over £50. Complete bikes are dispatched in protective bike-specific packaging.',
-    cta: { text: 'Delivery & Returns', url: '/legal/shipping-delivery' },
+    title: 'Delivery',
+    subtitle: 'Free on orders of £50 or more',
+    description: 'Below £50, delivery costs £4.99. You see the charge before you pay.',
+    cta: { text: 'Delivery', url: '/legal/shipping-delivery' },
   },
 ]
 
-export default function FinanceBanner() {
+export default function ServicesBanner() {
   return (
     <section className="py-16 sm:py-20 bg-white border-b border-[#E5E5E2]">
       <div className="max-w-7xl mx-auto px-6">
@@ -44,7 +44,7 @@ export default function FinanceBanner() {
             Our Services
           </p>
           <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#17191B]">
-            Why Shop with Peak Bikes?
+            Shop, Build and Service
           </h2>
         </motion.div>
 

@@ -14,12 +14,14 @@ interface RepairsDirectoryClientProps {
   categories: ServiceCategory[]
   services: ServiceCatalogItem[]
   mode?: 'all' | 'mobile'
+  mobileLive?: boolean
 }
 
 export function RepairsDirectoryClient({
   categories,
   services,
   mode = 'all',
+  mobileLive = false,
 }: RepairsDirectoryClientProps) {
   const [activeCategory, setActiveCategory] = useState<string>('all')
   const [operationFilter, setOperationFilter] = useState<'all' | 'both' | 'workshop_only'>('all')
@@ -66,7 +68,7 @@ export function RepairsDirectoryClient({
           ))}
         </div>
 
-        {mode === 'all' && (
+        {mode === 'all' && mobileLive && (
           <div className="flex items-center gap-2">
             {(
               [
@@ -99,7 +101,7 @@ export function RepairsDirectoryClient({
             No repairs are currently listed for this filter.
           </p>
           <p className="text-xs text-av-mist max-w-md mx-auto">
-            You can still submit a workshop or mobile booking request describing the work required and our mechanics will confirm availability and pricing.
+            You can still send us a request. Tell us what is wrong and we will reply with a price and a time.
           </p>
           <Link
             href={mode === 'mobile' ? '/mobile-bike-shop/book' : '/services/workshop-booking'}
@@ -113,6 +115,7 @@ export function RepairsDirectoryClient({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {filtered.map((svc) => {
             const isMobileCapable =
+              mobileLive &&
               (svc.operationMode === 'both' || svc.operationMode === 'mobile_only') &&
               svc.mobileCapabilityVerified
 
@@ -213,7 +216,7 @@ export function RepairsDirectoryClient({
                   {mode === 'mobile' ? 'Book Mobile Service' : 'Book Workshop'}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
-                {mode === 'all' && isMobileCapable && (
+                {mode === 'all' && mobileLive && isMobileCapable && (
                   <Link
                     href={`/mobile-bike-shop/book?service=${encodeURIComponent(svc.slug)}`}
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-xs uppercase tracking-[0.12em] text-av-mist hover:text-av-accent transition-colors"

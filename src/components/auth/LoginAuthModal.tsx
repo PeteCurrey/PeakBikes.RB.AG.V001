@@ -55,7 +55,7 @@ const GROUP_META: Record<
   STAFF: {
     label: 'Peak Bikes Staff',
     eyebrow: 'STORE & ADMIN',
-    placeholder: 'name@peakbikes.co.uk',
+    placeholder: 'you@example.com',
     accentColor: 'text-[#739376]',
     defaultDestination: '/admin',
     forgotHref: '/account/forgot-password',

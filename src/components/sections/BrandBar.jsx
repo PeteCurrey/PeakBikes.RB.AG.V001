@@ -19,7 +19,7 @@ export default function BrandBar() {
             to="/brands"
             className="text-xs font-semibold uppercase tracking-[0.14em] text-[#74787B] hover:text-[#4A6B4E] transition-colors whitespace-nowrap"
           >
-            Top Brands →
+            Brands →
           </Link>
         </div>
 

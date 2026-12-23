@@ -33,8 +33,10 @@ type BookingFilterTab = 'all' | 'upcoming' | 'pending' | 'completed' | 'closed'
 
 export function CustomerServiceBookingsClient({
   initialBookings,
+  mobileLive = false,
 }: {
   initialBookings: BookingRow[]
+  mobileLive?: boolean
 }) {
   const router = useRouter()
   const [bookings, setBookings] = useState<BookingRow[]>(initialBookings)
@@ -142,7 +144,7 @@ export function CustomerServiceBookingsClient({
       <div className="border-b border-pb-border pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent mb-2">
-            Workshop &amp; Mobile
+            Workshop
           </p>
           <h1 className="text-2xl sm:text-3xl font-light text-av-ivory">Service Bookings</h1>
           <p className="text-sm text-av-mist mt-1">
@@ -157,13 +159,15 @@ export function CustomerServiceBookingsClient({
             Book Workshop
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
-          <Link
-            href="/mobile-bike-shop/book"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-av-accent text-av-canvas text-xs uppercase tracking-[0.12em] hover:bg-pb-orange-bright transition-colors"
-          >
-            Book Mobile Service
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          {mobileLive && (
+            <Link
+              href="/mobile-bike-shop/book"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-av-accent text-av-canvas text-xs uppercase tracking-[0.12em] hover:bg-pb-orange-bright transition-colors"
+            >
+              Book Mobile Service
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
         </div>
       </div>
 
@@ -206,7 +210,7 @@ export function CustomerServiceBookingsClient({
             {bookings.length === 0 ? 'No service bookings yet' : 'No bookings in this category'}
           </h2>
           <p className="text-xs text-av-mist max-w-md mx-auto">
-            Book your bike into our Chesterfield workshop or schedule a Peak Bikes Mobile visit to your home or workplace.
+            Book your bike into our Chesterfield workshop and it will appear here.
           </p>
         </div>
       ) : (

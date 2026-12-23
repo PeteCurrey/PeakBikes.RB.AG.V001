@@ -35,7 +35,7 @@ export default async function CustomerOrdersPage({
         <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent mb-1.5">Order History</p>
         <h1 className="text-2xl font-light text-av-ivory tracking-tight">My Orders</h1>
         <p className="text-sm text-av-mist mt-1">
-          Review your Peak Bikes purchases, payment statuses, and live courier tracking.
+          See what you bought, whether it has been sent, and any tracking details.
         </p>
       </div>
 

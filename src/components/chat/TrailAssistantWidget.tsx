@@ -206,8 +206,8 @@ export default function TrailAssistantWidget({
       return {
         id: `greet_${Date.now()}`,
         role: 'assistant',
-        content: `Hey! I'm ${assistantName}, Peak Bikes' AI trail specialist. I see you're looking at the **${p.name}** (£${p.price.toLocaleString()}). Want a hand with frame sizing, specs, or independent reviews?`,
-        quickReplies: ['What size do I need?', '0% finance breakdown', 'Independent reviews', 'Talk to a human'],
+        content: `Hey! I'm ${assistantName}, the Peak Bikes automated assistant. I see you're looking at the **${p.name}** (£${p.price.toLocaleString()}). Want a hand with frame sizing, specs, or independent reviews?`,
+        quickReplies: ['What size do I need?', 'How much is delivery?', 'Independent reviews', 'Talk to a human'],
         timestamp: Date.now(),
       }
     }
@@ -215,7 +215,7 @@ export default function TrailAssistantWidget({
       return {
         id: `greet_${Date.now()}`,
         role: 'assistant',
-        content: `Hey! I'm ${assistantName}, Peak Bikes' AI trail specialist. You're browsing **${pageContext.pageLabel}** — tell me what trails you ride or your rough budget and I'll point you straight to the best setup.`,
+        content: `Hey! I'm ${assistantName}, the Peak Bikes automated assistant. You're browsing **${pageContext.pageLabel}** — tell me what trails you ride or your rough budget and I'll point you straight to the best setup.`,
         quickReplies: ['Recommend a bike', 'Compare what I viewed', 'Sizing advice', 'Talk to a human'],
         timestamp: Date.now(),
       }
@@ -224,7 +224,7 @@ export default function TrailAssistantWidget({
       id: `greet_${Date.now()}`,
       role: 'assistant',
       content: settings.welcomeMessage || DEFAULT_CHATBOT_SETTINGS.welcomeMessage,
-      quickReplies: ['Recommend a bike', 'Sizing & geometry help', '0% APR finance', 'Talk to a human'],
+      quickReplies: ['Recommend a bike', 'Sizing & geometry help', 'How much is delivery?', 'Talk to a human'],
       timestamp: Date.now(),
     }
   }, [pageContext, assistantName, settings.welcomeMessage])
@@ -372,7 +372,7 @@ export default function TrailAssistantWidget({
         : null,
       handoffNote.trim()
         ? `Question: ${handoffNote.trim()}`
-        : 'Requested human specialist follow-up via AI Shopping Assistant.',
+        : 'Requested human follow-up from the shopping assistant.',
     ]
       .filter(Boolean)
       .join('\n')
@@ -384,7 +384,7 @@ export default function TrailAssistantWidget({
         body: JSON.stringify({
           name: handoffName.trim(),
           email: handoffEmail.trim(),
-          subject: `AI Assistant Handover: ${snap.pageContext.pageLabel}`,
+          subject: `Chat handover: ${snap.pageContext.pageLabel}`,
           message: contextSummary,
         }),
       })
@@ -492,9 +492,9 @@ export default function TrailAssistantWidget({
                 <button
                   type="button"
                   onClick={() => setShowTransparency((v) => !v)}
-                  title="AI Transparency & Privacy"
+                  title="About this assistant"
                   className="w-8 h-8 rounded flex items-center justify-center text-av-mist hover:text-av-ivory hover:bg-av-raised transition-colors"
-                  aria-label="AI Transparency and Privacy Information"
+                  aria-label="About this assistant"
                 >
                   <Info size={14} />
                 </button>
@@ -553,25 +553,23 @@ export default function TrailAssistantWidget({
               )}
             </div>
 
-            {/* AI Transparency & Privacy Drawer */}
+            {/* About this assistant */}
             {showTransparency && (
               <div className="px-4 py-3 bg-av-abyss/90 border-b border-pb-border text-[11px] text-av-mist space-y-1.5">
                 <div className="font-display font-700 uppercase tracking-wider text-av-ivory">
-                  AI Transparency & Privacy Notice
+                  About This Assistant
                 </div>
                 <p className="leading-relaxed">
-                  You are chatting with an automated AI shopping assistant, not a human employee. It
-                  uses Peak Bikes&apos; catalogue and (when asked for reviews) approved external cycling
-                  sources. Chat history stays in your browser session unless you submit a human
-                  support handover.
+                  This is an automated assistant, not a person. It follows set rules and looks up our
+                  catalogue. Your chat stays in this browser tab unless you ask for a person.
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <Link
-                    to="/legal/ai"
+                    to="/legal/automated-assistant"
                     onClick={() => setIsOpen(false)}
                     className="text-pb-orange hover:underline"
                   >
-                    AI & Privacy Notice
+                    How it works
                   </Link>
                   <button
                     type="button"

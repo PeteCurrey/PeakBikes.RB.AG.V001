@@ -110,8 +110,7 @@ export function PeakClubManageClient({
               </h2>
               <p className="text-xs text-av-mist mt-1">
                 £{Number(initialSub.gross_amount_gbp).toFixed(2)} /{' '}
-                {initialSub.billing_interval === 'year' ? 'year' : 'month'} (inc. £
-                {Number(initialSub.vat_amount_gbp).toFixed(2)} VAT) · Status:{' '}
+                {initialSub.billing_interval === 'year' ? 'year' : 'month'} · Status:{' '}
                 <strong className="text-av-ivory uppercase">{initialSub.status}</strong>
               </p>
             </div>

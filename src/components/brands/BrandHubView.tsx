@@ -113,7 +113,7 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
               Engineering Philosophy
             </p>
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#17191B]">
-              One Platform. Zero Compromise.
+              One Bike. No Filler Models.
             </h2>
             {brand.story.map((p, idx) => (
               <p key={idx} className="text-sm sm:text-base text-[#373B3E] leading-relaxed">
@@ -125,10 +125,11 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
             <div className="relative aspect-[16/10] overflow-hidden rounded-[4px] border border-[#E5E5E2]">
               <img
                 src="/images/brands/alkota/project-01/laboratory-stress-fatigue-bench.jpg"
-                alt="ALKOTA laboratory chassis stress and fatigue testing bench"
+                alt="Concept image: a design meeting with Project 01 in the background"
                 loading="lazy"
                 className="w-full h-full object-cover"
               />
+              <span className="absolute bottom-3 left-3 rounded-[3px] bg-[#17191B]/85 px-2 py-1 text-xs text-white">Concept visualisation</span>
             </div>
           </div>
         </div>
@@ -145,6 +146,7 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
                 loading="lazy"
                 className="w-full h-full object-cover"
               />
+              <span className="absolute bottom-3 left-3 rounded-[3px] bg-[#17191B]/85 px-2 py-1 text-xs text-white">Concept visualisation</span>
             </div>
             <div className="lg:col-span-5 p-8 sm:p-10 flex flex-col justify-between gap-6">
               <div className="space-y-4">

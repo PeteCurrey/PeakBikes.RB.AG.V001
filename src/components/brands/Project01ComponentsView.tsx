@@ -31,13 +31,13 @@ export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry 
           </nav>
 
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E65B27]">
-            {project.codeName} · Integrated Build Architecture
+            {project.codeName} · Planned Components
           </p>
           <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#17191B]">
-            Project 01 Component Architecture
+            Project 01 Components
           </h1>
           <p className="text-base text-[#373B3E] max-w-2xl leading-relaxed">
-            Verified R00 development component selections. Each module clearly distinguishes exact Peak Bikes catalogue matches, related stocked alternatives (not fitted to Project 01), and non-stocked specifications.
+            The main components ALKOTA plans to use. They are still under review and may change. If we sell a part, you will see a link to it.
           </p>
         </div>
       </section>
@@ -93,6 +93,7 @@ export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry 
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E65B27]">
                       {comp.category} · {comp.manufacturer}
                     </p>
+                    {comp.category === 'Chassis' && <p className="text-xs text-[#74787B]">Concept visualisation</p>}
                     <h2 className="text-lg font-semibold text-[#17191B] mt-0.5">{comp.product}</h2>
                     <p className="text-xs text-[#74787B]">{comp.variant}</p>
                   </div>
@@ -156,7 +157,7 @@ export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry 
                   </div>
                 ) : (
                   <div className="w-full px-4 py-2.5 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2] text-[11px] font-medium text-[#74787B]">
-                    {comp.catalogueMatchNote || 'Not currently stocked · R00 Specification Reference'}
+                    {(comp.catalogueMatchType === 'not_stocked' && comp.catalogueMatchNote) || 'Not currently stocked by Peak Bikes.'}
                   </div>
                 )}
               </div>

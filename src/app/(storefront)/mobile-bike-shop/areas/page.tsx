@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import React from 'react'
+import { redirect } from 'next/navigation'
+import { isMobileServiceLive } from '@/config/facts'
 import { Link } from '@/lib/next-link'
 import { ArrowRight, MapPin } from 'lucide-react'
 import { getMobileServiceAreas } from '@/lib/services/areas'
@@ -17,6 +19,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function MobileServiceAreasPage() {
+  if (!isMobileServiceLive()) redirect('/mobile-bike-shop')
   const areas = await getMobileServiceAreas()
 
   return (
@@ -29,7 +32,7 @@ export default async function MobileServiceAreasPage() {
           Confirmed Mobile Service Areas
         </h1>
         <p className="text-sm sm:text-base text-av-mist max-w-2xl leading-relaxed">
-          Peak Bikes Mobile currently operates strictly within the confirmed Derbyshire and Peak District edge zones listed below. Enter your postcode to check coverage, travel surcharge status, or submit an out-of-area request.
+          We visit only the areas listed below. Enter your postcode to check yours and see any travel charge.
         </p>
       </header>
 
