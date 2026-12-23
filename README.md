@@ -30,7 +30,8 @@ Fill in `.env.local` with the **staging** Supabase project and Stripe **test** k
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript |
-| `npm test` | Unit tests; needs no database |
+| `npm test` | Unit tests, and database tests on an in-memory Postgres. Needs no keys |
+| `npm run test:buying` | Builds the site and tests buying, booking, refunds and emails against local stand-ins for Supabase, Stripe and Resend. Needs no keys. First run `npx playwright install chromium`. It does not replace a run against Stripe test mode, and does not test row-level security |
 | `npx playwright test` | Browser tests. Run `npm run build` first. Some create and delete records in the configured database |
 | `npm run seed:supabase` | Adds brands and categories to the configured database |
 
@@ -60,3 +61,15 @@ Never run migrations or seeds against production without the owner's explicit ap
 Merging to `main` deploys to production on Vercel.
 
 Private project. All rights reserved.
+
+## Email
+
+Orders, bookings, enquiries and the newsletter queue their emails in `email_outbox`; Resend delivers them. The scheduled job retries failures. An email is dropped if it cannot be sent within 48 hours.
+
+| Variable | Purpose |
+| --- | --- |
+| `RESEND_API_KEY` | Without it no email is sent and the newsletter form says it is unavailable |
+| `EMAIL_FROM` | Sender, on a domain verified in Resend |
+| `EMAIL_REPLY_TO` | Where customer replies go. Estimates are approved by reply, so set it |
+| `STAFF_ALERT_EMAIL` | Receives an alert for every order, booking and enquiry |
+| `EMAIL_TEST_RECIPIENT` | Required outside the live site: every email goes here instead of to the customer |
