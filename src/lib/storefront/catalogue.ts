@@ -1,3 +1,5 @@
+import { provenText } from '@/config/claims'
+import { hasPublicBrandPage } from '@/config/facts'
 import { createSupabaseServerClient, isSupabaseConfigured } from '@/lib/supabase/server'
 
 export interface StorefrontProduct {
@@ -153,7 +155,7 @@ export async function getPublishedStorefrontProducts(): Promise<{
       gallery,
       inStock: isInStock,
       stockCount: mappedVariants.length > 0 ? totalStock : 0,
-      leadTime: isInStock ? 'In stock — workshop dispatch available' : 'Currently out of stock',
+      leadTime: isInStock ? 'In stock' : 'Currently out of stock',
       isFeatured: Boolean(p.is_featured),
       description: p.description ?? '',
       highlights: Array.isArray(p.highlights) ? p.highlights : [],
@@ -198,7 +200,7 @@ export async function getPublishedStorefrontBrands(): Promise<{
     return { source: 'supabase', brands: [] }
   }
 
-  const mapped: StorefrontBrand[] = data.map((b: any) => ({
+  const mapped: StorefrontBrand[] = data.filter((b: any) => hasPublicBrandPage(b.slug)).map((b: any) => ({
     id: b.slug,
     slug: b.slug,
     name: b.name,
@@ -206,8 +208,8 @@ export async function getPublishedStorefrontBrands(): Promise<{
     url: `/brands/${b.slug}`,
     initial: b.name.slice(0, 4).toUpperCase(),
     color: b.brand_palette?.accent || '#739376',
-    description: b.description ?? null,
-    tagline: b.tagline ?? null,
+    description: provenText(b.description) || null,
+    tagline: provenText(b.tagline) || null,
     brandKind: b.brand_kind ?? 'manufacturer',
     priorityTier: b.priority_tier ?? 'P3',
     publicationStatus: b.publication_status ?? 'draft',

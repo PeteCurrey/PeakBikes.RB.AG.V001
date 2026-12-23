@@ -233,7 +233,7 @@ export default async function AccountOverviewPage() {
             </div>
             <h3 className="text-base font-light text-av-ivory">No orders placed yet</h3>
             <p className="text-xs text-av-mist max-w-md mx-auto">
-              When you place an order with Peak Bikes, your order confirmation, VAT receipt and live courier tracking will appear here.
+              When you place an order with Peak Bikes, it will appear here with its status and any tracking details.
             </p>
             <Link
               href="/bikes"

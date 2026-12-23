@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { isMobileServiceLive } from '@/config/facts'
 import { LEGAL_POLICIES } from '@/lib/legal/legal-content-registry'
 import { getIndexableBrandSlugsForSitemap } from '@/lib/brands/catalogue-brands'
 import { getPublishedStorefrontBrands, getPublishedStorefrontProducts } from '@/lib/storefront/catalogue'
@@ -63,25 +64,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/services/repairs',
     '/services/workshop-booking',
     '/mobile-bike-shop',
-    '/mobile-bike-shop/services',
-    '/mobile-bike-shop/service-plans',
-    '/mobile-bike-shop/areas',
-    '/mobile-bike-shop/how-it-works',
-    '/mobile-bike-shop/book',
-    '/mobile-bike-shop/faq',
-    '/info/finance',
-    '/info/cycle-to-work',
     '/info/advice',
     '/info/help',
-    '/info/delivery',
-    '/info/returns',
-    '/info/sizing',
-    '/info/warranty',
     '/info/about',
     '/info/contact',
     '/legal',
   ]
 
+  const mobileRoutes = isMobileServiceLive()
+    ? ['services', 'service-plans', 'areas', 'how-it-works', 'book', 'faq'].map((page) => `/mobile-bike-shop/${page}`)
+    : []
   const policyRoutes = Object.keys(LEGAL_POLICIES).map((slug) => `/legal/${slug}`)
 
   const [indexableBrandSlugs, activeBrandsRes, prodRes] = await Promise.all([
@@ -100,7 +92,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const productRoutes = prodRes.products.map((p) => `/products/${p.slug}`)
 
   const allRoutes = Array.from(
-    new Set([...staticRoutes, ...policyRoutes, ...brandRoutes, ...productRoutes])
+    new Set([...staticRoutes, ...mobileRoutes, ...policyRoutes, ...brandRoutes, ...productRoutes])
   )
 
   return allRoutes.map((route) => ({

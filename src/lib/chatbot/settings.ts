@@ -1,5 +1,6 @@
 import { promises as fs } from 'fs'
 import path from 'path'
+import { hasUnprovenClaim } from '@/config/claims'
 import { createSupabaseServerClient, createSupabaseServiceClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import {
   ChatbotSettingsSchema,
@@ -40,6 +41,16 @@ async function writeLocalFallback(settings: ChatbotSettings): Promise<void> {
   }
 }
 
+/** Older saved wording called the rule-based assistant "AI". Show the default instead. */
+export function honestSettings(settings: ChatbotSettings): ChatbotSettings {
+  const honest = (text: string, fallback: string) => (/\bAI\b/.test(text) || hasUnprovenClaim(text) ? fallback : text)
+  return {
+    ...settings,
+    roleTitle: honest(settings.roleTitle, DEFAULT_CHATBOT_SETTINGS.roleTitle),
+    welcomeMessage: honest(settings.welcomeMessage, DEFAULT_CHATBOT_SETTINGS.welcomeMessage),
+  }
+}
+
 export async function getChatbotSettings(): Promise<{
   settings: ChatbotSettings
   source: 'supabase' | 'local_file' | 'default'
@@ -59,7 +70,7 @@ export async function getChatbotSettings(): Promise<{
           ...(typeof data.value === 'object' ? data.value : {}),
         })
         if (parsed.success) {
-          return { settings: parsed.data, source: 'supabase' }
+          return { settings: honestSettings(parsed.data), source: 'supabase' }
         }
       }
     }

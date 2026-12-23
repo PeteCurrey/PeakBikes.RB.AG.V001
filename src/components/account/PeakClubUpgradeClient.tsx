@@ -129,7 +129,7 @@ export function PeakClubUpgradeClient({
                   £{Number(plan.price_gbp).toFixed(2)}
                   <span className="text-xs text-av-mist">
                     {' '}
-                    / {plan.billing_interval === 'year' ? 'year' : 'month'} (inc. VAT)
+                    / {plan.billing_interval === 'year' ? 'year' : 'month'}
                   </span>
                 </div>
                 <p className="text-xs text-av-mist mt-2">
@@ -153,7 +153,7 @@ export function PeakClubUpgradeClient({
               <li>
                 <strong>Selected Plan:</strong> {selectedPlan.name} at £
                 {Number(selectedPlan.price_gbp).toFixed(2)} per{' '}
-                {selectedPlan.billing_interval === 'year' ? 'year' : 'month'} (inclusive of 20% UK VAT).
+                {selectedPlan.billing_interval === 'year' ? 'year' : 'month'}.
               </li>
               <li>
                 <strong>Auto-Renewal:</strong> Recurs automatically unless cancelled online before the next billing date.

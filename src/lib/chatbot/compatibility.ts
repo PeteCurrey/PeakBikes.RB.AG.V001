@@ -37,7 +37,7 @@ export interface ComponentCompatibilityResult {
 }
 
 const SAFETY_DISCLAIMER =
-  'Automated spec check only — dimensional alignment does not guarantee manufacturer frame approval. Have a qualified Peak Bikes mechanic verify torque, clearance, and warranty compliance before riding.'
+  'Automated spec check only — dimensional alignment does not guarantee manufacturer frame approval. Ask a mechanic to check torque, clearance, and warranty compliance before riding.'
 
 function normalizeSpecsText(p: StorefrontProduct): string {
   const specStr = Object.entries(p.specs || {})

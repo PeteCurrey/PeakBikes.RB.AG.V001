@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'All Bikes | Peak Bikes Catalogue',
     description:
-      'Filter and compare every Peak Bikes build in stock, prepared to our 42-point Cytech Pre-Delivery Inspection.',
+      'Filter and compare every bike in our catalogue by type, wheel size, travel and price.',
     url: '/bikes/all',
     type: 'website',
   },

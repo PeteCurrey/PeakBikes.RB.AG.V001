@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import React from 'react'
+import { redirect } from 'next/navigation'
+import { isMobileServiceLive } from '@/config/facts'
 import { Link } from '@/lib/next-link'
 import { ArrowRight, CheckCircle2, Info, XCircle } from 'lucide-react'
 import {
@@ -13,13 +15,14 @@ import { MobileWorkshopImage } from '@/components/services/MobileWorkshopImage'
 export const metadata: Metadata = {
   title: 'Mobile Service Plans | Peak Bikes Mobile',
   description:
-    'Compare Mobile Essential, Mobile Performance, and Mobile Complete bicycle servicing plans delivered to your home or workplace.',
+    'Compare our bike service plans at your home or workplace, with what each one includes.',
   alternates: { canonical: 'https://peakbikes.co.uk/mobile-bike-shop/service-plans' },
 }
 
 export const dynamic = 'force-dynamic'
 
 export default async function MobileServicePlansPage() {
+  if (!isMobileServiceLive()) redirect('/mobile-bike-shop')
   const mobilePlans = await getServicePlans('mobile')
 
   return (
@@ -32,7 +35,7 @@ export default async function MobileServicePlansPage() {
           Mobile Service Plans
         </h1>
         <p className="text-sm sm:text-base text-av-mist max-w-2xl leading-relaxed">
-          Receive structured mechanical servicing at home or work without losing riding days to shop drop-offs. Every plan is a single-visit booking (no recurring subscription charges) with parts quoted separately.
+          Each plan covers labour for one visit. Parts are extra, and we ask before we fit them.
         </p>
       </header>
 
@@ -124,42 +127,6 @@ export default async function MobileServicePlansPage() {
         ))}
       </div>
 
-      {/* Comparison Table */}
-      <section className="space-y-6">
-        <h2 className="text-2xl font-light text-av-ivory">Plan Comparison</h2>
-        <div className="overflow-x-auto rounded-[2px] border border-white/10 bg-[#111A2E]/60">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-white/10 bg-[#060A14]/80 text-av-graphite uppercase tracking-[0.14em]">
-              <tr>
-                <th className="p-4">Check / Procedure</th>
-                <th className="p-4">Mobile Essential</th>
-                <th className="p-4">Mobile Performance</th>
-                <th className="p-4">Mobile Complete</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/10 text-av-mist">
-              {[
-                ['Full M-Check Safety Inspection', 'Included', 'Included', 'Included'],
-                ['Brake & Gear Adjustment', 'Included', 'Included', 'Included'],
-                ['Torque Check & Chain Wear Audit', 'Included', 'Included', 'Included'],
-                ['On-Site Drivetrain Deep Clean', '—', 'Included', 'Included'],
-                ['Lateral Wheel Truing', '—', 'Included', 'Included'],
-                ['Gear Cable Replacement Labour', '—', 'Included', 'Included'],
-                ['Hydraulic Brake Bleed Labour (Supported)', '—', 'Add-on', 'Included'],
-                ['Tubeless Sealant Refresh Labour', '—', 'Add-on', 'Included'],
-                ['Headset & BB Service Labour (Accessible)', 'Check only', 'Assessment', 'Included'],
-              ].map((row) => (
-                <tr key={row[0]}>
-                  <td className="p-4 text-av-ivory">{row[0]}</td>
-                  <td className="p-4">{row[1]}</td>
-                  <td className="p-4">{row[2]}</td>
-                  <td className="p-4 text-av-accent">{row[3]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
     </div>
   )
 }

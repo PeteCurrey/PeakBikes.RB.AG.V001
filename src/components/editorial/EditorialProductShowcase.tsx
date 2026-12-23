@@ -136,7 +136,7 @@ export function EditorialProductShowcase({
                   )}
                 </div>
                 <p className="text-[11px] font-light text-av-accent mt-1">
-                  {leadProduct.inStock ? 'In Stock · Ready for Cytech PDI' : 'Workshop Allocation'}
+                  {leadProduct.inStock ? 'In stock' : 'Out of stock'}
                 </p>
               </div>
 

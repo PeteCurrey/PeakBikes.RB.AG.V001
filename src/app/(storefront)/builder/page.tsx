@@ -3,9 +3,9 @@ import type { Metadata } from 'next'
 import UnifiedBikeBuilder from '@/components/builder/UnifiedBikeBuilder'
 
 export const metadata: Metadata = {
-  title: 'Build Your Dream Bike | Peak Bikes',
+  title: 'Bike Builder | Peak Bikes',
   description:
-    'Your bike, your specification. Choose, configure and verify components from live Peak Bikes stock with transparent pricing.',
+    'Choose a bike and parts, see the price, and find out which specifications match and which need checking.',
 }
 
 export default function BikeBuilderPage() {

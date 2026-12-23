@@ -1,3 +1,16 @@
+import {
+  FREE_DELIVERY_THRESHOLD_GBP,
+  STANDARD_DELIVERY_GBP,
+  TRADING_NAME,
+  WORKSHOP_ADDRESS_LINE,
+} from '@/config/facts'
+
+/**
+ * Customer policies. Each sentence must be true of the code as it runs, or a right
+ * UK law gives the customer. Promises beyond that need Pete's written yes first.
+ * A qualified adviser should check this wording before launch.
+ */
+
 export interface PolicySection {
   id: string
   heading: string
@@ -24,818 +37,646 @@ export interface LegalPolicy {
   relatedSlugs: string[]
 }
 
-export const LEGAL_POLICIES: Record<string, LegalPolicy> = {
-  'terms-of-use': {
-    slug: 'terms-of-use',
-    title: 'Website Terms of Use',
-    eyebrow: 'Using Peak Bikes',
-    categorySlug: 'using-peak-bikes',
-    categoryTitle: 'Using Peak Bikes',
-    metaDescription: 'Terms governing access to and use of the Peak Bikes website, product specifications, and digital tools.',
-    summary: 'Rules for browsing peakbikes.co.uk, using our sizing and finance calculators, and intellectual property ownership.',
-    effectiveDate: '1 December 2026',
-    version: '2.1',
-    keyTakeaways: [
-      'Accessing peakbikes.co.uk constitutes acceptance of these Terms of Use.',
-      'Finance and Cycle to Work calculators provide illustrative estimates only, not binding credit offers.',
-      'All photography, geometry charts, and 3D product renders remain the property of Peak Bikes Ltd or its licensors.',
-    ],
-    sections: [
-      {
-        id: 'about-these-terms',
-        heading: '1. About These Terms',
-        body: 'This website is operated by Peak Bikes, Unit 2 Old Brick Works Lane, Chesterfield, S41 7JD, United Kingdom. By accessing or browsing our storefront, you agree to comply with these Website Terms of Use.',
-      },
-      {
-        id: 'product-information',
-        heading: '2. Product Specifications & Calculators',
-        body: 'We take care to ensure frame geometry tables, component specifications, weights, and stock levels are accurate. Manufacturers occasionally substitute equivalent-grade components due to supply availability.',
-        bullets: [
-          'Product weights are stated for size Medium frames without pedals unless specified otherwise.',
-          'Monthly finance and Cycle to Work tax savings calculators are illustrative tools; final figures are confirmed by Novuna, PayPal, or your scheme provider.',
-        ],
-      },
-      {
-        id: 'intellectual-property',
-        heading: '3. Intellectual Property',
-        body: 'All brand marks, custom photography, 3D interactive assets, and editorial guides on this site are owned by Peak Bikes Ltd or used under licence from partner manufacturers (including Fox, Shimano, SRAM, and Endura). You may not scrape, mirror, or republish catalogue data for commercial use without written consent.',
-      },
-      {
-        id: 'governing-law',
-        heading: '4. Governing Law',
-        body: 'These terms are governed by the laws of England and Wales, and any disputes are subject to the non-exclusive jurisdiction of the courts of England and Wales.',
-      },
-    ],
-    relatedSlugs: ['terms-of-sale', 'acceptable-use', 'accessibility'],
-  },
+type PolicyInput = Omit<LegalPolicy, 'slug' | 'eyebrow' | 'categorySlug' | 'categoryTitle' | 'effectiveDate' | 'version'>
 
-  'acceptable-use': {
-    slug: 'acceptable-use',
-    title: 'Acceptable Use & Account Security Policy',
-    eyebrow: 'Using Peak Bikes',
-    categorySlug: 'using-peak-bikes',
-    categoryTitle: 'Using Peak Bikes',
-    metaDescription: 'Acceptable use standards, anti-bot rules, and customer account security obligations for Peak Bikes.',
-    summary: 'Prohibited automated scraping, checkout abuse, and how we protect customer and workshop accounts.',
-    effectiveDate: '1 December 2026',
-    version: '1.4',
-    keyTakeaways: [
-      'Automated scraping, inventory scalping bots, and credential stuffing are strictly prohibited.',
-      'You are responsible for keeping your account credentials and order reference links confidential.',
-      'Abusive conduct towards workshop or customer support staff will result in account suspension.',
-    ],
-    sections: [
-      {
-        id: 'prohibited-conduct',
-        heading: '1. Prohibited Technical Conduct',
-        body: 'You must not misuse our storefront, APIs, or checkout endpoints by introducing malicious payloads, attempting unauthorised access, or running automated purchasing bots.',
-        bullets: [
-          'No automated scraping of pricing, stock levels, or product imagery.',
-          'No circumvention of rate limits, MFA controls, or payment fraud checks.',
-          'No submission of false enquiries, fraudulent warranty claims, or abusive review content.',
-        ],
-      },
-      {
-        id: 'account-security',
-        heading: '2. Account & Order Security',
-        body: 'Notify us immediately at support@peakbikes.co.uk if you suspect unauthorised access to your order history, finance application, or saved delivery addresses.',
-      },
-    ],
-    relatedSlugs: ['terms-of-use', 'security', 'reviews-community'],
-  },
+const EFFECTIVE_DATE = '23 December 2026'
+const VERSION = '3.0'
 
-  accessibility: {
-    slug: 'accessibility',
-    title: 'Digital Accessibility Statement',
-    eyebrow: 'Using Peak Bikes',
-    categorySlug: 'using-peak-bikes',
-    categoryTitle: 'Using Peak Bikes',
-    metaDescription: 'Peak Bikes commitment to WCAG 2.2 AA accessibility across our storefront, mega menu, and checkout.',
-    summary: 'How we support keyboard navigation, screen readers, reduced motion, and high-contrast legibility.',
-    effectiveDate: '1 December 2026',
-    version: '1.2',
-    keyTakeaways: [
-      'We target WCAG 2.2 Level AA conformance across our storefront and checkout.',
-      'All smooth-scroll and GSAP animations respect prefers-reduced-motion: reduce.',
-      'Full keyboard navigation and Escape-key dismissal are supported in our full-screen mega menu, search, and basket drawer.',
-    ],
-    sections: [
+function group(
+  categorySlug: string,
+  categoryTitle: string,
+  policies: Record<string, PolicyInput>
+): Record<string, LegalPolicy> {
+  return Object.fromEntries(
+    Object.entries(policies).map(([slug, policy]) => [
+      slug,
       {
-        id: 'standards',
-        heading: '1. Accessibility Standards',
-        body: 'Peak Bikes is committed to making cycling retail accessible to every rider. Our Nocturne colour system is engineered for high text contrast (ivory #F2EEE6 on midnight canvas #0A1020 at 16.4:1) and clean Work Sans legibility.',
+        ...policy,
+        slug,
+        eyebrow: categoryTitle,
+        categorySlug,
+        categoryTitle,
+        effectiveDate: EFFECTIVE_DATE,
+        version: VERSION,
       },
-      {
-        id: 'assistive-features',
-        heading: '2. Built-In Assistive Support',
-        body: 'We test core user journeys including category filtering, product specification tables, and basket management with keyboard-only and reduced-motion settings.',
-        bullets: [
-          'Semantic landmarks, ARIA dialog roles, and focus trapping on overlays.',
-          'Automatic fallback to static imagery and native scrolling when prefers-reduced-motion is enabled.',
-          'Alternative text on product photography and descriptive button labels.',
-        ],
-      },
-      {
-        id: 'feedback',
-        heading: '3. Reporting an Accessibility Issue',
-        body: 'If you encounter a barrier or need product specifications in an alternative format, email support@peakbikes.co.uk and we will respond within 2 working days.',
-      },
-    ],
-    relatedSlugs: ['terms-of-use', 'complaints', 'ai'],
-  },
+    ])
+  )
+}
 
+const money = (value: number) => (Number.isInteger(value) ? `£${value}` : `£${value.toFixed(2)}`)
+
+const CONTACT =
+  `Use the form on our contact page (/info/contact), or write to ${TRADING_NAME}, ${WORKSHOP_ADDRESS_LINE}.`
+
+const buying = group('ecommerce-orders', 'Buying and Booking', {
   'terms-of-sale': {
-    slug: 'terms-of-sale',
-    title: 'Terms & Conditions of Sale',
-    eyebrow: 'Ecommerce & Consumer Rights',
-    categorySlug: 'ecommerce-orders',
-    categoryTitle: 'Ecommerce, Orders & Consumer Rights',
-    metaDescription: 'UK ecommerce terms of sale for bikes, components, clothing, and custom builds under the Consumer Rights Act 2015.',
-    summary: 'Contract formation, payment, workshop pre-delivery inspection, statutory consumer rights, and title to goods.',
-    effectiveDate: '1 December 2026',
-    version: '3.0',
+    title: 'Terms of Sale',
+    metaDescription: 'The terms that apply when you buy from Peak Bikes or book our workshop online.',
+    summary: 'What happens when you place an order or book a service, and what you can expect from us.',
     keyTakeaways: [
-      'A binding contract forms only when we dispatch your order and send a dispatch confirmation email.',
-      'All complete bikes undergo a documented mechanic Pre-Delivery Inspection (PDI) before shipping.',
-      'Your statutory rights under the Consumer Rights Act 2015 and Consumer Contracts Regulations 2013 are never restricted.',
+      'You pay by card through Stripe when you order.',
+      'You can cancel most online orders within 14 days of receiving them.',
+      'We ask for your approval before we fit parts or do extra work.',
     ],
     sections: [
       {
-        id: 'contract-formation',
-        heading: '1. Order Placement & Contract Formation',
-        body: 'Your order is an offer to purchase goods from Peak Bikes Ltd. After placing an order, you will receive an acknowledgement email. Acceptance takes place when we dispatch the goods from our Sheffield workshop or warehouse.',
+        id: 'who-we-are',
+        heading: '1. Who you are buying from',
+        body: `You are buying from ${TRADING_NAME}, ${WORKSHOP_ADDRESS_LINE}. ${CONTACT}`,
       },
       {
-        id: 'workshop-pdi',
-        heading: '2. Complete Bike Assembly & PDI',
-        body: 'Every mountain bike and e-MTB is built, torque-checked, indexed, and safety-inspected by a Cytech-qualified mechanic prior to boxing. For safe transit, handlebars are turned and pedals/front wheel may be removed; a torque key and setup guide are included.',
+        id: 'orders',
+        heading: '2. Placing an order',
+        body: 'Check your basket, enter your details and pay. We email a confirmation once Stripe tells us that the payment has gone through. If we cannot supply something you have paid for, we will tell you and refund you for it.',
+      },
+      {
+        id: 'payment',
+        heading: '3. Payment',
+        body: 'Payments are taken by Stripe. Your card number goes straight to Stripe and does not reach our systems.',
+      },
+      {
+        id: 'workshop',
+        heading: '4. Workshop bookings',
+        body: 'You can book a slot or send a request online. Labour and parts are priced separately. If your bike needs parts or work beyond what you booked, we send you an estimate and wait for your approval.',
+        bullets: [
+          'You can cancel a booking made online within 14 days of making it.',
+          'If you ask us to start work within those 14 days and then cancel, you pay for the work done up to that point.',
+          'Once the work is complete, that right to cancel ends.',
+        ],
+      },
+      {
+        id: 'your-rights',
+        heading: '5. Your legal rights',
+        body: 'The Consumer Rights Act 2015 says that goods must be as described, fit for purpose and of satisfactory quality, and that services must be carried out with reasonable care and skill. Nothing in these terms takes those rights away.',
+      },
+      {
+        id: 'law',
+        heading: '6. Which law applies',
+        body: 'The law of England and Wales applies. If you live in Scotland or Northern Ireland, you keep the protection of the law there and can use your local courts.',
+      },
+    ],
+    relatedSlugs: ['shipping-delivery', 'returns-refunds', 'warranty'],
+  },
+  'shipping-delivery': {
+    title: 'Delivery',
+    metaDescription: 'Peak Bikes delivery charges and what happens after you order.',
+    summary: 'What delivery costs and what happens after you order.',
+    keyTakeaways: [
+      `Delivery is free when your order comes to ${money(FREE_DELIVERY_THRESHOLD_GBP)} or more.`,
+      `Below that, delivery costs ${money(STANDARD_DELIVERY_GBP)}.`,
+      'We email you when your order is sent.',
+    ],
+    sections: [
+      {
+        id: 'charges',
+        heading: '1. What it costs',
+        body: `Delivery costs ${money(STANDARD_DELIVERY_GBP)}, or nothing when your order comes to ${money(FREE_DELIVERY_THRESHOLD_GBP)} or more. The checkout shows the charge before you pay.`,
+      },
+      {
+        id: 'timing',
+        heading: '2. When it arrives',
+        body: 'We email you when your order leaves us, with tracking details if the carrier gives them. Unless we agree a different date with you, the law says that we must deliver within 30 days of your order. If you need something by a certain day, ask us before you order.',
+      },
+      {
+        id: 'problems',
+        heading: '3. If something goes wrong',
+        body: 'Goods are our responsibility until they reach you. If a parcel is late, missing or damaged, tell us and we will sort it out. Photos of any damage help.',
+      },
+    ],
+    relatedSlugs: ['returns-refunds', 'terms-of-sale', 'warranty'],
+  },
+  'returns-refunds': {
+    title: 'Returns and Refunds',
+    metaDescription: 'How to return something to Peak Bikes and when you will be refunded.',
+    summary: 'How to return something you have changed your mind about, or something that is faulty.',
+    keyTakeaways: [
+      'You have 14 days after delivery to change your mind.',
+      'If goods are faulty, you have 30 days to reject them for a full refund.',
+      'Refunds go back to the card you paid with.',
+    ],
+    sections: [
+      {
+        id: 'change-of-mind',
+        heading: '1. If you change your mind',
+        body: 'Tell us within 14 days of receiving your order. You then have another 14 days to send it back.',
+        bullets: [
+          'You can handle the goods as you would in a shop. If you use them more than that, we may take the loss in value off your refund.',
+          'You pay to send the goods back.',
+          'We refund the price and our standard delivery charge within 14 days of getting the goods back.',
+          'You cannot return items made to your order, or hygiene-sealed items once you have opened them.',
+        ],
+      },
+      {
+        id: 'faulty',
+        heading: '2. If something is faulty or not as described',
+        body: 'You do not have to pay to send faulty goods back.',
+        bullets: [
+          'Within 30 days of getting it, you can reject it for a full refund.',
+          'After 30 days, we get one chance to repair or replace it. If that does not work, you can ask for a refund or keep it at a lower price.',
+          'If a fault appears within six months, the law treats it as having been there from the start unless we can show otherwise.',
+        ],
+      },
+      {
+        id: 'how-to-return',
+        heading: '3. How to start a return',
+        body: `If you have an account, go to My Account, then Returns. If you checked out as a guest, contact us with your order number. ${CONTACT}`,
+      },
+    ],
+    relatedSlugs: ['warranty', 'shipping-delivery', 'complaints'],
+  },
+  warranty: {
+    title: 'Faulty Goods and Warranty',
+    metaDescription: 'Your rights if something you bought from Peak Bikes develops a fault.',
+    summary: 'What to do if something breaks, and who is responsible.',
+    keyTakeaways: [
+      'Your legal rights against us apply whether or not there is a warranty.',
+      'Some manufacturers add their own warranty. Its terms vary.',
+      'Stop riding if a fault could affect your safety.',
+    ],
+    sections: [
+      {
+        id: 'legal-rights',
+        heading: '1. Your rights against us',
+        body: 'As the shop that sold you the goods, we are responsible if they were faulty. In England and Wales you can bring a claim for up to six years, though how long something should last depends on what it is and how it has been used. In Scotland the limit is five years from when you find the fault.',
+      },
+      {
+        id: 'maker-warranty',
+        heading: '2. Manufacturer warranties',
+        body: 'A manufacturer may offer its own warranty on top of your legal rights. Check the paperwork that came with your product for its length and conditions. Ask us if you are not sure how to claim.',
+      },
+      {
+        id: 'wear',
+        heading: '3. Wear and damage',
+        body: 'Parts such as tyres, brake pads, chains and cables wear out in normal use. That is not a fault, and nor is damage from a crash.',
+      },
+      {
+        id: 'claim',
+        heading: '4. Telling us about a fault',
+        body: `Send us your order number, a description and photos if you can. ${CONTACT}`,
         callout: {
-          title: 'Final Rider Check',
-          body: 'You must follow the included torque checklist when straightening the stem and fitting pedals before your first ride, or have a local bike shop complete the final check.',
+          title: 'Safety first',
+          body: 'If a frame, fork, wheel, brake or battery may be damaged, stop riding until someone qualified has checked it.',
         },
       },
-      {
-        id: 'payment-title',
-        heading: '3. Payment, Ownership & Risk',
-        body: 'We accept major debit/credit cards, PayPal, Klarna, Cycle to Work vouchers, and approved Novuna 0% APR finance. Risk passes to you upon signed delivery; legal title passes once full payment (or finance settlement) clears.',
-      },
-      {
-        id: 'statutory-rights',
-        heading: '4. Consumer Rights Act 2015',
-        body: 'Goods must be of satisfactory quality, fit for purpose, and as described. Nothing in these terms limits your statutory right to a short-term right to reject faulty goods within 30 days, or to repair/replacement thereafter.',
-      },
     ],
-    relatedSlugs: ['shipping-delivery', 'returns-refunds', 'warranty-crash-replacement'],
+    relatedSlugs: ['returns-refunds', 'terms-of-sale', 'complaints'],
   },
-
-  'shipping-delivery': {
-    slug: 'shipping-delivery',
-    title: 'UK Delivery, Bike Dispatch & PDI Policy',
-    eyebrow: 'Ecommerce & Consumer Rights',
-    categorySlug: 'ecommerce-orders',
-    categoryTitle: 'Ecommerce, Orders & Consumer Rights',
-    metaDescription: 'Free UK delivery over £50, next-day component dispatch, and insured whole-bike courier delivery.',
-    summary: 'Delivery thresholds, complete bike PDI lead times, e-MTB hazardous goods rules, and inspection on arrival.',
-    effectiveDate: '1 December 2026',
-    version: '2.0',
+  pricing: {
+    title: 'Prices and Offers',
+    metaDescription: 'How Peak Bikes shows prices, discounts and workshop charges.',
+    summary: 'How our prices, discounts and workshop charges work.',
     keyTakeaways: [
-      'Free standard UK delivery on all orders over £50.',
-      'In-stock parts and clothing ordered before 3pm ship same working day for next-day UK delivery.',
-      'Complete bikes and e-MTBs undergo a 24–48 hour workshop PDI before insured freight dispatch.',
+      'The price you see is the full price you pay, before delivery.',
+      'Workshop prices cover labour. Parts are extra unless we say otherwise.',
+      'We check prices again when you pay.',
     ],
     sections: [
       {
-        id: 'delivery-rates',
-        heading: '1. Delivery Thresholds & Lead Times',
-        body: 'Orders over £50 qualify for free UK mainland delivery. Orders under £50 incur a flat £4.95 tracked courier charge.',
-        bullets: [
-          'Components, Helmets & Clothing: Same-day dispatch if ordered before 3pm Monday to Friday.',
-          'Complete Mountain Bikes: 2–3 working days including full workshop PDI and safety sign-off.',
-          'Electric MTBs (e-MTB): Dispatched via specialist DG-compliant freight carriers due to lithium-ion battery regulations.',
-        ],
+        id: 'prices',
+        heading: '1. Product prices',
+        body: 'Prices are in pounds sterling and include any tax due. The checkout uses the current price, so a basket you saved earlier may change.',
       },
       {
-        id: 'delivery-inspection',
-        heading: '2. Inspecting Your Bike Box on Arrival',
-        body: 'Please inspect the outer bike box before signing. If there is visible transit damage, note it with the driver and contact support@peakbikes.co.uk with photos within 48 hours so we can resolve it immediately.',
+        id: 'workshop-prices',
+        heading: '2. Workshop prices',
+        body: 'Workshop prices cover labour. Parts are extra unless the service says otherwise. A price marked "from" is a starting point, and we send an estimate for your approval before starting.',
+      },
+      {
+        id: 'codes',
+        heading: '3. Discount codes',
+        body: 'Enter a code at checkout. The checkout tells you if it does not apply to your order. We cannot add a code after you have paid.',
+      },
+      {
+        id: 'mistakes',
+        heading: '4. Pricing mistakes',
+        body: 'If we find an obvious mistake after you order, we will contact you before we send anything, and you can cancel for a full refund.',
       },
     ],
-    relatedSlugs: ['terms-of-sale', 'returns-refunds', 'ebike-battery-safety'],
+    relatedSlugs: ['terms-of-sale', 'shipping-delivery', 'returns-refunds'],
   },
+})
 
-  'returns-refunds': {
-    slug: 'returns-refunds',
-    title: 'Returns, 30-Day Exchanges & Cancellation Policy',
-    eyebrow: 'Ecommerce & Consumer Rights',
-    categorySlug: 'ecommerce-orders',
-    categoryTitle: 'Ecommerce, Orders & Consumer Rights',
-    metaDescription: '30-day unused returns, 14-day statutory cooling-off period, and bike collection rules at Peak Bikes.',
-    summary: 'How to return unused gear or bikes within 30 days, helmet safety exclusions, and refund timelines.',
-    effectiveDate: '1 December 2026',
-    version: '2.2',
-    keyTakeaways: [
-      '14-day statutory right to cancel under the Consumer Contracts Regulations 2013, extended to 30 days for unused items.',
-      'Bikes must be un-ridden outdoors and returned in original protective packaging.',
-      'Refunds are processed to your original payment method within 5 working days of warehouse inspection.',
-    ],
-    sections: [
-      {
-        id: 'return-window',
-        heading: '1. 30-Day Return Window',
-        body: 'You may return unused, un-ridden items in original packaging with tags intact within 30 days of delivery for a full refund or size exchange.',
-        bullets: [
-          'Bikes: May be inspected indoors on carpet, but tyres must show zero outdoor dirt or rotor wear.',
-          'Safety & Hygiene Exclusions: Helmets, chamois shorts, and opened tubeless sealants cannot be returned once used or unsealed unless faulty.',
-          'Custom Builds: Bespoke wheel builds or cut steerer tubes are non-returnable unless defective.',
-        ],
-      },
-      {
-        id: 'collection-process',
-        heading: '2. Returning a Complete Bike',
-        body: 'We can arrange insured courier collection for complete bikes from £25 (waived for faulty or misdescribed goods). Please retain the original Peak Bikes carton until you are certain of frame sizing.',
-      },
-      {
-        id: 'refunds',
-        heading: '3. Refund Processing',
-        body: 'Approved refunds are issued within 5 working days of receipt at our Chesterfield workshop. Where finance or Cycle to Work is used, cancellations are settled in accordance with the applicable scheme provider terms.',
-      },
-    ],
-    relatedSlugs: ['terms-of-sale', 'warranty-crash-replacement', 'finance-cycle-to-work'],
-  },
-
-  'warranty-crash-replacement': {
-    slug: 'warranty-crash-replacement',
-    title: 'Manufacturer Warranty & Crash Replacement Policy',
-    eyebrow: 'Ecommerce & Consumer Rights',
-    categorySlug: 'ecommerce-orders',
-    categoryTitle: 'Ecommerce, Orders & Consumer Rights',
-    metaDescription: 'UK warranty support for Peak Bikes frames, Fox, RockShox, Shimano, SRAM, and rider crash replacement.',
-    summary: 'How we handle manufacturer warranty claims, wear-and-tear exclusions, and discounted crash replacement.',
-    effectiveDate: '1 December 2026',
-    version: '1.6',
-    keyTakeaways: [
-      'Peak Bikes carbon and alloy frames carry a 5-year structural warranty for the original owner.',
-      'Components (Fox, RockShox, Shimano, SRAM) carry full 2-year UK manufacturer warranties.',
-      'Crash-damaged frames and helmets qualify for a discounted Peak Rider Crash Replacement.',
-    ],
-    sections: [
-      {
-        id: 'coverage',
-        heading: '1. Warranty Coverage',
-        body: 'All bikes and parts sold by Peak Bikes are sourced through official UK distributors and carry full UK manufacturer warranties alongside your statutory rights.',
-        bullets: [
-          'Peak Bikes Frames: 5 years against manufacturing defects in materials and workmanship (2 years on pivot bearings and paintwork).',
-          'Suspension, Brakes & Drivetrains: 2 years subject to scheduled manufacturer service intervals.',
-          'Exclusions: Normal wear and tear (tyres, pads, chains, cassettes, bearings), improper assembly, or unapproved motor tuning on e-MTBs.',
-        ],
-      },
-      {
-        id: 'crash-replacement',
-        heading: '2. Rider Crash Replacement',
-        body: 'If you damage a Peak Bikes frame or Fox/Endura helmet in a trail crash outside warranty, contact our workshop with your order number and photos for up to 35% off a direct replacement.',
-      },
-    ],
-    relatedSlugs: ['terms-of-sale', 'returns-refunds', 'product-recalls'],
-  },
-
-  'finance-cycle-to-work': {
-    slug: 'finance-cycle-to-work',
-    title: 'Retail Finance & Cycle to Work Information',
-    eyebrow: 'Ecommerce & Consumer Rights',
-    categorySlug: 'ecommerce-orders',
-    categoryTitle: 'Ecommerce, Orders & Consumer Rights',
-    metaDescription: 'Information on retail finance availability and Cycle to Work scheme enquiries at Peak Bikes.',
-    summary: 'Current status of retail finance and Cycle to Work options at Peak Bikes.',
-    effectiveDate: '1 December 2026',
-    version: '2.1',
-    keyTakeaways: [
-      'Retail finance and Cycle to Work options are subject to provider confirmation and eligibility.',
-      'Online card and wallet payments are processed securely via Stripe Checkout.',
-      'Contact our Chesterfield team for current Cycle to Work and payment enquiries.',
-    ],
-    sections: [
-      {
-        id: 'fca-disclosure',
-        heading: '1. Retail Finance Availability',
-        body: 'Retail finance options (including any 0% APR or instalment plans) are not automatically available on all orders and are subject to active provider agreements, status, and affordability checks.',
-      },
-      {
-        id: 'cycle-to-work',
-        heading: '2. Cycle to Work Schemes',
-        body: 'Tax savings depend on your marginal income tax and National Insurance band. Salary sacrifice agreements are between you and your employer or scheme administrator.',
-      },
-    ],
-    relatedSlugs: ['terms-of-sale', 'pricing-promotions', 'complaints'],
-  },
-
-  'pricing-promotions': {
-    slug: 'pricing-promotions',
-    title: 'Pricing Accuracy, Price Match & Promotions Policy',
-    eyebrow: 'Ecommerce & Consumer Rights',
-    categorySlug: 'ecommerce-orders',
-    categoryTitle: 'Ecommerce, Orders & Consumer Rights',
-    metaDescription: 'UK VAT pricing rules, Peak Bikes Price Match Promise terms, and clearance discount conditions.',
-    summary: 'How we display UK VAT prices, verify price match requests, and apply promotional codes.',
-    effectiveDate: '1 December 2026',
-    version: '1.3',
-    keyTakeaways: [
-      'All prices include UK VAT at 20% and are displayed in GBP (£).',
-      'We price-match identical in-stock items from authorised UK cycling retailers.',
-      'Promotional codes cannot be stacked with clearance items or Cycle to Work orders unless stated.',
-    ],
-    sections: [
-      {
-        id: 'price-match',
-        heading: '1. Price Match Promise',
-        body: 'If you find an identical bike, component, or garment (exact size, colour, and model year) in stock at an authorised UK retailer with immediate dispatch, send the link to support@peakbikes.co.uk before ordering and we will match it.',
-        bullets: [
-          'Excludes auction sites, grey-import marketplaces, liquidation sales, and voucher-code discounts.',
-          'Price match claims cannot be combined with 0% finance or Cycle to Work vouchers.',
-        ],
-      },
-      {
-        id: 'pricing-errors',
-        heading: '2. Obvious Pricing Errors',
-        body: 'If an item is listed at an obviously erroneous price due to a catalogue feed error, we are not obliged to supply it at the incorrect price and will notify you before dispatch to offer cancellation or re-confirmation.',
-      },
-    ],
-    relatedSlugs: ['terms-of-sale', 'finance-cycle-to-work', 'disclosures'],
-  },
-
+const privacy = group('privacy-data', 'Privacy', {
   privacy: {
-    slug: 'privacy',
-    title: 'UK GDPR Customer Privacy Notice',
-    eyebrow: 'Privacy & Data Protection',
-    categorySlug: 'privacy-data',
-    categoryTitle: 'Privacy & Data Protection',
-    metaDescription: 'How Peak Bikes Ltd collects, uses, stores, and protects your personal data under UK GDPR.',
-    summary: 'Transparent notice covering order fulfilment, finance referrals, marketing consent, retention, and your UK GDPR rights.',
-    effectiveDate: '1 December 2026',
-    version: '3.1',
+    title: 'Privacy Notice',
+    metaDescription: 'What personal information Peak Bikes collects, why, and what you can do about it.',
+    summary: 'What we collect, why we need it, who handles it and how to ask about it.',
     keyTakeaways: [
-      'Peak Bikes Ltd is the Data Controller for personal data collected on peakbikes.co.uk.',
-      'We never sell customer personal data to third-party data brokers.',
-      'You can exercise access, erasure, or marketing opt-out rights anytime via privacy@peakbikes.co.uk.',
+      'We use your details to handle orders, bookings and questions.',
+      'We send marketing emails only if you sign up and confirm.',
+      'You can ask to see, correct or delete your information.',
     ],
     sections: [
       {
-        id: 'data-we-collect',
-        heading: '1. Personal Data We Collect',
-        body: 'When you browse, place an order, apply for finance, or submit a workshop enquiry, we collect only the data necessary to fulfil your request.',
+        id: 'controller',
+        heading: '1. Who is responsible',
+        body: `${TRADING_NAME}, ${WORKSHOP_ADDRESS_LINE}, decides how your information is used. ${CONTACT}`,
+      },
+      {
+        id: 'what-we-collect',
+        heading: '2. What we collect',
+        body: 'It depends on what you do on the site.',
         bullets: [
-          'Identity & Contact: Name, billing/delivery addresses, email address, and phone number.',
-          'Order & Sizing Data: Bike frame sizes, pedal/suspension setup notes, and order history.',
-          'Payment & Finance References: Tokenised payment confirmations (never raw card numbers) and finance status from Novuna/PayPal.',
-          'Technical Telemetry: Essential session cookies and security logs to prevent checkout fraud.',
+          'Orders: your name, email, phone number, delivery address and what you bought.',
+          'Workshop bookings: your contact details, your bike, the work you need, and your address if we are visiting you.',
+          'Accounts: your sign-in details, and any bikes, serial numbers, photos and documents you choose to save.',
+          'Questions: your name, email and message.',
+          'Newsletter: your email address, and when you agreed and confirmed.',
+          'Shopping assistant: a record of the type of question asked, linked to a scrambled code and not to your name.',
+          'Security: a scrambled form of your internet address, used to limit repeated requests.',
         ],
       },
       {
-        id: 'lawful-bases',
-        heading: '2. Lawful Bases for Processing',
-        body: 'Under UK GDPR Article 6, we process your data on the basis of Contract (delivering your order and warranty), Legal Obligation (tax, accounting, and FCA records), Legitimate Interests (fraud prevention and service improvement), and Consent (email newsletters).',
+        id: 'why',
+        heading: '3. Why we use it',
+        body: 'UK data protection law says we need a lawful reason to use your information. These are ours.',
+        bullets: [
+          'Contract: to take payment, deliver orders, carry out bookings and send updates about them.',
+          'Legal duty: to keep the sales and tax records that the law requires.',
+          'Legitimate interests: to answer questions, prevent fraud and keep the site working.',
+          'Consent: to send marketing emails and to use optional browser storage. You can change your mind at any time.',
+        ],
       },
       {
-        id: 'retention',
-        heading: '3. Retention & International Transfers',
-        body: 'Order and warranty records are retained for 6 years to satisfy HMRC and statutory limitation periods. Where cloud infrastructure processes data outside the UK, UK Addendum Standard Contractual Clauses apply.',
+        id: 'sharing',
+        heading: '4. Who handles it',
+        body: 'We use other companies to run the site, take payments and send email. They are listed on our service providers page (/legal/subprocessors). We also give delivery details to the carrier that brings your order. We do not sell your information.',
+      },
+      {
+        id: 'abroad',
+        heading: '5. Outside the UK',
+        body: 'Some of these companies are based in, or use systems in, other countries. That means your information may be handled outside the UK. Ask us if you want to know what protects it there.',
+      },
+      {
+        id: 'how-long',
+        heading: '6. How long we keep it',
+        body: 'We keep order and payment records for as long as tax law requires. We keep other information for as long as we need it for the reason you gave it to us. You can ask us to delete it sooner.',
+      },
+      {
+        id: 'rights',
+        heading: '7. Your rights',
+        body: 'You can ask to see, correct, delete or move your information, or object to how we use it. See Your Data Rights (/legal/data-rights). If you are unhappy with our answer, you can complain to the Information Commissioner’s Office at ico.org.uk.',
       },
     ],
     relatedSlugs: ['cookies', 'data-rights', 'subprocessors'],
   },
-
   cookies: {
-    slug: 'cookies',
-    title: 'Cookie & Consent Policy',
-    eyebrow: 'Privacy & Data Protection',
-    categorySlug: 'privacy-data',
-    categoryTitle: 'Privacy & Data Protection',
-    metaDescription: 'Inventory of cookies and browser storage used on Peak Bikes under PECR and UK GDPR.',
-    summary: 'Exact cookies and local storage keys used for your shopping basket, wishlist, and checkout security.',
-    effectiveDate: '1 December 2026',
-    version: '2.0',
+    title: 'Cookies and Browser Storage',
+    metaDescription: 'What the Peak Bikes website stores in your browser and how to control it.',
+    summary: 'What the site keeps in your browser, and how to change your choices.',
     keyTakeaways: [
-      'Peak Bikes uses strictly necessary storage for your basket, wishlist, and payment security.',
-      'No third-party ad-tech retargeting cookies are active by default.',
-      'You can clear or block cookies in your browser settings at any time.',
+      'Essential items make the basket, sign-in and payment work.',
+      'Optional items are used only if you agree.',
+      'You can change your choices at any time.',
     ],
     sections: [
       {
-        id: 'what-are-cookies',
-        heading: '1. How We Use Cookies & Local Storage',
-        body: 'Cookies and browser local storage keys allow our storefront to remember your basket items, wishlist, and dismissed announcements between page loads without requiring an account.',
+        id: 'what',
+        heading: '1. What we use',
+        body: 'We use cookies and similar browser storage. The table on this page lists every item. The essential ones cannot be turned off because the site needs them to work.',
       },
       {
-        id: 'cookie-inventory',
-        heading: '2. Active Cookie & Storage Inventory',
-        body: 'Below is the live inventory of first-party and checkout-essential storage keys used on peakbikes.co.uk.',
+        id: 'control',
+        heading: '2. Changing your choices',
+        body: 'Choose Cookie preferences at the bottom of any page. You can also clear stored items in your browser settings. That will empty your basket and sign you out.',
       },
     ],
-    relatedSlugs: ['privacy', 'data-protection', 'security'],
+    relatedSlugs: ['privacy', 'data-rights', 'automated-assistant'],
   },
-
-  'data-protection': {
-    slug: 'data-protection',
-    title: 'Data Protection & UK GDPR Governance Policy',
-    eyebrow: 'Privacy & Data Protection',
-    categorySlug: 'privacy-data',
-    categoryTitle: 'Privacy & Data Protection',
-    metaDescription: 'Internal data protection governance, DPIA controls, and breach notification standards at Peak Bikes.',
-    summary: 'How Peak Bikes enforces UK GDPR, Data Protection Act 2018, and 72-hour ICO breach reporting.',
-    effectiveDate: '1 December 2026',
-    version: '1.5',
-    keyTakeaways: [
-      'Role-based access control and MFA protect all customer order and enquiry records.',
-      'Data Protection Impact Assessments (DPIAs) are required before deploying new customer-facing tools.',
-      'Personal data breaches are assessed immediately and notified to the ICO within 72 hours where required.',
-    ],
-    sections: [
-      {
-        id: 'governance',
-        heading: '1. Governance & Accountability',
-        body: 'Our Data Protection Lead oversees compliance with the UK GDPR, Data Protection Act 2018, and Data (Use and Access) Act 2025 across all ecommerce, workshop, and marketing workflows.',
-      },
-      {
-        id: 'access-controls',
-        heading: '2. Technical & Organisational Controls',
-        body: 'Customer records stored in Supabase are protected by Row Level Security (RLS), encrypted in transit (TLS 1.3) and at rest (AES-256), with multi-factor authentication enforced for all staff accounts.',
-      },
-    ],
-    relatedSlugs: ['privacy', 'data-rights', 'security'],
-  },
-
   'data-rights': {
-    slug: 'data-rights',
-    title: 'Data Subject Rights & SAR Procedure',
-    eyebrow: 'Privacy & Data Protection',
-    categorySlug: 'privacy-data',
-    categoryTitle: 'Privacy & Data Protection',
-    metaDescription: 'How to submit a Subject Access Request (SAR), erasure request, or correction to Peak Bikes.',
-    summary: 'Your 8 UK GDPR rights, how to verify your identity, and our 1-calendar-month response SLA.',
-    effectiveDate: '1 December 2026',
-    version: '1.3',
+    title: 'Your Data Rights',
+    metaDescription: 'How to see, correct or delete the information Peak Bikes holds about you.',
+    summary: 'How to see, correct, move or delete the information we hold about you.',
     keyTakeaways: [
-      'Requests are free of charge and answered within 1 calendar month.',
-      'You have the right to access, rectify, erase, restrict, or port your personal data.',
-      'Email privacy@peakbikes.co.uk with your order reference to initiate a request.',
+      'It is free to ask.',
+      'We normally have one month to reply.',
+      'You can complain to the Information Commissioner’s Office.',
     ],
     sections: [
       {
-        id: 'your-rights',
-        heading: '1. Your Statutory Rights',
-        body: 'Under the UK GDPR, you can ask us to provide a copy of your data, correct inaccurate delivery/contact details, delete marketing profiles, or object to legitimate-interest processing.',
+        id: 'rights',
+        heading: '1. What you can ask for',
+        body: 'You can ask us to:',
         bullets: [
-          'Right of Access (SAR) and Data Portability.',
-          'Right to Rectification and Erasure (subject to statutory tax/warranty retention).',
-          'Right to Withdraw Consent for newsletters at any time.',
+          'give you a copy of your information',
+          'correct something that is wrong',
+          'delete information that we no longer need',
+          'limit how we use it, or stop using it for a certain purpose',
+          'give it to you in a form that you can take elsewhere.',
         ],
       },
       {
-        id: 'how-to-submit',
-        heading: '2. Submitting a Request',
-        body: 'Send your request to privacy@peakbikes.co.uk. We may request reasonable ID verification before releasing order history or account records.',
+        id: 'how',
+        heading: '2. How to ask',
+        body: `Sign in and go to My Account, then Profile, to make a request. ${CONTACT} We may need to check who you are first.`,
+      },
+      {
+        id: 'limits',
+        heading: '3. What we may have to keep',
+        body: 'We cannot delete sales records that tax law says we must keep. If that applies, we will tell you.',
+      },
+      {
+        id: 'complain',
+        heading: '4. If you are not happy',
+        body: 'You can complain to the Information Commissioner’s Office at ico.org.uk.',
       },
     ],
-    relatedSlugs: ['privacy', 'data-protection', 'complaints'],
+    relatedSlugs: ['privacy', 'cookies', 'complaints'],
   },
-
   subprocessors: {
-    slug: 'subprocessors',
-    title: 'Payment, Courier & Cloud Subprocessors Register',
-    eyebrow: 'Privacy & Data Protection',
-    categorySlug: 'privacy-data',
-    categoryTitle: 'Privacy & Data Protection',
-    metaDescription: 'Public register of Peak Bikes cloud, payment, finance, and UK courier subprocessors.',
-    summary: 'Every third-party platform that processes order, payment, or delivery data on behalf of Peak Bikes.',
-    effectiveDate: '1 December 2026',
-    version: '1.4',
+    title: 'Our Service Providers',
+    metaDescription: 'The companies that handle personal information for Peak Bikes.',
+    summary: 'The companies that handle personal information for us, and what each one does.',
     keyTakeaways: [
-      'All subprocessors are bound by written Data Processing Agreements (DPAs).',
-      'We audit security certifications (PCI-DSS, ISO 27001, SOC 2) prior to onboarding.',
-      'Courier partners receive only name, address, phone/email notification details, and parcel metadata.',
+      'Each company gets only what it needs for its job.',
+      'Card details go to Stripe, not to us.',
+      'We update this page when the list changes.',
     ],
     sections: [
       {
-        id: 'register-overview',
-        heading: '1. Subprocessor Governance',
-        body: 'Peak Bikes partners with specialist infrastructure, payment, finance, and logistics providers to deliver bikes safely across the UK. Each partner is listed in our public register below.',
+        id: 'list',
+        heading: '1. Who they are',
+        body: 'The table on this page lists the companies that run parts of this website for us. The carrier for your order also receives your name, address and contact details.',
       },
     ],
-    relatedSlugs: ['privacy', 'security', 'shipping-delivery'],
+    relatedSlugs: ['privacy', 'security', 'data-rights'],
   },
-
   security: {
-    slug: 'security',
-    title: 'Information Security & Payment PCI-DSS Policy',
-    eyebrow: 'Privacy & Data Protection',
-    categorySlug: 'privacy-data',
-    categoryTitle: 'Privacy & Data Protection',
-    metaDescription: 'How Peak Bikes secures customer checkouts, PCI-DSS card tokenisation, and administrative access.',
-    summary: 'Encryption, PCI-DSS Level 1 payment isolation, MFA enforcement, and vulnerability disclosure.',
-    effectiveDate: '1 December 2026',
-    version: '2.0',
+    title: 'Keeping Your Information Safe',
+    metaDescription: 'How Peak Bikes protects accounts and payments, and how to report a problem.',
+    summary: 'How we protect accounts and payments, and how to report a problem.',
     keyTakeaways: [
-      'Peak Bikes never stores or processes raw credit/debit card numbers on our own servers.',
-      'All storefront and API traffic is encrypted via TLS 1.3.',
-      'Staff access to customer and order systems requires hardware/TOTP Multi-Factor Authentication.',
+      'Stripe handles card payments.',
+      'Staff with access to orders sign in with a second step.',
+      'We will never ask for your password or full card number.',
     ],
     sections: [
       {
-        id: 'payment-security',
-        heading: '1. Payment Isolation & PCI-DSS',
-        body: 'Card payments are processed directly through PCI-DSS Level 1 certified gateways (Stripe and PayPal) using 3D Secure 2 (Strong Customer Authentication).',
+        id: 'measures',
+        heading: '1. What we do',
+        body: 'The site uses an encrypted connection. Card details go straight to Stripe. Customers can open only their own records, and staff need a second sign-in step to manage orders.',
       },
       {
-        id: 'platform-security',
-        heading: '2. Platform & Admin Hardening',
-        body: 'Our Next.js application and Supabase backend enforce strict server-side input validation, audit logging, and Row Level Security across all product, order, and enquiry tables.',
+        id: 'you',
+        heading: '2. What you can do',
+        body: 'Use a password that you do not use anywhere else. If you get a message that claims to be from us and asks for card details or a password, do not reply. Contact us through this website instead.',
+      },
+      {
+        id: 'report',
+        heading: '3. Reporting a problem',
+        body: `If you think you have found a security problem, tell us before you tell anyone else, and do not open other people’s information. ${CONTACT}`,
       },
     ],
     relatedSlugs: ['privacy', 'subprocessors', 'acceptable-use'],
   },
+})
 
-  ai: {
-    slug: 'ai',
-    title: 'Responsible AI, Sizing & Automated Recommendations Policy',
-    eyebrow: 'Artificial Intelligence & Automation',
-    categorySlug: 'ai-technology',
-    categoryTitle: 'Artificial Intelligence & Automation',
-    metaDescription: 'Peak Bikes AI transparency policy covering automated bike sizing, product search, and human oversight.',
-    summary: 'How we govern AI-assisted tools, keep human mechanics in control, and protect your data from model training.',
-    effectiveDate: '1 December 2026',
-    version: '1.1',
+const website = group('using-peak-bikes', 'Using This Website', {
+  'terms-of-use': {
+    title: 'Website Terms',
+    metaDescription: 'The terms for using the Peak Bikes website.',
+    summary: 'The rules for using this website.',
     keyTakeaways: [
-      'Customer personal data, emails, and order histories are never used to train public AI models.',
-      'Automated frame sizing and product recommendations are advisory only; no binding decision is made solely by AI.',
-      'Workshop PDI, warranty assessments, and finance underwriting involve human review or FCA-regulated lenders.',
+      'Sizing and fit tools give guidance only.',
+      'Product details can change.',
+      'Buying something is covered by our Terms of Sale.',
     ],
     sections: [
       {
-        id: 'where-ai-is-used',
-        heading: '1. Where Automation & AI Assist Our Store',
-        body: 'Peak Bikes uses deterministic rules and assistive technology to improve catalogue search relevance, match riders with compatible components (such as wheel size and fork travel), and triage customer support enquiries.',
+        id: 'operator',
+        heading: '1. Who runs this site',
+        body: `This website is run by ${TRADING_NAME}, ${WORKSHOP_ADDRESS_LINE}.`,
+      },
+      {
+        id: 'information',
+        heading: '2. Information on the site',
+        body: 'We try to keep product details correct, but makers change specifications. Size charts and the bike builder give guidance only. Ask us if fit matters to your decision.',
+      },
+      {
+        id: 'content',
+        heading: '3. Words and pictures',
+        body: 'The content on this site belongs to us or to the people who let us use it. Brand names and logos belong to their owners. Ask before you reuse anything.',
+      },
+      {
+        id: 'liability',
+        heading: '4. Our responsibility',
+        body: 'We do not limit our responsibility for anything the law says we cannot limit, including death or injury caused by our negligence, fraud, and your rights as a consumer.',
+      },
+    ],
+    relatedSlugs: ['terms-of-sale', 'acceptable-use', 'privacy'],
+  },
+  'acceptable-use': {
+    title: 'Acceptable Use',
+    metaDescription: 'What you must not do on the Peak Bikes website.',
+    summary: 'What you must not do on this website.',
+    keyTakeaways: [
+      'Do not try to break in or overload the site.',
+      'Do not use someone else’s details or card.',
+      'We may block people who do.',
+    ],
+    sections: [
+      {
+        id: 'rules',
+        heading: '1. Please do not',
+        body: 'You must not:',
         bullets: [
-          'Sizing & Compatibility: Geometry and height guides suggest frame sizes (S–XL) as a starting point; our mechanics are always available to confirm fit.',
-          'Catalogue Search: Instant keyword and attribute matching across bikes, parts, and apparel.',
-          'Support Triage: Routing workshop, warranty, and delivery enquiries to the right specialist team.',
+          'try to get into accounts or systems that are not yours',
+          'send automated requests that slow the site down',
+          'use another person’s identity or payment card without permission',
+          'send abusive, unlawful or harmful content.',
         ],
       },
       {
-        id: 'human-oversight',
-        heading: '2. Human-in-the-Loop & Data Protection',
-        body: 'We do not use solely automated decision-making with legal or similarly significant effects (UK GDPR Article 22). Personal data submitted through contact or order forms is never shared with third parties for foundation-model training.',
+        id: 'action',
+        heading: '2. What we may do',
+        body: 'We may block access, cancel an order and refund it, or report a crime.',
       },
     ],
-    relatedSlugs: ['disclosures', 'privacy', 'accessibility'],
+    relatedSlugs: ['terms-of-use', 'security', 'privacy'],
   },
-
-  disclosures: {
-    slug: 'disclosures',
-    title: 'Automated Decision-Making, Search & Personalisation Disclosures',
-    eyebrow: 'Artificial Intelligence & Automation',
-    categorySlug: 'ai-technology',
-    categoryTitle: 'Artificial Intelligence & Automation',
-    metaDescription: 'Clear disclosures on product ranking, fraud screening, and sponsored brand placements on Peak Bikes.',
-    summary: 'How Best Sellers, Recommended sort orders, and automated checkout fraud checks work.',
-    effectiveDate: '1 December 2026',
-    version: '1.0',
+  accessibility: {
+    title: 'Accessibility',
+    metaDescription: 'How accessible the Peak Bikes website is, what we are fixing and how to get help.',
+    summary: 'What we are aiming for, what still needs work and how to get help.',
     keyTakeaways: [
-      'Default "Recommended" sorting prioritises stock availability, rider ratings, and relevance.',
-      'Checkout fraud screening flags anomalous transactions for manual verification rather than silently blocking genuine riders.',
-      'Any sponsored or partner links are clearly labelled.',
+      'We are working towards WCAG 2.2 level AA.',
+      'The site does not fully meet it yet.',
+      'If something is hard to use, tell us and we will help.',
     ],
     sections: [
       {
-        id: 'ranking-transparency',
-        heading: '1. Product Ranking & Search Order',
-        body: 'When browsing category pages, you can sort by Recommended, Price (Low to High / High to Low), Top Customer Rated, or Newest First. Recommended order reflects live stock status, seasonal relevance, and verified review scores.',
+        id: 'aim',
+        heading: '1. What we are aiming for',
+        body: 'We want everyone to be able to shop and book here. We are working towards level AA of the Web Content Accessibility Guidelines, version 2.2.',
       },
       {
-        id: 'fraud-screening',
-        heading: '2. Automated Checkout Fraud Screening',
-        body: 'High-value bike and e-MTB orders undergo automated payment risk checks (such as AVS address matching and 3D Secure). Flagged orders are reviewed by our team before cancellation.',
+        id: 'known-problems',
+        heading: '2. What still needs work',
+        body: 'Some text is too small, and some text does not stand out enough from its background. We are fixing both. The site has not had an independent accessibility test.',
+      },
+      {
+        id: 'help',
+        heading: '3. Getting help',
+        body: `If you cannot use part of the site, tell us what you were trying to do. ${CONTACT}`,
       },
     ],
-    relatedSlugs: ['ai', 'pricing-promotions', 'reviews-community'],
+    relatedSlugs: ['terms-of-use', 'complaints', 'privacy'],
   },
+  'automated-assistant': {
+    title: 'Shopping Assistant and Bike Builder',
+    metaDescription: 'How the automated Peak Bikes shopping assistant and bike builder work, and their limits.',
+    summary: 'How these two tools work, what they cannot do and how to reach a person.',
+    keyTakeaways: [
+      'Both tools are automated and follow set rules.',
+      'They can be wrong. Check important details with us.',
+      'You can ask for a person at any time.',
+    ],
+    sections: [
+      {
+        id: 'assistant',
+        heading: '1. The shopping assistant',
+        body: 'You are not talking to a person. The assistant matches your question to set answers and looks up prices and stock in our catalogue. It does not decide prices, refunds or whether we accept an order.',
+      },
+      {
+        id: 'builder',
+        heading: '2. The bike builder',
+        body: 'The builder compares the specifications recorded for each product. When a detail is missing, it says that the part needs checking. A match on specifications does not replace a check by a mechanic.',
+      },
+      {
+        id: 'your-data',
+        heading: '3. Your information',
+        body: 'Your conversation stays in your browser until you close the tab. If you ask for a person, the details you enter in the form are sent to our team. If you agree to personalisation, the assistant can also use the products you have viewed.',
+      },
+      {
+        id: 'person',
+        heading: '4. Talking to a person',
+        body: `Choose "Talk to a human" in the chat. ${CONTACT}`,
+      },
+    ],
+    relatedSlugs: ['privacy', 'cookies', 'terms-of-use'],
+  },
+})
 
+const safety = group('safety-ebike', 'E-Bike Safety and Recycling', {
   'ebike-battery-safety': {
-    slug: 'ebike-battery-safety',
-    title: 'E-MTB Lithium-Ion Battery Safety, Storage & Transport Policy',
-    eyebrow: 'Workshop, Safety & E-Bike Compliance',
-    categorySlug: 'safety-ebike',
-    categoryTitle: 'Workshop, Safety & E-Bike Compliance',
-    metaDescription: 'Safe charging, storage, UN38.3 transport, and UK e-bike compliance (EAPC) for Peak Bikes e-MTBs.',
-    summary: 'UK EAPC 250W/15.5mph compliance, safe charging practices, and specialist dangerous-goods delivery rules.',
-    effectiveDate: '1 December 2026',
-    version: '1.4',
+    title: 'E-Bike Battery Safety',
+    metaDescription: 'How to charge, store and look after an e-bike battery, and what to do if it is damaged.',
+    summary: 'How to charge and store an e-bike battery, and the signs that something is wrong.',
     keyTakeaways: [
-      'All road/trail-legal e-MTBs sold by Peak Bikes comply with UK EAPC rules (250W continuous motor, 15.5mph assist cut-off).',
-      'Always use the original manufacturer charger (Shimano, Bosch) and never charge unattended overnight or near exits.',
-      'Damaged or swollen lithium batteries must never be posted via standard mail.',
+      'Use only the charger made for your battery.',
+      'Do not charge while you sleep, or where it blocks your way out.',
+      'Stop using a battery that is damaged, swollen or unusually hot.',
     ],
     sections: [
       {
-        id: 'eapc-compliance',
-        heading: '1. UK EAPC Compliance & Anti-Tampering',
-        body: 'Our electric mountain bikes meet UK Electrically Assisted Pedal Cycle (EAPC) regulations. Modifying speed limiters or motor firmware voids manufacturer warranty and may render the bike illegal for public bridleways and roads.',
-      },
-      {
-        id: 'charging-storage',
-        heading: '2. Safe Charging & Winter Storage',
-        body: 'Lithium-ion batteries (500Wh–750Wh) store significant energy and must be cared for correctly.',
+        id: 'charging',
+        heading: '1. Charging',
+        body: 'Lithium-ion batteries can catch fire if they are damaged, altered or charged with the wrong equipment.',
         bullets: [
-          'Charge on a non-flammable surface in a ventilated area at room temperature (10°C–25°C).',
-          'For storage over 30 days, keep charge between 40% and 60% in a dry indoor space.',
-          'Never pressure-wash battery terminals or charging ports directly.',
+          'Use the charger supplied or approved by the maker.',
+          'Charge on a hard, flat surface, away from anything that burns easily.',
+          'Do not charge in a hallway or by your only way out.',
+          'Do not charge while you are asleep or out. Unplug it once it is full.',
+          'Let a cold battery warm up indoors before you charge it.',
+          'Fit a smoke alarm where you charge, and test it.',
         ],
       },
+      {
+        id: 'storage',
+        heading: '2. Storage',
+        body: 'Keep the battery dry, out of direct sun and away from heaters. If you will not use it for a while, follow the maker’s advice on how much charge to leave in it.',
+      },
+      {
+        id: 'warning-signs',
+        heading: '3. Warning signs',
+        body: 'Stop using the battery if it is swollen, leaking, cracked, unusually hot, smells odd or has been in a crash or under water. Do not open it or try to repair it.',
+        callout: {
+          title: 'If there is smoke or fire',
+          body: 'Get everyone out, close the door behind you and call 999. Do not try to put it out or move it.',
+        },
+      },
+      {
+        id: 'changes',
+        heading: '4. Conversions and replacement parts',
+        body: 'Do not change the motor’s speed limit or fit a battery that the maker has not approved. An altered bike may no longer be legal to ride on the road.',
+      },
     ],
-    relatedSlugs: ['weee-recycling', 'shipping-delivery', 'product-recalls'],
+    relatedSlugs: ['weee-recycling', 'warranty', 'returns-refunds'],
   },
-
   'weee-recycling': {
-    slug: 'weee-recycling',
-    title: 'WEEE, Battery & Packaging Recycling Policy',
-    eyebrow: 'Workshop, Safety & E-Bike Compliance',
-    categorySlug: 'safety-ebike',
-    categoryTitle: 'Workshop, Safety & E-Bike Compliance',
-    metaDescription: 'Free WEEE take-back for bike lights, GPS computers, e-MTB batteries, and recyclable bike cartons.',
-    summary: 'How to responsibly recycle old cycle electronics, lithium batteries, and cardboard bike packaging.',
-    effectiveDate: '1 December 2026',
-    version: '1.2',
+    title: 'Recycling Electrical Items and Batteries',
+    metaDescription: 'How to recycle old lights, e-bike parts and batteries.',
+    summary: 'How to recycle old lights, electrical parts and batteries.',
     keyTakeaways: [
-      'Peak Bikes supports like-for-like take-back of waste electricals (WEEE) and portable/e-bike batteries.',
-      'Bike cartons and internal frame protectors are 100% kerbside recyclable cardboard.',
-      'Never dispose of lithium batteries, bike lights, or Di2/AXS cells in household bins.',
+      'Do not put electrical items or batteries in a household bin.',
+      'Many council recycling centres take them.',
+      'Ask us about your old item when you buy a new one.',
     ],
     sections: [
       {
-        id: 'weee-takeback',
-        heading: '1. Electrical & Battery Take-Back',
-        body: 'Under the UK Waste Electrical and Electronic Equipment (WEEE) Regulations 2013, when you buy a new bike light, e-MTB, or electronic drivetrain component from us, you can return your equivalent old electrical item or battery to our Sheffield workshop for safe recycling.',
+        id: 'how',
+        heading: '1. What to do with old items',
+        body: 'Items marked with a crossed-out bin must be recycled separately. Your council can tell you where to take them. You can also search for a site at recycleyourelectricals.org.uk.',
       },
       {
-        id: 'packaging',
-        heading: '2. Packaging Reduction',
-        body: 'We use FSC-certified double-wall cardboard bike boxes and paper tape wherever possible, eliminating single-use foam wraps.',
+        id: 'buying-new',
+        heading: '2. When you buy a replacement',
+        body: `If you are buying a new electrical item from us, ask how to recycle the old one it replaces. ${CONTACT}`,
+      },
+      {
+        id: 'batteries',
+        heading: '3. E-bike batteries',
+        body: 'Never put an e-bike battery in a bin or a shop’s small battery box, and do not post it. Contact us or your council first. If it is damaged, keep it away from buildings and anything that burns easily while you wait for advice.',
       },
     ],
-    relatedSlugs: ['ebike-battery-safety', 'shipping-delivery', 'modern-slavery'],
+    relatedSlugs: ['ebike-battery-safety', 'terms-of-sale', 'returns-refunds'],
   },
+})
 
-  'product-recalls': {
-    slug: 'product-recalls',
-    title: 'Product Safety & Manufacturer Recall Procedure',
-    eyebrow: 'Workshop, Safety & E-Bike Compliance',
-    categorySlug: 'safety-ebike',
-    categoryTitle: 'Workshop, Safety & E-Bike Compliance',
-    metaDescription: 'How Peak Bikes tracks serial numbers and notifies riders immediately of safety recalls.',
-    summary: 'Serial-number traceability, stop-ride notices, and free workshop rectification for manufacturer recalls.',
-    effectiveDate: '1 December 2026',
-    version: '1.1',
-    keyTakeaways: [
-      'We log frame and fork serial numbers at PDI to enable rapid direct customer notification.',
-      'All safety recall inspections and replacement parts are carried out free of charge.',
-      'Suspected safety defects can be reported urgently to support@peakbikes.co.uk.',
-    ],
-    sections: [
-      {
-        id: 'recall-notification',
-        heading: '1. Direct Rider Notification',
-        body: 'In the event a manufacturer issues a safety notice or recall affecting a frame, fork, brake, or helmet, we contact affected customers directly by email and phone using order and serial records, and publish guidance on our site.',
-      },
-      {
-        id: 'rectification',
-        heading: '2. Free Workshop Rectification',
-        body: 'Where a recall requires workshop inspection or component replacement, Peak Bikes coordinates insured collection or approved local dealer repair at zero cost to you.',
-      },
-    ],
-    relatedSlugs: ['warranty-crash-replacement', 'ebike-battery-safety', 'complaints'],
-  },
-
+const complaints = group('complaints', 'Complaints', {
   complaints: {
-    slug: 'complaints',
-    title: 'Customer Complaints & ADR Dispute Resolution Policy',
-    eyebrow: 'Governance, Ethics & Complaints',
-    categorySlug: 'governance-ethics',
-    categoryTitle: 'Governance, Ethics & Complaints',
-    metaDescription: 'How to raise a complaint with Peak Bikes, escalation timelines, and Financial Ombudsman / ADR rights.',
-    summary: 'Our 3-step complaints resolution process, 48-hour acknowledgement SLA, and independent ADR options.',
-    effectiveDate: '1 December 2026',
-    version: '2.0',
+    title: 'Complaints',
+    metaDescription: 'How to complain to Peak Bikes about an order, a repair or our service.',
+    summary: 'How to tell us that something has gone wrong, and what you can do next.',
     keyTakeaways: [
-      'Complaints are acknowledged within 2 working days and targeted for full resolution within 10 working days.',
-      'Finance-related complaints carry statutory referral rights to the Financial Ombudsman Service (FOS).',
-      'Contact support@peakbikes.co.uk with your order number to open a formal complaint.',
+      'Tell us first, so that we can put it right.',
+      'Include your order or booking number.',
+      'You keep all your legal rights.',
     ],
     sections: [
       {
-        id: 'how-to-complain',
-        heading: '1. Raising a Complaint',
-        body: 'If our bike build, delivery, or customer service falls short of expectations, email support@peakbikes.co.uk with your order reference and a summary of the issue. A senior manager will acknowledge within 2 working days.',
+        id: 'how',
+        heading: '1. How to complain',
+        body: `Tell us what happened and what you would like us to do. Include your order or booking number, and photos if they help. ${CONTACT}`,
       },
       {
-        id: 'adr-fos',
-        heading: '2. Escalation & Financial Ombudsman',
-        body: 'If we cannot resolve a retail finance complaint within 8 weeks, or if you remain dissatisfied with our final response on a credit-broking matter, you have the right to refer the dispute free of charge to the Financial Ombudsman Service.',
+        id: 'next',
+        heading: '2. If we cannot agree',
+        body: 'You can get free advice from Citizens Advice at citizensadvice.org.uk. If you paid by card, your card provider may be able to help. You can also go to court.',
       },
     ],
-    relatedSlugs: ['terms-of-sale', 'finance-cycle-to-work', 'data-rights'],
+    relatedSlugs: ['returns-refunds', 'warranty', 'data-rights'],
   },
+})
 
-  'modern-slavery': {
-    slug: 'modern-slavery',
-    title: 'Modern Slavery & Supply Chain Transparency Statement',
-    eyebrow: 'Governance, Ethics & Complaints',
-    categorySlug: 'governance-ethics',
-    categoryTitle: 'Governance, Ethics & Complaints',
-    metaDescription: 'Peak Bikes Ltd commitment against forced labour and human trafficking across global cycling supply chains.',
-    summary: 'Due diligence across frame manufacturing, apparel factories, and UK logistics partners.',
-    effectiveDate: '1 December 2026',
-    version: '1.2',
-    keyTakeaways: [
-      'Zero tolerance for forced, bonded, or child labour across our operations and tier-1 suppliers.',
-      'We partner exclusively with authorised UK distributors and reputable global cycling manufacturers.',
-      'Staff and suppliers can report concerns confidentially without retaliation.',
-    ],
-    sections: [
-      {
-        id: 'commitment',
-        heading: '1. Our Commitment',
-        body: 'In line with the principles of the UK Modern Slavery Act 2015, Peak Bikes Ltd is committed to ethical sourcing across bicycle frames, carbon components, technical apparel, and UK warehousing.',
-      },
-      {
-        id: 'due-diligence',
-        heading: '2. Supplier Due Diligence',
-        body: 'We require partner brands and logistics contractors to uphold safe working hours, fair living wages, and documented right-to-work verification.',
-      },
-    ],
-    relatedSlugs: ['anti-bribery', 'weee-recycling', 'reviews-community'],
-  },
+export const LEGAL_POLICIES: Record<string, LegalPolicy> = {
+  ...buying,
+  ...privacy,
+  ...website,
+  ...safety,
+  ...complaints,
+}
 
-  'anti-bribery': {
-    slug: 'anti-bribery',
-    title: 'Anti-Bribery & Ethical Sourcing Policy',
-    eyebrow: 'Governance, Ethics & Complaints',
-    categorySlug: 'governance-ethics',
-    categoryTitle: 'Governance, Ethics & Complaints',
-    metaDescription: 'Zero-tolerance anti-bribery and corruption standards under the UK Bribery Act 2010 at Peak Bikes.',
-    summary: 'Strict rules prohibiting kickbacks, improper gifts, and facilitation payments across supplier and trade relationships.',
-    effectiveDate: '1 December 2026',
-    version: '1.1',
-    keyTakeaways: [
-      'Full compliance with the UK Bribery Act 2010.',
-      'Employees and buyers must not accept undisclosed incentives or gifts from suppliers or distributors.',
-      'Brand partnerships and editorial reviews are never influenced by improper inducements.',
-    ],
-    sections: [
-      {
-        id: 'zero-tolerance',
-        heading: '1. Zero-Tolerance Standard',
-        body: 'Peak Bikes Ltd prohibits offering, giving, requesting, or accepting bribes, kickbacks, or facilitation payments in any form, whether directly or through third-party agents.',
-      },
-      {
-        id: 'conflicts',
-        heading: '2. Gifts, Hospitality & Conflicts of Interest',
-        body: 'Modest trade hospitality (such as product demo days) must be transparently logged and never tied to purchasing decisions or promotional placement.',
-      },
-    ],
-    relatedSlugs: ['modern-slavery', 'disclosures', 'complaints'],
-  },
-
-  'reviews-community': {
-    slug: 'reviews-community',
-    title: 'Verified Reviews & Rider Community Guidelines',
-    eyebrow: 'Governance, Ethics & Complaints',
-    categorySlug: 'governance-ethics',
-    categoryTitle: 'Governance, Ethics & Complaints',
-    metaDescription: 'How Peak Bikes verifies product reviews and moderates rider Q&A under UK consumer protection law.',
-    summary: 'Zero fake reviews, transparent moderation criteria, and respectful trail community standards.',
-    effectiveDate: '1 December 2026',
-    version: '1.0',
-    keyTakeaways: [
-      'We never commission, fabricate, or selectively hide genuine negative product reviews.',
-      'Reviews are moderated only for spam, profanity, personal data, or unsafe modification advice.',
-      'Verified Buyer badges are awarded only where a matching completed order exists.',
-    ],
-    sections: [
-      {
-        id: 'review-integrity',
-        heading: '1. Review Authenticity (DMCC Act Compliance)',
-        body: 'In accordance with the UK Digital Markets, Competition and Consumers Act 2024, Peak Bikes prohibits fake or undisclosed incentivised reviews. Both positive and critical rider feedback are published when genuine.',
-      },
-      {
-        id: 'moderation',
-        heading: '2. Moderation Standards',
-        body: 'We remove submissions containing abusive language, personal contact details, off-topic promotional links, or dangerous mechanical/battery modification instructions.',
-      },
-    ],
-    relatedSlugs: ['acceptable-use', 'disclosures', 'terms-of-use'],
-  },
+/** Old addresses that now have a direct replacement. Every other old policy returns 404. */
+export const RENAMED_POLICIES: Record<string, string> = {
+  'warranty-crash-replacement': 'warranty',
+  'pricing-promotions': 'pricing',
+  ai: 'automated-assistant',
+  'data-protection': 'privacy',
 }
 
 export function getLegalPolicy(slug: string): LegalPolicy | null {
-  return LEGAL_POLICIES[slug] || null
+  return Object.hasOwn(LEGAL_POLICIES, slug) ? LEGAL_POLICIES[slug] : null
 }
 
 export function getPolicyTocItems(policy: LegalPolicy): { id: string; heading: string }[] {

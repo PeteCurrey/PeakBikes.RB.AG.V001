@@ -123,7 +123,7 @@ export const BRAND_ECOSYSTEM: Record<string, BrandEcosystemEntry> = {
     heroAlt: 'ALKOTA Project 01 Glacier White pre-production development presentation',
     accentHex: '#E65B27',
     status: 'published',
-    relatedCatalogueBrands: ['Fox Racing', 'Hope Tech', 'DT Swiss', 'Maxxis', 'SRAM', 'Renthal'],
+    relatedCatalogueBrands: ['DT Swiss', 'Renthal'],
     seo: {
       title: 'ALKOTA Performance Engineering | Brand Hub & Project 01 | Peak Bikes',
       description:
@@ -502,15 +502,13 @@ export interface ProductBrandDiscoveryLink {
   brandName: string
   label: string
   href: string
-  relationship: 'exact_spec' | 'related_alternative' | 'partner_brand'
+  relationship: 'exact_spec' | 'related_alternative'
 }
 
 export function getBrandDiscoveryLinksForProduct(
-  productSlug: string,
-  productBrand?: string
+  productSlug: string
 ): ProductBrandDiscoveryLink[] {
   const links: ProductBrandDiscoveryLink[] = []
-  const normalizedBrand = (productBrand || '').toLowerCase()
 
   for (const brand of getAllPublishedEcosystemBrands()) {
     const exactMatch = brand.flagshipProject.components.find(
@@ -541,18 +539,6 @@ export function getBrandDiscoveryLinksForProduct(
       continue
     }
 
-    if (
-      normalizedBrand &&
-      brand.relatedCatalogueBrands.some((b) => normalizedBrand.includes(b.toLowerCase()))
-    ) {
-      links.push({
-        brandSlug: brand.slug,
-        brandName: brand.name,
-        label: `Featured partner brand in ${brand.name} ${brand.flagshipProject.name}`,
-        href: `/brands/${brand.slug}`,
-        relationship: 'partner_brand',
-      })
-    }
   }
 
   return links

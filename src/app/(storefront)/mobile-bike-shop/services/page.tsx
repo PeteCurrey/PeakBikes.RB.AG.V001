@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import React from 'react'
+import { redirect } from 'next/navigation'
+import { isMobileServiceLive } from '@/config/facts'
 import { Link } from '@/lib/next-link'
 import { ArrowRight, Wrench } from 'lucide-react'
 import { getServiceCatalog, getServiceCategories } from '@/lib/services/catalog'
@@ -17,6 +19,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function MobileServicesCataloguePage() {
+  if (!isMobileServiceLive()) redirect('/mobile-bike-shop')
   const [categories, mobileServices] = await Promise.all([
     getServiceCategories(),
     getServiceCatalog({ operationMode: 'mobile_capable' }),
@@ -33,7 +36,7 @@ export default async function MobileServicesCataloguePage() {
             Services Delivered to Your Door
           </h1>
           <p className="text-sm sm:text-base text-av-mist max-w-2xl leading-relaxed">
-            Below are the repairs, adjustments, and inspections confirmed as mobile-capable. Heavy frame-facing, press-fit bottom bracket extraction, and specialist suspension damper rebuilds remain exclusive to our Chesterfield workshop.
+            These are the jobs we can do at your home or workplace. Other work is done at our Chesterfield workshop.
           </p>
         </div>
         <div className="flex flex-wrap gap-3 shrink-0">
@@ -67,7 +70,7 @@ export default async function MobileServicesCataloguePage() {
         />
       </div>
 
-      <RepairsDirectoryClient categories={categories} services={mobileServices} mode="mobile" />
+      <RepairsDirectoryClient categories={categories} services={mobileServices} mode="mobile" mobileLive />
     </div>
   )
 }

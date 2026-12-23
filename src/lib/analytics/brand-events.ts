@@ -25,6 +25,9 @@ export interface BrandAttribution {
 export function setBrandAttribution(brand: string, sourcePage: string) {
   if (typeof window === 'undefined') return
   try {
+    // Optional storage: only with the customer's permission.
+    const consent = JSON.parse(window.localStorage.getItem('pb_cookie_consent_v1') ?? 'null')
+    if (!consent?.aiPersonalisation) return
     const payload: BrandAttribution = {
       brand,
       sourcePage,

@@ -1,5 +1,6 @@
 "use client"
 
+import { publicBrandName } from '@/config/facts'
 import React, { useState, useMemo } from 'react'
 import { useParams, usePathname, useSearchParams } from 'next/navigation'
 import { Link } from '@/lib/next-link'
@@ -13,8 +14,8 @@ const categoryOptions = ['All', 'Full Suspension', 'Hardtail', 'Electric MTB', '
 const wheelSizeOptions = ['29"', '27.5"', 'Mullet (29/27.5")', '26"', '24"']
 const travelOptions = ['100mm', '140mm', '160mm', '170mm', '200mm']
 const materialOptions = ['Carbon', 'Alloy']
-const brandOptions = ['Peak Bikes', 'Fox Racing', 'RockShox', 'Shimano', 'SRAM', 'Endura', 'Five Ten', "Peaty's", 'Hope Tech', 'Renthal', 'DT Swiss', 'Maxxis', '100%', 'EVOC', 'Exposure Lights', 'Crankbrothers', 'RRP']
-const sortOptions = ['Recommended', 'Price: Low to High', 'Price: High to Low', 'Top Customer Rated', 'Newest First']
+const brandOptions = ['Peak Bikes', 'Shimano', 'DT Swiss', 'Renthal']
+const sortOptions = ['Recommended', 'Price: Low to High', 'Price: High to Low', 'Newest First']
 
 // Mapping from route slug to display title & category config
 const subcategoryMap = {
@@ -61,21 +62,6 @@ const subcategoryMap = {
   'cleaning': { title: 'Bike Cleaner & Workshop Lubes', category: 'Accessories', subcat: 'cleaning' },
 }
 
-const brandSlugMap = {
-  'fox': 'Fox Racing',
-  'rockshox': 'RockShox',
-  'shimano': 'Shimano',
-  'sram': 'SRAM',
-  'maxxis': 'Maxxis',
-  'santa-cruz': 'Santa Cruz',
-  'hope': 'Hope Tech',
-  'renthal': 'Renthal',
-  'five-ten': 'Five Ten',
-  'endura': 'Endura',
-  'peatys': "Peaty's",
-  'dt-swiss': 'DT Swiss',
-}
-
 export default function PlpPage({ title: defaultTitle = undefined, category: initialCategory = undefined, saleOnly = false, bikesOnly = false }) {
   const { products } = useStorefrontCatalogue()
   const { subcat, brandSlug } = useParams() || {}
@@ -93,7 +79,7 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
   // Derive subcategory info if route matches
   const activeSubcatSlug = subcat || subcatParam
   const subcatInfo = activeSubcatSlug ? subcategoryMap[activeSubcatSlug] : null
-  const matchedBrand = brandSlug ? brandSlugMap[brandSlug] : (brandParam ? (brandSlugMap[brandParam] || brandParam) : null)
+  const matchedBrand = publicBrandName(brandSlug || brandParam)
 
   // Compute Page Title
   const pageTitle = useMemo(() => {

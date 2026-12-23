@@ -1,3 +1,4 @@
+import { isMobileServiceLive } from '@/config/facts'
 import { NextResponse } from 'next/server'
 import { getClientIp, isRateLimited } from '@/lib/rate-limit'
 import { emailBooking } from '@/lib/email/events'
@@ -109,6 +110,12 @@ export async function POST(req: Request) {
   let normalizedPostcode: string | null = null
 
   if (input.channel === 'mobile') {
+    if (!isMobileServiceLive()) {
+      return NextResponse.json(
+        { ok: false, code: 'MOBILE_CLOSED', error: 'Mobile bookings are not open yet. You can book our workshop instead.' },
+        { status: 409 }
+      )
+    }
     const coverage = await checkMobilePostcodeCoverage(input.servicePostcode ?? '')
     if (!coverage.covered || !coverage.area) {
       return NextResponse.json(

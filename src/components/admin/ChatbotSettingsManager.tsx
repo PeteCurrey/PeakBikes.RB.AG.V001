@@ -450,17 +450,17 @@ export function ChatbotSettingsManager({
           {/* AI Provider & Governance */}
           <div className="pt-3 border-t border-pb-border space-y-4">
             <div className="text-xs uppercase tracking-wider text-av-graphite">
-              AI Provider, System Prompt & Guardrails
+              Answers and Limits
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs text-av-mist mb-1.5" htmlFor="ai-provider">
-                  AI Provider
+                  How it answers
                 </label>
                 <select
                   id="ai-provider"
-                  value={form.aiProvider}
+                  value="deterministic"
                   disabled={!canManage}
                   onChange={(e) =>
                     setForm((prev) => ({
@@ -470,11 +470,7 @@ export function ChatbotSettingsManager({
                   }
                   className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory focus:outline-none focus:border-av-accent"
                 >
-                  <option value="auto">Auto (LLM if key set, else Deterministic)</option>
-                  <option value="deterministic">Deterministic Catalogue Engine Only</option>
-                  <option value="openai">OpenAI (OPENAI_API_KEY)</option>
-                  <option value="anthropic">Anthropic (ANTHROPIC_API_KEY)</option>
-                  <option value="gemini">Google Gemini (GEMINI_API_KEY)</option>
+                  <option value="deterministic">Set rules and catalogue only</option>
                 </select>
               </div>
 

@@ -7,41 +7,40 @@ import {
   formatServicePrice,
   getServicePlans,
 } from '@/lib/services/catalog'
+import { isMobileServiceLive } from '@/config/facts'
 
 export const metadata: Metadata = {
   title: 'Bicycle Service Plans & Packages | Peak Bikes',
   description:
-    'Compare Peak Bikes Essential, Performance, Complete, and Premium Overhaul service plans for workshop and mobile bicycle servicing.',
+    'Compare Peak Bikes workshop service plans: what each one includes, what is extra and how to book.',
   alternates: { canonical: 'https://peakbikes.co.uk/services/plans' },
 }
 
 export const dynamic = 'force-dynamic'
 
 export default async function ServicePlansPage() {
-  const [workshopPlans, mobilePlans] = await Promise.all([
-    getServicePlans('workshop'),
-    getServicePlans('mobile'),
-  ])
+  const workshopPlans = await getServicePlans('workshop')
+  const mobileLive = isMobileServiceLive()
 
   return (
     <div className="pt-[112px] pb-24">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 space-y-16">
         <header className="relative overflow-hidden rounded-[4px] border border-white/10 p-8 sm:p-12">
           <img
-            src="/images/mobile-workshop/webp/03-rear-doors-open-workshop.webp"
-            alt="Peak Bikes workshop and mobile service van"
+            src="/images/editorial/components-detail.jpg"
+            alt="Mountain bike suspension, disc brake and drivetrain"
             className="absolute inset-0 w-full h-full object-cover opacity-35"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#17191B]/90 via-[#17191B]/70 to-[#17191B]/40" />
           <div className="relative z-10 space-y-4">
             <p className="text-[11px] uppercase tracking-[0.2em] text-[#739376] font-semibold">
-              Workshop &amp; Mobile Service Plans
+              Workshop Service Plans
             </p>
             <h1 className="pb-title text-4xl sm:text-5xl lg:text-6xl text-white max-w-3xl">
-              Structured Bicycle Servicing Plans
+              Bike Service Plans
             </h1>
             <p className="text-sm sm:text-base text-[#E5E5E2] max-w-2xl leading-relaxed">
-              Every plan clearly separates included mechanical labour from replacement parts and consumables. Workshop and mobile plans are priced and scheduled independently according to operational capability.
+              Each plan lists the labour it includes. Parts are extra, and we ask before we fit them.
             </p>
           </div>
         </header>
@@ -51,18 +50,12 @@ export default async function ServicePlansPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent">
-                Chesterfield Service Centre
+                Chesterfield Workshop
               </p>
               <h2 className="text-2xl sm:text-3xl font-light text-av-ivory mt-1">
                 Workshop Service Plans
               </h2>
             </div>
-            <Link
-              href="/mobile-bike-shop/service-plans"
-              className="text-xs uppercase tracking-[0.14em] text-av-accent hover:underline"
-            >
-              View Mobile Service Plans →
-            </Link>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -144,29 +137,19 @@ export default async function ServicePlansPage() {
           </div>
         </section>
 
-        {/* Mobile Plans Summary */}
-        <section className="border-t border-white/10 pt-14 space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent">
-                Doorstep Servicing
-              </p>
-              <h2 className="text-2xl font-light text-av-ivory mt-1">
-                Mobile Service Plans ({mobilePlans.length} Tiers)
-              </h2>
-              <p className="text-xs text-av-mist mt-1">
-                Performed at your home or workplace. Workshop-only frame-up strip-downs and specialist damper rebuilds remain exclusive to our Chesterfield workshop.
-              </p>
-            </div>
+        {mobileLive && (
+          <section className="border-t border-white/10 pt-14 space-y-4">
+            <h2 className="text-2xl font-light text-av-ivory">Mobile Service Plans</h2>
+            <p className="text-sm text-av-mist">We can also do some services at your home or workplace.</p>
             <Link
               href="/mobile-bike-shop/service-plans"
-              className="inline-flex items-center gap-2 rounded-[2px] border border-av-accent/60 bg-av-accent/10 px-5 py-2.5 text-xs uppercase tracking-[0.12em] text-av-ivory hover:bg-av-accent hover:text-av-canvas transition-colors"
+              className="inline-flex items-center gap-2 text-sm text-av-accent underline underline-offset-4"
             >
               Compare Mobile Plans
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-          </div>
-        </section>
+          </section>
+        )}
       </div>
     </div>
   )

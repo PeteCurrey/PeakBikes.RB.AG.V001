@@ -27,28 +27,28 @@ function CategoryDisciplineModule({
   if (slug === 'mountain') {
     const platforms = {
       'full-suspension': {
-        label: 'Full Suspension (160mm)',
+        label: 'Full Suspension',
         headline: 'Enduro & All-Mountain Control',
-        copy: 'Active rear linkage keeps the rear wheel glued over braking bumps, roots, and steep rock gardens while preserving pedalling support on long climbs.',
-        specs: ['160mm Rear / Front Travel', '29" Rollover Wheels', 'High-Modulus Carbon'],
+        copy: 'Rear suspension helps the back wheel grip over roots and rocks. It adds weight, and more parts to look after.',
+        specs: ['Often 130mm to 170mm travel', 'Suspension front and rear'],
         href: '/bikes/full-suspension',
         cta: 'Browse Full Suspension',
         count: catalogueBikes.filter((b) => b.category === 'Full Suspension' && b.subcategory !== 'downhill').length,
       },
       hardtail: {
-        label: 'Hardtail (140mm)',
+        label: 'Hardtail',
         headline: 'Pure Singletrack Efficiency',
-        copy: 'Direct rear-triangle feedback, lower weight, and minimal pivot maintenance make a progressive 140mm hardtail unbeatable for year-round UK trails.',
-        specs: ['140mm Trail Fork', '29" Trail Geometry', '6061-T6 Alloy Chassis'],
+        copy: 'Lighter, simpler and easier to look after, which suits year-round riding on smoother trails.',
+        specs: ['Often 100mm to 140mm travel', 'Suspension at the front'],
         href: '/bikes/hardtail',
         cta: 'Browse Hardtail MTBs',
         count: catalogueBikes.filter((b) => b.category === 'Hardtail').length,
       },
       downhill: {
-        label: 'Downhill (200mm)',
-        headline: 'World Cup Dual-Crown Gravity',
-        copy: 'Built exclusively for uplift days, bike parks, and steep timed descents where 200mm of travel and Mullet agility take priority.',
-        specs: ['200mm Dual-Crown', 'Mullet (29" / 27.5")', 'Carbon Gravity Frame'],
+        label: 'Downhill',
+        headline: 'Bike Parks and Uplift Days',
+        copy: 'Long travel and strong parts for steep descents. Hard work to pedal uphill.',
+        specs: ['Often 180mm to 200mm travel', 'Made for bike parks'],
         href: '/bikes/downhill',
         cta: 'Browse Downhill Bikes',
         count: catalogueBikes.filter((b) => b.subcategory === 'downhill').length,
@@ -211,7 +211,7 @@ function CategoryDisciplineModule({
       : [
           { title: 'Fast All-Road', ratio: '40–45mm Slick/File Tread', note: 'High average speed across tarmac, towpaths, and hardpack.' },
           { title: 'UK Bridleway', ratio: '45–50mm Tubeless Knobby', note: 'Confidence in wet mud, flint tracks, and loose limestone.' },
-          { title: 'Technical Trail', ratio: '140mm Trail Hardtail', note: 'In stock now for riders tackling rocky moorland singletrack.' },
+          { title: 'Technical Trail', ratio: '140mm Trail Hardtail', note: 'More control on rocky moorland singletrack.' },
         ]
     return (
       <section className="py-20 sm:py-24 border-t border-white/10 bg-[#060A14]/50">
@@ -285,7 +285,7 @@ export function CategoryLandingView({ slug, cmsOverride = null }: CategoryLandin
   const categoryBrands = React.useMemo(() => {
     const wanted = new Set(config.brandIds)
     const matched = brands.filter((b) => wanted.has(b.id) || wanted.has(b.slug))
-    return matched.length > 0 ? matched : brands.slice(0, 6)
+    return matched
   }, [brands, config.brandIds])
 
   const siblingCategories = BIKE_CATEGORY_ORDER.filter((s) => s !== slug).map((s) => BIKE_CATEGORIES[s])
@@ -455,7 +455,7 @@ export function CategoryLandingView({ slug, cmsOverride = null }: CategoryLandin
           products={featuredProducts}
           eyebrow={`${config.name} · Live Catalogue`}
           heading={`Featured ${config.name}`}
-          subheading="Actual in-stock builds prepared by our Cytech workshop team."
+          subheading="Bikes you can order online now."
           viewAllHref={config.catalogueHref}
           viewAllLabel={config.catalogueCta}
         />
@@ -500,14 +500,14 @@ export function CategoryLandingView({ slug, cmsOverride = null }: CategoryLandin
       <CategoryDisciplineModule slug={slug} catalogueBikes={catalogueBikes} />
 
       {/* 6. FEATURED BRANDS */}
-      <section className="py-20 sm:py-24 border-t border-white/10">
+      {categoryBrands.length > 0 && <section className="py-20 sm:py-24 border-t border-white/10">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <p className="text-[11px] font-light uppercase tracking-[0.2em] text-av-accent mb-3">
-                Trusted Partners
+                Brands
               </p>
-              <h2 className="pb-section-title text-av-ivory">Featured {config.name} Brands</h2>
+              <h2 className="pb-section-title text-av-ivory">Shop by Brand</h2>
             </div>
             <Link
               href="/brands"
@@ -536,7 +536,7 @@ export function CategoryLandingView({ slug, cmsOverride = null }: CategoryLandin
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* 7. BUYING GUIDE */}
       <section id="buying-guide" className="py-20 sm:py-28 border-t border-white/10 bg-[#060A14]/50">
@@ -633,7 +633,7 @@ export function CategoryLandingView({ slug, cmsOverride = null }: CategoryLandin
                 {config.catalogueCta}
               </h2>
               <p className="mt-2 text-sm font-light text-av-mist max-w-xl">
-                Filter by wheel size, travel, frame material, brand, and live UK stock.
+                Filter by wheel size, travel, frame material and stock.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -645,11 +645,11 @@ export function CategoryLandingView({ slug, cmsOverride = null }: CategoryLandin
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/info/help"
+                href="/info/contact"
                 className="inline-flex items-center justify-center gap-2 rounded-[2px] border border-white/20 px-6 py-4 text-xs font-light uppercase tracking-[0.16em] text-av-ivory hover:border-av-accent hover:text-av-accent transition-colors min-h-[46px]"
               >
                 <ShieldCheck className="h-4 w-4 text-av-accent" />
-                <span>Cytech Advice</span>
+                <span>Ask for Advice</span>
               </Link>
             </div>
           </div>

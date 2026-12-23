@@ -1,38 +1,50 @@
 import React from 'react'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { LEGAL_CATEGORIES, LEGAL_CONFIG } from '@/config/legal'
+import { LEGAL_CATEGORIES } from '@/config/legal'
+import {
+  COMPANY_NUMBER,
+  LEGAL_ENTITY_NAME,
+  REGISTERED_OFFICE,
+  TRADING_NAME,
+  VAT_NUMBER,
+  WORKSHOP_ADDRESS_LINE,
+} from '@/config/facts'
 import { LEGAL_POLICIES } from '@/lib/legal/legal-content-registry'
 import {
   Globe,
   ShoppingBag,
   ShieldCheck,
-  Cpu,
   Zap,
   Scale,
   ArrowRight,
   FileText,
-  Lock,
   Building2,
 } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Legal, Ecommerce & Governance Centre | Peak Bikes',
+  title: 'Terms and Policies | Peak Bikes',
   description:
-    'Authoritative UK ecommerce terms, Consumer Rights Act policies, UK GDPR privacy notices, responsible AI transparency, and e-bike safety compliance for Peak Bikes.',
+    'Peak Bikes terms of sale, delivery, returns, privacy, cookies and e-bike battery safety.',
 }
 
 const CATEGORY_ICONS: Record<string, React.ElementType> = {
   Globe,
   ShoppingBag,
   ShieldCheck,
-  Cpu,
   Zap,
   Scale,
 }
 
 export default function LegalHubPage() {
-  const totalPolicies = Object.keys(LEGAL_POLICIES).length
+  const details = [
+    { label: 'Business', value: TRADING_NAME },
+    { label: 'Address', value: WORKSHOP_ADDRESS_LINE },
+    { label: 'Legal name', value: LEGAL_ENTITY_NAME },
+    { label: 'Company number', value: COMPANY_NUMBER },
+    { label: 'Registered office', value: REGISTERED_OFFICE },
+    { label: 'VAT number', value: VAT_NUMBER },
+  ].filter((item) => item.value)
 
   return (
     <div className="min-h-screen bg-av-canvas text-av-ivory pt-24 pb-24">
@@ -47,13 +59,13 @@ export default function LegalHubPage() {
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 relative">
           <div className="max-w-3xl space-y-4">
             <span className="inline-block text-[11px] font-light uppercase tracking-[0.18em] text-av-accent border border-av-accent/40 rounded-[2px] px-2.5 py-1">
-              Customer Trust, Ecommerce & AI Governance
+              Terms and Policies
             </span>
             <h1 className="text-3xl sm:text-5xl font-light tracking-tight text-av-ivory leading-[1.06]">
-              Legal, Ecommerce & Governance Centre
+              How We Work With You
             </h1>
             <p className="text-base sm:text-lg font-light text-av-mist leading-relaxed">
-              {totalPolicies} policies governing Peak Bikes Ltd ecommerce sales, workshop PDI, 0% APR finance, UK GDPR privacy, responsible AI recommendations, and e-MTB battery safety.
+              Your rights when you buy from us, book the workshop or share your details.
             </p>
 
             {/* Quick Jump Bar */}
@@ -72,45 +84,24 @@ export default function LegalHubPage() {
         </div>
       </section>
 
-      {/* Statutory Entity Summary Bar */}
+      {/* Who runs the shop: details appear once they are confirmed */}
       <section className="border-b border-white/10 bg-av-panel py-6">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 text-xs font-light text-av-mist">
-          <div className="flex items-start gap-2.5">
-            <Building2 className="h-4 w-4 shrink-0 text-av-accent mt-0.5" />
-            <div>
-              <span className="text-av-ivory block">UK Legal Entity</span>
-              <span>{LEGAL_CONFIG.tradingStatement}</span>
+        <dl className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 text-sm font-light text-av-mist">
+          {details.map((item) => (
+            <div key={item.label} className="flex items-start gap-2.5">
+              <Building2 aria-hidden="true" className="h-4 w-4 shrink-0 text-av-accent mt-0.5" />
+              <div>
+                <dt className="text-av-ivory">{item.label}</dt>
+                <dd>{item.value}</dd>
+              </div>
             </div>
+          ))}
+          <div>
+            <Link href="/info/contact" className="text-av-accent underline underline-offset-4">
+              Contact us
+            </Link>
           </div>
-          <div className="flex items-start gap-2.5">
-            <Lock className="h-4 w-4 shrink-0 text-av-accent mt-0.5" />
-            <div>
-              <span className="text-av-ivory block">Business Address</span>
-              <span>
-                {LEGAL_CONFIG.registeredOffice.addressLines[1]}, {LEGAL_CONFIG.registeredOffice.city}, {LEGAL_CONFIG.registeredOffice.postcode}
-              </span>
-            </div>
-          </div>
-          <div className="flex items-start gap-2.5">
-            <FileText className="h-4 w-4 shrink-0 text-av-accent mt-0.5" />
-            <div>
-              <span className="text-av-ivory block">Data Protection Lead</span>
-              <a
-                href={`mailto:${LEGAL_CONFIG.dataProtectionOfficer.email}`}
-                className="text-av-accent hover:underline"
-              >
-                {LEGAL_CONFIG.dataProtectionOfficer.email}
-              </a>
-            </div>
-          </div>
-          <div className="flex items-start gap-2.5">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-av-accent mt-0.5" />
-            <div>
-              <span className="text-av-ivory block">Payments &amp; Checkout</span>
-              <span>Stripe Checkout (Card &amp; Wallet)</span>
-            </div>
-          </div>
-        </div>
+        </dl>
       </section>
 
       {/* Category Sections */}

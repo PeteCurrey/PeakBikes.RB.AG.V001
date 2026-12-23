@@ -2,20 +2,16 @@
 
 import React from 'react'
 import { motion } from 'framer-motion'
-import { Truck, Wrench, PhoneCall, RotateCcw, ShieldCheck } from 'lucide-react'
+import { MessageCircle, RotateCcw, Truck, Wrench } from 'lucide-react'
 
-const usps = [
-  { icon: Truck,       text: 'Free UK Delivery over £50' },
-  { icon: Wrench,      text: 'Chesterfield Workshop & Mobile Servicing' },
-  { icon: PhoneCall,   text: 'Specialist Rider Advice' },
-  { icon: RotateCcw,   text: '30-Day Returns Policy' },
-  { icon: ShieldCheck, text: 'Workshop-Checked Builds' },
-  { icon: Truck,       text: 'Free UK Delivery over £50' },
-  { icon: Wrench,      text: 'Chesterfield Workshop & Mobile Servicing' },
-  { icon: PhoneCall,   text: 'Specialist Rider Advice' },
-  { icon: RotateCcw,   text: '30-Day Returns Policy' },
-  { icon: ShieldCheck, text: 'Workshop-Checked Builds' },
+const claims = [
+  { icon: Truck, text: 'Free delivery on orders of £50 or more' },
+  { icon: Wrench, text: 'Workshop in Chesterfield' },
+  { icon: RotateCcw, text: '14 days to change your mind' },
+  { icon: MessageCircle, text: 'Extra work only with your approval' },
 ]
+
+const usps = [...claims, ...claims, ...claims, ...claims]
 
 export default function UspRibbon() {
   return (

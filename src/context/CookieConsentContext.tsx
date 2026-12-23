@@ -122,6 +122,7 @@ export function CookieConsentProvider({ children }: { children: React.ReactNode 
     if (!consent.aiPersonalisation) {
       try {
         sessionStorage.removeItem('pb_visitor_trail_v1')
+        sessionStorage.removeItem('pb_brand_attribution')
         sessionStorage.removeItem('pb_chat_dismissed_nudges_v1')
       } catch {
         // ignore

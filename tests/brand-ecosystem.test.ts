@@ -23,17 +23,16 @@ test('Brand ecosystem exposes ALKOTA published hub and 3-state component mapping
   assert.ok(matchTypes.has('not_stocked'))
 })
 
-test('Product-to-brand discovery resolves exact, alternative, and partner brand links', () => {
-  const exact = getBrandDiscoveryLinksForProduct('fox-38-factory-grip2', 'Fox Racing')
+test('Product-to-brand discovery links only named components', () => {
+  const exact = getBrandDiscoveryLinksForProduct('fox-38-factory-grip2')
   assert.equal(exact[0]?.relationship, 'exact_spec')
   assert.equal(exact[0]?.href, '/brands/alkota/project-01/components')
 
-  const alt = getBrandDiscoveryLinksForProduct('rockshox-super-deluxe-ultimate-coil', 'RockShox')
+  const alt = getBrandDiscoveryLinksForProduct('rockshox-super-deluxe-ultimate-coil')
   assert.equal(alt[0]?.relationship, 'related_alternative')
 
-  const partner = getBrandDiscoveryLinksForProduct('fox-proframe-rs-helmet', 'Fox Racing')
-  assert.equal(partner[0]?.relationship, 'partner_brand')
-  assert.equal(partner[0]?.href, '/brands/alkota')
+  // We have no partner agreements, so a brand alone creates no link.
+  assert.deepEqual(getBrandDiscoveryLinksForProduct('fox-proframe-rs-helmet'), [])
 })
 
 test('Merchandising Studio manages all ALKOTA brand ecosystem routes', () => {

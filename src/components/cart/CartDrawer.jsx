@@ -70,7 +70,7 @@ export default function CartDrawer() {
                 <span className="flex items-center gap-1.5 text-av-ivory">
                   <Truck size={14} className="text-pb-orange" />
                   {freeShippingUnlocked ? (
-                    <span className="text-pb-success">Free UK Delivery Unlocked!</span>
+                    <span className="text-pb-success">Free Delivery</span>
                   ) : (
                     <span>Add £{amountToFreeShipping} more for Free Delivery</span>
                   )}
@@ -190,14 +190,6 @@ export default function CartDrawer() {
             {/* Footer Summary */}
             {cartItems.length > 0 && (
               <div className="p-6 bg-pb-black border-t border-pb-border space-y-4">
-                {/* 0% APR finance banner */}
-                <div className="p-2.5 rounded bg-pb-orange/10 border border-pb-orange/20 flex items-center gap-2 text-xs">
-                  <CreditCard size={15} className="text-pb-orange flex-shrink-0" />
-                  <span className="text-pb-silver">
-                    Or split from <strong className="text-av-ivory">£{Math.ceil(cartSubtotal / 12)}/mo</strong> at 0% APR
-                  </span>
-                </div>
-
                 {/* Subtotal & Delivery */}
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between text-pb-silver">

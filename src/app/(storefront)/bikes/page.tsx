@@ -5,7 +5,7 @@ import { getPublishedMerchandisingPage } from '@/lib/storefront/merchandising'
 export const metadata: Metadata = {
   title: 'Shop Bikes | Mountain, Road, Gravel, Electric & Kids | Peak Bikes',
   description:
-    'Discover Peak Bikes: editorial bike categories, Cytech workshop-prepared mountain bikes, electric MTBs, youth trail builds, and expert buying guides.',
+    'Mountain, electric, road, gravel and kids’ bikes, with buying guides to help you choose.',
   alternates: {
     canonical: '/bikes',
   },

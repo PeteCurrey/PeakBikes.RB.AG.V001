@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://peak-bikes-rb-ag-v001.vercel.app'),
   title: 'Peak Bikes | Ride Further. Go Harder.',
   description:
-    'Peak Bikes. Precision mountain bikes, road bikes, clothing and accessories. Expert advice, free UK delivery on orders over £50.',
+    'Peak Bikes. Bikes, components, clothing and accessories, and a workshop in Chesterfield. Free delivery on orders of £50 or more.',
   icons: {
     icon: '/pb-favicon.svg',
     shortcut: '/pb-favicon.svg',
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Peak Bikes | Ride Further. Go Harder.',
-    description: 'Precision bikes and cycling gear for every rider.',
+    description: 'A bike shop and workshop in Chesterfield.',
     type: 'website',
   },
 }

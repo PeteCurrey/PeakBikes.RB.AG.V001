@@ -5,7 +5,7 @@ import test from 'node:test'
 import { getAllPublishedEcosystemBrands, getPublishedBrand } from '../../src/lib/brands/ecosystem.ts'
 import { evaluateBrandIndexingEligibility } from '../../src/lib/brands/catalogue-brands.ts'
 import { getBrandProfileFallback } from '../../src/lib/brands/brand-profiles.ts'
-import { navigation } from '../../src/data/navigation.js'
+import { hasPublicBrandPage } from '../../src/config/facts.ts'
 import { PEAK_MEGA_MENU } from '../../src/data/mega-menu.ts'
 
 const MIGRATION_PATH = path.resolve(
@@ -148,18 +148,13 @@ test('6. ALKOTA flagship ecosystem remains intact and published', () => {
   assert.equal(getAllPublishedEcosystemBrands().length, 1)
 })
 
-test('7. Navigation and mega-menu brand destinations are inventoried for remediation', () => {
-  const navBrands = navigation.main.find((m) => m.id === 'brands')
-  assert.ok(navBrands)
-  const navBrandLinks = navBrands.children.filter((c) => c.url.startsWith('/brands/'))
-  assert.equal(navBrandLinks.length, 10)
-
-  const megaBrands = PEAK_MEGA_MENU.find((m) => m.id === 'brands')
-  assert.ok(megaBrands)
-  const megaLinks = megaBrands.columns.flatMap((c) => c.links).filter((l) => l.href.startsWith('/brands/'))
-  assert.equal(megaLinks.length, 10)
-  assert.equal(megaLinks.some((l) => l.href === '/brands/renthal'), true)
-  assert.equal(megaLinks.some((l) => l.href === '/brands/peatys'), true)
+test('7. The menu links only to brands with a confirmed trade account', () => {
+  const links = PEAK_MEGA_MENU.flatMap((m) => m.columns.flatMap((c) => c.links))
+    .map((l) => l.href)
+    .filter((href) => href.startsWith('/brands/') && !href.startsWith('/brands/alkota'))
+  assert.deepEqual(links.sort(), ['/brands/dt-swiss', '/brands/renthal', '/brands/shimano'])
+  assert.ok(links.every((href) => hasPublicBrandPage(href.split('/')[2])))
+  for (const slug of ['fox', 'sram', 'santa-cruz', 'peatys']) assert.equal(hasPublicBrandPage(slug), false)
 })
 
 test('8. Live evaluateBrandIndexingEligibility enforces Fox Racing hold, 0-SKU hold, and 1-SKU editorial gate', () => {

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import React from 'react'
+import { isMobileServiceLive } from '@/config/facts'
+import { MobileServiceClosed } from '@/components/services/MobileServiceClosed'
 import { Link } from '@/lib/next-link'
 import {
   ArrowRight,
@@ -18,9 +20,9 @@ import { MobileWorkshopImage } from '@/components/services/MobileWorkshopImage'
 import { PostcodeChecker } from '@/components/services/PostcodeChecker'
 
 export const metadata: Metadata = {
-  title: 'Peak Bikes Mobile | Specialist Servicing at Your Door',
+  title: 'Mobile Bike Servicing Around Chesterfield | Peak Bikes',
   description:
-    'Professional bicycle servicing and repairs at your home or workplace across our confirmed Peak Bikes Mobile coverage area.',
+    'Bike servicing at your home or workplace around Chesterfield. See the areas and whether bookings are open.',
   alternates: { canonical: 'https://peakbikes.co.uk/mobile-bike-shop' },
 }
 
@@ -37,11 +39,13 @@ const MOBILE_FAQS = [
   },
   {
     q: 'What happens if my bike needs workshop-only tooling?',
-    a: 'Frame-facing, press-fit bottom bracket extraction, custom wheel builds, and internal-cockpit rebuilds are routed to our Chesterfield workshop.',
+    a: 'Some jobs need the tools in our Chesterfield workshop. If yours does, we will tell you before any work starts.',
   },
 ]
 
 export default async function MobileBikeShopHomePage() {
+  if (!isMobileServiceLive()) return <MobileServiceClosed />
+
   const [mobilePlans, mobileServices, workshopOnlyServices, areas] = await Promise.all([
     getServicePlans('mobile'),
     getServiceCatalog({ operationMode: 'mobile_capable' }),
@@ -98,7 +102,7 @@ export default async function MobileBikeShopHomePage() {
             SPECIALIST SERVICING. AT YOUR DOOR.
           </h1>
           <p className="text-base sm:text-xl text-[#E5E5E2] font-light max-w-2xl mt-5 leading-relaxed">
-            Professional bicycle servicing and repairs at your home or workplace across our confirmed Peak Bikes Mobile coverage area.
+            Bike servicing and repairs at your home or workplace, in the postcodes listed below.
           </p>
 
           <div className="mt-9 flex flex-wrap gap-3.5">
@@ -130,16 +134,16 @@ export default async function MobileBikeShopHomePage() {
               01 · How Peak Bikes Mobile Works
             </p>
             <h2 className="text-3xl sm:text-5xl font-extralight tracking-tight text-[#17191B] leading-[1.08]">
-              Workshop Standards Without Loading Your Car.
+              Servicing Without Loading Your Car.
             </h2>
             <p className="text-base text-[#373B3E] leading-relaxed">
-              We bring calibrated torque tools, a portable workstand, and matched consumables directly to your driveway or workplace car park across Chesterfield and North Derbyshire.
+              We work on your bike in your driveway or workplace car park. You need a safe, flat space where we can park and set up.
             </p>
             <div className="divide-y divide-[#E5E5E2] border-y border-[#E5E5E2]">
               {[
                 { num: '01', title: 'Verify Postcode & Book', text: 'Confirm coverage, choose your service, and select a date window.' },
-                { num: '02', title: 'On-Site Mechanical Work', text: 'Our mechanic completes agreed labour and safety checks cleanly on-site.' },
-                { num: '03', title: 'Digital Service Record', text: 'Torque sign-off and maintenance notes sync to your Peak Bikes Garage.' },
+                { num: '02', title: 'On-Site Mechanical Work', text: 'We do the work you booked. We ask before fitting parts or doing anything extra.' },
+                { num: '03', title: 'Digital Service Record', text: 'If you book with a bike saved in your account, the work is added to its history.' },
               ].map((step) => (
                 <div key={step.num} className="py-4 flex items-baseline gap-5">
                   <span className="text-xs font-mono font-semibold text-[#4A6B4E]">{step.num}</span>
@@ -172,7 +176,7 @@ export default async function MobileBikeShopHomePage() {
                 02 · Mobile Service Capabilities
               </p>
               <h2 className="text-3xl sm:text-4xl font-extralight tracking-tight text-[#17191B]">
-                Confirmed Mobile-Capable Servicing
+                What We Can Do at Your Door
               </h2>
             </div>
             <Link
@@ -229,12 +233,7 @@ export default async function MobileBikeShopHomePage() {
                 Driveway &amp; Workplace Ready
               </h3>
               <ul className="space-y-2.5 text-sm text-[#373B3E]">
-                {[
-                  'Full safety M-checks, torque verification, and pre-ride inspections',
-                  'Gear indexing, cable replacement, and derailleur hanger alignment',
-                  'Hydraulic brake bleeds, pad swaps, and rotor centring',
-                  'Tubeless tyre setups, sealant refreshes, and minor wheel truing',
-                ].map((item) => (
+                {mobileServices.slice(0, 4).map((s) => s.name).map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <Check className="h-4 w-4 text-[#4A6B4E] shrink-0 mt-0.5" />
                     <span>{item}</span>
@@ -248,25 +247,17 @@ export default async function MobileBikeShopHomePage() {
                 04 · Workshop-Only Services &amp; Limitations
               </p>
               <h3 className="text-2xl font-light text-[#17191B]">
-                Routed to Chesterfield HQ
+                In the Workshop
               </h3>
               <p className="text-sm text-[#373B3E] leading-relaxed">
-                Some heavy frame and wheel jobs require stationary bench presses or dedicated workshop tooling and are handled at our{' '}
+                Some jobs need workshop tools, so we do them at our{' '}
                 <Link href="/services" className="text-[#4A6B4E] font-medium underline underline-offset-4">
                   Chesterfield Workshop
                 </Link>
                 :
               </p>
               <ul className="space-y-2 text-sm text-[#373B3E]">
-                {(workshopOnlyServices.length > 0
-                  ? workshopOnlyServices.slice(0, 4).map((s) => s.name)
-                  : [
-                      'Press-fit bottom bracket extraction & frame facing',
-                      'Full custom wheel building & hub bearing rebuilds',
-                      'Integrated internal-cockpit headset rebuilds',
-                      'Full suspension damper rebuilds',
-                    ]
-                ).map((item) => (
+                {workshopOnlyServices.slice(0, 4).map((s) => s.name).map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <Minus className="h-4 w-4 text-[#74787B] shrink-0 mt-0.5" />
                     <span>{item}</span>
@@ -289,7 +280,7 @@ export default async function MobileBikeShopHomePage() {
               Check Your Postcode
             </h2>
             <p className="text-sm text-[#373B3E] leading-relaxed">
-              Peak Bikes Mobile operates across confirmed postcodes in Chesterfield, North Derbyshire, and the Peak District edge.
+              We visit the postcodes below. If yours is not listed, you can book our Chesterfield workshop.
             </p>
             <div className="flex flex-wrap gap-2 pt-2">
               {areas.map((a) => (
@@ -416,7 +407,7 @@ export default async function MobileBikeShopHomePage() {
             SPECIALIST SERVICING. AT YOUR DOOR.
           </h2>
           <p className="text-sm sm:text-base text-[#E5E5E2] max-w-xl mx-auto">
-            Check your postcode and book your mobile bicycle service in minutes.
+            Check your postcode, then choose a service and a time.
           </p>
           <div className="pt-2">
             <Link

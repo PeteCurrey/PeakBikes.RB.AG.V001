@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import React from 'react'
 import { Link } from '@/lib/next-link'
 import { ArrowRight } from 'lucide-react'
+import { isMobileServiceLive } from '@/config/facts'
 import { getServiceCatalog, getServiceCategories } from '@/lib/services/catalog'
 import { RepairsDirectoryClient } from '@/components/services/RepairsDirectoryClient'
 
@@ -35,10 +36,10 @@ export default async function RepairsDirectoryPage() {
               Repairs &amp; Maintenance
             </p>
             <h1 className="pb-title text-4xl sm:text-5xl lg:text-6xl text-white max-w-3xl">
-              Individual Repairs &amp; Diagnostics
+              Repairs and Adjustments
             </h1>
             <p className="text-sm sm:text-base text-[#E5E5E2] max-w-2xl leading-relaxed">
-              Every repair lists what it involves, supported bicycle types, whether it is available via Peak Bikes Mobile or strictly at our Chesterfield workshop, and clear parts/labour separation.
+              See what each job involves and which bikes it suits. Parts are extra unless the job says otherwise.
             </p>
           </div>
           <div className="relative z-10 flex flex-wrap gap-3 shrink-0">
@@ -49,16 +50,10 @@ export default async function RepairsDirectoryPage() {
               Book Workshop
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-            <Link
-              href="/mobile-bike-shop/book"
-              className="inline-flex items-center gap-2 rounded-[4px] border border-white/30 bg-white/10 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-white/20 transition-colors"
-            >
-              Book Mobile
-            </Link>
           </div>
         </header>
 
-        <RepairsDirectoryClient categories={categories} services={services} mode="all" />
+        <RepairsDirectoryClient categories={categories} services={services} mode="all" mobileLive={isMobileServiceLive()} />
       </div>
     </div>
   )

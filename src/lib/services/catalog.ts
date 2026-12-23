@@ -1,3 +1,4 @@
+import { hasUnprovenClaim, isUnconfirmedWork, provenItems, provenServiceName, provenText } from '@/config/claims'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import {
   formatServiceDuration,
@@ -144,7 +145,13 @@ export async function getServicePlans(channel?: ServiceChannel): Promise<Service
     return []
   }
 
-  return (data ?? []).map(mapPlanRow)
+  return (data ?? []).map(mapPlanRow).map((plan: ServicePlan) => ({
+    ...plan,
+    tagline: provenText(plan.tagline),
+    inclusions: provenItems(plan.inclusions),
+    exclusions: plan.exclusions.filter((item) => !hasUnprovenClaim(item)),
+    labourNote: provenText(plan.labourNote),
+  }))
 }
 
 export async function getServiceCatalog(options?: {
@@ -167,7 +174,19 @@ export async function getServiceCatalog(options?: {
     return []
   }
 
-  const items = (data ?? []).map(mapCatalogRow)
+  const items = (data ?? [])
+    .map(mapCatalogRow)
+    .filter((item: ServiceCatalogItem) => !isUnconfirmedWork(item.name))
+    .map((item: ServiceCatalogItem) => ({
+      ...item,
+      name: provenServiceName(item.name),
+      symptomsOrReasons: provenText(item.symptomsOrReasons),
+      limitations: provenText(item.limitations) || null,
+      shortDescription: provenText(item.shortDescription),
+      workInvolves: provenText(item.workInvolves),
+      partsNote: provenText(item.partsNote),
+      inclusions: provenItems(item.inclusions),
+    }))
   if (items.length === 0) {
     console.warn('[services] service_catalog returned 0 active rows; rendering explicit empty state.')
   }

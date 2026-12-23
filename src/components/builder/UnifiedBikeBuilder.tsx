@@ -1,5 +1,6 @@
 'use client'
 
+import { isPublicBrand } from '@/config/facts'
 import React, { useState, useMemo, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import {
@@ -55,7 +56,7 @@ function CompatBadge({ status }: { status: CompatibilityStatus }) {
   if (status === 'COMPATIBLE') {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-emerald-50 border border-emerald-300 text-[11px] font-semibold uppercase tracking-wide text-emerald-800">
-        <CheckCircle2 size={12} aria-hidden="true" /> Compatible — Verified
+        <CheckCircle2 size={12} aria-hidden="true" /> Specs Match
       </span>
     )
   }
@@ -74,7 +75,8 @@ function CompatBadge({ status }: { status: CompatibilityStatus }) {
 }
 
 export default function UnifiedBikeBuilder() {
-  const { products } = useStorefrontCatalogue() as { products: StorefrontProduct[] }
+  const { products: catalogue } = useStorefrontCatalogue() as { products: StorefrontProduct[] }
+  const products = useMemo(() => catalogue.filter((p) => isPublicBrand(p.brand)), [catalogue])
   const { addToCart, openCart } = useCart() as {
     addToCart: (product: StorefrontProduct, qty?: number, size?: string | null, explicitVariant?: any) => boolean
     openCart: () => void
@@ -151,7 +153,7 @@ export default function UnifiedBikeBuilder() {
       grossGbp,
       mode: canToggleVat ? vatMode : 'inc_vat',
     })
-    return `£${displayGbp.toLocaleString()} ${label}`
+    return canToggleVat ? `£${displayGbp.toLocaleString()} ${label}` : `£${displayGbp.toLocaleString()}`
   }
 
   const baseBike = useMemo(
@@ -193,7 +195,7 @@ export default function UnifiedBikeBuilder() {
     try {
       const status = summary.hasIncompatibleItems
         ? 'INCOMPATIBLE'
-        : summary.hasUnverifiedItems
+        : summary.hasUnverifiedItems || summary.components.length === 0
         ? 'UNVERIFIED'
         : 'COMPATIBLE'
       const res = await fetch('/api/builder/builds', {
@@ -330,6 +332,8 @@ export default function UnifiedBikeBuilder() {
     if (added) openCart()
   }
 
+  // An empty build has nothing to compare, so it gets no badge.
+  const hasPartsToCheck = Boolean(baseBike) && summary.components.length > 0
   const overallCompatibilityStatus: CompatibilityStatus = summary.hasIncompatibleItems
     ? 'INCOMPATIBLE'
     : summary.hasUnverifiedItems
@@ -346,14 +350,14 @@ export default function UnifiedBikeBuilder() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#4A6B4E]">
-                Build Your Bike · Custom Workshop Configurator
+                Bike Builder
               </p>
               <h1 className="text-3xl sm:text-5xl font-light tracking-tight text-[#17191B] leading-[1.08]">
-                Build Your Dream Bike
+                Plan Your Bike
               </h1>
               <p className="text-base sm:text-lg text-[#373B3E] leading-relaxed">
-                Your bike. Your specification. Built around the way you ride. Choose, configure
-                and verify components from live Peak Bikes stock before adding to your basket.
+                Choose a bike and parts from our catalogue. We compare the specifications we have
+                recorded and show what still needs checking.
               </p>
             </div>
 
@@ -808,7 +812,11 @@ export default function UnifiedBikeBuilder() {
 
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-[#74787B]">Compatibility Overview</span>
-                <CompatBadge status={overallCompatibilityStatus} />
+                {hasPartsToCheck ? (
+                  <CompatBadge status={overallCompatibilityStatus} />
+                ) : (
+                  <span className="text-xs text-[#5C6063]">Add a part to check</span>
+                )}
               </div>
 
               <div className="space-y-2 text-xs">
@@ -1022,7 +1030,7 @@ export default function UnifiedBikeBuilder() {
             <h3 className="text-base font-light">Confirm Build Addition to Basket</h3>
             <p className="text-xs text-[#373B3E] leading-relaxed">
               Please confirm you want to add these {eligibleItemsForBasket.length} eligible in-stock
-              item(s) to your Peak Bikes basket. Prices and stock are verified live; final payment
+              item(s) to your Peak Bikes basket. We check prices and stock again at checkout; final payment
               is completed at checkout.
             </p>
             <ul className="space-y-1.5 text-xs text-[#17191B] max-h-48 overflow-y-auto border-y border-[#E5E5E2] py-2.5">
