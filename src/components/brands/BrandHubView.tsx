@@ -5,13 +5,12 @@ import React, { useEffect } from 'react'
 import { ArrowRight, BookOpen, ChevronRight, Compass, ExternalLink, Layers, Wrench } from 'lucide-react'
 import { Link } from '@/lib/next-link'
 import type { BrandEcosystemEntry } from '@/lib/brands/ecosystem'
-import { useStorefrontCatalogue } from '@/context/StorefrontCatalogueContext.jsx'
+import type { StorefrontProduct } from '@/lib/storefront/catalogue'
 import ProductCard from '@/components/ui/ProductCard.jsx'
 import { setBrandAttribution, trackBrandEvent } from '@/lib/analytics/brand-events'
 import { useCookieConsent } from '@/context/CookieConsentContext'
 
-export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
-  const { products } = useStorefrontCatalogue()
+export function BrandHubView({ brand, products }: { brand: BrandEcosystemEntry; products: StorefrontProduct[] }) {
   const { consent } = useCookieConsent()
   const consentGranted = consent.analytics ?? true
 
@@ -22,12 +21,6 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
       { onceKey: `hub-${brand.slug}`, consentGranted }
     )
   }, [brand.slug, consentGranted])
-
-  const relatedProducts = products
-    .filter((p: { brand: string }) =>
-      brand.relatedCatalogueBrands.some((b) => p.brand.toLowerCase().includes(b.toLowerCase()))
-    )
-    .slice(0, 4)
 
   const project = brand.flagshipProject
   const publishedJournal = brand.journal.filter((j) => j.status === 'published').slice(0, 3)
@@ -280,7 +273,7 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
       </section>
 
       {/* F. Related Peak Bikes Catalogue Products */}
-      {relatedProducts.length > 0 && (
+      {products.length > 0 && (
         <section className="bg-white border-t border-line py-16">
           <div className="max-w-7xl mx-auto px-6 space-y-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -301,7 +294,7 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {relatedProducts.map((p: { id: string; slug?: string }) => (
+              {products.map((p) => (
                 <div
                   key={p.id}
                   onClick={() => {

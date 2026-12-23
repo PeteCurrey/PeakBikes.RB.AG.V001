@@ -1,13 +1,9 @@
-"use client"
-
 import React from 'react'
 import { Link } from '@/lib/next-link'
 import { PageHero } from '../components/layout/PageHero'
-import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
 import { getAllPublishedEcosystemBrands } from '../lib/brands/ecosystem'
 
-export default function BrandsPage() {
-  const { brands, products } = useStorefrontCatalogue()
+export default function BrandsPage({ brands, counts }) {
   const ecosystemBrands = getAllPublishedEcosystemBrands()
 
   return (
@@ -31,7 +27,7 @@ export default function BrandsPage() {
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {brands.map((brand) => {
-            const count = products.filter((p) => p.brand.toLowerCase() === brand.name.toLowerCase()).length
+            const count = counts[brand.slug] ?? 0
             return (
               <Link key={brand.id} to={brand.url} className="group flex flex-col rounded border border-line bg-surface p-6 hover:border-ink">
                 <span className="flex h-10 items-center">

@@ -47,7 +47,6 @@ export interface BikeCategoryConfig {
   }
   subcategories: EditorialSubcategory[]
   featuredSlugs: string[]
-  catalogueHref: string
   catalogueCta: string
   emptyCatalogueNotice?: {
     eyebrow: string
@@ -159,7 +158,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
       },
     ],
     featuredSlugs: [],
-    catalogueHref: '/bikes/all?cat=bikes',
     catalogueCta: 'View All Mountain Bikes',
     brandIds: ['shimano', 'dt-swiss', 'renthal'],
     buyingGuide: {
@@ -285,7 +283,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
       },
     ],
     featuredSlugs: [],
-    catalogueHref: '/bikes/all',
     catalogueCta: 'Browse All Bikes',
     emptyCatalogueNotice: {
       eyebrow: 'Road Bikes',
@@ -409,7 +406,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
       },
     ],
     featuredSlugs: [],
-    catalogueHref: '/bikes/all',
     catalogueCta: 'Browse All Bikes',
     emptyCatalogueNotice: {
       eyebrow: 'Gravel Bikes',
@@ -521,7 +517,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         eyebrow: 'Trail & Enduro',
         description:
           'Full suspension and hardtail bikes with pedal assist.',
-        href: '/bikes/all?category=Electric+MTB',
+        href: '/bikes/all?type=electric',
         specs: 'Compare torque and battery',
       },
       {
@@ -544,7 +540,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
       },
     ],
     featuredSlugs: [],
-    catalogueHref: '/bikes/all?category=Electric+MTB',
     catalogueCta: 'Browse Electric Bikes',
     brandIds: ['shimano', 'dt-swiss', 'renthal'],
     buyingGuide: {
@@ -638,7 +633,7 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         eyebrow: 'Trail Riding',
         description:
           'Mountain bikes for riders who have outgrown 20" wheels.',
-        href: '/bikes/all?subcat=kids',
+        href: '/bikes/all?type=kids',
         specs: 'About 130cm to 150cm tall',
       },
       {
@@ -661,7 +656,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
       },
     ],
     featuredSlugs: [],
-    catalogueHref: '/bikes/all?subcat=kids',
     catalogueCta: "Browse Kids' Bikes",
     brandIds: ['shimano', 'dt-swiss', 'renthal'],
     buyingGuide: {

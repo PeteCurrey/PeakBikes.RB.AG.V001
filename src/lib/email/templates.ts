@@ -1,4 +1,7 @@
 /** Email wording. Pure functions: no sending, no database. */
+import { WORKSHOP_ADDRESS_LINE } from '../../config/facts.ts'
+import { bikeTypeLabel } from '../services/shared.ts'
+
 export interface EmailContent {
   subject: string
   html: string
@@ -61,11 +64,11 @@ const firstName = (name: string) => oneLine(name).split(' ')[0] || 'there'
 
 function orderRows(o: any, vatRegistered: boolean): Array<[string, string]> {
   const rows: Array<[string, string]> = (o.order_items ?? []).map((i: any) => [
-    `${i.qty_ordered} × ${i.product_name} (${i.variant_title})`,
+    i.line_kind && i.line_kind !== 'product' ? i.product_name : `${i.qty_ordered} × ${i.product_name} (${i.variant_title})`,
     money(i.line_total_gbp),
   ])
   if (Number(o.discount_total_gbp) > 0) rows.push(['Discount', `−${money(o.discount_total_gbp)}`])
-  rows.push(['Delivery', Number(o.shipping_total_gbp) > 0 ? money(o.shipping_total_gbp) : 'Free'])
+  if (!o.delivery_method || o.delivery_method === 'delivery') rows.push(['Delivery', Number(o.shipping_total_gbp) > 0 ? money(o.shipping_total_gbp) : 'Free'])
   rows.push(['Total paid', money(o.total_gbp)])
   if (vatRegistered) rows.push(['Includes VAT of', money(o.vat_total_gbp)])
   return rows
@@ -81,9 +84,17 @@ export const orderEmails = {
       subject: `Order ${o.order_number} confirmed`,
       heading: 'Thank you for your order',
       paragraphs: [
-        `Hi ${firstName(o.customer_name)}, we have received your payment for order ${o.order_number}. We will email you again when it is on its way.`,
+        `Hi ${firstName(o.customer_name)}, we have received your payment for order ${o.order_number}. ${
+          o.delivery_method === 'delivery' ? 'We will email you again when it is on its way.'
+            : (o.order_items ?? []).some((i: any) => i.line_kind === 'fitting') ? 'We will fit your parts at your appointment. The details are in a separate email.'
+              : o.delivery_method === 'collection' ? 'We will email you again when it is ready to collect.' : 'Thank you for paying for your workshop job.'}`,
       ],
-      rows: [...orderRows(o, vatRegistered), ['Delivering to', address(o.shipping_address)]],
+      rows: [
+        ...orderRows(o, vatRegistered),
+        ...(o.delivery_method === 'delivery' ? [['Delivering to', address(o.shipping_address)] as [string, string]] : []),
+        ...(o.delivery_method === 'delivery' && o.delivery_estimate ? [['Usually arrives in', o.delivery_estimate] as [string, string]] : []),
+        ...(o.delivery_method === 'collection' ? [['Collect from', `Peak Bikes workshop, ${WORKSHOP_ADDRESS_LINE}`] as [string, string]] : []),
+      ],
       footer: 'Something not right? Reply to this email.',
     }),
   dispatch: (o: any, f: { carrier?: string | null; trackingNumber?: string | null; partial: boolean; lines: Array<[string, string]> }) =>
@@ -119,11 +130,14 @@ export const orderEmails = {
     }),
 }
 
+const jobLink = (b: any, label = 'View your booking') =>
+  b.access_token ? { label, url: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'}/workshop/job/${b.access_token}` } : undefined
+
 function bookingRows(b: any): Array<[string, string]> {
   const rows: Array<[string, string]> = [
     ['Reference', b.booking_reference],
     ['Service', b.selected_service_title],
-    ['Bike', [b.bike_manufacturer, b.bike_model].filter(Boolean).join(' ') || b.bike_type],
+    ['Bike', [b.bike_manufacturer, b.bike_model].filter(Boolean).join(' ') || bikeTypeLabel(b.bike_type)],
     ['Date', formatDay(b.requested_date)],
   ]
   if (b.requested_window) rows.push(['Time', b.requested_window])
@@ -131,82 +145,80 @@ function bookingRows(b: any): Array<[string, string]> {
     'Where',
     b.channel === 'mobile'
       ? [b.service_address_line1, b.service_city, b.service_postcode].filter(Boolean).join(', ')
-      : 'Peak Bikes workshop, Chesterfield',
+      : `Peak Bikes workshop, ${WORKSHOP_ADDRESS_LINE}`,
   ])
   return rows
 }
 
-const bookingFooter = 'Need to change or cancel? Reply to this email.'
+const bookingFooter = 'You can change or cancel your booking from the link above.'
 
 export const bookingEmails = {
   received: (b: any) =>
     render({
       subject: `We have your booking request ${b.booking_reference}`,
-      paragraphs: [
-        `Hi ${firstName(b.customer_name)}, thank you. This is a request, not a confirmed appointment. We will email you to confirm a time.`,
-      ],
-      rows: bookingRows(b),
-      footer: bookingFooter,
+      paragraphs: [`Hi ${firstName(b.customer_name)}, thank you. This is a request, not a confirmed appointment. We will email you to confirm a time.`],
+      rows: bookingRows(b), link: jobLink(b), footer: bookingFooter,
     }),
   confirmed: (b: any) =>
     render({
       subject: `Booking ${b.booking_reference} confirmed`,
       paragraphs: [`Hi ${firstName(b.customer_name)}, your appointment is confirmed.`],
-      rows: bookingRows(b),
-      footer: bookingFooter,
+      rows: bookingRows(b), link: jobLink(b), footer: bookingFooter,
     }),
   reminder: (b: any) =>
     render({
-      subject: `Reminder: your booking is tomorrow (${b.booking_reference})`,
-      heading: 'Your booking is tomorrow',
+      subject: `Reminder: your booking is tomorrow (${b.booking_reference})`, heading: 'Your booking is tomorrow',
       paragraphs: [`Hi ${firstName(b.customer_name)}, a quick reminder about your appointment.`],
-      rows: bookingRows(b),
-      footer: bookingFooter,
+      rows: bookingRows(b), link: jobLink(b), footer: bookingFooter,
     }),
   estimate: (b: any) => {
-    const labour = Number(b.quoted_labour_gbp ?? 0)
-    const parts = Number(b.parts_estimate_gbp ?? 0)
+    const lines: Array<[string, number]> = b.estimate_lines ?? []
     return render({
       subject: `Estimate to approve for ${b.booking_reference}`,
       paragraphs: [
         `Hi ${firstName(b.customer_name)}, we have looked at your bike and prepared an estimate.`,
-        'We will not start this work until you approve it. Reply to this email to approve or decline.',
+        'We will not start this work until you approve it. You can approve or decline each line.',
       ],
-      rows: [
-        ['Service', b.selected_service_title],
-        ['Labour', money(labour)],
-        ['Parts (estimate)', money(parts)],
-        ['Total', money(labour + parts)],
-      ],
-      footer: 'Questions about the work? Reply to this email.',
+      rows: [...lines.map(([name, price]): [string, string] => [name, money(price)]), ['Total to approve', money(lines.reduce((sum, [, price]) => sum + price, 0))]],
+      link: jobLink(b, 'Answer the estimate'), footer: 'Questions about the work? Send us a message from the same page.',
     })
   },
   awaiting_parts: (b: any) =>
     render({
       subject: `Waiting for parts: ${b.booking_reference}`,
-      paragraphs: [
-        `Hi ${firstName(b.customer_name)}, we are waiting for parts before we can finish your bike. We will email you when it is ready.`,
-      ],
-      rows: [['Reference', b.booking_reference], ['Service', b.selected_service_title]],
-      footer: 'Questions? Reply to this email.',
+      paragraphs: [`Hi ${firstName(b.customer_name)}, we are waiting for parts before we can finish your bike. We will email you when it is ready.`],
+      rows: [['Reference', b.booking_reference], ['Service', b.selected_service_title]], link: jobLink(b),
     }),
   ready: (b: any) =>
     render({
-      subject: `Your bike is ready to collect (${b.booking_reference})`,
-      heading: 'Your bike is ready to collect',
+      subject: `Your bike is ready to collect (${b.booking_reference})`, heading: 'Your bike is ready to collect',
       paragraphs: [
         `Hi ${firstName(b.customer_name)}, the work is finished and your bike is ready at our Chesterfield workshop.`,
         ...(b.completed_work_summary ? [`Work done: ${b.completed_work_summary}`] : []),
       ],
-      rows: [['Reference', b.booking_reference], ['Service', b.selected_service_title]],
-      footer: 'Questions? Reply to this email.',
+      rows: [['Reference', b.booking_reference], ['Service', b.selected_service_title]], link: jobLink(b, 'See the work and pay'),
+    }),
+  message: (b: any) =>
+    render({
+      subject: `Message about your booking ${b.booking_reference}`,
+      paragraphs: [`Hi ${firstName(b.customer_name)}, the workshop has sent you a message.`, b.message], link: jobLink(b, 'Reply'),
     }),
   cancelled: (b: any) =>
     render({
       subject: `Booking ${b.booking_reference} cancelled`,
-      paragraphs: [`Hi ${firstName(b.customer_name)}, this booking has been cancelled.`],
-      rows: bookingRows(b),
-      footer: 'Did not expect this? Reply to this email.',
+      paragraphs: [
+        `Hi ${firstName(b.customer_name)}, this booking has been cancelled.`,
+        ...(Number(b.refund_due_gbp) > 0 ? [`You paid ${money(b.refund_due_gbp)} for this work. We will email you when we send the refund.`] : []),
+      ],
+      rows: bookingRows(b), footer: 'Did not expect this? Reply to this email.',
+    }),
+  service_due: (b: any) =>
+    render({
+      subject: 'Your bike may be due a service',
+      paragraphs: [`Hi ${firstName(b.customer_name)}, you asked us to remind you when your next service was due. Your last one was ${formatDay(b.finished_at)}.`],
+      rows: [['Last service', b.selected_service_title]],
+      link: { label: 'Book a service', url: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'}/services/workshop-booking` },
+      footer: 'You asked for this reminder when you booked. We will not send another unless you ask again.',
     }),
 }
 
@@ -228,3 +240,13 @@ export const newsletterConfirm = (confirmUrl: string) =>
 
 export const staffAlert = (subject: string, rows: Array<[string, string]>, url: string) =>
   render({ subject, paragraphs: [], rows, link: { label: 'Open in admin', url } })
+
+export const backInStock = (a: { product_name: string; variant_title: string; slug: string }) =>
+  render({
+    subject: `${a.product_name} is available again`,
+    paragraphs: [
+      `You asked us to tell you when ${a.product_name}${a.variant_title && a.variant_title !== 'Default' ? ` (${a.variant_title})` : ''} was back. You can order it now, while it lasts.`,
+    ],
+    link: { label: 'See it in the shop', url: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'}/products/${a.slug}` },
+    footer: 'This is the only email we will send about it. We have removed your address from this list.',
+  })

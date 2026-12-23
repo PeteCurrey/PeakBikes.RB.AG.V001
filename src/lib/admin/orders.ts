@@ -130,25 +130,41 @@ export function computePaymentStatusAfterRefund(params: {
   }
 }
 
+const addressSchema = z.object({
+  line1: z.string().trim().min(2).max(200),
+  line2: z.string().trim().max(200).optional(),
+  city: z.string().trim().min(2).max(100),
+  postcode: z.string().trim().min(3).max(12),
+  country: z.string().trim().default('GB'),
+})
+
 export const checkoutInputSchema = z.object({
   idempotencyKey: z.string().trim().min(6).max(120),
   replacesKey: z.string().trim().min(6).max(120).optional(),
   customerEmail: z.string().trim().email(),
   customerName: z.string().trim().min(2).max(140),
   customerPhone: z.string().trim().max(40).optional(),
-  shippingAddress: z.object({
-    line1: z.string().trim().min(2),
-    line2: z.string().trim().optional(),
-    city: z.string().trim().min(2),
-    postcode: z.string().trim().min(3),
-    country: z.string().trim().default('GB'),
-  }),
+  method: z.enum(['delivery', 'collection']).default('delivery'),
+  /** Needed for delivery. A customer who collects has no address to give. */
+  shippingAddress: addressSchema.optional(),
+  billingAddress: addressSchema.optional(),
+  visit: z
+    .object({
+      startsAt: z.string().datetime({ offset: true }).nullish(),
+      bikeType: z.string().trim().min(2, 'Choose your type of bike.').max(60),
+      bikeId: z.string().uuid().nullish(),
+      bikeName: z.string().trim().max(160).nullish(),
+      notes: z.string().trim().max(1000).nullish(),
+      packageSlug: z.string().trim().max(120).nullish(),
+    })
+    .optional(),
   discountCode: z.string().trim().max(40).optional(),
   items: z
     .array(
       z.object({
         variantId: z.string().uuid(),
         qty: z.coerce.number().int().min(1).max(20),
+        fit: z.boolean().optional(),
       })
     )
     .min(1),

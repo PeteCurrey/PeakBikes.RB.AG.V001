@@ -21,7 +21,6 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { Link } from '@/lib/next-link'
-import { useStorefrontCatalogue } from '@/context/StorefrontCatalogueContext.jsx'
 import { useCart } from '@/context/CartContext.jsx'
 import {
   BUILDER_SLOTS,
@@ -74,9 +73,7 @@ function CompatBadge({ status }: { status: CompatibilityStatus }) {
   )
 }
 
-export default function UnifiedBikeBuilder() {
-  const { products: catalogue } = useStorefrontCatalogue() as { products: StorefrontProduct[] }
-  const products = useMemo(() => catalogue.filter((p) => isPublicBrand(p.brand)), [catalogue])
+export default function UnifiedBikeBuilder({ products }: { products: StorefrontProduct[] }) {
   const { addToCart, openCart } = useCart() as {
     addToCart: (product: StorefrontProduct, qty?: number, size?: string | null, explicitVariant?: any) => boolean
     openCart: () => void
@@ -208,7 +205,7 @@ export default function UnifiedBikeBuilder() {
           budgetGbp: requirements.budgetGbp ?? null,
           baseBikeSlug: baseBike.slug,
           componentSlugs: summary.components.map((c) => c.product.slug),
-          estimatedTotalGbp: summary.estimatedTotalGbp,
+          estimatedTotalGbp: summary.subtotalGbp,
           compatibilityStatus: status,
         }),
       })
@@ -879,16 +876,8 @@ export default function UnifiedBikeBuilder() {
                       <span>£{summary.subtotalGbp.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-body">
-                      <span>Estimated UK Delivery</span>
-                      <span>
-                        {summary.estimatedDeliveryGbp === 0
-                          ? 'Free (£50+)'
-                          : `£${summary.estimatedDeliveryGbp.toFixed(2)}`}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-base font-semibold text-ink pt-1">
-                      <span>Estimated Total</span>
-                      <span>{formatPrice(summary.estimatedTotalGbp)}</span>
+                      <span>Delivery or collection</span>
+                      <span>Priced at checkout</span>
                     </div>
                     {summary.remainingBudgetGbp != null && (
                       <div
@@ -996,7 +985,7 @@ export default function UnifiedBikeBuilder() {
             Your Build ({eligibleItemsForBasket.length} items)
           </div>
           <div className="text-base font-semibold text-ink truncate">
-            {formatPrice(summary.estimatedTotalGbp)}
+            {formatPrice(summary.subtotalGbp)}
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">

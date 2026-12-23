@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation'
 import { ChevronDown, Heart, Menu, Search, ShoppingCart, User } from 'lucide-react'
 import { Link } from '@/lib/next-link'
 import { PEAK_MEGA_MENU } from '@/data/mega-menu'
-import { FREE_DELIVERY_THRESHOLD_GBP } from '@/config/facts'
 import { useCart } from '../../context/CartContext.jsx'
+import { useStorefrontCatalogue } from '../../context/StorefrontCatalogueContext.jsx'
 import { ExploreNavigation } from './ExploreNavigation'
 
 export const BOOKING_PATH = '/services/workshop-booking'
@@ -112,6 +112,7 @@ function CategoryItem({ category, open, onOpen, onClose, current }) {
 export default function Header() {
   const pathname = usePathname()
   const { openCart, openSearch, cartCount, wishlist } = useCart()
+  const { delivery } = useStorefrontCatalogue()
   const [openId, setOpenId] = useState(null)
   const [menuPath, setMenuPath] = useState(null)
   const [signedIn, setSignedIn] = useState(false)
@@ -202,7 +203,7 @@ export default function Header() {
               <li aria-hidden="true" className="h-5 w-px bg-line-strong" />
               {PEAK_MEGA_MENU.filter((c) => c.id === 'services').map(categoryItem)}
             </ul>
-            <p className="hidden text-sm text-muted xl:block">Free delivery on orders of £{FREE_DELIVERY_THRESHOLD_GBP} or more</p>
+            {delivery?.freeFromGbp > 0 && <p className="hidden text-sm text-muted xl:block">Free delivery on small parcels from £{delivery.freeFromGbp}</p>}
           </div>
         </nav>
 

@@ -52,7 +52,7 @@ function CheckoutReturnContent() {
     return (
       <div className="p-8 bg-surface border border-line rounded-sm text-center text-sm text-body">
         <Clock className="mx-auto mb-3 text-brand" size={28} />
-        Verifying your payment with Stripe...
+        Checking your payment…
       </div>
     )
   }
@@ -67,7 +67,7 @@ function CheckoutReturnContent() {
           </div>
           <p className="text-sm text-body">
             Thank you for your order{state.order?.order_number ? ` (${state.order.order_number})` : ''}.
-            We will email your confirmation shortly.
+            We will email your confirmation shortly, with the details of any workshop visit.
           </p>
         </>
       ) : (

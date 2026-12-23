@@ -1,7 +1,8 @@
 import { provenText } from '@/config/claims'
 import { hasPublicBrandPage } from '@/config/facts'
 import { createSupabaseServerClient, isSupabaseConfigured } from '@/lib/supabase/server'
-import { getPublishedStorefrontProducts, type StorefrontProduct } from '@/lib/storefront/catalogue'
+import { sectionsForProduct } from '@/config/shop'
+import { getCatalogueCounts, getPublishedStorefrontProducts, type StorefrontProduct } from '@/lib/storefront/catalogue'
 import {
   getBrandProfileFallback,
   type BrandEditorialContent,
@@ -123,18 +124,6 @@ export function evaluateBrandIndexingEligibility(input: {
   }
 }
 
-function mapCategoryHref(categorySlug: string, brandName: string): string {
-  const encoded = encodeURIComponent(brandName)
-  if (categorySlug === 'helmets') return `/helmets?brand=${encoded}`
-  if (categorySlug === 'clothing') return `/clothing?brand=${encoded}`
-  if (categorySlug === 'components') return `/components?brand=${encoded}`
-  if (categorySlug === 'accessories') return `/accessories?brand=${encoded}`
-  if (categorySlug === 'electric-mtb') return `/bikes/electric?brand=${encoded}`
-  if (categorySlug === 'full-suspension') return `/bikes/full-suspension?brand=${encoded}`
-  if (categorySlug === 'hardtail') return `/bikes/hardtail?brand=${encoded}`
-  return `/shop?brand=${encoded}`
-}
-
 export async function getPublishedCatalogueBrandPageData(
   slug: string
 ): Promise<CatalogueBrandPageData | null> {
@@ -156,7 +145,7 @@ export async function getPublishedCatalogueBrandPageData(
   const fallback = getBrandProfileFallback(brandRow.slug)
 
   const [prodRes, seoRes, featuredRes, relationsRes] = await Promise.all([
-    getPublishedStorefrontProducts(),
+    getPublishedStorefrontProducts({ brand: brandRow.slug }),
     supabase
       .from('seo_metadata')
       .select('meta_title, meta_description, canonical_url, og_image_url, robots_index, robots_follow')
@@ -175,10 +164,7 @@ export async function getPublishedCatalogueBrandPageData(
       .order('sort_order', { ascending: true }),
   ])
 
-  const allProducts = prodRes.products
-  const brandProducts = allProducts.filter(
-    (p) => p.brand.toLowerCase() === brandRow.name.toLowerCase()
-  )
+  const brandProducts = prodRes.products
 
   const classificationNotes: string[] = []
   const merchandisableProducts =
@@ -202,8 +188,10 @@ export async function getPublishedCatalogueBrandPageData(
 
   const catMap = new Map<string, { name: string; slug: string; count: number; href: string }>()
   for (const p of merchandisableProducts) {
-    const catName = p.category || 'Components'
-    const catSlug = catName.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    const section = sectionsForProduct(p.productType, p.subcategory).at(-1)
+    if (!section) continue
+    const catName = section.title
+    const catSlug = section.path.slice(1).replace('/', '-')
     const existing = catMap.get(catSlug)
     if (existing) {
       existing.count += 1
@@ -212,7 +200,7 @@ export async function getPublishedCatalogueBrandPageData(
         name: catName,
         slug: catSlug,
         count: 1,
-        href: mapCategoryHref(catSlug, brandRow.name),
+        href: `${section.path.startsWith('/bikes/') ? `/bikes/all?type=${section.path.split('/')[2]}&` : `${section.path}?`}brand=${brandRow.slug}`,
       })
     }
   }
@@ -320,14 +308,14 @@ export async function getIndexableBrandSlugsForSitemap(): Promise<string[]> {
   const supabase = await createSupabaseServerClient()
   if (!supabase) return []
 
-  const [{ data: brands }, prodRes] = await Promise.all([
+  const [{ data: brands }, counts] = await Promise.all([
     supabase
       .from('brands')
       .select('id, slug, name, publication_status, is_indexed, editorial_content')
       .eq('is_active', true)
       .eq('publication_status', 'published')
       .eq('is_indexed', true),
-    getPublishedStorefrontProducts(),
+    getCatalogueCounts(),
   ])
 
   if (!brands || brands.length === 0) return []
@@ -336,11 +324,7 @@ export async function getIndexableBrandSlugsForSitemap(): Promise<string[]> {
   for (const b of brands) {
     if (!hasPublicBrandPage(b.slug)) continue
     const fallback = getBrandProfileFallback(b.slug)
-    const count = prodRes.products.filter(
-      (p) =>
-        p.brand.toLowerCase() === b.name.toLowerCase() &&
-        !(b.slug === 'fox' && FOX_RACING_CURATION_EXCLUSION_SLUGS.has(p.slug))
-    ).length
+    const count = counts.reduce((sum, row) => (row.brand_slug === b.slug ? sum + row.products : sum), 0)
 
     const dbEd =
       b.editorial_content && typeof b.editorial_content === 'object'

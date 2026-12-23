@@ -4,6 +4,7 @@ import { hasPermission } from '@/lib/admin/permissions'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { productInputSchema } from '@/lib/admin/catalogue'
 import { planVariantSync } from '@/lib/admin/variant-sync'
+import { applyStatus } from '@/lib/admin/publish'
 import { recordAuditLog } from '@/lib/admin/audit'
 
 export async function GET(
@@ -118,11 +119,6 @@ export async function PATCH(
         subtype: input.subtype ?? null,
         brand_id: input.brand_id ?? null,
         category_id: primaryCatId,
-        status: input.status,
-        published_at:
-          input.status === 'published' && before.status !== 'published'
-            ? new Date().toISOString()
-            : undefined,
         scheduled_publish_at: input.scheduled_publish_at ?? null,
         price_gbp: input.price_gbp,
         compare_at_gbp: input.compare_at_gbp ?? null,
@@ -139,6 +135,7 @@ export async function PATCH(
         compatibility: input.compatibility,
         tags: input.tags,
         merchandising_flags: input.merchandising_flags,
+        fitting_type: input.fitting_type || null,
         promo_schedule: input.promo_schedule,
         updated_at: new Date().toISOString(),
       })
@@ -237,6 +234,7 @@ export async function PATCH(
           alt_text: m.alt_text ?? null,
           caption: m.caption ?? null,
           is_primary: m.is_primary,
+          rights_basis: m.rights_basis ?? null,
           sort_order: m.sort_order ?? idx,
         }))
       )
@@ -274,6 +272,8 @@ export async function PATCH(
       await db.from('product_relations').insert(relations)
     }
 
+    const { status: savedStatus, notice } = await applyStatus(db, id, input.status, before.status)
+
     await recordAuditLog({
       actorId: profile.id,
       actorEmail: profile.email,
@@ -284,12 +284,12 @@ export async function PATCH(
       afterData: {
         slug: input.slug,
         name: input.name,
-        status: input.status,
+        status: savedStatus,
         price_gbp: input.price_gbp,
       },
     })
 
-    return NextResponse.json({ ok: true })
+    return NextResponse.json({ ok: true, status: savedStatus, notice })
   } catch (err) {
     if (err instanceof AdminAuthorizationError) {
       return NextResponse.json({ ok: false, error: err.message, code: err.code }, { status: err.httpStatus })

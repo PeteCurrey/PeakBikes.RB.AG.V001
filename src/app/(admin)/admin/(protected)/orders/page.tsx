@@ -27,7 +27,7 @@ export default async function AdminOrdersPage() {
     if (db) {
       const { data, error } = await db
         .from('orders')
-        .select('*, order_items(id, sku, product_name, variant_title, qty_ordered, qty_fulfilled)')
+        .select('*, order_items(id, sku, product_name, variant_title, qty_ordered, qty_fulfilled, line_kind, supply, cancelled_at), service_bookings(id, booking_reference)')
         .order('created_at', { ascending: false })
         .limit(100)
       if (!error) {
@@ -37,5 +37,5 @@ export default async function AdminOrdersPage() {
     }
   }
 
-  return <OrdersManager initialOrders={orders} canFulfil={canFulfil} isDbReady={isDbReady} />
+  return <OrdersManager initialOrders={orders} canFulfil={canFulfil} canRefund={!isConfigured || hasPermission(ctx.profile?.permissions ?? [], 'orders:refund')} isDbReady={isDbReady} />
 }

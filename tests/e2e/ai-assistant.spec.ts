@@ -126,7 +126,8 @@ test.describe('Peak Bikes automated assistant — Consent, Journeys, Guardrails 
       .fill('I want to build a capable trail bike for around £3,000 in size L')
     await page.getByRole('button', { name: /Start My Build/i }).click()
     await expect(page.getByText(/Size L/i).first()).toBeVisible()
-    await expect(page.getByRole('button', { name: /Add Build to Basket/i })).toBeDisabled()
+    // Nothing to build with is on sale, so there is nothing to add to a basket
+    await expect(page.getByRole('button', { name: /Add Build to Basket/i })).toHaveCount(0)
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 1

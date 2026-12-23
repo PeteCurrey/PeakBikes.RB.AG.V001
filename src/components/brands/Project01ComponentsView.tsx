@@ -4,12 +4,11 @@ import React from 'react'
 import { ArrowRight, ChevronRight, ShoppingBag, Repeat } from 'lucide-react'
 import { Link } from '@/lib/next-link'
 import type { BrandEcosystemEntry } from '@/lib/brands/ecosystem'
-import { useStorefrontCatalogue } from '@/context/StorefrontCatalogueContext.jsx'
+import type { StorefrontProduct } from '@/lib/storefront/catalogue'
 import { setBrandAttribution, trackBrandEvent } from '@/lib/analytics/brand-events'
 import { useCookieConsent } from '@/context/CookieConsentContext'
 
-export function Project01ComponentsView({ brand }: { brand: BrandEcosystemEntry }) {
-  const { products } = useStorefrontCatalogue()
+export function Project01ComponentsView({ brand, products }: { brand: BrandEcosystemEntry; products: StorefrontProduct[] }) {
   const { consent } = useCookieConsent()
   const consentGranted = consent.analytics ?? true
   const project = brand.flagshipProject

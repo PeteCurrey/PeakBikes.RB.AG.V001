@@ -36,7 +36,7 @@ export default async function CustomerReturnsPage() {
         .select(
           `
           id, order_number, status, payment_status, total_gbp, created_at,
-          order_items ( id, product_name, variant_title, unit_price_gbp, qty_ordered, qty_returned )
+          order_items ( id, product_name, variant_title, unit_price_gbp, qty_ordered, qty_returned, line_kind, cancelled_at )
         `
         )
         .eq('customer_id', customer.id)
@@ -66,7 +66,7 @@ export default async function CustomerReturnsPage() {
 
     eligibleOrders = (ordRes.data ?? [])
       .map((o: any) => {
-        const items = ((o.order_items as any[]) ?? []).map((i) => ({
+        const items = ((o.order_items as any[]) ?? []).filter((i) => i.line_kind === 'product' && !i.cancelled_at).map((i) => ({
           id: String(i.id),
           productName: String(i.product_name),
           variantTitle: String(i.variant_title),

@@ -58,7 +58,7 @@ export interface BehaviorSnapshot {
   viewedProducts: ViewedProductSummary[]
   cartCount: number
   cartSubtotal: number
-  amountToFreeShipping: number
+  amountToFreeShipping?: number
   freeShippingUnlocked: boolean
   cartItemsSummary: { name: string; price: number; quantity: number; size?: string }[]
   signals: string[]
@@ -176,8 +176,8 @@ export function VisitorBehaviorProvider({
   const pathname = usePathname() || '/'
   const { consent } = useCookieConsent()
   const trackingAllowed = consent.aiPersonalisation
-  const { products, brands } = useStorefrontCatalogue() as {
-    products: any[]
+  const { viewed, brands } = useStorefrontCatalogue() as {
+    viewed: any
     brands: any[]
   }
   const {
@@ -192,7 +192,7 @@ export function VisitorBehaviorProvider({
     cartItems: any[]
     cartCount: number
     cartSubtotal: number
-    amountToFreeShipping: number
+    amountToFreeShipping: number | null
     freeShippingUnlocked: boolean
     quickViewProduct: any
     isCartOpen: boolean
@@ -233,7 +233,7 @@ export function VisitorBehaviorProvider({
       pageLabel = 'Home'
     } else if (segments[0] === 'products' && segments[1]) {
       pageType = 'pdp'
-      const matched = products.find((p) => p.slug === segments[1])
+      const matched = viewed?.slug === segments[1] ? viewed : null
       if (matched) {
         currentProduct = {
           id: matched.id,
@@ -307,7 +307,7 @@ export function VisitorBehaviorProvider({
       currentBrand,
       infoTopic,
     }
-  }, [pathname, products, brands, quickViewProduct])
+  }, [pathname, viewed, brands, quickViewProduct])
 
   // Track page navigation & reset per-page counters asynchronously (only when consented)
   useEffect(() => {
@@ -443,7 +443,7 @@ export function VisitorBehaviorProvider({
     if (cartCount > 0 && pageContext.pageType !== 'checkout' && pageContext.pageType !== 'pdp') {
       list.push('abandoned_basket_session')
     }
-    if (cartCount > 0 && !freeShippingUnlocked && amountToFreeShipping <= 20) {
+    if (cartCount > 0 && !freeShippingUnlocked && amountToFreeShipping !== null && amountToFreeShipping <= 20) {
       list.push('near_free_shipping')
     }
     if (cartCount > 0 && cartSubtotal >= 1000) list.push('high_value_basket')
@@ -510,7 +510,7 @@ export function VisitorBehaviorProvider({
           quickReplies: ['Compare what I viewed', 'Best value pick', 'Filter by my budget'],
         }
       }
-    } else if (cartCount > 0 && !freeShippingUnlocked && amountToFreeShipping <= 20 && timeOnPageSec >= 8) {
+    } else if (cartCount > 0 && !freeShippingUnlocked && amountToFreeShipping !== null && amountToFreeShipping <= 20 && timeOnPageSec >= 8) {
       const id = 'cart_free_shipping'
       if (!dismissedIds.includes(id)) {
         return {
@@ -576,7 +576,7 @@ export function VisitorBehaviorProvider({
       viewedProducts: trackingAllowed ? viewedProducts : [],
       cartCount,
       cartSubtotal,
-      amountToFreeShipping,
+      amountToFreeShipping: amountToFreeShipping ?? undefined,
       freeShippingUnlocked,
       cartItemsSummary: cartItems.map((item) => ({
         name: item.product?.name || 'Item',

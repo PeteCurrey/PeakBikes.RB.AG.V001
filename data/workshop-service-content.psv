@@ -1,0 +1,110 @@
+# slug | summary | symptoms (separate with ;) | included (separate with ;) | extra
+# Draft wording for the mechanics to check. Prices and times live in workshop-price-list.csv.
+bike-health-check | A quick look over your bike, with a list of what needs doing. | not sure what's wrong;bike not ridden for a while | Brakes, gears, tyres, wheels and bearings checked;Bolts checked;A list of recommended work | Any repairs you choose
+essential-service | A safety check and tune for a bike in regular use. | gears need adjusting;brakes need adjusting;first ride of the season | Safety inspection;Bolts checked;Brakes adjusted;Gears adjusted;Tyres checked and inflated;Chain checked and lubricated | Parts;Hydraulic brake bleeds;Bearing replacement
+standard-service | Our main service, with a drivetrain clean and wheels trued. | gears slipping;noisy chain;brakes rubbing;wheel wobbles | Everything in Essential;Drivetrain cleaned;Both wheels trued;Hubs, headset and bottom bracket checked and adjusted | Parts;Hydraulic brake bleeds;Bearing replacement
+performance-service | A deeper service for bikes ridden hard or often. | gears slipping;creaking;rough shifting;worn chain | Everything in Standard;Drivetrain removed and deep cleaned;Brakes stripped, cleaned and set up;Headset cleaned and greased | Parts;Hydraulic brake bleed, available as an add-on
+premium-strip-rebuild | The whole bike stripped, cleaned, checked and rebuilt. | creaking;tired bike;bike feels loose | Bike stripped to the frame;Frame and parts cleaned and inspected;Bearings checked and greased;Brakes bled where needed;Bike rebuilt, set up and road tested | Parts;Fork and shock services
+kids-bike-service | A safety check and tune for bikes with wheels up to 24 inches. | child's bike needs checking;handed-down bike | Safety inspection;Bolts checked;Brakes and gears adjusted;Tyres and bearings checked;Chain lubricated;Saddle and bars set to the child's height | Parts
+ebike-essential-service | An Essential service with extra checks for e-bikes. | gears need adjusting;brakes need adjusting | Everything in Essential;Visual check of the battery mount, connectors, cables and speed sensor;Check for wear caused by motor load | Parts;Motor, battery and software work, which we do not do
+ebike-standard-service | A Standard service with e-bike checks and a road test. | gears slipping;noisy chain;brakes rubbing | Everything in Standard;The E-bike Essential checks;Road test in each assist mode | Parts;Motor, battery and software work, which we do not do
+ebike-premium-service | Our deepest e-bike service. Mechanical work only. | creaking;rough shifting;worn chain | Everything in Performance;The E-bike Standard checks | Parts;Motor, battery and software work, which we do not do
+pre-purchase-inspection | A used bike checked before you buy it. | buying a used bike | Frame, fork, wheels, bearings, brakes and drivetrain checked;Wear measured;Likely repair costs explained in person | A written report. This check does not guarantee a bike's condition, ownership or history
+post-crash-safety-inspection | A visual check after a crash, with a repair estimate. | crashed;bent bars;hit by a car | Frame, fork, bars, stem, seatpost, wheels and brakes checked for visible damage and alignment;Written summary;Repair estimate | Repairs. A visual check cannot rule out hidden damage, especially in carbon. If there is doubt, we will advise you not to ride and refer you to a specialist
+brake-adjustment-single | One brake adjusted and centred. | brakes rubbing;brake lever pulls too far | One brake adjusted;Function checked | Pads and cables
+brake-adjustment-pair | Front and rear brakes adjusted and centred. | brakes rubbing;brake lever pulls too far;weak brakes | Both brakes adjusted;Function checked | Pads and cables
+brake-pad-replacement-single | New pads fitted to one brake. | brakes squealing;grinding brakes;weak brakes | Old pads removed;New pads fitted and aligned;Rotor or rim checked | Brake pads
+brake-pad-replacement-pair | New pads fitted front and rear. | brakes squealing;grinding brakes;weak brakes | Old pads removed;New pads fitted and aligned;Rotors or rims checked | Brake pads
+disc-rotor-replacement-single | One new disc rotor fitted. | brakes pulsing;bent rotor;brakes rubbing | Old rotor removed;New rotor fitted;Calliper aligned | Rotor
+disc-rotor-replacement-pair | New disc rotors fitted front and rear. | brakes pulsing;bent rotor;brakes rubbing | Old rotors removed;New rotors fitted;Callipers aligned | Rotors
+hydraulic-brake-bleed-single | Fresh fluid and no trapped air in one brake. | spongy brakes;brake lever pulls to the bar | One brake bled with the correct fluid;Lever feel checked | Pads and any replacement hose or fittings
+hydraulic-brake-bleed-pair | Fresh fluid and no trapped air in both brakes. | spongy brakes;brake lever pulls to the bar | Both brakes bled with the correct fluid;Lever feel checked | Pads and any replacement hoses or fittings
+brake-hose-replacement-single | One hydraulic hose replaced. | leaking brake;damaged brake hose | Old hose removed;New hose fitted and cut to length;Brake bled | Hose and fittings
+complete-brake-installation-single | One complete brake fitted. | upgrading brakes | Old brake removed;New brake fitted and aligned;Function checked | Brake, rotor and adapters
+complete-brake-installation-pair | A full set of brakes fitted. | upgrading brakes | Old brakes removed;New brakes fitted and aligned;Function checked | Brakes, rotors and adapters
+brake-calliper-alignment | One disc brake calliper centred on its rotor. | brakes rubbing | Calliper aligned;Rotor checked | Parts
+brake-inspection-and-diagnosis | We find out what is wrong with your brakes. | brakes squealing;weak brakes;spongy brakes | Pads, rotors, callipers, levers and hoses checked;Findings and price explained | Any repairs
+gear-indexing-single-derailleur | One derailleur set up to shift cleanly. | gears slipping;gears clicking;chain won't change gear | One derailleur indexed;Limit screws set | Cables and hanger
+full-gear-adjustment | Front and rear gears set up together. | gears slipping;gears clicking;chain falls off | Front and rear derailleurs indexed;Limit screws set | Cables and hanger
+gear-cable-replacement-external | A new gear cable on a bike with outside cables. | stiff gears;frayed cable | Old cable removed;New cable fitted;Gears indexed | Cable and housing
+gear-cable-replacement-internal | A new gear cable routed inside the frame. | stiff gears;frayed cable | Old cable removed;New cable routed through the frame;Gears indexed | Cable and housing
+rear-derailleur-replacement | A new rear derailleur fitted and set up. | bent derailleur;gears slipping | Old derailleur removed;New one fitted;Gears indexed | Derailleur and cable
+front-derailleur-replacement | A new front derailleur fitted and set up. | chain won't change gear | Old derailleur removed;New one fitted;Gears indexed | Derailleur and cable
+gear-shifter-replacement | A new gear shifter fitted and set up. | broken shifter;shifter not clicking | Old shifter removed;New one fitted;Gears indexed | Shifter and cable
+chain-replacement | A new chain sized and fitted. | worn chain;gears slipping;broken chain | Old chain removed;New chain sized and fitted;Gears checked | Chain
+cassette-replacement | A new cassette fitted. | gears slipping;worn cassette | Old cassette removed;New cassette fitted;Gears checked | Cassette
+chainring-replacement | New chainrings fitted. | worn chainring;gears slipping | Old chainring removed;New chainring fitted;Bolts tightened to specification | Chainring
+crankset-replacement | A new crankset fitted. | loose cranks;damaged cranks | Old crankset removed;New crankset fitted;Bottom bracket checked | Crankset
+bottom-bracket-replacement | A new bottom bracket fitted. | creaking;cranks wobble | Old bottom bracket removed;Shell cleaned;New bottom bracket fitted | Bottom bracket
+full-drivetrain-clean-and-degrease | Chain, cassette, chainrings and derailleurs cleaned on the bike. | dirty chain;noisy chain | Drivetrain degreased and cleaned;Chain lubricated | Parts
+drivetrain-removal-and-deep-clean | The drivetrain taken off, cleaned and refitted. | dirty chain;noisy chain;rough shifting | Drivetrain removed and deep cleaned;Refitted and lubricated;Gears indexed | Parts
+gear-hanger-alignment | A bent gear hanger measured and straightened. | gears slipping;bike fell over;bent derailleur | Hanger measured and aligned;Gears checked | Replacement hanger if yours cannot be straightened
+electronic-gear-setup-indexing | Electronic gears set up and indexed. | electronic gears not shifting;gears clicking | Connections checked;Gears indexed | Batteries, wires and other parts
+electronic-drivetrain-firmware-update | Software updated on an electronic gear system. | electronic gears not shifting | System connected and updated;Shifting checked | Parts
+puncture-repair-standard | A flat tyre fixed with a new inner tube. | flat tyre;puncture;slow puncture | Wheel removed;Tyre checked for the cause;Tube fitted;Tyre inflated | Inner tube
+tyre-replacement-single | One new tyre fitted. | worn tyre;split tyre;frequent punctures | Old tyre removed;New tyre fitted and inflated | Tyre and tube
+tyre-replacement-pair | Two new tyres fitted. | worn tyre;split tyre;frequent punctures | Old tyres removed;New tyres fitted and inflated | Tyres and tubes
+tubeless-setup-single-wheel | One wheel converted to tubeless. | frequent punctures;going tubeless | Rim taped;Valve fitted;Tyre seated;Sealant added | Tape, valve, sealant and tyre
+tubeless-setup-pair | Both wheels converted to tubeless. | frequent punctures;going tubeless | Rims taped;Valves fitted;Tyres seated;Sealant added | Tape, valves, sealant and tyres
+tubeless-sealant-top-up-pair | Fresh sealant in both tyres. | tubeless tyres losing air;slow puncture | Sealant topped up;Tyres inflated and checked | Sealant and valve cores
+tyre-insert-installation-single | One tyre insert fitted. | dented rim;pinch punctures | Tyre removed;Insert fitted;Tyre seated | Insert, sealant and valve
+tyre-insert-installation-pair | Tyre inserts fitted front and rear. | dented rim;pinch punctures | Tyres removed;Inserts fitted;Tyres seated | Inserts, sealant and valves
+wheel-true-minor | A small wobble taken out of one wheel. | wheel wobbles;brakes rubbing | One wheel trued;Spoke tension checked | Spokes
+wheel-true-major | A badly buckled wheel straightened, where it can be. | buckled wheel;wheel wobbles | One wheel trued;Spoke tension balanced | Spokes and rim
+spoke-replacement-and-wheel-true | A broken spoke replaced and the wheel trued. | broken spoke;wheel wobbles | Spoke replaced;Wheel trued | Spokes and nipples
+hub-bearing-adjustment | Play taken out of one hub. | wheel feels loose;grinding wheel | Hub adjusted;Wheel checked for play | Bearings
+front-hub-service | The front hub stripped, cleaned and greased. | grinding wheel;wheel feels loose | Hub stripped and cleaned;Bearings checked and greased | Bearings
+rear-hub-service | The rear hub stripped, cleaned and greased. | grinding wheel;wheel feels loose;pedals slip forward | Hub and freehub stripped and cleaned;Bearings checked and greased | Bearings and freehub parts
+wheel-bearing-replacement | New bearings fitted to one wheel. | grinding wheel;wheel feels loose | Old bearings removed;New bearings fitted;Wheel checked | Bearings
+complete-wheel-build | A wheel built by hand from your chosen parts. | new wheel;cracked rim | Wheel laced, tensioned and trued | Rim, hub, spokes and nipples
+wheel-inspection | One wheel checked for damage and wear. | hit a pothole;wheel wobbles | Rim, spokes, hub and bearings checked;Findings explained | Any repairs
+suspension-inspection-and-setup | Suspension checked and set to your weight. | bike feels harsh;suspension not moving | Seals and stanchions checked;Air pressure, sag and rebound set | Parts and servicing
+fork-lower-leg-service | Fork lower legs removed, cleaned and refilled. | fork feels sticky;fork leaking oil | Lower legs removed and cleaned;Foam rings and oil refreshed;Fork checked | Seals, foam rings and oil
+rear-shock-air-can-service | The shock's air can stripped, cleaned and greased. | shock losing air;suspension not moving | Air can removed and cleaned;Seals checked and greased;Pressure set | Seal kit
+dropper-post-inspection | We find out why a dropper post is not working. | dropper post stuck;saddle drops by itself | Post, lever and cable checked;Findings and price explained | Any repairs
+dropper-post-installation | A dropper post fitted. | upgrading to a dropper | Old post removed;Dropper, cable and lever fitted;Movement checked | Dropper post and lever
+dropper-post-cable-replacement | A new cable for a dropper post. | dropper post stuck;stiff dropper lever | Old cable removed;New cable fitted and adjusted | Cable and housing
+dropper-post-service-basic | A dropper post cleaned and greased. | dropper post slow;dropper post stuck | Post cleaned and greased;Movement checked | Seals and cartridges
+fork-removal-and-installation | A fork taken off and refitted. | fork away for service | Fork removed;Headset checked;Fork refitted | Parts
+rear-shock-removal-and-installation | A rear shock taken off and refitted, or a new one fitted. | shock away for service;new shock | Shock removed;Shock fitted;Bolts tightened to specification | Shock and mounting hardware
+suspension-bearing-inspection | Frame pivots checked for wear. | creaking;knocking from the frame | Shock removed;Pivots checked for play and roughness;Findings explained | Bearings and fitting
+suspension-pivot-bearing-replacement | Worn frame pivot bearings replaced. | creaking;knocking from the frame | Linkage stripped;Bearings replaced;Frame rebuilt to specification | Bearings and hardware
+headset-adjustment | Play taken out of the steering. | knocking when braking;loose steering | Headset adjusted;Stem aligned and tightened | Bearings
+headset-bearing-replacement | New bearings in the headset. | stiff steering;knocking when braking | Fork dropped;Bearings replaced;Headset adjusted | Bearings
+complete-headset-replacement | A new headset fitted. | stiff steering;knocking when braking;creaking | Old headset removed;New headset fitted;Steering adjusted | Headset
+bottom-bracket-inspection | The bottom bracket checked for wear. | creaking;cranks wobble | Play and roughness checked;Findings explained | Any repairs
+bottom-bracket-service | The bottom bracket removed, cleaned and refitted. | creaking | Cranks removed;Bottom bracket cleaned and refitted | Bearings
+crank-removal-and-refitting | Cranks taken off, cleaned and refitted. | creaking;loose cranks | Cranks removed and cleaned;Refitted to specification | Parts
+pedal-installation | New pedals fitted. | new pedals;stuck pedals | Old pedals removed;New pedals greased and fitted | Pedals
+handlebar-replacement | New handlebars fitted. | bent bars;upgrading the cockpit | Controls moved across;Bars fitted and tightened to specification | Handlebars and grips
+stem-replacement | A new stem fitted. | reach too long;reach too short | Old stem removed;New stem fitted and aligned;Headset adjusted | Stem
+grip-replacement | New grips fitted. | worn grips;slipping grips | Old grips removed;New grips fitted | Grips
+bar-tape-replacement | Fresh tape on drop bars. | worn bar tape | Old tape removed;New tape fitted | Bar tape
+seatpost-installation | A new seatpost fitted. | slipping seatpost;new seatpost | Old post removed;New post fitted and set to height | Seatpost
+boxed-bike-build-standard | A new boxed bike built and set up. | bought a bike in a box | Bike unpacked and built;Brakes and gears set up;Bolts tightened to specification | Missing or damaged parts
+premium-bike-build | A high-end boxed bike built with extra care. | bought a bike in a box | Bike unpacked and built;Contact points greased;Brakes, gears and suspension set up;Bolts tightened to specification | Missing or damaged parts
+kids-bike-build | A new boxed kids' bike built and set up. | bought a child's bike in a box | Bike unpacked and built;Brakes and gears set up;Saddle and bars set to height | Missing or damaged parts
+mtb-frame-build | A mountain bike built up from a bare frame. | building a bike | Frame prepared;Parts fitted;Bike set up and road tested | All parts
+road-bike-frame-build | A road bike built up from a bare frame. | building a bike | Frame prepared;Parts fitted;Bike set up and road tested | All parts
+full-suspension-bike-build | A full suspension bike built up from a bare frame. | building a bike | Frame prepared;Parts fitted;Suspension set up;Bike road tested | All parts
+frame-swap-hardtail | Your parts moved to a new hardtail frame. | new frame;cracked frame | Old bike stripped;Parts moved to the new frame;Bike set up | Frame and any parts that do not fit
+frame-swap-full-suspension | Your parts moved to a new full suspension frame. | new frame;cracked frame | Old bike stripped;Parts moved to the new frame;Bike set up | Frame and any parts that do not fit
+fork-upgrade-installation | A new fork fitted and set up. | upgrading a fork | Old fork removed;Steerer cut to length;New fork fitted;Pressure and sag set | Fork, crown race and headset parts
+cockpit-upgrade | New bars, stem and grips fitted together. | upgrading the cockpit | Bars, stem and grips fitted;Controls positioned | Bars, stem and grips
+drivetrain-upgrade | A new set of gears fitted. | upgrading gears | Old drivetrain removed;New parts fitted;Gears set up | Drivetrain parts
+accessory-installation | Lights, locks, computers and other extras fitted. | new accessories | Accessory fitted and checked | Accessory
+mudguard-installation | A pair of mudguards fitted. | wet back;new mudguards | Mudguards fitted and aligned | Mudguards
+rack-installation | A pannier rack fitted. | new rack;carrying bags | Rack fitted;Bolts tightened | Rack
+ebike-health-inspection | An e-bike checked over, mechanical parts only. | not sure what's wrong;e-bike not ridden for a while | Brakes, drivetrain, wheels and bearings checked;Visual check of mounts and connectors;Findings explained | Repairs. We do not test motors or batteries
+ebike-drivetrain-service | An e-bike's chain, cassette and gears cleaned and set up. | gears slipping;noisy chain;worn chain | Drivetrain cleaned;Wear measured;Gears indexed | Parts
+ebike-brake-service | An e-bike's brakes cleaned and set up. | brakes squealing;weak brakes;brakes rubbing | Pads and rotors checked;Callipers cleaned and aligned;Function checked | Pads, rotors and bleeds
+basic-bike-wash | Your bike washed and dried. | dirty bike | Bike washed and dried;Chain lubricated | Parts
+premium-bike-clean | A careful clean, drivetrain included. | dirty bike;muddy bike | Bike washed and dried;Drivetrain cleaned and lubricated;Frame polished | Parts
+chain-waxing-preparation-and-application | A chain stripped of oil and waxed. | noisy chain;dirty chain | Chain removed and stripped of oil;Wax applied;Chain refitted | Chain
+ceramic-protection-application | A ceramic coating to help keep your frame clean. | protecting a new bike | Frame cleaned and prepared;Coating applied | Paint correction
+frame-protection-installation | Clear protective film fitted to your frame. | protecting a new bike | Frame cleaned and prepared;Film fitted | Protection kit
+full-bike-detailing | The whole bike cleaned and polished by hand. | selling a bike;very dirty bike | Bike deep cleaned;Drivetrain cleaned;Frame polished | Parts and protective coatings
+pre-purchase-inspection-with-report | A used bike checked, with a written report and photos. | buying a used bike | Everything in the Pre-purchase Inspection;Written report with photos | Repairs. This check does not guarantee a bike's condition, ownership or history
+written-condition-report | A written report on your bike's condition, with photos. | insurance claim;selling a bike | Bike inspected;Condition written up | Repairs
+bike-setup-consultation | Your saddle, bars and controls set to suit you. | uncomfortable bike;sore hands;sore knees | Saddle, bars and controls adjusted;Advice on changes | New parts
+mtb-suspension-setup | Fork and shock set up for your weight and riding. | bike feels harsh;suspension bottoms out | Sag set;Rebound and compression adjusted;Settings noted for you | Parts and servicing

@@ -1,12 +1,24 @@
 "use client"
 
-import React, { createContext, useContext, useState, useEffect, useSyncExternalStore } from 'react'
+import React, { createContext, useCallback, useContext, useRef, useState, useEffect, useSyncExternalStore } from 'react'
 import { trackBrandConversionEvent } from '@/lib/analytics/brand-events'
 import { getVariantStock, resolveProductVariant } from '@/lib/storefront/cart-utils'
+import { fittingJobs } from '@/lib/services/fitting'
+import { useStorefrontCatalogue } from './StorefrontCatalogueContext.jsx'
 
 const CartContext = createContext(null)
 const NOTHING_SAVED = []
 const subscribeToNothing = () => () => {}
+
+/** The basket keeps only what it shows, not the whole product page. */
+function slim(product) {
+  const { id, slug, name, brand, category, price, image, productType, subcategory } = product
+  return {
+    id, slug, name, brand, category, price, image, productType, subcategory,
+    variants: (product.variants ?? []).map(({ id, sku, title, price, stockCount, ownStock, supplierStock, supply, leadTimeDays, shippingClass, optionValues }) =>
+      ({ id, sku, title, price, stockCount, ownStock, supplierStock, supply, leadTimeDays, shippingClass, optionValues })),
+  }
+}
 
 function normalizeCartItem(item) {
   if (!item?.product) return null
@@ -19,6 +31,7 @@ function normalizeCartItem(item) {
   if (!resolved.variantId) return null
   return {
     ...item,
+    product: slim(item.product),
     productId: item.productId ?? item.product.id,
     variantId: resolved.variantId,
     sku: resolved.sku,
@@ -29,6 +42,7 @@ function normalizeCartItem(item) {
 }
 
 export function CartProvider({ children }) {
+  const { delivery } = useStorefrontCatalogue()
   // The server cannot see what this browser has saved, so the first render must
   // show an empty basket and wishlist or the two versions of the page disagree.
   const hydrated = useSyncExternalStore(subscribeToNothing, () => true, () => false)
@@ -68,8 +82,10 @@ export function CartProvider({ children }) {
   const [searchQuery, setSearchQuery] = useState('')
   const [quickViewProduct, setQuickViewProduct] = useState(null)
 
+  const itemsRef = useRef(savedItems)
   // Persist cart to localStorage
   useEffect(() => {
+    itemsRef.current = savedItems
     try {
       localStorage.setItem('pb_cart', JSON.stringify(savedItems))
     } catch (e) {}
@@ -95,8 +111,9 @@ export function CartProvider({ children }) {
   const closeQuickView = () => setQuickViewProduct(null)
 
   /** Returns true when the item was added. Never adds a size the customer did not choose. */
-  const addToCart = (product, quantity = 1, size = null, explicitVariant = null) => {
-    if (!product || !product.id) return false
+  const addToCart = (fullProduct, quantity = 1, size = null, explicitVariant = null, fitting = null) => {
+    if (!fullProduct || !fullProduct.id) return false
+    const product = slim(fullProduct)
     const resolved = resolveProductVariant(product, size, explicitVariant)
     if (!resolved.variantId) return false
     const stock = getVariantStock(product, resolved.variantId)
@@ -122,6 +139,8 @@ export function CartProvider({ children }) {
           variantId: resolved.variantId ?? updated[existingIndex].variantId,
           sku: resolved.sku ?? updated[existingIndex].sku,
           price: resolved.displayPrice,
+          offer: fitting?.offer ?? updated[existingIndex].offer,
+          fit: fitting ? fitting.fit : updated[existingIndex].fit,
         }
         return updated
       } else {
@@ -136,6 +155,8 @@ export function CartProvider({ children }) {
             size: displaySize,
             price: resolved.displayPrice,
             quantity: Math.min(stock, quantity),
+            offer: fitting?.offer ?? null,
+            fit: Boolean(fitting?.fit),
           },
         ]
       }
@@ -149,6 +170,25 @@ export function CartProvider({ children }) {
   }
 
   const clearCart = () => setCartItems([])
+
+  const setFitting = (variantId, fit) =>
+    setCartItems((prev) => prev.map((item) => (item.variantId === variantId ? { ...item, fit: fit && Boolean(item.offer) } : item)))
+
+  /** Brings saved prices and stock up to date. Anything no longer sold shows as unavailable. */
+  const refreshBasket = useCallback(async () => {
+    const ids = [...new Set(itemsRef.current.map((item) => item.product.id))]
+    if (ids.length === 0) return
+    const res = await fetch(`/api/catalogue?ids=${ids.join(',')}`).catch(() => null)
+    if (!res?.ok) return
+    const { products } = await res.json()
+    setCartItems((prev) => prev.map((item) => {
+      if (!ids.includes(item.product.id)) return item
+      const product = products.find((p) => p.id === item.product.id)
+      const variant = product?.variants.find((v) => v.id === item.variantId)
+      if (!variant) return { ...item, gone: true }
+      return { ...item, product: slim(product), price: variant.price, gone: false }
+    }))
+  }, [])
 
   const removeFromCart = (productId, size, variantId = null) => {
     setCartItems(prev =>
@@ -195,9 +235,13 @@ export function CartProvider({ children }) {
     (acc, item) => acc + Number(item.price ?? item.product.price ?? 0) * item.quantity,
     0
   )
-  const freeShippingThreshold = 50
-  const freeShippingUnlocked = cartSubtotal >= freeShippingThreshold
-  const amountToFreeShipping = Math.max(0, freeShippingThreshold - cartSubtotal)
+  const fittings = fittingJobs(cartItems.filter((item) => item.fit && item.offer).map((item) => ({ offer: item.offer, qty: item.quantity })))
+  const fittingSubtotal = fittings.reduce((sum, job) => sum + job.priceGbp, 0)
+  // Only small parcels have one price for everyone. Anything else is priced from the postcode at checkout.
+  const smallParcel = cartItems.every((item) => (item.product.variants?.find((v) => v.id === item.variantId)?.shippingClass ?? 'standard') === 'standard')
+  const freeFrom = smallParcel ? delivery?.freeFromGbp ?? null : null
+  const freeShippingUnlocked = freeFrom !== null && cartSubtotal >= freeFrom
+  const amountToFreeShipping = freeFrom === null ? null : Math.round(Math.max(0, freeFrom - cartSubtotal) * 100) / 100
 
   return (
     <CartContext.Provider
@@ -222,6 +266,11 @@ export function CartProvider({ children }) {
         wishlist,
         toggleWishlist,
         isWishlisted,
+        setFitting,
+        refreshBasket,
+        fittings,
+        fittingSubtotal,
+        deliveryPrice: !smallParcel || !delivery ? null : freeShippingUnlocked ? 0 : delivery.priceGbp,
         freeShippingUnlocked,
         amountToFreeShipping,
       }}

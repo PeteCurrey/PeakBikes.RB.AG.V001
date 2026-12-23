@@ -64,7 +64,7 @@ test('with the van not running, mobile pages say so and nothing can be booked', 
   const res = await fetch(SITE + '/api/services/bookings', {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '10.9.0.2' },
     body: JSON.stringify({ channel: 'mobile', customerName: 'Test Rider', customerEmail: 'rider@example.com', customerPhone: '07000000000',
-      bikeType: 'Mountain bike', selectedServiceTitle: 'Test service', issueDescription: 'Brakes are squealing badly', requestedDate: tomorrow,
+      bikeType: 'mtb', services: ['standard-service'], requestedDate: tomorrow, requestedWindow: 'Any time',
       servicePostcode: 'S40 1AA', serviceAddressLine1: '1 Test Lane', serviceCity: 'Chesterfield' }),
   })
   assert.equal(res.status, 409, await res.clone().text())

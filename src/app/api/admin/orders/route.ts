@@ -2,9 +2,12 @@ import { NextResponse } from 'next/server'
 import { AdminAuthorizationError, requireAdminSession } from '@/lib/admin/auth'
 import { hasPermission } from '@/lib/admin/permissions'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
-import { computeOrderStatusAfterFulfilment, fulfilOrderSchema } from '@/lib/admin/orders'
+import { fulfilOrderSchema } from '@/lib/admin/orders'
+import { cancelOrderItems, fulfilOrderItems, FulfilError } from '@/lib/checkout/fulfil'
+import { cancelUnpaidOrder } from '@/lib/checkout/session'
+import { getStripeServerClient, isStripeCheckoutConfigured } from '@/lib/payments/stripe-client'
 import { recordAuditLog } from '@/lib/admin/audit'
-import { emailOrderDispatched, emailOrderReady } from '@/lib/email/events'
+import { emailBooking, emailOrderDispatched, emailOrderReady } from '@/lib/email/events'
 
 export async function GET(req: Request) {
   try {
@@ -64,43 +67,33 @@ export async function PATCH(req: Request) {
 
     const body = await req.json()
 
-    // Cancel order & release reserved stock
+    // Take everything, or some items, off an order. Stock, supplier orders and workshop time follow.
     if (body?.action === 'cancel') {
       const orderId = String(body.orderId || '')
-      const { data: order } = await db
-        .from('orders')
-        .select('*, order_items(*)')
-        .eq('id', orderId)
-        .single()
+      const { data: order } = await db.from('orders').select('*, order_items(id, cancelled_at)').eq('id', orderId).maybeSingle()
+      if (!order) return NextResponse.json({ ok: false, error: 'Order not found.' }, { status: 404 })
 
-      if (!order || order.status === 'fulfilled' || order.status === 'cancelled') {
-        return NextResponse.json({ ok: false, error: 'Order cannot be cancelled.' }, { status: 400 })
-      }
-
-      for (const item of (order.order_items as any[]) ?? []) {
-        const unfulfilled = Math.max(0, item.qty_ordered - item.qty_fulfilled)
-        if (unfulfilled > 0 && item.variant_id && item.location_id) {
-          await db.rpc('release_variant_stock', {
-            p_variant_id: item.variant_id,
-            p_location_id: item.location_id,
-            p_qty: unfulfilled,
-            p_order_id: order.id,
-            p_actor_id: profile.id,
-            p_actor_type: 'admin',
-            p_idempotency_key: `release:${order.id}:${item.variant_id}`,
-          })
+      let result = { status: 'cancelled', refund_gbp: 0, booking_id: null as string | null, booking_cancelled: false, already_ordered: [] as string[] }
+      if (order.status === 'pending_payment') {
+        // Close the payment page first, so nobody pays for a cancelled order
+        const stripe = isStripeCheckoutConfigured().configured ? getStripeServerClient() : null
+        if (stripe && order.stripe_checkout_session_id) {
+          const session = await stripe.checkout.sessions.retrieve(order.stripe_checkout_session_id)
+          if (session.status === 'complete') return NextResponse.json({ ok: false, error: 'The customer has just paid. Refresh the page.' }, { status: 409 })
+          if (session.status === 'open') await stripe.checkout.sessions.expire(session.id)
+        }
+        if (!(await cancelUnpaidOrder(db, order.id, 'cancelled_by_staff'))) {
+          return NextResponse.json({ ok: false, error: 'This order has just changed. Refresh the page.' }, { status: 409 })
+        }
+      } else {
+        const itemIds = Array.isArray(body.itemIds) && body.itemIds.length > 0 ? body.itemIds.map(String) : order.order_items.map((item: any) => item.id)
+        result = await cancelOrderItems(db, order.id, itemIds, profile.id)
+        if (order.payment_status === 'unpaid') result.refund_gbp = 0
+        if (result.booking_cancelled) {
+          const { data: booking } = await db.from('service_bookings').select('*').eq('id', result.booking_id).single()
+          if (booking) await emailBooking(db, booking, 'cancelled')
         }
       }
-
-      await db.rpc('release_discount_reservation', { p_order_id: order.id })
-      await db
-        .from('orders')
-        .update({
-          status: 'cancelled',
-          cancelled_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', order.id)
 
       await recordAuditLog({
         actorId: profile.id,
@@ -108,10 +101,9 @@ export async function PATCH(req: Request) {
         action: 'order.cancelled',
         entityType: 'order',
         entityId: order.id,
-        afterData: { orderNumber: order.order_number, status: 'cancelled' },
+        afterData: { orderNumber: order.order_number, ...result },
       })
-
-      return NextResponse.json({ ok: true, status: 'cancelled' })
+      return NextResponse.json({ ok: true, status: result.status, refundGbp: result.refund_gbp, alreadyOrdered: result.already_ordered, bookingCancelled: result.booking_cancelled })
     }
 
     if (body?.action === 'ready_to_collect') {
@@ -157,89 +149,12 @@ export async function PATCH(req: Request) {
       )
     }
 
-    const { data: fulfilment, error: fulErr } = await db
-      .from('order_fulfilments')
-      .insert({
-        order_id: order.id,
-        carrier: input.carrier ?? null,
-        tracking_number: input.trackingNumber ?? null,
-        notes: input.notes ?? null,
-        fulfilled_by: profile.id,
-      })
-      .select('id')
-      .single()
-
-    if (fulErr || !fulfilment) {
-      return NextResponse.json({ ok: false, error: fulErr?.message ?? 'Fulfilment failed.' }, { status: 500 })
-    }
-
-    const orderItems = (order.order_items as any[]) ?? []
-    const shipped: Array<[string, string]> = []
-    for (const reqLine of input.items) {
-      const line = orderItems.find((i) => i.id === reqLine.orderItemId)
-      if (!line) continue
-      const remaining = Math.max(0, line.qty_ordered - line.qty_fulfilled)
-      const qtyToShip = Math.min(remaining, reqLine.qtyToFulfil)
-      if (qtyToShip <= 0) continue
-
-      await db
-        .from('order_fulfilments')
-        .select('id')
-        .eq('id', fulfilment.id)
-        .single()
-
-      await db.from('order_fulfilment_items').insert({
-        fulfilment_id: fulfilment.id,
-        order_item_id: line.id,
-        qty_fulfilled: qtyToShip,
-      })
-
-      await db
-        .from('order_items')
-        .update({ qty_fulfilled: line.qty_fulfilled + qtyToShip })
-        .eq('id', line.id)
-
-      // Release reservation and deduct physical on_hand on dispatch
-      if (line.variant_id && line.location_id) {
-        await db.rpc('release_variant_stock', {
-          p_variant_id: line.variant_id,
-          p_location_id: line.location_id,
-          p_qty: qtyToShip,
-          p_order_id: order.id,
-          p_actor_id: profile.id,
-          p_actor_type: 'admin',
-          p_idempotency_key: `fulfil_release:${fulfilment.id}:${line.variant_id}`,
-        })
-
-        await db.rpc('adjust_inventory_stock', {
-          p_variant_id: line.variant_id,
-          p_location_id: line.location_id,
-          p_movement_type: 'stock_correction',
-          p_qty_delta: -qtyToShip,
-          p_reason: `Dispatched for order ${order.order_number}`,
-          p_actor_id: profile.id,
-          p_reference_type: 'order',
-          p_reference_id: order.id,
-        })
-      }
-
-      line.qty_fulfilled += qtyToShip
-      shipped.push([`${line.product_name} (${line.variant_title})`, `× ${qtyToShip}`])
-    }
-
-    const nextStatus = computeOrderStatusAfterFulfilment(
-      orderItems.map((i) => ({ qtyOrdered: i.qty_ordered, qtyFulfilled: i.qty_fulfilled }))
-    )
-
-    await db
-      .from('orders')
-      .update({ status: nextStatus, updated_at: new Date().toISOString() })
-      .eq('id', order.id)
+    const { id: fulfilmentId, status: nextStatus, shipped } = await fulfilOrderItems(db, order, input.items, profile.id, input)
 
     // A collected order was announced by the ready-to-collect email
-    if (order.channel !== 'pos' && !order.ready_to_collect_at && shipped.length > 0) {
+    if (order.channel !== 'pos' && order.delivery_method === 'delivery' && !order.ready_to_collect_at) {
       await emailOrderDispatched(db, order, {
-        id: fulfilment.id,
+        id: fulfilmentId,
         carrier: input.carrier,
         trackingNumber: input.trackingNumber,
         partial: nextStatus !== 'fulfilled',
@@ -266,6 +181,7 @@ export async function PATCH(req: Request) {
     if (err instanceof AdminAuthorizationError) {
       return NextResponse.json({ ok: false, error: err.message, code: err.code }, { status: err.httpStatus })
     }
+    if (err instanceof FulfilError) return NextResponse.json({ ok: false, error: err.message }, { status: 409 })
     return NextResponse.json({ ok: false, error: 'Order update failed.' }, { status: 500 })
   }
 }

@@ -6,6 +6,7 @@ import { Link } from '@/lib/next-link'
 import { useCart } from '../../context/CartContext.jsx'
 import { findSelectedVariant } from '../../lib/storefront/variant-options'
 import { Modal } from './Modal'
+import { availability, supplyForQuantity, TONES } from '../../lib/storefront/availability'
 import VariantPicker from './VariantPicker.jsx'
 
 export default function QuickViewModal() {
@@ -24,6 +25,7 @@ function QuickView({ p }) {
   const saving = rrp && rrp > price ? Math.round((rrp - price) * 100) / 100 : 0
   const soldOut = p.inStock === false || (variant && !(variant.stockCount > 0))
   const saved = isWishlisted(p.id)
+  const status = availability(variant ? supplyForQuantity(variant, 1) : p)
 
   const handleAdd = () => {
     if (!variant || !addToCart(p, 1, null, variant)) return
@@ -49,7 +51,7 @@ function QuickView({ p }) {
             <p className="text-sm text-muted">{p.brand}</p>
             <h2 className="mt-1 text-2xl font-medium leading-tight">{p.name}</h2>
             <p className="mt-3 flex flex-wrap items-baseline gap-x-3 tabular-nums">
-              <span className="text-2xl font-semibold">£{price.toLocaleString()}</span>
+              <span className="text-2xl font-semibold">{!variant && p.priceVaries && <span className="text-base font-normal">From </span>}£{price.toLocaleString()}</span>
               {saving > 0 && (
                 <>
                   <span className="text-base text-muted line-through">£{rrp.toLocaleString()}</span>
@@ -57,12 +59,13 @@ function QuickView({ p }) {
                 </>
               )}
             </p>
+            <p className={`mt-2 text-sm font-medium ${TONES[status.tone]}`}>{status.label}</p>
           </div>
           {p.description && <p className="line-clamp-3 text-base text-body">{p.description}</p>}
           <VariantPicker product={p} selection={selection} onChange={setSelection} />
           <div className="mt-auto flex gap-3">
             <button type="button" onClick={handleAdd} disabled={soldOut || !variant} className="btn btn-primary min-h-[48px] flex-1">
-              {soldOut ? 'Out of stock' : variant ? 'Add to basket' : 'Choose an option'}
+              {soldOut ? 'Unavailable' : variant ? 'Add to basket' : 'Choose an option'}
             </button>
             <button
               type="button"

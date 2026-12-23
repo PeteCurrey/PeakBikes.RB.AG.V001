@@ -2,7 +2,7 @@ import crypto from 'crypto'
 import { NextResponse } from 'next/server'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { verifyAndParseStripeWebhook } from '@/lib/payments/stripe-webhook'
-import { emailOrderConfirmed, emailOrderNeedsReview, emailOrderRefunded } from '@/lib/email/events'
+import { emailBooking, emailOrderConfirmed, emailOrderNeedsReview, emailOrderRefunded } from '@/lib/email/events'
 import {
   buildWebhookLeasePayload,
   evaluateWebhookReclaim,
@@ -107,7 +107,7 @@ export async function POST(req: Request) {
 
   const { data: order } = await db
     .from('orders')
-    .select('*, order_items(product_name, variant_title, qty_ordered, line_total_gbp)')
+    .select('*, order_items(product_name, variant_title, qty_ordered, line_total_gbp, line_kind)')
     .eq('id', orderId)
     .single()
 
@@ -169,6 +169,8 @@ export async function POST(req: Request) {
         await emailOrderNeedsReview(db, order)
       } else if (outcome !== 'already_recorded' || order.status === 'confirmed') {
         await emailOrderConfirmed(db, order)
+        const { data: booking } = await db.from('service_bookings').select('*').eq('order_id', order.id).in('status', ['confirmed', 'pending_review']).maybeSingle()
+        if (booking) await emailBooking(db, booking, booking.status === 'confirmed' ? 'confirmed' : 'received', true)
       }
     }
     if (outcome === 'confirmed' || outcome === 'reconciled' || outcome === 'needs_review') {

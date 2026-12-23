@@ -1,80 +1,22 @@
 import type { Metadata } from 'next'
 import React from 'react'
-import { getCustomerSessionContext } from '@/lib/customer/auth'
-import { createSupabaseServiceClient } from '@/lib/supabase/server'
-import { getServiceCatalog, getServicePlans } from '@/lib/services/catalog'
-import { getAvailableServiceSlots } from '@/lib/services/bookings'
-import {
-  ServiceBookingFlow,
-  type CustomerGarageBikeOption,
-} from '@/components/services/ServiceBookingFlow'
 import { PageHero } from '@/components/layout/PageHero'
+import { BookingPage, type BookingQuery } from '@/components/services/BookingPage'
+import { WORKSHOP_ADDRESS_LINE } from '@/config/facts'
 
 export const metadata: Metadata = {
-  title: 'Book a Workshop Service | Peak Bikes Chesterfield',
-  description:
-    'Book your bicycle into the Peak Bikes Chesterfield workshop for servicing, repairs, safety inspections, or diagnostics.',
+  title: 'Book a bike service | Peak Bikes Chesterfield',
+  description: 'Book your bike into our Chesterfield workshop. See the price, choose a time and get a confirmation by email.',
   alternates: { canonical: 'https://peakbikes.co.uk/services/workshop-booking' },
 }
-
 export const dynamic = 'force-dynamic'
 
-export default async function WorkshopBookingPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ plan?: string; service?: string }>
-}) {
-  const sp = await searchParams
-  const [plans, services, slots, session] = await Promise.all([
-    getServicePlans('workshop'),
-    getServiceCatalog(),
-    getAvailableServiceSlots('workshop'),
-    getCustomerSessionContext(),
-  ])
-
-  let garageBikes: CustomerGarageBikeOption[] = []
-  if (session.status === 'authenticated' && session.customer) {
-    const db = createSupabaseServiceClient()
-    if (db) {
-      const { data } = await db
-        .from('customer_bikes')
-        .select('id, ownership_reference, manufacturer, model, model_year, bike_category, frame_serial_number')
-        .eq('customer_id', session.customer.id)
-        .order('is_primary', { ascending: false })
-        .order('created_at', { ascending: false })
-
-      garageBikes = (data ?? []).map((b: any) => ({
-        id: String(b.id),
-        ownershipReference: String(b.ownership_reference),
-        manufacturer: String(b.manufacturer),
-        model: String(b.model),
-        modelYear: b.model_year ? Number(b.model_year) : null,
-        bikeCategory: String(b.bike_category),
-        frameSerialNumber: b.frame_serial_number ? String(b.frame_serial_number) : null,
-      }))
-    }
-  }
-
+export default async function WorkshopBookingPage({ searchParams }: { searchParams: Promise<BookingQuery> }) {
   return (
     <div className="pb-24">
-      <PageHero
-        title="Book a workshop service"
-        intro="Choose a service, then pick a free slot or send us a request. We are at Unit 2 Old Brick Works Lane, Chesterfield, S41 7JD."
-        crumbs={[{ label: 'Home', href: '/' }, { label: 'Workshop', href: '/services' }, { label: 'Book' }]}
-      />
-      <div className="wrap pt-10 lg:pt-14 space-y-10">
-
-        <ServiceBookingFlow
-          channel="workshop"
-          plans={plans}
-          services={services}
-          slots={slots}
-          initialPlanSlug={sp.plan}
-          initialServiceSlug={sp.service}
-          customer={session.customer}
-          garageBikes={garageBikes}
-        />
-      </div>
+      <PageHero title="Book the workshop" intro={`Bring your bike to ${WORKSHOP_ADDRESS_LINE}.`}
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Workshop', href: '/services' }, { label: 'Book' }]} />
+      <div className="wrap pt-10 lg:pt-14"><BookingPage channel="workshop" query={await searchParams} /></div>
     </div>
   )
 }

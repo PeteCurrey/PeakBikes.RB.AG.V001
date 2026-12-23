@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://peak-bikes-rb-ag-v001.vercel.app'),
   title: 'Peak Bikes | Ride Further. Go Harder.',
   description:
-    'Peak Bikes. Bikes, components, clothing and accessories, and a workshop in Chesterfield. Free delivery on orders of £50 or more.',
+    'Peak Bikes. Bikes, components, clothing and accessories, and a workshop in Chesterfield.',
   icons: {
     icon: '/pb-favicon.svg',
     shortcut: '/pb-favicon.svg',

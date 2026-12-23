@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import { SHIPPING_CLASSES } from '@/config/delivery'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -45,6 +46,7 @@ interface MediaRow {
   alt_text: string
   caption: string
   is_primary: boolean
+  rights_basis: 'own' | 'supplier' | null
   sort_order: number
 }
 
@@ -60,6 +62,8 @@ export function ProductEditor({
   brands,
   categories,
   otherProducts,
+  fittingTypes = [],
+  publishNeeds = [],
   canWrite,
   canPublish,
   canReadCost,
@@ -69,6 +73,8 @@ export function ProductEditor({
   initialProduct: any | null
   brands: { id: string; name: string }[]
   categories: { id: string; name: string }[]
+  fittingTypes?: string[]
+  publishNeeds?: string[]
   otherProducts: { id: string; name: string }[]
   canWrite: boolean
   canPublish: boolean
@@ -101,6 +107,8 @@ export function ProductEditor({
   const [taxClass, setTaxClass] = useState<string>(initialProduct?.tax_class ?? 'standard_vat_20')
   const [inStock, setInStock] = useState<boolean>(initialProduct?.in_stock ?? true)
   const [tagsText, setTagsText] = useState<string>((initialProduct?.tags ?? []).join(', '))
+
+  const [fittingType, setFittingType] = useState<string>(initialProduct?.fitting_type ?? '')
 
   // Descriptions & Specs
   const [shortDesc, setShortDesc] = useState<string>(initialProduct?.short_description ?? '')
@@ -143,6 +151,7 @@ export function ProductEditor({
       alt_text: m.alt_text ?? '',
       caption: m.caption ?? '',
       is_primary: Boolean(m.is_primary),
+      rights_basis: m.rights_basis ?? null,
       sort_order: m.sort_order ?? idx,
     }))
   )
@@ -211,6 +220,7 @@ export function ProductEditor({
           alt_text: name,
           caption: '',
           is_primary: prev.length === 0,
+          rights_basis: null,
           sort_order: prev.length,
         },
       ])
@@ -248,6 +258,7 @@ export function ProductEditor({
         .split('\n')
         .map((s) => s.trim())
         .filter(Boolean),
+      fitting_type: fittingType || null,
       specs,
       geometry,
       compatibility,
@@ -296,7 +307,8 @@ export function ProductEditor({
       return
     }
 
-    setMessage({ ok: true, text: 'Product saved successfully.' })
+    setMessage(data.notice ? { ok: false, text: data.notice } : { ok: true, text: 'Product saved.' })
+    if (data.status) setStatus(data.status)
     if (mode === 'create' && data.product?.id) {
       router.push(`/admin/products/${data.product.id}`)
     } else {
@@ -314,6 +326,11 @@ export function ProductEditor({
 
   return (
     <form onSubmit={handleSave} className="space-y-5 w-full">
+      {publishNeeds.length > 0 && (
+        <p className="p-3 rounded border border-amber-500/30 bg-amber-500/10 text-xs text-amber-900">
+          Before this can go on sale it needs: {publishNeeds.join('; ')}.
+        </p>
+      )}
       {/* Top Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -424,6 +441,7 @@ export function ProductEditor({
                   onChange={(e) => setSubtype(e.target.value)}
                   className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink"
                 >
+                  {subtype && !PRODUCT_SUBTYPES[productType].some((st) => st.slug === subtype) && <option value={subtype}>{subtype} (old)</option>}
                   {PRODUCT_SUBTYPES[productType].map((st) => (
                     <option key={st.slug} value={st.slug}>
                       {st.label}
@@ -431,6 +449,19 @@ export function ProductEditor({
                   ))}
                 </select>
               </div>
+            </div>
+            <div>
+              <label htmlFor="fitting-type" className="block text-xs text-body mb-1">Fit it for me</label>
+              <select
+                id="fitting-type"
+                value={fittingType}
+                onChange={(e) => setFittingType(e.target.value)}
+                className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink"
+              >
+                <option value="">Decide from the subtype</option>
+                <option value="none">Do not offer fitting</option>
+                {fittingTypes.map((type) => <option key={type} value={type}>Fit as: {type.replace(/-/g, ' ')}</option>)}
+              </select>
             </div>
             <div>
               <label className="block text-xs text-body mb-1">Brand</label>
@@ -822,10 +853,12 @@ export function ProductEditor({
                   </div>
                 )}
                 <div>
-                  <label className="block text-xs text-muted mb-1">Stock</label>
+                  <label className="block text-xs text-muted mb-1">{v.id ? 'Stock (Inventory)' : 'Opening stock'}</label>
                   <input
                     type="number"
                     min="0"
+                    disabled={Boolean(v.id)}
+                    title={v.id ? 'Change stock under Inventory' : 'Opening stock'}
                     value={v.stock_count}
                     onChange={(e) =>
                       setVariants((prev) =>
@@ -837,6 +870,10 @@ export function ProductEditor({
                     className="w-full px-2 py-1.5 rounded bg-surface border border-line text-xs text-ink"
                   />
                 </div>
+                <VariantExtras
+                  variant={v}
+                  onChange={(change) => setVariants((prev) => prev.map((row, i) => (i === idx ? { ...row, ...change } : row)))}
+                />
                 <div className="flex justify-end">
                   <button
                     type="button"
@@ -884,6 +921,7 @@ export function ProductEditor({
                       alt_text: name,
                       caption: '',
                       is_primary: prev.length === 0,
+                      rights_basis: null,
                       sort_order: prev.length,
                     },
                   ])
@@ -902,7 +940,7 @@ export function ProductEditor({
                 key={idx}
                 className="p-3 rounded bg-page border border-line grid grid-cols-1 sm:grid-cols-12 gap-3 items-center"
               >
-                <div className="sm:col-span-5">
+                <div className="sm:col-span-4">
                   <input
                     type="text"
                     placeholder="https://..."
@@ -915,7 +953,21 @@ export function ProductEditor({
                     className="w-full px-2.5 py-1.5 rounded bg-surface border border-line text-xs text-ink"
                   />
                 </div>
-                <div className="sm:col-span-4">
+                <div className="sm:col-span-2">
+                  <select
+                    aria-label="Right to use this image"
+                    value={m.rights_basis ?? ''}
+                    onChange={(e) =>
+                      setMedia((prev) => prev.map((row, i) => (i === idx ? { ...row, rights_basis: (e.target.value || null) as MediaRow['rights_basis'] } : row)))
+                    }
+                    className="w-full px-2 py-1.5 rounded bg-surface border border-line text-xs text-ink"
+                  >
+                    <option value="">Rights not confirmed</option>
+                    <option value="own">We own it</option>
+                    <option value="supplier">Supplier allows it</option>
+                  </select>
+                </div>
+                <div className="sm:col-span-3">
                   <input
                     type="text"
                     placeholder="Alt text"
@@ -1088,5 +1140,38 @@ export function ProductEditor({
         </div>
       )}
     </form>
+  )
+}
+
+function VariantExtras({ variant, onChange }: { variant: VariantRow; onChange: (change: Partial<VariantRow>) => void }) {
+  const field = 'w-full px-2 py-1.5 rounded bg-surface border border-line text-xs text-ink'
+  const setOption = (key: string, value: string) => {
+    const { [key]: _old, ...rest } = variant.option_values
+    onChange({ option_values: value.trim() ? { ...rest, [key]: value } : rest })
+  }
+  return (
+    <>
+      {(['size', 'colour'] as const).map((key) => (
+        <label key={key} className="block text-xs text-muted">
+          <span className="mb-1 block">{key === 'size' ? 'Size' : 'Colour'}</span>
+          <input value={variant.option_values[key] ?? ''} onChange={(e) => setOption(key, e.target.value)} className={field} />
+        </label>
+      ))}
+      <label className="block text-xs text-muted">
+        <span className="mb-1 block">RRP (GBP)</span>
+        <input type="number" step="0.01" min="0" value={variant.compare_at_gbp ?? ''} onChange={(e) => onChange({ compare_at_gbp: e.target.value ? Number(e.target.value) : null })} className={field} />
+      </label>
+      <label className="block text-xs text-muted">
+        <span className="mb-1 block">Weight (g)</span>
+        <input type="number" min="0" value={variant.weight_grams ?? ''} onChange={(e) => onChange({ weight_grams: e.target.value ? Number(e.target.value) : null })} className={field} />
+      </label>
+      <label className="block text-xs text-muted">
+        <span className="mb-1 block">Delivery class</span>
+        <select value={variant.shipping_class} onChange={(e) => onChange({ shipping_class: e.target.value })} className={field}>
+          {!SHIPPING_CLASSES.some((c) => c.value === variant.shipping_class) && <option value={variant.shipping_class}>{variant.shipping_class || 'Choose'}</option>}
+          {SHIPPING_CLASSES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+        </select>
+      </label>
+    </>
   )
 }

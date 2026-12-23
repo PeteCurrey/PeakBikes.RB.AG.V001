@@ -3,6 +3,7 @@ import { AdminAuthorizationError, requireAdminSession } from '@/lib/admin/auth'
 import { hasPermission } from '@/lib/admin/permissions'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { productInputSchema } from '@/lib/admin/catalogue'
+import { applyStatus } from '@/lib/admin/publish'
 import { recordAuditLog } from '@/lib/admin/audit'
 
 export async function GET(req: Request) {
@@ -122,8 +123,8 @@ export async function POST(req: Request) {
         subtype: input.subtype ?? null,
         brand_id: input.brand_id ?? null,
         category_id: primaryCatId,
-        status: input.status,
-        published_at: input.status === 'published' ? new Date().toISOString() : null,
+        // Saved as a draft first: it can only go on sale once everything below is in place
+        status: 'draft',
         scheduled_publish_at: input.scheduled_publish_at ?? null,
         price_gbp: input.price_gbp,
         compare_at_gbp: input.compare_at_gbp ?? null,
@@ -140,6 +141,7 @@ export async function POST(req: Request) {
         compatibility: input.compatibility,
         tags: input.tags,
         merchandising_flags: input.merchandising_flags,
+        fitting_type: input.fitting_type || null,
         promo_schedule: input.promo_schedule,
       })
       .select('id, slug, name, status')
@@ -196,6 +198,7 @@ export async function POST(req: Request) {
           alt_text: m.alt_text ?? null,
           caption: m.caption ?? null,
           is_primary: m.is_primary,
+          rights_basis: m.rights_basis ?? null,
           sort_order: m.sort_order ?? idx,
         }))
       )
@@ -231,16 +234,18 @@ export async function POST(req: Request) {
       await db.from('product_relations').insert(relations)
     }
 
+    const { status: savedStatus, notice } = await applyStatus(db, created.id, input.status, 'draft')
+
     await recordAuditLog({
       actorId: profile.id,
       actorEmail: profile.email,
       action: 'product.created',
       entityType: 'product',
       entityId: created.id,
-      afterData: { slug: created.slug, name: created.name, status: created.status },
+      afterData: { slug: created.slug, name: created.name, status: savedStatus },
     })
 
-    return NextResponse.json({ ok: true, product: created }, { status: 201 })
+    return NextResponse.json({ ok: true, product: { ...created, status: savedStatus }, notice }, { status: 201 })
   } catch (err) {
     if (err instanceof AdminAuthorizationError) {
       return NextResponse.json({ ok: false, error: err.message, code: err.code }, { status: err.httpStatus })

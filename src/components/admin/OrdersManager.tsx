@@ -7,10 +7,12 @@ import { ShoppingBag, Search, Truck, Printer, XCircle, CheckCircle2, AlertCircle
 export function OrdersManager({
   initialOrders,
   canFulfil,
+  canRefund,
   isDbReady,
 }: {
   initialOrders: any[]
   canFulfil: boolean
+  canRefund: boolean
   isDbReady: boolean
 }) {
   const router = useRouter()
@@ -20,6 +22,9 @@ export function OrdersManager({
   const [carrier, setCarrier] = useState('')
   const [trackingNumber, setTrackingNumber] = useState('')
   const [fulfilQty, setFulfilQty] = useState<Record<string, number>>({})
+  const [taking, setTaking] = useState<string[]>([])
+  const [refund, setRefund] = useState<{ orderId: string; orderNumber: string; amount: number } | null>(null)
+  const [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null)
 
   const filtered = useMemo(() => {
@@ -41,9 +46,12 @@ export function OrdersManager({
   const openOrderDetail = (order: any) => {
     const init: Record<string, number> = {}
     for (const item of order.order_items ?? []) {
-      init[item.id] = Math.max(0, item.qty_ordered - item.qty_fulfilled)
+      init[item.id] = item.cancelled_at || item.supply === 'supplier' ? 0 : Math.max(0, item.qty_ordered - item.qty_fulfilled)
     }
     setFulfilQty(init)
+    setTaking([])
+    setCarrier('')
+    setTrackingNumber('')
     setActiveOrder(order)
   }
 
@@ -92,20 +100,48 @@ export function OrdersManager({
     }
   }
 
-  const handleCancelOrder = async (orderId: string) => {
+  const handleCancel = async (order: any, itemIds: string[]) => {
+    setBusy(true)
     const res = await fetch('/api/admin/orders', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'cancel', orderId }),
-    })
-    const data = await res.json()
-    if (res.ok && data.ok) {
-      setActiveOrder(null)
-      setFeedback({ ok: true, text: 'Order cancelled and reserved stock released.' })
-      router.refresh()
-    } else {
-      setFeedback({ ok: false, text: data.error || 'Cancellation failed.' })
+      body: JSON.stringify({ action: 'cancel', orderId: order.id, itemIds }),
+    }).catch(() => null)
+    const data = (await res?.json().catch(() => null)) ?? {}
+    setBusy(false)
+    setActiveOrder(null)
+    if (!res?.ok || !data.ok) {
+      setFeedback({ ok: false, text: data.error || 'Could not cancel. Refresh the page to see where the order is.' })
+      return
     }
+    const notes = [
+      itemIds.length > 0 ? 'Items taken off the order.' : 'Order cancelled.',
+      data.bookingCancelled ? 'The workshop booking is cancelled too, and the customer has been emailed.' : '',
+      data.alreadyOrdered?.length ? `Already ordered from the supplier: ${data.alreadyOrdered.join(', ')}.` : '',
+      data.refundGbp > 0 ? 'Now refund the customer.' : '',
+    ]
+    setFeedback({ ok: true, text: notes.filter(Boolean).join(' ') })
+    if (data.refundGbp > 0) setRefund({ orderId: order.id, orderNumber: order.order_number, amount: data.refundGbp })
+    router.refresh()
+  }
+
+  const handleRefund = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (!refund) return
+    const amount = Number(new FormData(e.currentTarget).get('amount'))
+    setBusy(true)
+    const res = await fetch('/api/admin/returns', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: refund.orderId, reason: 'Items cancelled before they were sent', refundAmountGbp: amount, items: [] }),
+    }).catch(() => null)
+    const data = (await res?.json().catch(() => null)) ?? {}
+    setBusy(false)
+    if (res?.ok && data.ok) {
+      setRefund(null)
+      setFeedback({ ok: true, text: data.refundRecord?.status === 'pending_provider' ? 'Refund sent, but not confirmed yet. Check it in Stripe before trying again.' : `£${amount.toFixed(2)} refunded.` })
+      router.refresh()
+    } else setFeedback({ ok: false, text: data.error || 'We could not confirm the refund. Check Stripe before trying again.' })
   }
 
   return (
@@ -133,6 +169,22 @@ export function OrdersManager({
           {feedback.ok ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
           <span>{feedback.text}</span>
         </div>
+      )}
+
+      {refund && (
+        <form onSubmit={handleRefund} className="flex flex-wrap items-end gap-3 rounded border border-red-700 bg-white p-4">
+          <p className="w-full text-base text-ink">Refund for order {refund.orderNumber}. This sends money back to the customer&apos;s card.</p>
+          {canRefund ? (
+            <>
+              <div>
+                <label htmlFor="refund-amount" className="field-label">Amount (£)</label>
+                <input id="refund-amount" name="amount" type="number" min={0.01} step="0.01" required defaultValue={refund.amount.toFixed(2)} className="field w-36" />
+              </div>
+              <button type="submit" disabled={busy} className="btn btn-primary">{busy ? 'Sending…' : 'Refund the customer'}</button>
+            </>
+          ) : <p className="text-base text-body">You cannot make refunds. Ask someone who can to refund £{refund.amount.toFixed(2)}.</p>}
+          <button type="button" onClick={() => setRefund(null)} className="btn btn-secondary">Not now</button>
+        </form>
       )}
 
       <div className="p-3 rounded-lg bg-surface border border-line flex flex-wrap gap-2.5">
@@ -184,7 +236,7 @@ export function OrdersManager({
               </thead>
               <tbody className="divide-y divide-line">
                 {filtered.map((o) => {
-                  const items = (o.order_items as any[]) ?? []
+                  const items = ((o.order_items as any[]) ?? []).filter((i) => !i.cancelled_at)
                   const ordered = items.reduce((s, i) => s + (i.qty_ordered ?? 0), 0)
                   const fulfilled = items.reduce((s, i) => s + (i.qty_fulfilled ?? 0), 0)
                   return (
@@ -197,6 +249,7 @@ export function OrdersManager({
                       <td className="px-4 py-2.5 capitalize text-body">{o.payment_status}</td>
                       <td className="px-4 py-2.5 text-body">
                         {fulfilled} / {ordered} units
+                        <div className="text-muted">{o.delivery_method === 'collection' ? 'Collect' : o.delivery_method === 'none' ? 'Workshop payment' : 'Deliver'}{items.some((i) => i.line_kind === 'fitting') ? ', with fitting' : ''}{items.some((i) => i.supply === 'supplier') ? ', waiting for supplier' : ''}</div>
                       </td>
                       <td className="px-4 py-2.5 text-right text-ink">
                         £{Number(o.total_gbp).toFixed(2)}
@@ -229,6 +282,12 @@ export function OrdersManager({
                 <p className="text-xs text-muted">
                   {activeOrder.customer_name} ({activeOrder.customer_email}) · Status: {activeOrder.status}
                 </p>
+                <p className="text-xs text-body">
+                  {activeOrder.delivery_method === 'collection' ? 'Customer collects' : activeOrder.delivery_method === 'none' ? 'Payment for workshop work' : `Deliver to ${[activeOrder.shipping_address?.line1, activeOrder.shipping_address?.line2, activeOrder.shipping_address?.city, activeOrder.shipping_address?.postcode].filter(Boolean).join(', ')}`}
+                </p>
+                {(activeOrder.service_bookings ?? []).map((b: any) => (
+                  <a key={b.id} href={`/admin/services/${b.id}`} className="text-xs font-medium text-ink underline">Workshop job {b.booking_reference}</a>
+                ))}
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -247,7 +306,8 @@ export function OrdersManager({
             <form onSubmit={handleFulfil} className="space-y-3 text-xs">
               <div className="space-y-2">
                 {(activeOrder.order_items ?? []).map((item: any) => {
-                  const remaining = Math.max(0, item.qty_ordered - item.qty_fulfilled)
+                  const remaining = item.cancelled_at ? 0 : Math.max(0, item.qty_ordered - item.qty_fulfilled)
+                  const open = canFulfil && ['confirmed', 'partially_fulfilled'].includes(activeOrder.status)
                   return (
                     <div key={item.id} className="flex items-center justify-between p-2.5 rounded bg-page border border-line">
                       <div>
@@ -255,9 +315,18 @@ export function OrdersManager({
                         <div className="font-mono text-muted">
                           {item.sku} · Ordered {item.qty_ordered} · Fulfilled {item.qty_fulfilled}
                         </div>
+                        {item.cancelled_at && <div className="text-red-700">Cancelled</div>}
+                        {!item.cancelled_at && item.supply === 'supplier' && <div className="text-amber-800">On order from the supplier. Book the delivery in before you send it.</div>}
+                        {open && remaining > 0 && item.qty_fulfilled === 0 && (
+                          <label className="mt-1 flex items-center gap-2 text-body">
+                            <input type="checkbox" checked={taking.includes(item.id)} onChange={(e) => setTaking(e.target.checked ? [...taking, item.id] : taking.filter((id) => id !== item.id))} />
+                            Take off the order
+                          </label>
+                        )}
                       </div>
-                      {canFulfil && remaining > 0 && ['confirmed', 'partially_fulfilled'].includes(activeOrder.status) && (
+                      {open && remaining > 0 && item.supply !== 'supplier' && (
                         <input
+                          aria-label={`Quantity of ${item.product_name} to send`}
                           type="number"
                           min={0}
                           max={remaining}
@@ -273,7 +342,7 @@ export function OrdersManager({
                 })}
               </div>
 
-              {canFulfil && ['confirmed', 'partially_fulfilled'].includes(activeOrder.status) && (
+              {canFulfil && activeOrder.delivery_method === 'delivery' && ['confirmed', 'partially_fulfilled'].includes(activeOrder.status) && (
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <input
                     type="text"
@@ -293,19 +362,21 @@ export function OrdersManager({
               )}
 
               <div className="flex justify-between items-center pt-3 border-t border-line">
-                {canFulfil && activeOrder.status !== 'fulfilled' && activeOrder.status !== 'cancelled' ? (
+                {canFulfil && ['pending_payment', 'confirmed', 'partially_fulfilled'].includes(activeOrder.status) ? (
                   <button
                     type="button"
-                    onClick={() => handleCancelOrder(activeOrder.id)}
+                    disabled={busy}
+                    onClick={() => handleCancel(activeOrder, taking)}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-rose-500/10 border border-rose-500/30 text-rose-700"
                   >
-                    <XCircle size={12} /> Cancel Order & Release Stock
+                    <XCircle size={12} /> {taking.length > 0 ? `Take ${taking.length} off the order` : 'Cancel the whole order'}
                   </button>
                 ) : (
                   <span />
                 )}
                 {canFulfil &&
                   !activeOrder.ready_to_collect_at &&
+                  activeOrder.delivery_method !== 'none' &&
                   ['confirmed', 'partially_fulfilled'].includes(activeOrder.status) && (
                     <button
                       type="button"
@@ -320,7 +391,7 @@ export function OrdersManager({
                     type="submit"
                     className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded bg-brand text-white font-normal"
                   >
-                    <Truck size={13} /> {activeOrder.ready_to_collect_at ? 'Mark as collected' : 'Dispatch'}
+                    <Truck size={13} /> {activeOrder.ready_to_collect_at || activeOrder.delivery_method !== 'delivery' ? 'Mark as collected' : 'Dispatch'}
                   </button>
                 )}
               </div>

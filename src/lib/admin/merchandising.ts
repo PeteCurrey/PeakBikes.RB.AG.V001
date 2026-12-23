@@ -412,7 +412,7 @@ export function buildDefaultBlocksForManagedPage(slug: string): {
         overlayTreatment: 'dark-gradient',
         backgroundTreatment: 'canvas',
         ctaText: cat.catalogueCta,
-        ctaUrl: cat.catalogueHref,
+        ctaUrl: `/bikes/all?type=${cat.slug}`,
         secondaryCtaText: 'Buying Guide',
         secondaryCtaUrl: '#buying-guide',
       },
@@ -441,7 +441,7 @@ export function buildDefaultBlocksForManagedPage(slug: string): {
         backgroundTreatment: 'canvas',
         productSlugs: [...cat.featuredSlugs],
         ctaText: cat.catalogueCta,
-        ctaUrl: cat.catalogueHref,
+        ctaUrl: `/bikes/all?type=${cat.slug}`,
       },
       {
         id: `${slug}-guide`,

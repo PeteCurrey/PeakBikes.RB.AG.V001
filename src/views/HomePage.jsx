@@ -8,7 +8,6 @@ import BrandBar from '../components/sections/BrandBar.jsx'
 import NewsletterBanner from '../components/sections/NewsletterBanner.jsx'
 import ProductCard from '../components/ui/ProductCard.jsx'
 import { ConceptLabel } from '../components/ui/ConceptLabel'
-import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
 import { MEDIA_REGISTRY } from '../data/media'
 import { formatServiceDuration, formatServicePrice } from '../lib/services/shared'
 
@@ -100,19 +99,15 @@ function WorkshopSection({ plans, nextSlot }) {
               {plans.map((plan) => (
                 <li key={plan.slug}>
                   <Link
-                    to={`/services/workshop-booking?plan=${encodeURIComponent(plan.slug)}`}
+                    to={`/services/workshop-booking?service=${encodeURIComponent(plan.slug)}`}
                     className="group flex items-center justify-between gap-6 py-4"
                   >
                     <span>
                       <span className="block text-lg font-medium text-white group-hover:underline">{plan.name}</span>
-                      {plan.isDurationConfirmed && plan.estimatedDurationMinutes && (
-                        <span className="block text-sm text-on-dark-soft">
-                          {formatServiceDuration(plan.estimatedDurationMinutes, plan.isDurationConfirmed)}
-                        </span>
-                      )}
+                      <span className="block text-sm text-on-dark-soft">{formatServiceDuration(plan)}, parts extra</span>
                     </span>
                     <span className="text-right text-base font-semibold text-white">
-                      {formatServicePrice(plan.priceGbp, plan.isPriceConfirmed, plan.pricingMode)}
+                      {formatServicePrice(plan)}
                     </span>
                   </Link>
                 </li>
@@ -134,9 +129,7 @@ function WorkshopSection({ plans, nextSlot }) {
   )
 }
 
-export default function HomePage({ plans = [], nextSlot = null, mobileLive = false }) {
-  const { products } = useStorefrontCatalogue()
-  const featured = products.slice(0, 4)
+export default function HomePage({ plans = [], nextSlot = null, mobileLive = false, featured = [] }) {
   const van = MEDIA_REGISTRY.mobileTechnicianHome
 
   return (
@@ -164,7 +157,7 @@ export default function HomePage({ plans = [], nextSlot = null, mobileLive = fal
             </Link>
           ))}
         </nav>
-        {products.length === 0 && (
+        {featured.length === 0 && (
           <p className="mt-6 text-base text-body">Our online shop opens soon. The workshop is taking bookings now.</p>
         )}
       </section>

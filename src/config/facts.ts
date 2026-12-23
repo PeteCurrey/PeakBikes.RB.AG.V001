@@ -36,13 +36,6 @@ export const VAT_NUMBER: string | null = null
 export const SOCIAL_LINKS: { network: 'Instagram' | 'Facebook' | 'YouTube' | 'X'; url: string }[] = []
 
 /**
- * Delivery charge as the checkout applies it (`base_shipping_gbp` and the free
- * delivery threshold used by the server). Pete has still to confirm the £50 figure.
- */
-export const FREE_DELIVERY_THRESHOLD_GBP = 50
-export const STANDARD_DELIVERY_GBP = 4.99
-
-/**
  * Mobile bookings stay off until Pete confirms the van is running, then sets
  * MOBILE_SERVICE_LIVE=true. Server only: pass the answer to client components.
  */

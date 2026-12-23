@@ -34,7 +34,7 @@ export default async function AdminReturnsPage() {
           .limit(100),
         db
           .from('orders')
-          .select('id, order_number, customer_email, order_items(id, sku, product_name)')
+          .select('id, order_number, customer_email, order_items(id, sku, product_name, line_kind, cancelled_at)')
           .in('payment_status', ['paid', 'partially_refunded'])
           .order('created_at', { ascending: false })
           .limit(50),
@@ -42,7 +42,9 @@ export default async function AdminReturnsPage() {
       if (!rRes.error) {
         isDbReady = true
         returns = rRes.data ?? []
-        eligibleOrders = oRes.data ?? []
+        eligibleOrders = (oRes.data ?? []).map((order: any) => ({
+          ...order, order_items: order.order_items.filter((item: any) => item.line_kind === 'product' && !item.cancelled_at),
+        }))
       }
     }
   }

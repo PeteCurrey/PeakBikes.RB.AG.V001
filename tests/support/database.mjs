@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
+import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist'
 
 const SUPABASE_STUB = `create role anon; create role authenticated; create role service_role bypassrls;
 create schema auth; create table auth.users(id uuid primary key default gen_random_uuid(), email text, email_confirmed_at timestamptz, raw_user_meta_data jsonb, raw_app_meta_data jsonb, created_at timestamptz default now());
@@ -17,7 +18,7 @@ create function storage.foldername(n text) returns text[] language sql as $$sele
 create schema extensions;`
 
 export async function createTestDatabase() {
-  const db = await PGlite.create({ extensions: { pgcrypto } })
+  const db = await PGlite.create({ extensions: { pgcrypto, btree_gist } })
   await db.exec(SUPABASE_STUB)
   const dir = path.resolve('supabase/migrations')
   for (const file of fs.readdirSync(dir).filter((f) => /^\d+_.*\.sql$/.test(f)).sort()) {

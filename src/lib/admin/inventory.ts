@@ -330,6 +330,9 @@ export const supplierInputSchema = z.object({
   lead_time_days: z.coerce.number().int().min(0).default(7),
   notes: z.string().trim().nullable().optional(),
   is_active: z.boolean().default(true),
+  sells_online: z.boolean().default(false),
+  stock_max_age_hours: z.coerce.number().int().min(1).max(720).default(24),
+  column_map: z.partialRecord(z.enum(['barcode', 'supplier_sku', 'stock', 'lead_time_days', 'cost', 'rrp']), z.string().trim().max(80)).optional(),
 })
 
 export const createPoSchema = z.object({

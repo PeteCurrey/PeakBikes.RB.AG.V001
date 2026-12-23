@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { PRODUCT_CSV_COLUMNS } from '@/lib/admin/csv'
 import {
   Plus,
   Search,
@@ -506,21 +507,37 @@ export function ProductsManager({
                 <X size={16} />
               </button>
             </div>
-            <p className="text-xs text-muted">
-              Required column: <code className="text-ink">slug</code>. Optional columns:{' '}
-              <code className="text-body">
-                name, product_type, subtype, status, sku, variant_title, price_gbp, compare_at_gbp,
-                cost_price_gbp, stock_count, short_description, tags
-              </code>
-              . Blank cells never overwrite existing values.
-            </p>
+            <div className="space-y-1 text-xs text-muted">
+              <p>
+                Items are matched by barcode, then supplier code, then SKU. Never by name. If any row has a problem, nothing is saved. A blank cell never clears what is there.
+              </p>
+              <details>
+                <summary className="cursor-pointer text-body">Columns you can use</summary>
+                <p className="pt-1">
+                  {PRODUCT_CSV_COLUMNS.join(', ')}. Add <code>option:size</code>, <code>option:colour</code>, <code>spec:Wheel Size</code> or <code>geometry:Reach</code> for details. Put | between images and tags. image_rights is own or supplier.
+                </p>
+              </details>
+            </div>
             <form onSubmit={handleImportSubmit} className="space-y-3">
+              <label className="block text-xs text-body">
+                Choose a CSV file
+                <input
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0]
+                    if (file) setCsvText(await file.text())
+                  }}
+                  className="mt-1 block w-full text-xs"
+                />
+              </label>
               <textarea
                 rows={8}
                 required
+                aria-label="Or paste the rows here"
                 value={csvText}
                 onChange={(e) => setCsvText(e.target.value)}
-                placeholder={'slug,name,product_type,status,sku,price_gbp,stock_count\nenduro-carbon-pro-29,Peak Enduro Carbon Pro 29,bicycle,published,PB-END-29-M,3999,5'}
+                placeholder="Or paste the rows here"
                 className="w-full p-3 rounded bg-page border border-line text-xs font-mono text-ink focus:outline-none focus:border-brand"
               />
               {importResult && (
@@ -539,7 +556,7 @@ export function ProductsManager({
                     <ul className="list-disc pl-5 space-y-0.5 text-xs">
                       {importResult.errors.map((err, i) => (
                         <li key={i}>
-                          Row {err.row} ({err.field}): {err.message}
+                          {err.row ? `Row ${err.row} (${err.field}): ` : ''}{err.message}
                         </li>
                       ))}
                     </ul>

@@ -90,7 +90,7 @@ test.describe('Directive 022 Full Experience QA', () => {
   test('4. Empty catalogue state on /bikes/all, /components, /sale, and unavailable PDP', async ({ page }) => {
     for (const route of ['/bikes/all', '/components', '/sale']) {
       await page.goto(route, { waitUntil: 'domcontentloaded' })
-      await expect(page.locator('body')).toContainText('Our product collection is being prepared')
+      await expect(page.locator('body')).toContainText(route === '/sale' ? 'There are no offers at the moment' : 'We have none of these to order online yet')
     }
 
     await page.goto('/products/non-existent-slug-022', { waitUntil: 'domcontentloaded' })
@@ -116,7 +116,7 @@ test.describe('Directive 022 Full Experience QA', () => {
     await page.getByRole('button', { name: 'Search' }).click()
     const searchInput = page.getByPlaceholder(/Search bikes, apparel/i)
     await searchInput.fill('Enduro')
-    await expect(page.getByText(/Our product collection is being prepared/i)).toBeVisible()
+    await expect(page.getByText(/0 products for “Enduro”/)).toBeVisible()
     await page.getByRole('button', { name: 'Close search' }).click()
   })
 

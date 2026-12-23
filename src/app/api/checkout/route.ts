@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import {
-  calculateOrderTotals,
   checkoutInputSchema,
-  DEFAULT_SHIPPING_RULE,
   roundGbp,
 } from '@/lib/admin/orders'
 import { getStripeServerClient, isStripeCheckoutConfigured } from '@/lib/payments/stripe-client'
+import { BasketError, COLLECTION_NAME, readBasket, visitBooking, visitSlots, type Basket } from '@/lib/checkout/basket'
 import { computeOrderVat } from '@/lib/checkout/vat'
 import {
   cancelUnpaidOrder,
@@ -100,7 +99,7 @@ export async function POST(req: Request) {
   const parsed = checkoutInputSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) {
     return NextResponse.json(
-      { ok: false, error: 'Invalid checkout payload.', details: parsed.error.flatten() },
+      { ok: false, error: 'Some of your details are missing. Please check them and try again.', details: parsed.error.flatten() },
       { status: 400 }
     )
   }
@@ -120,15 +119,9 @@ export async function POST(req: Request) {
   }
 
   const discountCode = input.discountCode?.trim().toUpperCase() || null
-  const quantities = new Map<string, number>()
-  for (const item of input.items) {
-    quantities.set(item.variantId, (quantities.get(item.variantId) ?? 0) + item.qty)
-  }
-  const sortedItems = [...quantities]
-    .map(([variantId, qty]) => ({ variantId, qty }))
-    .sort((x, y) => x.variantId.localeCompare(y.variantId))
   const fingerprint = checkoutFingerprint([
-    sortedItems, normalizedEmail, input.customerName, input.customerPhone ?? null, input.shippingAddress, discountCode,
+    [...input.items].sort((x, y) => x.variantId.localeCompare(y.variantId)), normalizedEmail, input.customerName, input.customerPhone ?? null,
+    input.method, input.shippingAddress ?? null, input.billingAddress ?? null, input.visit ?? null, discountCode,
   ])
 
   const findExisting = () =>
@@ -151,56 +144,42 @@ export async function POST(req: Request) {
   // Free any stock whose hold has run out before checking availability
   await db.rpc('release_expired_order_reservations', { p_limit: 50 })
 
-  // 2. Resolve default stock location, shipping rule, and tax classes from DB
-  const [locRes, shipRes, taxRes] = await Promise.all([
+  // 2. Read prices, stock, delivery and any workshop visit from the database
+  const [locRes, taxRes] = await Promise.all([
     db.from('stock_locations').select('id').eq('is_default', true).single(),
-    db
-      .from('shipping_methods')
-      .select('base_rate_gbp, free_threshold_gbp, excluded_shipping_classes')
-      .eq('is_default', true)
-      .eq('is_active', true)
-      .maybeSingle(),
     db.from('tax_classes').select('code, rate').eq('is_active', true),
   ])
-
   const defaultLoc = locRes.data
-  if (!defaultLoc) {
-    return NextResponse.json({ ok: false, error: 'No default stock location configured.' }, { status: 500 })
+  if (!defaultLoc) return fail(500, 'unavailable', 'The shop is not available at the moment. Please try again shortly.')
+  const taxRateMap = new Map<string, number>((taxRes.data ?? []).map((t: any) => [t.code, Number(t.rate)]))
+
+  let basket: Basket
+  try {
+    basket = await readBasket(db, {
+      items: input.items, method: input.method, postcode: input.shippingAddress?.postcode, packageSlug: input.visit?.packageSlug,
+    })
+  } catch (err: any) {
+    if (err instanceof BasketError) return fail(err.status, err.code, err.message)
+    throw err
   }
-
-  const shippingRule = shipRes.data
-    ? {
-        baseRateGbp: Number(shipRes.data.base_rate_gbp),
-        freeThresholdGbp:
-          shipRes.data.free_threshold_gbp !== null
-            ? Number(shipRes.data.free_threshold_gbp)
-            : null,
-        excludedShippingClasses: shipRes.data.excluded_shipping_classes ?? [],
-      }
-    : DEFAULT_SHIPPING_RULE
-
-  const taxRateMap = new Map<string, number>(
-    (taxRes.data ?? []).map((t: any) => [t.code, Number(t.rate)])
-  )
-
-  // 4. Load authoritative variants & product tax classes
-  const variantIds = sortedItems.map((i) => i.variantId)
-
-  const { data: variants, error: varErr } = await db
-    .from('product_variants')
-    .select(
-      `
-      id, product_id, sku, title, price_gbp, cost_price_gbp, shipping_class, is_active,
-      products ( id, name, status, tax_class, category_id, brand_id )
-    `
-    )
-    .in('id', variantIds)
-
-  if (varErr || !variants || variants.length !== variantIds.length) {
-    return NextResponse.json(
-      { ok: false, error: 'One or more requested variants could not be found.' },
-      { status: 400 }
-    )
+  const { visit, delivery } = basket
+  const short = basket.lines.find((line) => !line.supply)
+  if (short) {
+    return fail(409, 'out_of_stock', short.most > 0
+      ? `Sorry, we can only supply ${short.most} of ${short.name} (${short.title}). Please change the quantity.`
+      : `Sorry, we no longer have enough stock of ${short.name} (${short.title}).`)
+  }
+  if (basket.method === 'delivery') {
+    if (!input.shippingAddress) return fail(400, 'address_needed', 'Enter the address for delivery.')
+    if (delivery.available === false) return fail(422, 'no_delivery', delivery.reason)
+  }
+  if (visit) {
+    if (!input.visit) return fail(400, 'visit_needed', 'Tell us about your bike and choose a time to bring it in.')
+    if ((input.customerPhone ?? '').length < 7) return fail(400, 'phone_needed', 'Enter a phone number, so we can reach you about your bike.')
+    const slots = await visitSlots(db, visit)
+    const asked = input.visit.startsAt ? new Date(input.visit.startsAt).toISOString() : null
+    if (slots.length > 0 && !asked) return fail(400, 'time_needed', 'Choose a time to come in.')
+    if (asked && !slots.includes(asked)) return fail(409, 'slot_taken', 'Someone has just taken that time. Please choose another.')
   }
 
   // 4b. Resolve the signed-in customer and any Peak Club Plus benefits
@@ -224,9 +203,7 @@ export async function POST(req: Request) {
   const hasMemberPricing = hasCustomerBenefitEntitlement(entitlementCtx, 'member_product_pricing')
   const hasEnhancedDelivery = hasCustomerBenefitEntitlement(entitlementCtx, 'enhanced_delivery')
 
-  const variantMap = new Map(variants.map((v: any) => [v.id, v]))
-  const calcLines = []
-  const snapshotItems = []
+  const snapshotItems: any[] = []
   const deliveryLines = []
   let memberPricingSavingsTotal = 0
   const appliedMemberRules: Array<{ ruleId: string; ruleName: string; savingsGbp: number }> = []
@@ -251,15 +228,8 @@ export async function POST(req: Request) {
   }
   const promoEstimateRatio = discount?.type === 'percentage' ? discount.value / 100 : 0
 
-  for (const reqItem of sortedItems) {
-    const v: any = variantMap.get(reqItem.variantId)
-    if (!v || !v.is_active || v.products?.status !== 'published') {
-      return NextResponse.json(
-        { ok: false, error: `Variant ${v?.sku ?? reqItem.variantId} is not available for purchase.` },
-        { status: 400 }
-      )
-    }
-
+  for (const line of basket.lines) {
+    const v: any = basket.variants.get(line.variantId)
     const baseUnitPrice = Number(v.price_gbp)
     const taxCode = v.products?.tax_class ?? 'standard_vat_20'
     const taxRate = taxRateMap.get(taxCode) ?? (taxCode === 'standard_vat_20' ? 0.2 : 0)
@@ -274,7 +244,7 @@ export async function POST(req: Request) {
         unitPriceGbp: baseUnitPrice,
         costPriceGbp: v.cost_price_gbp !== null ? Number(v.cost_price_gbp) : null,
         taxRatePct: taxRate * 100,
-        quantity: reqItem.qty,
+        quantity: line.qty,
         promoDiscountPerUnitGbp: promoPerUnit,
       },
       benefitsConfig.pricingRules,
@@ -291,14 +261,8 @@ export async function POST(req: Request) {
       })
     }
 
-    const lineGross = roundGbp(effectiveUnitPrice * reqItem.qty)
+    const lineGross = roundGbp(effectiveUnitPrice * line.qty)
 
-    calcLines.push({
-      unitPriceGbp: effectiveUnitPrice,
-      qty: reqItem.qty,
-      taxRate,
-      shippingClass: v.shipping_class ?? 'standard',
-    })
     deliveryLines.push({
       productId: v.product_id,
       categoryId: v.products?.category_id ?? null,
@@ -308,7 +272,10 @@ export async function POST(req: Request) {
     snapshotItems.push({
       product_id: v.product_id,
       variant_id: v.id,
-      location_id: defaultLoc.id,
+      location_id: line.supply === 'stock' ? defaultLoc.id : null,
+      supply: line.supply,
+      supplier_product_id: line.supplierProductId,
+      lead_time_days: line.supply === 'supplier' ? line.leadTimeDays : null,
       product_name: v.products.name,
       variant_title: v.title,
       sku: v.sku,
@@ -318,33 +285,33 @@ export async function POST(req: Request) {
       vat_amount_gbp: 0,
       discount_amount_gbp: memberEval.totalMemberSavingsGbp,
       line_total_gbp: lineGross,
-      qty_ordered: reqItem.qty,
+      qty_ordered: line.qty,
+      service_id: line.fit ? visit?.work?.lines.find((job) => [line.offer!.single.slug, line.offer!.pair?.slug].includes(job.slug))?.serviceId ?? null : null,
     })
   }
 
-  const baseTotals = calculateOrderTotals(calcLines, shippingRule)
+  const delivering = basket.method === 'delivery'
+  const listedDeliveryGbp = delivering && delivery.available ? delivery.priceGbp : 0
   const deliveryEval = evaluateEnhancedDelivery(
     deliveryLines,
     input.shippingAddress?.postcode,
     benefitsConfig.deliveryPolicy,
-    hasEnhancedDelivery,
-    baseTotals.shippingTotalGbp
+    hasEnhancedDelivery && delivering,
+    listedDeliveryGbp
   )
 
-  let shippingGbp = deliveryEval.qualifiesForPlusFree
-    ? deliveryEval.shippingFeeGbp
-    : baseTotals.shippingTotalGbp
-  const subtotalGbp = baseTotals.subtotalGbp
+  let shippingGbp = deliveryEval.qualifiesForPlusFree ? deliveryEval.shippingFeeGbp : listedDeliveryGbp
+  const goodsGbp = roundGbp(snapshotItems.reduce((sum, item) => sum + item.line_total_gbp, 0))
   let discountGbp = 0
 
   if (discount) {
-    if (subtotalGbp < discount.minOrder) {
+    if (goodsGbp < discount.minOrder) {
       return fail(400, 'invalid_discount', `That code needs a minimum spend of £${discount.minOrder.toFixed(2)}.`)
     }
     if (discount.type === 'free_shipping') shippingGbp = 0
-    else if (discount.type === 'percentage') discountGbp = roundGbp((subtotalGbp * discount.value) / 100)
+    else if (discount.type === 'percentage') discountGbp = roundGbp((goodsGbp * discount.value) / 100)
     else discountGbp = discount.value
-    discountGbp = Math.min(subtotalGbp, discountGbp)
+    discountGbp = Math.min(goodsGbp, discountGbp)
   }
 
   const vat = computeOrderVat(
@@ -355,12 +322,34 @@ export async function POST(req: Request) {
   snapshotItems.forEach((item, i) => {
     item.vat_amount_gbp = vat.lineVatGbp[i]
   })
+
+  // Workshop labour is charged with the parts. Codes and member prices are for goods only.
+  const labour = (visit?.work?.lines ?? []).filter((line) => line.priceGbp > 0)
+  const labourVat = computeOrderVat(labour.map((line) => ({ grossGbp: line.priceGbp, taxRate: 0.2 })), 0, 0)
+  const labourItems = labour.map((line, i) => ({
+    line_kind: 'fitting', service_id: line.serviceId, product_name: line.name, variant_title: 'In our workshop', sku: 'WORKSHOP',
+    unit_price_gbp: line.priceGbp, tax_rate: 0.2, vat_amount_gbp: labourVat.lineVatGbp[i], discount_amount_gbp: 0,
+    line_total_gbp: line.priceGbp, qty_ordered: 1,
+  }))
+  const subtotalGbp = roundGbp(goodsGbp + (visit?.work?.labourGbp ?? 0))
+  const vatTotalGbp = roundGbp(vat.totalVatGbp + labourVat.totalVatGbp)
   const totalGbp = roundGbp(subtotalGbp - discountGbp + shippingGbp)
   if (totalGbp < MINIMUM_CHARGE_GBP) {
     return fail(400, 'below_minimum', 'This order is too small to pay for online.')
   }
 
-  // 5. Order, lines, stock hold and discount hold succeed or fail together
+  let bikeId: string | null = null
+  if (input.visit?.bikeId && sessionCtx.status === 'authenticated' && sessionCtx.customer) {
+    const { data: bike } = await db.from('customer_bikes').select('id').eq('id', input.visit.bikeId).eq('customer_id', sessionCtx.customer.id).maybeSingle()
+    bikeId = bike?.id ?? null
+  }
+  const booked = visit && input.visit
+    ? visitBooking(visit, {
+        startsAt: input.visit.startsAt ?? null, bikeType: input.visit.bikeType, bikeName: input.visit.bikeName || null, bikeId, notes: input.visit.notes || null,
+      }, { name: input.customerName, email: normalizedEmail, phone: input.customerPhone! })
+    : null
+
+  // 5. Order, lines, stock, supplier promise, workshop slot and discount succeed or fail together
   const { data: created, error: orderErr } = await db.rpc('create_checkout_order', {
     p_order: {
       idempotency_key: input.idempotencyKey,
@@ -369,17 +358,24 @@ export async function POST(req: Request) {
       customer_email: normalizedEmail,
       customer_name: input.customerName,
       customer_phone: input.customerPhone || null,
-      shipping_address: input.shippingAddress,
+      shipping_address: delivering ? input.shippingAddress : {},
+      billing_address: input.billingAddress ?? null,
+      delivery_method: basket.method,
+      delivery_name: delivering && delivery.available ? delivery.name : COLLECTION_NAME,
+      delivery_estimate: delivering && delivery.available ? delivery.estimate : null,
       discount_code: discountCode,
       subtotal_gbp: subtotalGbp,
       discount_total_gbp: discountGbp,
       shipping_total_gbp: shippingGbp,
-      vat_total_gbp: vat.totalVatGbp,
+      vat_total_gbp: vatTotalGbp,
       total_gbp: totalGbp,
       reservation_expires_at: holdExpiry(),
     },
-    p_lines: snapshotItems,
+    p_lines: [...snapshotItems, ...labourItems],
     p_discount_id: discount?.id ?? null,
+    p_booking: booked?.booking ?? null,
+    p_booking_lines: booked?.lines ?? null,
+    p_starts_at: input.visit?.startsAt ?? null,
   })
 
   if (orderErr) {
@@ -393,6 +389,7 @@ export async function POST(req: Request) {
       const item = snapshotItems.find((i) => message.includes(i.variant_id))
       return fail(409, 'out_of_stock', `Sorry, we no longer have enough stock of ${item ? `${item.product_name} (${item.variant_title})` : 'an item in your basket'}.`)
     }
+    if (/slot_taken|no_double_booking/.test(message)) return fail(409, 'slot_taken', 'Someone has just taken that time. Please choose another.')
     if (/discount/i.test(message)) return fail(409, 'invalid_discount', message)
     console.error('[checkout] order failed', { code: orderErr.code, message })
     return fail(500, 'order_failed', 'We could not create your order. You have not been charged. Please try again.')

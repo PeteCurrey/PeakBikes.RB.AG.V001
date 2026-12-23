@@ -67,7 +67,7 @@ export default function Footer() {
               />
             </Link>
             <p className="text-on-dark-soft text-sm leading-relaxed mb-5">
-              A bike shop and a workshop in Chesterfield. Free delivery on orders of £50 or more.
+              A bike shop and a workshop in Chesterfield.
             </p>
             {/* Real profiles only: see SOCIAL_LINKS */}
             {SOCIAL_LINKS.length > 0 && (

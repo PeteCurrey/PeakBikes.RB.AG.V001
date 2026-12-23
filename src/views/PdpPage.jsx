@@ -1,25 +1,23 @@
 "use client"
 
 import React, { useState } from 'react'
-import { useParams } from 'next/navigation'
 import { Link } from '@/lib/next-link'
 import { Heart, Ruler, X } from 'lucide-react'
-import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
+import { useViewedProduct } from '../context/StorefrontCatalogueContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { findSelectedVariant, getOptionGroups } from '../lib/storefront/variant-options'
 import VariantPicker from '../components/ui/VariantPicker.jsx'
 import { Modal } from '../components/ui/Modal'
 import { Breadcrumbs } from '../components/layout/PageHero'
-import { FREE_DELIVERY_THRESHOLD_GBP, STANDARD_DELIVERY_GBP } from '../config/facts'
+import { Gallery } from '../components/shop/Gallery'
+import { DeliveryInfo, FitOption, StockAlert } from '../components/shop/ProductExtras'
+import { sectionsForProduct } from '../config/shop'
+import { availability, supplyForQuantity, TONES } from '../lib/storefront/availability'
 import ProductCard from '../components/ui/ProductCard.jsx'
 import { getBrandDiscoveryLinksForProduct } from '../lib/brands/ecosystem'
 
-const PRODUCT_SECTIONS = {
-  Components: { label: 'Components', href: '/components' },
-  Clothing: { label: 'Clothing', href: '/clothing' },
-  Helmets: { label: 'Helmets', href: '/helmets' },
-  Accessories: { label: 'Accessories', href: '/accessories' },
-}
+/** The figures people compare first. The full list is further down the page. */
+const KEY_SPECS = ['Wheel Size', 'Suspension Travel', 'Frame Material', 'Weight', 'Motor Manufacturer', 'Battery Capacity (Wh)', 'Gear Count', 'Brake Type', 'Axle Spacing / Standard', 'Steerer / Clamp Diameter', 'Drivetrain Speed Compatibility', 'Material', 'Safety Certification']
 
 const sizeGuideData = [
   { size: 'S', heightImperial: "5'2\" - 5'6\"", heightMetric: '157 - 168 cm', insideLeg: '27" - 30"' },
@@ -28,37 +26,14 @@ const sizeGuideData = [
   { size: 'XL', heightImperial: "6'2\" - 6'6\"", heightMetric: '188 - 198 cm', insideLeg: '34" - 36"' },
 ]
 
-export default function PdpPage() {
-  const { slug } = useParams()
-  return <ProductPage key={slug} slug={slug} />
-}
-
-function ProductPage({ slug }) {
-  const { products } = useStorefrontCatalogue()
+export default function PdpPage({ product, related = [], reviews = [], fitting = null, deliveryRules = null }) {
   const { addToCart, toggleWishlist, isWishlisted } = useCart()
-
-  // Strict slug lookup: never fall back to products[0]
-  const product = products.find(p => p.slug === slug) || null
-  const [selectedImage, setSelectedImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const [selection, setSelection] = useState({})
   const [showSizeModal, setShowSizeModal] = useState(false)
   const [addedToCart, setAddedToCart] = useState(false)
-
-  if (!product) {
-    return (
-      <div className="min-h-[70vh] bg-page pt-[var(--nav-height)]">
-        <div className="wrap py-16 lg:py-24">
-          <h1 className="title-section">This product is not in the shop</h1>
-          <p className="mt-3 text-lg text-body">It may have sold out for good, or the link may be wrong.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/shop" className="btn btn-primary">See everything we sell</Link>
-            <Link to="/services" className="btn btn-secondary">Go to the workshop</Link>
-          </div>
-        </div>
-      </div>
-    )
-  }
+  const [fit, setFit] = useState(false)
+  useViewedProduct(product)
 
   const wish = isWishlisted(product.id)
   const variant = findSelectedVariant(product, selection)
@@ -73,58 +48,30 @@ function ProductPage({ slug }) {
   const pricesVary = !variant && new Set((product.variants ?? []).map((v) => v.price)).size > 1
   const hasFrameSizes = getOptionGroups(product).some((g) => g.values.some((v) => sizeGuideData.some((r) => r.size === v.toUpperCase())))
 
-  // Authoritative product gallery from Supabase (zero hardcoded stock URLs)
-  const images =
-    Array.isArray(product.gallery) && product.gallery.length > 0
-      ? product.gallery
-      : product.image
-        ? [product.image]
-        : []
-
-  const relatedProducts = products.filter(p => p.id !== product.id).slice(0, 4)
+  const status = availability(variant ? supplyForQuantity(variant, qty) : product)
+  const missing = (product.variants ?? []).filter((v) => v.stockCount < 1)
 
   const handleAddToCart = () => {
-    if (!variant || !addToCart(product, qty, null, variant)) return
+    if (!variant || !addToCart(product, qty, null, variant, fitting && { offer: fitting.offer, fit })) return
     setAddedToCart(true)
     setTimeout(() => setAddedToCart(false), 2000)
   }
 
-  const section = PRODUCT_SECTIONS[product.category] || { label: 'Bikes', href: '/bikes' }
-  const specs = Object.entries(product.specs || {})
-  const geometry = Object.entries(product.geometry || {})
-  const hasReviews = product.reviewsCount > 0 && product.rating
+  const trail = sectionsForProduct(product.productType, product.subcategory).map((section) => ({ label: section.title, href: section.path }))
+  const specs = Object.entries(product.specs || {}).filter(([, value]) => String(value ?? '').trim())
+  const geometry = Object.entries(product.geometry || {}).filter(([, value]) => String(value ?? '').trim())
+  const keySpecs = KEY_SPECS.map((key) => specs.find(([name]) => name === key)).filter(Boolean).slice(0, 6)
+  const average = reviews.length > 0 ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : 0
   const brandLink = getBrandDiscoveryLinksForProduct(product.slug)[0]
 
   return (
     <div className="min-h-screen bg-page pt-[var(--nav-height)]">
       <div className="wrap pb-12 pt-5 lg:pb-20 lg:pt-7">
-        <Breadcrumbs items={[{ label: 'Home', href: '/' }, section, { label: product.name }]} />
+        <Breadcrumbs items={[{ label: 'Home', href: '/' }, ...trail, { label: product.name }]} />
 
         <div className="mt-5 grid gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
-            <div className="aspect-[4/3] overflow-hidden rounded border border-line bg-surface">
-              {images[selectedImage] ? (
-                <img src={images[selectedImage]} alt={product.name} fetchPriority="high" className="h-full w-full object-cover" />
-              ) : (
-                <div className="flex h-full items-center justify-center text-base text-muted">We have no photo of this yet</div>
-              )}
-            </div>
-            {images.length > 1 && (
-              <div className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-5">
-                {images.map((img, idx) => (
-                  <button
-                    key={img}
-                    type="button"
-                    onClick={() => setSelectedImage(idx)}
-                    aria-label={`Show photo ${idx + 1}`}
-                    aria-pressed={selectedImage === idx}
-                    className={`aspect-[4/3] overflow-hidden rounded border-2 bg-surface ${selectedImage === idx ? 'border-brand' : 'border-line hover:border-ink'}`}
-                  >
-                    <img src={img} alt="" className="h-full w-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
+            <Gallery images={product.gallery.length > 0 ? product.gallery : product.image ? [product.image] : []} name={product.name} />
           </div>
 
           <div className="lg:col-span-5">
@@ -135,10 +82,10 @@ function ProductPage({ slug }) {
                 {brandLink.brandName}: {brandLink.label}
               </Link>
             )}
-            {hasReviews && (
-              <p className="mt-2 text-base text-body">
-                Rated {Number(product.rating).toFixed(1)} out of 5 from {product.reviewsCount} {product.reviewsCount === 1 ? 'review' : 'reviews'}
-              </p>
+            {reviews.length > 0 && (
+              <a href="#reviews" className="mt-2 inline-block text-base text-body underline underline-offset-4">
+                Rated {average.toFixed(1)} out of 5 from {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}
+              </a>
             )}
 
             <p className="mt-5 flex flex-wrap items-baseline gap-x-3 tabular-nums">
@@ -153,9 +100,15 @@ function ProductPage({ slug }) {
                 </>
               )}
             </p>
-            <p className={`mt-2 text-base font-medium ${soldOut ? 'text-red-700' : 'text-success'}`}>
-              {soldOut ? 'Out of stock' : variant && stock <= 3 ? `In stock: ${stock} left` : 'In stock'}
-            </p>
+            <p role="status" className={`mt-2 text-base font-medium ${TONES[status.tone]}`}>{status.label}</p>
+
+            {keySpecs.length > 0 && (
+              <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-5 text-base">
+                {keySpecs.map(([key, value]) => (
+                  <div key={key}><dt className="text-sm text-muted">{key}</dt><dd className="text-ink">{value}</dd></div>
+                ))}
+              </dl>
+            )}
 
             <div className="mt-6 space-y-3 border-t border-line pt-6">
               <VariantPicker product={product} selection={selection} onChange={setSelection} />
@@ -164,7 +117,14 @@ function ProductPage({ slug }) {
                   <Ruler size={17} /> Which size am I?
                 </button>
               )}
+              {!isBike && getOptionGroups(product).length > 0 && (
+                <p className="text-base text-body">Not sure which one you need? <Link to="/info/contact" className="font-medium text-brand underline underline-offset-4">Ask us before you order</Link></p>
+              )}
             </div>
+
+            {fitting && product.inStock && (
+              <div className="mt-6"><FitOption offer={fitting.offer} nextSlot={fitting.nextSlot} checked={fit} onChange={setFit} /></div>
+            )}
 
             <div className="mt-6 flex gap-3">
               <div className="flex shrink-0 items-center rounded border border-line-strong bg-surface">
@@ -181,7 +141,7 @@ function ProductPage({ slug }) {
                 </button>
               </div>
               <button type="button" onClick={handleAddToCart} disabled={soldOut || !variant} className="btn btn-primary min-h-[52px] flex-1 text-base">
-                {soldOut ? 'Out of stock' : !variant ? 'Choose an option' : addedToCart ? 'Added to basket' : 'Add to basket'}
+                {soldOut ? 'Unavailable' : !variant ? 'Choose an option' : addedToCart ? 'Added to basket' : fit ? 'Add with fitting' : 'Add to basket'}
               </button>
               <button
                 type="button"
@@ -194,14 +154,22 @@ function ProductPage({ slug }) {
               </button>
             </div>
 
-            <ul className="mt-6 space-y-2 border-t border-line pt-5 text-base text-body">
-              <li>
-                {price >= FREE_DELIVERY_THRESHOLD_GBP ? 'Free UK delivery on this order.' : `UK delivery £${STANDARD_DELIVERY_GBP}, or free from £${FREE_DELIVERY_THRESHOLD_GBP}.`}{' '}
-                <Link to="/legal/shipping-delivery" className="font-medium text-brand underline underline-offset-4">Delivery details</Link>
-              </li>
-              <li>14 days to change your mind after delivery.</li>
-              {variant?.sku && <li className="text-sm text-muted">Product code {variant.sku}</li>}
-            </ul>
+            <div className="mt-6 space-y-5">
+              <StockAlert variants={missing.map((v) => ({ id: v.id, title: product.variants.length > 1 ? v.title : '' }))} />
+              <DeliveryInfo
+                rules={deliveryRules}
+                canBuy={!soldOut}
+                isBike={isBike}
+                line={{
+                  shippingClass: (variant ?? product.variants[0])?.shippingClass ?? 'standard', qty, lineTotalGbp: price * qty,
+                  leadTimeDays: variant && variant.ownStock < qty ? variant.leadTimeDays : 0,
+                }}
+              />
+              <ul className="space-y-1 border-t border-line pt-5 text-base text-body">
+                <li>14 days to change your mind after delivery. <Link to="/legal/returns-refunds" className="font-medium text-brand underline underline-offset-4">Returns</Link></li>
+                {variant?.sku && <li className="text-sm text-muted">Product code {variant.sku}</li>}
+              </ul>
+            </div>
           </div>
         </div>
       </div>
@@ -209,7 +177,7 @@ function ProductPage({ slug }) {
       {(product.description || product.highlights?.length > 0 || specs.length > 0 || geometry.length > 0) && (
         <div className="border-t border-line bg-surface">
           <div className="wrap grid gap-10 py-12 lg:grid-cols-12 lg:gap-12 lg:py-20">
-            <section aria-label="About this product" className="lg:col-span-5">
+            {(product.description || product.highlights?.length > 0) && <section aria-label="About this product" className="lg:col-span-5">
               <h2 className="text-2xl font-medium">About this product</h2>
               {product.description && <p className="mt-4 text-base leading-relaxed text-body">{product.description}</p>}
               {product.highlights?.length > 0 && (
@@ -217,7 +185,7 @@ function ProductPage({ slug }) {
                   {product.highlights.map((item) => <li key={item}>{item}</li>)}
                 </ul>
               )}
-            </section>
+            </section>}
             <div className="space-y-10 lg:col-span-7">
               <DataTable title="Specification" rows={specs} />
               <DataTable title="Geometry" rows={geometry} />
@@ -226,12 +194,30 @@ function ProductPage({ slug }) {
         </div>
       )}
 
-      {relatedProducts.length > 0 && (
-        <section aria-label="More from the shop" className="border-t border-line">
+      {reviews.length > 0 && (
+        <section id="reviews" aria-label="Reviews" className="scroll-mt-[var(--nav-height)] border-t border-line">
           <div className="wrap py-12 lg:py-20">
-            <h2 className="title-section mb-7">More from the shop</h2>
+            <h2 className="title-section">Reviews</h2>
+            <p className="mt-2 text-base text-body">From customers who bought this from us.</p>
+            <ul className="mt-7 grid gap-5 lg:grid-cols-2">
+              {reviews.map((review) => (
+                <li key={review.id} className="rounded border border-line bg-surface p-5">
+                  <p className="text-base font-medium">{review.rating} out of 5{review.title ? `: ${review.title}` : ''}</p>
+                  <p className="mt-2 text-base text-body">{review.body}</p>
+                  <p className="mt-3 text-sm text-muted">{review.author}, {new Date(review.date).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Europe/London' })}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {related.length > 0 && (
+        <section aria-label="Similar products" className="border-t border-line">
+          <div className="wrap py-12 lg:py-20">
+            <h2 className="title-section mb-7">Similar products</h2>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
-              {relatedProducts.map((rel) => <ProductCard key={rel.id} product={rel} />)}
+              {related.map((rel) => <ProductCard key={rel.id} product={rel} />)}
             </div>
           </div>
         </section>

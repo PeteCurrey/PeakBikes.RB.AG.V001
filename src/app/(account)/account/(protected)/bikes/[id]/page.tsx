@@ -2,6 +2,7 @@ import React from 'react'
 import { notFound } from 'next/navigation'
 import { requireCustomerSession } from '@/lib/customer/auth'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
+import { BikeFromUs } from '@/components/account/BikeFromUs'
 import { BikeDossierClient } from '@/components/account/BikeDossierClient'
 
 export const dynamic = 'force-dynamic'
@@ -72,6 +73,8 @@ export default async function AccountBikeDetailPage({
     ])
 
   return (
+    <>
+    <BikeFromUs bikeId={bike.id} customerId={customer.id} />
     <BikeDossierClient
       initialBike={bike}
       allBikes={allBikesRes.data ?? []}
@@ -82,5 +85,6 @@ export default async function AccountBikeDetailPage({
       initialTasks={tasksRes.data ?? []}
       initialDocuments={docsRes.data ?? []}
     />
+    </>
   )
 }

@@ -1,8 +1,11 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
-import PlpPage from '@/views/PlpPage.jsx'
+import { listMetadata, ShopList } from '@/components/shop/ShopList'
+import { shopSection } from '@/config/shop'
 import { CategoryLandingView } from '@/components/editorial/CategoryLandingView'
+import { pickFeatured } from '@/lib/storefront/featured'
 import { BIKE_CATEGORIES, isBikeCategorySlug } from '@/data/bikes-editorial'
+import { searchCatalogue } from '@/lib/storefront/catalogue'
+import type { RawParams } from '@/lib/storefront/list-query'
 import { getPublishedMerchandisingPage } from '@/lib/storefront/merchandising'
 
 const SUBCAT_SEO: Record<string, { title: string; description: string }> = {
@@ -50,27 +53,26 @@ export async function generateMetadata({
     }
   }
 
-  const subMeta = SUBCAT_SEO[subcat]
-  const fallbackTitle = `${subcat.replace(/-/g, ' ')} Bikes | Peak Bikes`
-  return {
-    title: subMeta?.title ?? fallbackTitle,
-    description:
-      subMeta?.description ??
-      'Browse bikes by type, wheel size, suspension travel and stock.',
-    alternates: { canonical: `/bikes/${subcat}` },
-  }
+  return { ...listMetadata(`/bikes/${subcat}`), ...SUBCAT_SEO[subcat] }
 }
 
 export default async function BikesSubcatPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ subcat: string }>
+  searchParams: Promise<RawParams>
 }) {
   const { subcat } = await params
 
   if (isBikeCategorySlug(subcat)) {
     const cfg = BIKE_CATEGORIES[subcat]
-    const cmsOverride = await getPublishedMerchandisingPage(`bikes-${subcat}`)
+    const section = shopSection(`/bikes/${subcat}`)!
+    const [cmsOverride, found] = await Promise.all([
+      getPublishedMerchandisingPage(`bikes-${subcat}`),
+      searchCatalogue({ types: section.types, kinds: section.kinds, limit: 8 }),
+    ])
+    const bikes = await pickFeatured(found.products, cmsOverride)
     const breadcrumbJsonLd = {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
@@ -87,14 +89,10 @@ export default async function BikesSubcatPage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         />
-        <CategoryLandingView slug={subcat} cmsOverride={cmsOverride} />
+        <CategoryLandingView slug={subcat} cmsOverride={cmsOverride} bikes={bikes} total={found.total} />
       </>
     )
   }
 
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-page" />}>
-      <PlpPage />
-    </Suspense>
-  )
+  return <ShopList path={`/bikes/${subcat}`} searchParams={searchParams} />
 }
