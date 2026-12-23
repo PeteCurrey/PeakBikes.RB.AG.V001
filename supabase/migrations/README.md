@@ -4,9 +4,9 @@
 
 ## Migration Sequence & Dependencies
 
-1. **`../schema.sql`** *(Existing Base)*
+1. **`202612210000_base_schema.sql`** *(Base tables)*
    - Creates `pgcrypto`, `brands`, `categories`, `products`, `inquiries`, and public RLS policies.
-2. **`202612210001_admin_rbac_mfa_audit.sql`** *(Depends on `schema.sql`)*
+2. **`202612210001_admin_rbac_mfa_audit.sql`** *(Depends on `202612210000`)*
    - Creates `roles`, `permissions`, `role_permissions`, `admin_users`, `admin_user_roles`, `admin_mfa_recovery_events`, `audit_logs` (with append-only trigger), and `admin_notifications`.
    - Adds security helper functions: `auth_aal()`, `admin_requires_mfa(uuid)`, `is_verified_admin()`, and `admin_has_permission(text)`.
    - Enables RLS on all admin tables so `anon` has zero access and privileged roles require `aal2` at the database layer.
@@ -14,7 +14,7 @@
    - Seeds the 8 system roles (`owner`, `store_manager`, `catalogue_manager`, `inventory_manager`, `fulfilment_staff`, `marketing_seo_manager`, `customer_service_manager`, `read_only`).
    - Marks `owner`, `store_manager`, `inventory_manager`, and `fulfilment_staff` with `mfa_required = true`.
    - Seeds granular `resource:action` permissions and maps them to each role.
-4. **`202612210003_catalogue_merchandising.sql`** *(Depends on `schema.sql` & `202612210001`)*
+4. **`202612210003_catalogue_merchandising.sql`** *(Depends on `202612210000` & `202612210001`)*
    - Extends `brands`, `categories`, and `products` with cycling types/subtypes, publication lifecycle (`draft`, `published`, `scheduled`, `archived`), tax class, geometry, compatibility, tags, and merchandising flags.
    - Creates `product_categories`, `collections`, `collection_products`, `product_variants` (SKU/barcode/price/cost/stock), `product_media`, `product_documents`, and `product_relations` with RLS.
 5. **`202612210004_inventory_suppliers_po.sql`** *(Depends on `202612210001` & `202612210003`)*
@@ -68,7 +68,7 @@
 22. **`202612210021_peak_club_plus_benefits.sql`** *(Depends on `202612210001`–`202612210020`)*
     - Seeds `member_product_pricing`, `enhanced_delivery`, and `priority_support` in `membership_entitlements` (default `is_feature_enabled = false`).
     - Adds `member_pricing_rules` (with margin-floor protection), `member_delivery_policies`, `support_sla_config`, `member_benefit_usages`, and priority support columns on `support_tickets` with strict RLS.
-23. **`202612220020b_media_merchandising_relationships.sql`** *(Depends on `schema.sql`, `202612210003`, `202612210008`, `202612210009`, `202612210014`, `20261221203000`, `202612220002`)*
+23. **`202612220020_media_merchandising_relationships.sql`** *(Depends on `202612210000`, `202612210003`, `202612210008`, `202612210009`, `202612210014`, `20261221203000`, `202612220002`)*
     - Extends `storefront_media_assets` (`category`, `tags`) and adds nullable `ON DELETE SET NULL` media asset FKs on `product_media`, `brands`, `categories`, and `cms_pages`, plus `cms_page_media` with `anon`-safe RLS.
     - Hardens `storefront_collection_products` with duplicate detection, `idx_storefront_collection_products_unique_pid`, `sync_storefront_collection_product_ref()` (`SET search_path = ''`), and `sync_collection_slug_on_product_rename()`.
     - Seeds `alkota` (`draft`, `is_indexed = false`), `home`/`bikes` (`draft`, no placeholder images), and `header`/`footer` `navigation_menus` idempotently. **Awaiting owner approval before production execution.**
@@ -76,6 +76,9 @@
 ---
 
 ## Migration History & Storage Bucket Security Notes
+
+- **Production history may not match these file names.** The base tables came from the old `supabase/schema.sql`, applied outside the migration history. Never run `supabase db push` against production until its history has been compared and reconciled.
+- **`supabase/apply_all.sql` is an old combined copy.** For a new environment, run the files in this folder instead.
 
 - **Migration History Tracking:** If deploying via `supabase db push`, the Supabase CLI tracks applied timestamps in `supabase_migrations.schema_migrations`. If you apply `supabase/apply_all.sql` manually in the SQL Editor, avoid mixing both methods without recording the migration versions in `supabase_migrations.schema_migrations`.
 - **Storage Bucket Permissions:** `product-media` and `brand-assets` are public-read for storefront rendering. Any future internal supplier invoices, customer quotes, or private admin documents must use a **private** bucket (`public: false`) with signed URLs generated strictly on the server after `requireAdminSession()`.

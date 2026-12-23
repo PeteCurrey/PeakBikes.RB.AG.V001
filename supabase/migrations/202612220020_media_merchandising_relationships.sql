@@ -1,4 +1,4 @@
--- Migration 202612220020b: Media, Merchandising & Brand Relationships (Directive 020B-R2)
+-- Migration 202612220020: Media, Merchandising & Brand Relationships (Directive 020B-R2)
 -- Depends on: supabase/schema.sql, 202612210003_catalogue_merchandising.sql,
 --             202612210008_cms_seo_redirects.sql, 202612210009_crm_protection_cms_seo_marketing.sql,
 --             202612210014_final_security_qa_cleanup.sql, 20261221203000_merchandising_studio.sql,

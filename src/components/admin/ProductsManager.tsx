@@ -374,7 +374,7 @@ export function ProductsManager({
           <div className="p-6 text-xs text-av-mist space-y-1">
             <div>Catalogue tables not yet created in Supabase.</div>
             <div className="text-av-graphite">
-              Apply <code className="text-av-ivory">supabase/schema.sql</code> and{' '}
+              Apply <code className="text-av-ivory">202612210000_base_schema.sql</code> and{' '}
               <code className="text-av-ivory">202612210003_catalogue_merchandising.sql</code> to
               manage live products, variants, and SKUs.
             </div>
