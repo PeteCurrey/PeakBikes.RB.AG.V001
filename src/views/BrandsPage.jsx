@@ -1,153 +1,49 @@
 "use client"
 
 import React from 'react'
-import { Link } from "@/lib/next-link"
-import { ChevronRight, ArrowRight, Compass } from 'lucide-react'
+import { Link } from '@/lib/next-link'
+import { PageHero } from '../components/layout/PageHero'
 import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
 import { getAllPublishedEcosystemBrands } from '../lib/brands/ecosystem'
 
 export default function BrandsPage() {
   const { brands, products } = useStorefrontCatalogue()
   const ecosystemBrands = getAllPublishedEcosystemBrands()
+
   return (
-    <div className="pt-[var(--pb-nav-height,112px)] min-h-screen bg-[#F7F7F5] text-[#17191B]">
-      {/* Header Banner */}
-      <div className="bg-white border-b border-[#E5E5E2]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-          <nav className="flex items-center gap-2 text-xs text-[#74787B] mb-4">
-            <Link to="/" className="hover:text-[#4A6B4E] transition-colors">Home</Link>
-            <ChevronRight size={12} />
-            <span className="text-[#17191B] font-medium">Brands</span>
-          </nav>
-          <h1 className="text-3xl sm:text-5xl font-light text-[#17191B] tracking-tight">
-            Brands
-          </h1>
-          <p className="text-[#373B3E] max-w-2xl text-base mt-2">
-            The brands in our catalogue.
-          </p>
-        </div>
-      </div>
+    <div className="min-h-screen bg-page">
+      <PageHero title="Brands" intro="The brands in our catalogue." crumbs={[{ label: 'Home', href: '/' }, { label: 'Brands' }]} />
 
-      {/* Brand Ecosystem Flagship Hubs */}
-      {ecosystemBrands.length > 0 && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
-          <div className="mb-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E65B27] mb-1">
-              Featured Brand
-            </p>
-            <h2 className="text-2xl font-semibold text-[#17191B]">
-              ALKOTA
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 gap-6">
-            {ecosystemBrands.map((eb) => (
-              <Link
-                key={eb.slug}
-                to={`/brands/${eb.slug}`}
-                className="group rounded-[4px] bg-white border border-[#E5E5E2] overflow-hidden grid grid-cols-1 lg:grid-cols-12 hover:border-[#E65B27] transition-colors"
-              >
-                <div className="lg:col-span-6 relative aspect-[16/9] lg:aspect-auto bg-[#17191B] overflow-hidden">
-                  <img
-                    src={eb.heroImage}
-                    alt={eb.heroAlt}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="lg:col-span-6 p-7 sm:p-9 flex flex-col justify-between gap-5">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <img
-                        src={eb.logoDark}
-                        alt={eb.name}
-                        className="h-7 w-auto object-contain"
-                      />
-                      <span className="px-2.5 py-0.5 rounded-[3px] bg-[#F7F7F5] border border-[#E5E5E2] text-[10px] font-semibold uppercase tracking-wider text-[#E65B27]">
-                        {eb.flagshipProject.programmeStatus}
-                      </span>
-                    </div>
-                    <h3 className="text-2xl font-semibold text-[#17191B] group-hover:text-[#E65B27] transition-colors">
-                      {eb.name} — {eb.flagshipProject.name}
-                    </h3>
-                    <p className="text-sm text-[#373B3E] leading-relaxed">{eb.intro}</p>
-                  </div>
-                  <div className="flex items-center justify-between pt-4 border-t border-[#E5E5E2] text-xs font-semibold uppercase tracking-wider text-[#E65B27]">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Compass size={14} /> Explore {eb.name} Brand Hub
-                    </span>
-                    <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
+      <div className="wrap space-y-5 py-10 lg:py-16">
+        {ecosystemBrands.map((brand) => (
+          <Link key={brand.slug} to={`/brands/${brand.slug}`} className="group grid overflow-hidden rounded border border-line bg-surface hover:border-alkota lg:grid-cols-2">
+            <img src={brand.heroImage} alt={brand.heroAlt} className="aspect-[16/9] h-full w-full object-cover" />
+            <div className="flex flex-col items-start justify-center gap-3 p-6 lg:p-10">
+              <img src={brand.logoDark} alt={brand.name} className="h-7 w-auto object-contain" />
+              <h2 className="text-2xl font-medium group-hover:text-alkota-dark">
+                {brand.name} {brand.flagshipProject.name}
+              </h2>
+              <p className="text-sm font-medium text-alkota-dark">{brand.flagshipProject.programmeStatus}</p>
+              <p className="text-base text-body">{brand.intro}</p>
+            </div>
+          </Link>
+        ))}
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+          {brands.map((brand) => {
+            const count = products.filter((p) => p.brand.toLowerCase() === brand.name.toLowerCase()).length
+            return (
+              <Link key={brand.id} to={brand.url} className="group flex flex-col rounded border border-line bg-surface p-6 hover:border-ink">
+                <span className="flex h-10 items-center">
+                  {brand.logo && <img src={brand.logo} alt="" className="max-h-8 w-auto max-w-[140px] object-contain" />}
+                </span>
+                <h2 className="mt-3 text-xl font-medium group-hover:text-brand">{brand.name}</h2>
+                <p className="mt-1.5 text-base text-body">{brand.tagline || brand.description}</p>
+                {count > 0 && <p className="mt-3 text-sm text-muted">{count === 1 ? '1 product' : `${count} products`}</p>}
               </Link>
-            ))}
-          </div>
+            )
+          })}
         </div>
-      )}
-
-      {/* Brand Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-10">
-        {brands.length === 0 ? (
-          <div className="p-8 bg-white border border-[#E5E5E2] rounded-[4px] text-sm text-[#373B3E]">
-            There are no manufacturer pages to show yet. Browse{' '}
-            <Link to="/components" className="text-[#4A6B4E] font-semibold hover:underline">
-              MTB Components
-            </Link>{' '}
-            and{' '}
-            <Link to="/bikes" className="text-[#4A6B4E] font-semibold hover:underline">
-              Complete Bikes
-            </Link>.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {brands.map((b) => {
-              const productCount = products.filter(
-                (p) => p.brand.toLowerCase() === b.name.toLowerCase()
-              ).length
-
-              return (
-                <Link
-                  key={b.id}
-                  to={b.url}
-                  className="group p-6 bg-white border border-[#E5E5E2] rounded-[4px] hover:border-[#4A6B4E] transition-all flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      {b.logo ? (
-                        <img src={b.logo} alt={`${b.name} logo`} className="h-6 w-auto object-contain" />
-                      ) : (
-                        <span
-                          style={{ backgroundColor: b.color || '#17191B' }}
-                          className="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-widest rounded-[3px] text-white"
-                        >
-                          {b.initial}
-                        </span>
-                      )}
-                      <span className="text-[11px] font-semibold text-[#74787B] uppercase tracking-wider">
-                        {b.brandKind === 'house'
-                          ? `House Brand · ${productCount} Products`
-                          : productCount > 0
-                            ? `${productCount} ${productCount === 1 ? 'Product' : 'Products'}`
-                            : 'Directory'}
-                      </span>
-                    </div>
-
-                    <h2 className="font-light text-xl text-[#17191B] group-hover:text-[#4A6B4E] transition-colors">
-                      {b.name}
-                    </h2>
-                    <p className="text-xs text-[#373B3E] mt-2 leading-relaxed">
-                      {b.tagline || b.description}
-                    </p>
-                  </div>
-
-                  <div className="pt-6 mt-6 border-t border-[#E5E5E2] flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#4A6B4E] group-hover:translate-x-1 transition-transform">
-                    <span>Explore {b.name}</span>
-                    <ArrowRight size={14} />
-                  </div>
-                </Link>
-              )
-            })}
-          </div>
-        )}
       </div>
     </div>
   )

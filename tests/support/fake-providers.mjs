@@ -1,4 +1,5 @@
 /** Stand-ins for Stripe and Resend. They check the shape of requests; they are not the real services. */
+import { PROVIDERS_PORT } from './ports.mjs'
 import http from 'node:http'
 
 export async function startFakeProviders() {
@@ -58,6 +59,6 @@ export async function startFakeProviders() {
     }
     return bad(`Unsupported ${req.method} ${path}`)
   })
-  await new Promise((resolve) => server.listen(54398, '127.0.0.1', resolve))
+  await new Promise((resolve) => server.listen(PROVIDERS_PORT, '127.0.0.1', resolve))
   return { server, state }
 }

@@ -178,9 +178,9 @@ export function ProfileManager({
   return (
     <div className="space-y-6">
       {/* Avatar & Quick Address Link */}
-      <div className="bg-av-panel border border-pb-border rounded-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-surface border border-line rounded-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-sm bg-av-obsidian border border-av-accent/40 flex items-center justify-center overflow-hidden text-av-accent text-lg font-medium shrink-0">
+          <div className="w-16 h-16 rounded-sm bg-surface border border-brand/40 flex items-center justify-center overflow-hidden text-brand text-lg font-medium shrink-0">
             {hasAvatar ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -195,9 +195,9 @@ export function ProfileManager({
             )}
           </div>
           <div className="space-y-1.5">
-            <div className="text-xs uppercase tracking-[0.14em] text-av-ivory">Profile Avatar</div>
+            <div className="text-sm text-ink">Profile Avatar</div>
             <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-pb-border text-xs text-av-ivory hover:border-av-accent cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-line text-sm text-ink hover:border-brand cursor-pointer">
                 <Camera size={13} />
                 <span>{avatarBusy ? 'Uploading...' : hasAvatar ? 'Change Avatar' : 'Upload Avatar'}</span>
                 <input
@@ -213,7 +213,7 @@ export function ProfileManager({
                   type="button"
                   onClick={handleRemoveAvatar}
                   disabled={avatarBusy}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm border border-pb-border text-xs text-av-mist hover:text-rose-300"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm border border-line text-sm text-body hover:text-rose-700"
                 >
                   <Trash2 size={12} />
                   <span>Remove</span>
@@ -221,7 +221,7 @@ export function ProfileManager({
               )}
             </div>
             {avatarMsg && (
-              <p className={`text-xs ${avatarMsg.ok ? 'text-emerald-300' : 'text-rose-300'}`}>
+              <p className={`text-sm ${avatarMsg.ok ? 'text-emerald-700' : 'text-rose-700'}`}>
                 {avatarMsg.text}
               </p>
             )}
@@ -229,22 +229,22 @@ export function ProfileManager({
         </div>
         <Link
           href="/account/addresses"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-sm border border-pb-border text-xs uppercase tracking-[0.12em] text-av-ivory hover:border-av-accent transition-colors"
+          className="btn btn-secondary"
         >
-          <MapPin size={14} className="text-av-accent" />
+          <MapPin size={14} className="text-brand" />
           <span>Manage Shipping &amp; Billing Addresses</span>
         </Link>
       </div>
 
       {/* Personal Details */}
-      <form onSubmit={handleSaveProfile} className="bg-av-panel border border-pb-border rounded-sm p-6 space-y-4">
-        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-av-ivory pb-2 border-b border-pb-border">
-          <User size={15} className="text-av-accent" />
+      <form onSubmit={handleSaveProfile} className="bg-surface border border-line rounded-sm p-6 space-y-4">
+        <div className="flex items-center gap-2 text-sm text-ink pb-2 border-b border-line">
+          <User size={15} className="text-brand" />
           <h2>Personal Information</h2>
         </div>
 
         {profileMsg && (
-          <div className={`p-3 rounded-sm border text-xs flex items-center gap-2 ${profileMsg.ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-rose-500/10 border-rose-500/30 text-rose-200'}`}>
+          <div className={`p-3 rounded-sm border text-sm flex items-center gap-2 ${profileMsg.ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700' : 'bg-rose-500/10 border-rose-500/30 text-rose-700'}`}>
             {profileMsg.ok ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
             <span>{profileMsg.text}</span>
           </div>
@@ -252,98 +252,98 @@ export function ProfileManager({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="prof-first" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1.5">First Name</label>
-            <input id="prof-first" type="text" required value={firstName} onChange={(e) => setFirstName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-sm bg-av-canvas border border-pb-border text-sm text-av-ivory focus:outline-none focus:border-av-accent" />
+            <label htmlFor="prof-first" className="block text-sm text-body mb-1.5">First Name</label>
+            <input id="prof-first" type="text" required value={firstName} onChange={(e) => setFirstName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-sm bg-page border border-line text-sm text-ink focus:outline-none focus:border-brand" />
           </div>
           <div>
-            <label htmlFor="prof-last" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1.5">Last Name</label>
-            <input id="prof-last" type="text" required value={lastName} onChange={(e) => setLastName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-sm bg-av-canvas border border-pb-border text-sm text-av-ivory focus:outline-none focus:border-av-accent" />
+            <label htmlFor="prof-last" className="block text-sm text-body mb-1.5">Last Name</label>
+            <input id="prof-last" type="text" required value={lastName} onChange={(e) => setLastName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-sm bg-page border border-line text-sm text-ink focus:outline-none focus:border-brand" />
           </div>
           <div>
-            <label htmlFor="prof-phone" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1.5">Contact Phone</label>
-            <input id="prof-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+44 7700 900000" className="w-full px-3.5 py-2.5 rounded-sm bg-av-canvas border border-pb-border text-sm text-av-ivory focus:outline-none focus:border-av-accent" />
+            <label htmlFor="prof-phone" className="block text-sm text-body mb-1.5">Contact Phone</label>
+            <input id="prof-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+44 7700 900000" className="w-full px-3.5 py-2.5 rounded-sm bg-page border border-line text-sm text-ink focus:outline-none focus:border-brand" />
           </div>
           <div>
-            <label htmlFor="prof-units" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1.5">Measurement Units</label>
-            <select id="prof-units" value={preferredUnits} onChange={(e) => setPreferredUnits(e.target.value as 'metric' | 'imperial')} className="w-full px-3.5 py-2.5 rounded-sm bg-av-canvas border border-pb-border text-sm text-av-ivory focus:outline-none focus:border-av-accent">
+            <label htmlFor="prof-units" className="block text-sm text-body mb-1.5">Measurement Units</label>
+            <select id="prof-units" value={preferredUnits} onChange={(e) => setPreferredUnits(e.target.value as 'metric' | 'imperial')} className="w-full px-3.5 py-2.5 rounded-sm bg-page border border-line text-sm text-ink focus:outline-none focus:border-brand">
               <option value="metric">Metric (mm / kg / km)</option>
               <option value="imperial">Imperial (in / lbs / mi)</option>
             </select>
           </div>
         </div>
 
-        <button type="submit" disabled={profileSaving} className="h-10 px-5 rounded-sm bg-av-accent text-av-canvas text-xs uppercase tracking-[0.12em] hover:bg-pb-orange-bright transition-colors disabled:opacity-50">
+        <button type="submit" disabled={profileSaving} className="btn btn-primary">
           {profileSaving ? 'Saving...' : 'Save Changes'}
         </button>
       </form>
 
       {/* Email & Password Security */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <form onSubmit={handleChangeEmail} className="bg-av-panel border border-pb-border rounded-sm p-6 space-y-4">
-          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-av-ivory pb-2 border-b border-pb-border">
-            <Mail size={15} className="text-av-accent" />
+        <form onSubmit={handleChangeEmail} className="bg-surface border border-line rounded-sm p-6 space-y-4">
+          <div className="flex items-center gap-2 text-sm text-ink pb-2 border-b border-line">
+            <Mail size={15} className="text-brand" />
             <h2>Email Address</h2>
           </div>
-          <p className="text-xs text-av-mist">Current verified email: <span className="text-av-ivory">{initialProfile.email}</span></p>
+          <p className="text-sm text-body">Current verified email: <span className="text-ink">{initialProfile.email}</span></p>
           {emailMsg && (
-            <div className={`p-3 rounded-sm border text-xs ${emailMsg.ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-rose-500/10 border-rose-500/30 text-rose-200'}`}>
+            <div className={`p-3 rounded-sm border text-sm ${emailMsg.ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700' : 'bg-rose-500/10 border-rose-500/30 text-rose-700'}`}>
               {emailMsg.text}
             </div>
           )}
           <div>
-            <label htmlFor="new-email" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1.5">New Email Address</label>
-            <input id="new-email" type="email" required value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="new-email@example.com" className="w-full px-3.5 py-2.5 rounded-sm bg-av-canvas border border-pb-border text-sm text-av-ivory focus:outline-none focus:border-av-accent" />
+            <label htmlFor="new-email" className="block text-sm text-body mb-1.5">New Email Address</label>
+            <input id="new-email" type="email" required value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="new-email@example.com" className="w-full px-3.5 py-2.5 rounded-sm bg-page border border-line text-sm text-ink focus:outline-none focus:border-brand" />
           </div>
-          <button type="submit" disabled={emailSaving} className="h-9 px-4 rounded-sm border border-av-accent/60 text-xs uppercase tracking-[0.12em] text-av-ivory hover:bg-av-accent hover:text-av-canvas transition-colors">
+          <button type="submit" disabled={emailSaving} className="h-9 px-4 rounded-sm border border-brand/60 text-sm text-ink hover:bg-brand hover:text-white transition-colors">
             {emailSaving ? 'Sending...' : 'Request Email Change'}
           </button>
         </form>
 
-        <form onSubmit={handleChangePassword} className="bg-av-panel border border-pb-border rounded-sm p-6 space-y-4">
-          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-av-ivory pb-2 border-b border-pb-border">
-            <KeyRound size={15} className="text-av-accent" />
+        <form onSubmit={handleChangePassword} className="bg-surface border border-line rounded-sm p-6 space-y-4">
+          <div className="flex items-center gap-2 text-sm text-ink pb-2 border-b border-line">
+            <KeyRound size={15} className="text-brand" />
             <h2>Password</h2>
           </div>
           {pwMsg && (
-            <div className={`p-3 rounded-sm border text-xs ${pwMsg.ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-rose-500/10 border-rose-500/30 text-rose-200'}`}>
+            <div className={`p-3 rounded-sm border text-sm ${pwMsg.ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700' : 'bg-rose-500/10 border-rose-500/30 text-rose-700'}`}>
               {pwMsg.text}
             </div>
           )}
           <div>
-            <label htmlFor="new-pw" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1.5">New Password (min. 8 characters)</label>
-            <input id="new-pw" type="password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full px-3.5 py-2.5 rounded-sm bg-av-canvas border border-pb-border text-sm text-av-ivory focus:outline-none focus:border-av-accent" />
+            <label htmlFor="new-pw" className="block text-sm text-body mb-1.5">New Password (min. 8 characters)</label>
+            <input id="new-pw" type="password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full px-3.5 py-2.5 rounded-sm bg-page border border-line text-sm text-ink focus:outline-none focus:border-brand" />
           </div>
-          <button type="submit" disabled={pwSaving} className="h-9 px-4 rounded-sm border border-av-accent/60 text-xs uppercase tracking-[0.12em] text-av-ivory hover:bg-av-accent hover:text-av-canvas transition-colors">
+          <button type="submit" disabled={pwSaving} className="h-9 px-4 rounded-sm border border-brand/60 text-sm text-ink hover:bg-brand hover:text-white transition-colors">
             {pwSaving ? 'Updating...' : 'Update Password'}
           </button>
         </form>
       </div>
 
       {/* Consents & UK GDPR Privacy */}
-      <section className="bg-av-panel border border-pb-border rounded-sm p-6 space-y-5">
-        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-av-ivory pb-2 border-b border-pb-border">
-          <Shield size={15} className="text-av-accent" />
+      <section className="bg-surface border border-line rounded-sm p-6 space-y-5">
+        <div className="flex items-center gap-2 text-sm text-ink pb-2 border-b border-line">
+          <Shield size={15} className="text-brand" />
           <h2>Communication Preferences & Privacy</h2>
         </div>
 
-        <div className="divide-y divide-pb-border">
+        <div className="divide-y divide-line">
           {Object.entries(CONSENT_LABELS).map(([purpose, meta]) => {
             const granted = consents[purpose] === 'granted'
             return (
               <div key={purpose} className="py-3.5 flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-sm text-av-ivory">{meta.title}</div>
-                  <div className="text-xs text-av-graphite">{meta.desc}</div>
+                  <div className="text-sm text-ink">{meta.title}</div>
+                  <div className="text-sm text-muted">{meta.desc}</div>
                 </div>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={granted}
                   onClick={() => handleToggleConsent(purpose)}
-                  className={`h-8 px-3.5 rounded-sm border text-xs uppercase tracking-[0.12em] transition-colors shrink-0 ${
+                  className={`h-8 px-3.5 rounded-sm border text-sm transition-colors shrink-0 ${
                     granted
-                      ? 'bg-av-accent/15 border-av-accent text-av-ivory'
-                      : 'bg-av-canvas border-pb-border text-av-graphite hover:text-av-mist'
+                      ? 'bg-brand/15 border-brand text-ink'
+                      : 'bg-page border-line text-muted hover:text-body'
                   }`}
                 >
                   {granted ? 'Enabled' : 'Disabled'}
@@ -353,31 +353,31 @@ export function ProfileManager({
           })}
         </div>
 
-        <div className="pt-4 border-t border-pb-border space-y-3">
-          <div className="text-xs uppercase tracking-[0.12em] text-av-mist">UK GDPR Data Rights</div>
-          {privacyMsg && <p className="text-xs text-pb-success">{privacyMsg}</p>}
+        <div className="pt-4 border-t border-line space-y-3">
+          <div className="text-sm text-body">UK GDPR Data Rights</div>
+          {privacyMsg && <p className="text-sm text-success">{privacyMsg}</p>}
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
               onClick={() => handlePrivacyRequest('access_export')}
-              className="h-9 px-4 rounded-sm border border-pb-border text-xs text-av-ivory hover:border-av-accent transition-colors"
+              className="h-9 px-4 rounded-sm border border-line text-sm text-ink hover:border-brand transition-colors"
             >
               Request Data Export
             </button>
             <button
               type="button"
               onClick={() => handlePrivacyRequest('erasure')}
-              className="h-9 px-4 rounded-sm border border-rose-500/40 text-xs text-rose-200 hover:bg-rose-500/10 transition-colors"
+              className="h-9 px-4 rounded-sm border border-rose-500/40 text-sm text-rose-700 hover:bg-rose-500/10 transition-colors"
             >
               Request Account Erasure
             </button>
           </div>
           {privacyRequests.length > 0 && (
-            <div className="text-xs text-av-graphite pt-2 space-y-1">
+            <div className="text-sm text-muted pt-2 space-y-1">
               {privacyRequests.slice(0, 3).map((r) => (
                 <div key={r.id}>
                   {r.request_type === 'access_export' ? 'Data Export' : 'Account Erasure'} · Status:{' '}
-                  <span className="uppercase text-av-mist">{r.status}</span> ·{' '}
+                  <span className="text-body">{r.status}</span> ·{' '}
                   {new Date(r.requested_at).toLocaleDateString('en-GB')}
                 </div>
               ))}

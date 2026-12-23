@@ -1,5 +1,6 @@
 'use client'
 
+import { ConceptLabel } from '@/components/ui/ConceptLabel'
 import React, { useEffect } from 'react'
 import { ArrowRight, BookOpen, ChevronRight, Compass, ExternalLink, Layers, Wrench } from 'lucide-react'
 import { Link } from '@/lib/next-link'
@@ -32,9 +33,9 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
   const publishedJournal = brand.journal.filter((j) => j.status === 'published').slice(0, 3)
 
   return (
-    <div className="bg-[#F7F7F5] text-[#17191B] pb-20">
+    <div className="bg-page text-ink pb-20">
       {/* A. Brand Hero */}
-      <section className="relative min-h-[82vh] w-full flex items-center overflow-hidden bg-[#17191B]">
+      <section className="relative min-h-[82vh] w-full flex items-center overflow-hidden bg-night">
         <img
           src={brand.heroImage}
           alt={brand.heroAlt}
@@ -43,10 +44,11 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#17191B]/90 via-[#17191B]/55 to-[#17191B]/20"
+          className="absolute inset-0 bg-gradient-to-r from-night/95 via-night/80 to-night/40 lg:via-night/65 lg:to-night/10"
         />
+        <ConceptLabel className="bottom-4 right-4" />
         <div className="relative z-10 max-w-7xl mx-auto px-6 pt-32 pb-20 w-full">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-white/70 mb-6">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-white mb-6">
             <Link to="/" className="hover:text-white">Home</Link>
             <ChevronRight size={12} />
             <Link to="/brands" className="hover:text-white">Brands</Link>
@@ -62,13 +64,13 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
             />
           </div>
 
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E65B27] mb-3">
+          <p className="text-sm font-semibold text-white mb-3">
             {brand.tagline}
           </p>
           <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-white max-w-2xl leading-[1.04]">
             {brand.headline}
           </h1>
-          <p className="text-base sm:text-lg text-[#E5E5E2] max-w-xl mt-5 leading-relaxed">
+          <p className="text-base sm:text-lg text-on-dark-soft max-w-xl mt-5 leading-relaxed">
             {brand.intro}
           </p>
 
@@ -78,7 +80,7 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
               onClick={() =>
                 trackBrandEvent('brand_cta_click', { brand: brand.slug, target: 'project-01' }, { consentGranted })
               }
-              className="inline-flex items-center gap-2 rounded-[4px] bg-[#E65B27] px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#C94A1B] transition-colors"
+              className="inline-flex items-center gap-2 rounded-[4px] bg-alkota-dark px-6 py-3.5 text-sm font-semibold text-white hover:bg-alkota-dark transition-colors"
             >
               Explore Project 01 <ArrowRight size={14} />
             </Link>
@@ -87,7 +89,7 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
               onClick={() =>
                 trackBrandEvent('brand_cta_click', { brand: brand.slug, target: 'engineering' }, { consentGranted })
               }
-              className="inline-flex items-center gap-2 rounded-[4px] border border-white/35 bg-white/10 backdrop-blur-sm px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-white/20 transition-colors"
+              className="btn btn-secondary"
             >
               Explore Engineering
             </Link>
@@ -96,7 +98,7 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
                 href={brand.websiteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-[4px] border border-white/35 bg-white/10 backdrop-blur-sm px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-white/20 transition-colors"
+                className="btn btn-secondary"
               >
                 Official {brand.name} Website <ExternalLink size={13} />
               </a>
@@ -106,30 +108,30 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
       </section>
 
       {/* B. Brand Philosophy */}
-      <section className="bg-white border-b border-[#E5E5E2] py-16">
+      <section className="bg-white border-b border-line py-16">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E65B27]">
+            <p className="text-sm font-semibold text-alkota-dark">
               Engineering Philosophy
             </p>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#17191B]">
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
               One Bike. No Filler Models.
             </h2>
             {brand.story.map((p, idx) => (
-              <p key={idx} className="text-sm sm:text-base text-[#373B3E] leading-relaxed">
+              <p key={idx} className="text-sm sm:text-base text-body leading-relaxed">
                 {p}
               </p>
             ))}
           </div>
           <div className="lg:col-span-6">
-            <div className="relative aspect-[16/10] overflow-hidden rounded-[4px] border border-[#E5E5E2]">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-[4px] border border-line">
               <img
                 src="/images/brands/alkota/project-01/laboratory-stress-fatigue-bench.jpg"
                 alt="Concept image: a design meeting with Project 01 in the background"
                 loading="lazy"
                 className="w-full h-full object-cover"
               />
-              <span className="absolute bottom-3 left-3 rounded-[3px] bg-[#17191B]/85 px-2 py-1 text-xs text-white">Concept visualisation</span>
+              <span className="absolute bottom-3 left-3 rounded-[3px] bg-night/85 px-2 py-1 text-sm text-white">Concept visualisation</span>
             </div>
           </div>
         </div>
@@ -138,37 +140,37 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
       {/* C. Featured Project: Project 01 */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="rounded-[4px] bg-white border border-[#E5E5E2] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-            <div className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto bg-[#17191B]">
+          <div className="rounded-[4px] bg-white border border-line overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            <div className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto bg-night">
               <img
                 src={project.finishes[1].studioImage}
                 alt={project.finishes[1].alt}
                 loading="lazy"
                 className="w-full h-full object-cover"
               />
-              <span className="absolute bottom-3 left-3 rounded-[3px] bg-[#17191B]/85 px-2 py-1 text-xs text-white">Concept visualisation</span>
+              <span className="absolute bottom-3 left-3 rounded-[3px] bg-night/85 px-2 py-1 text-sm text-white">Concept visualisation</span>
             </div>
             <div className="lg:col-span-5 p-8 sm:p-10 flex flex-col justify-between gap-6">
               <div className="space-y-4">
-                <span className="inline-block px-2.5 py-1 rounded-[3px] bg-[#F7F7F5] border border-[#E5E5E2] text-[11px] font-semibold uppercase tracking-wider text-[#E65B27]">
+                <span className="inline-block px-2.5 py-1 rounded-[3px] bg-page border border-line text-sm font-semibold text-alkota-dark">
                   {project.programmeStatus} · {project.revision}
                 </span>
-                <h2 className="text-3xl font-semibold text-[#17191B]">{project.name}</h2>
-                <p className="text-sm text-[#373B3E] leading-relaxed">{project.summary}</p>
-                <div className="grid grid-cols-2 gap-3 pt-2 text-xs">
-                  <div className="p-3 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2]">
-                    <div className="text-[#74787B] uppercase font-semibold">Travel Target</div>
-                    <div className="text-[#17191B] font-semibold mt-0.5">160 mm / 150 mm</div>
+                <h2 className="text-3xl font-semibold text-ink">{project.name}</h2>
+                <p className="text-sm text-body leading-relaxed">{project.summary}</p>
+                <div className="grid grid-cols-2 gap-3 pt-2 text-sm">
+                  <div className="p-3 rounded-[4px] bg-page border border-line">
+                    <div className="text-muted font-semibold">Travel Target</div>
+                    <div className="text-ink font-semibold mt-0.5">160 mm / 150 mm</div>
                   </div>
-                  <div className="p-3 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2]">
-                    <div className="text-[#74787B] uppercase font-semibold">Wheel Platform</div>
-                    <div className="text-[#17191B] font-semibold mt-0.5">29&quot; / 29&quot; Primary</div>
+                  <div className="p-3 rounded-[4px] bg-page border border-line">
+                    <div className="text-muted font-semibold">Wheel Platform</div>
+                    <div className="text-ink font-semibold mt-0.5">29&quot; / 29&quot; Primary</div>
                   </div>
                 </div>
               </div>
               <Link
                 to={`/brands/${brand.slug}/${project.slug}`}
-                className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#17191B] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#E65B27] transition-colors"
+                className="btn btn-primary"
               >
                 Open Project 01 Experience <ArrowRight size={14} />
               </Link>
@@ -178,27 +180,27 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
       </section>
 
       {/* D. Engineering Preview */}
-      <section className="bg-white border-y border-[#E5E5E2] py-16">
+      <section className="bg-white border-y border-line py-16">
         <div className="max-w-7xl mx-auto px-6 space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E65B27] mb-1">
+              <p className="text-sm font-semibold text-alkota-dark mb-1">
                 R00 Development Baseline
               </p>
-              <h2 className="text-2xl sm:text-3xl font-semibold text-[#17191B]">
+              <h2 className="text-2xl sm:text-3xl font-semibold text-ink">
                 Engineering Architecture
               </h2>
             </div>
             <div className="flex gap-3">
               <Link
                 to={`/brands/${brand.slug}/${project.slug}/engineering`}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#E65B27] hover:underline"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-alkota-dark hover:underline"
               >
                 <Compass size={14} /> Full Engineering Overview
               </Link>
               <Link
                 to={`/brands/${brand.slug}/${project.slug}/components`}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#17191B] hover:text-[#E65B27]"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-alkota"
               >
                 <Wrench size={14} /> Component Architecture
               </Link>
@@ -207,15 +209,15 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {project.specs.slice(0, 4).map((spec) => (
-              <div key={spec.id} className="p-5 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2] space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#74787B]">
+              <div key={spec.id} className="p-5 rounded-[4px] bg-page border border-line space-y-2">
+                <div className="flex items-center justify-between text-sm font-semibold text-muted">
                   <span>{spec.category}</span>
-                  <span className="text-[#E65B27]">{spec.statusLabel}</span>
+                  <span className="text-alkota-dark">{spec.statusLabel}</span>
                 </div>
-                <div className="text-xl font-semibold text-[#17191B]">
+                <div className="text-xl font-semibold text-ink">
                   {spec.value} {spec.unit || ''}
                 </div>
-                <div className="text-xs font-medium text-[#373B3E]">{spec.label}</div>
+                <div className="text-sm font-medium text-body">{spec.label}</div>
               </div>
             ))}
           </div>
@@ -227,16 +229,16 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
         <div className="max-w-7xl mx-auto px-6 space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E65B27] mb-1">
+              <p className="text-sm font-semibold text-alkota-dark mb-1">
                 Development Log
               </p>
-              <h2 className="text-2xl sm:text-3xl font-semibold text-[#17191B]">
+              <h2 className="text-2xl sm:text-3xl font-semibold text-ink">
                 ALKOTA Development Journal
               </h2>
             </div>
             <Link
               to={`/brands/${brand.slug}/journal`}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#E65B27] hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-alkota-dark hover:underline"
             >
               <BookOpen size={14} /> View All Entries
             </Link>
@@ -247,9 +249,9 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
               <Link
                 key={entry.id}
                 to={`/brands/${brand.slug}/journal#${entry.slug}`}
-                className="group rounded-[4px] bg-white border border-[#E5E5E2] overflow-hidden flex flex-col hover:border-[#E65B27] transition-colors"
+                className="group rounded-[4px] bg-white border border-line overflow-hidden flex flex-col hover:border-alkota transition-colors"
               >
-                <div className="aspect-[16/10] overflow-hidden bg-[#17191B]">
+                <div className="aspect-[16/10] overflow-hidden bg-night">
                   <img
                     src={entry.heroImage}
                     alt={entry.heroAlt}
@@ -259,15 +261,15 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
                 </div>
                 <div className="p-5 flex-1 flex flex-col justify-between gap-3">
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#E65B27] mb-1">
+                    <div className="text-sm font-semibold text-alkota-dark mb-1">
                       {entry.sequence} · {entry.category} · {entry.date}
                     </div>
-                    <h3 className="text-base font-semibold text-[#17191B] group-hover:text-[#E65B27] transition-colors">
+                    <h3 className="text-base font-semibold text-ink group-hover:text-alkota transition-colors">
                       {entry.title}
                     </h3>
-                    <p className="text-xs text-[#373B3E] mt-1.5 line-clamp-2">{entry.summary}</p>
+                    <p className="text-sm text-body mt-1.5 line-clamp-2">{entry.summary}</p>
                   </div>
-                  <span className="text-xs font-semibold text-[#17191B] inline-flex items-center gap-1">
+                  <span className="text-sm font-semibold text-ink inline-flex items-center gap-1">
                     Read Entry <ArrowRight size={12} />
                   </span>
                 </div>
@@ -279,20 +281,20 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
 
       {/* F. Related Peak Bikes Catalogue Products */}
       {relatedProducts.length > 0 && (
-        <section className="bg-white border-t border-[#E5E5E2] py-16">
+        <section className="bg-white border-t border-line py-16">
           <div className="max-w-7xl mx-auto px-6 space-y-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E65B27] mb-1">
+                <p className="text-sm font-semibold text-alkota-dark mb-1">
                   Peak Bikes Stock
                 </p>
-                <h2 className="text-2xl sm:text-3xl font-semibold text-[#17191B]">
+                <h2 className="text-2xl sm:text-3xl font-semibold text-ink">
                   Related Components &amp; Gear in Stock
                 </h2>
               </div>
               <Link
                 to="/components"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#17191B] hover:text-[#E65B27]"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-alkota"
               >
                 <Layers size={14} /> Browse All Components
               </Link>
@@ -313,7 +315,7 @@ export function BrandHubView({ brand }: { brand: BrandEcosystemEntry }) {
                     }
                   }}
                 >
-                  <ProductCard product={p} theme="light" />
+                  <ProductCard product={p} />
                 </div>
               ))}
             </div>

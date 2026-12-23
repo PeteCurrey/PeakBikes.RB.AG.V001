@@ -8,6 +8,7 @@ import {
   getServicePlans,
 } from '@/lib/services/catalog'
 import { isMobileServiceLive } from '@/config/facts'
+import { PageHero } from '@/components/layout/PageHero'
 
 export const metadata: Metadata = {
   title: 'Bicycle Service Plans & Packages | Peak Bikes',
@@ -23,37 +24,23 @@ export default async function ServicePlansPage() {
   const mobileLive = isMobileServiceLive()
 
   return (
-    <div className="pt-[112px] pb-24">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 space-y-16">
-        <header className="relative overflow-hidden rounded-[4px] border border-white/10 p-8 sm:p-12">
-          <img
-            src="/images/editorial/components-detail.jpg"
-            alt="Mountain bike suspension, disc brake and drivetrain"
-            className="absolute inset-0 w-full h-full object-cover opacity-35"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#17191B]/90 via-[#17191B]/70 to-[#17191B]/40" />
-          <div className="relative z-10 space-y-4">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#739376] font-semibold">
-              Workshop Service Plans
-            </p>
-            <h1 className="pb-title text-4xl sm:text-5xl lg:text-6xl text-white max-w-3xl">
-              Bike Service Plans
-            </h1>
-            <p className="text-sm sm:text-base text-[#E5E5E2] max-w-2xl leading-relaxed">
-              Each plan lists the labour it includes. Parts are extra, and we ask before we fit them.
-            </p>
-          </div>
-        </header>
+    <div className="pb-24">
+      <PageHero
+        title="Service plans"
+        intro="Each plan lists the labour it includes. Parts are extra, and we ask before we fit them."
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Workshop', href: '/services' }, { label: 'Service plans' }]}
+      >
+        <Link href="/services/workshop-booking" className="btn btn-primary">Book a service</Link>
+        <Link href="/services/repairs" className="btn btn-secondary">See single repairs</Link>
+      </PageHero>
+      <div className="wrap pt-10 lg:pt-14 space-y-16">
 
         {/* Workshop Plans */}
         <section className="space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent">
-                Chesterfield Workshop
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-light text-av-ivory mt-1">
-                Workshop Service Plans
+              <h2 className="text-2xl sm:text-3xl font-light text-ink mt-1">
+                In our workshop
               </h2>
             </div>
           </div>
@@ -62,43 +49,43 @@ export default async function ServicePlansPage() {
             {workshopPlans.map((plan) => (
               <article
                 key={plan.id}
-                className="rounded-[2px] border border-white/10 bg-[#111A2E]/75 p-8 flex flex-col justify-between gap-6"
+                className="rounded-[2px] border border-line bg-surface p-8 flex flex-col justify-between gap-6"
               >
                 <div className="space-y-5">
-                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-5">
+                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
                     <div>
-                      <h3 className="text-2xl font-light text-av-ivory">{plan.name}</h3>
-                      <p className="text-sm text-av-mist mt-1">{plan.tagline}</p>
+                      <h3 className="text-2xl font-normal text-ink">{plan.name}</h3>
+                      <p className="text-sm text-body mt-1">{plan.tagline}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-base text-av-accent">
+                      <p className="text-base text-brand">
                         {formatServicePrice(plan.priceGbp, plan.isPriceConfirmed, plan.pricingMode)}
                       </p>
-                      <p className="text-[11px] text-av-graphite mt-0.5">
+                      <p className="text-sm text-muted mt-0.5">
                         {formatServiceDuration(plan.estimatedDurationMinutes, plan.isDurationConfirmed)}
                       </p>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                     <div>
-                      <p className="uppercase tracking-[0.12em] text-av-graphite">Intended Rider</p>
-                      <p className="text-av-mist mt-1">{plan.intendedCustomer}</p>
+                      <p className="text-muted">Best for</p>
+                      <p className="text-body mt-1">{plan.intendedCustomer}</p>
                     </div>
                     <div>
-                      <p className="uppercase tracking-[0.12em] text-av-graphite">Recommended Frequency</p>
-                      <p className="text-av-mist mt-1">{plan.recommendedFrequency}</p>
+                      <p className="text-muted">How often</p>
+                      <p className="text-body mt-1">{plan.recommendedFrequency}</p>
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-[11px] uppercase tracking-[0.14em] text-av-ivory">
-                      Included Inspection &amp; Labour
+                    <p className="text-sm text-ink">
+                      Includes
                     </p>
                     <ul className="space-y-1.5">
                       {plan.inclusions.map((item) => (
-                        <li key={item} className="text-xs text-av-mist flex items-start gap-2">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-av-accent shrink-0 mt-0.5" />
+                        <li key={item} className="text-sm text-body flex items-start gap-2">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-brand shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -106,30 +93,30 @@ export default async function ServicePlansPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-[11px] uppercase tracking-[0.14em] text-av-graphite">
-                      Exclusions &amp; Separate Charges
+                    <p className="text-sm text-muted">
+                      Charged separately
                     </p>
                     <ul className="space-y-1.5">
                       {plan.exclusions.map((item) => (
-                        <li key={item} className="text-xs text-av-graphite flex items-start gap-2">
-                          <XCircle className="h-3.5 w-3.5 text-av-graphite shrink-0 mt-0.5" />
+                        <li key={item} className="text-sm text-muted flex items-start gap-2">
+                          <XCircle className="h-3.5 w-3.5 text-muted shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="rounded-[2px] border border-white/10 bg-[#060A14]/60 p-3 text-xs text-av-mist flex items-start gap-2">
-                    <Info className="h-4 w-4 text-av-accent shrink-0 mt-0.5" />
+                  <div className="rounded-[2px] border border-line bg-page p-3 text-sm text-body flex items-start gap-2">
+                    <Info className="h-4 w-4 text-brand shrink-0 mt-0.5" />
                     <span>{plan.labourNote}</span>
                   </div>
                 </div>
 
                 <Link
                   href={`/services/workshop-booking?plan=${encodeURIComponent(plan.slug)}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-[2px] bg-av-accent px-5 py-3 text-xs uppercase tracking-[0.14em] text-av-canvas hover:bg-pb-orange-bright transition-colors"
+                  className="btn btn-primary"
                 >
-                  Book {plan.name} (Workshop)
+                  Book {plan.name}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </article>
@@ -138,14 +125,14 @@ export default async function ServicePlansPage() {
         </section>
 
         {mobileLive && (
-          <section className="border-t border-white/10 pt-14 space-y-4">
-            <h2 className="text-2xl font-light text-av-ivory">Mobile Service Plans</h2>
-            <p className="text-sm text-av-mist">We can also do some services at your home or workplace.</p>
+          <section className="border-t border-line pt-14 space-y-4">
+            <h2 className="text-2xl font-normal text-ink">Mobile service plans</h2>
+            <p className="text-sm text-body">We can also do some services at your home or workplace.</p>
             <Link
               href="/mobile-bike-shop/service-plans"
-              className="inline-flex items-center gap-2 text-sm text-av-accent underline underline-offset-4"
+              className="inline-flex items-center gap-2 text-sm text-brand underline underline-offset-4"
             >
-              Compare Mobile Plans
+              Compare mobile plans
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </section>

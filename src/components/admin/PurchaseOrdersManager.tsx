@@ -103,12 +103,12 @@ export function PurchaseOrdersManager({
     <div className="space-y-5 w-full">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+          <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
             <ClipboardList size={18} />
           </div>
           <div>
-            <h1 className="text-xl text-av-ivory tracking-tight">Purchase Orders</h1>
-            <p className="text-xs text-av-graphite">
+            <h1 className="text-xl text-ink tracking-tight">Purchase Orders</h1>
+            <p className="text-xs text-muted">
               Create, submit, partially receive goods into ledger, and cancel backorders
             </p>
           </div>
@@ -116,7 +116,7 @@ export function PurchaseOrdersManager({
         {canWrite && (
           <button
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-av-accent text-av-abyss text-xs font-normal"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-brand text-white text-xs font-normal"
           >
             <Plus size={14} /> New Purchase Order
           </button>
@@ -127,8 +127,8 @@ export function PurchaseOrdersManager({
         <div
           className={`p-3 rounded border text-xs flex items-center gap-2 ${
             feedback.ok
-              ? 'bg-pb-success/10 border-pb-success/30 text-pb-success'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+              ? 'bg-success/10 border-success/30 text-success'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-700'
           }`}
         >
           {feedback.ok ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
@@ -136,17 +136,17 @@ export function PurchaseOrdersManager({
         </div>
       )}
 
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
+      <div className="rounded-lg bg-surface border border-line overflow-hidden">
         {!isDbReady ? (
-          <div className="p-5 text-xs text-av-mist">
-            Awaiting Supabase migration <code className="text-av-ivory">202612210004_inventory_suppliers_po.sql</code>.
+          <div className="p-5 text-xs text-body">
+            Awaiting Supabase migration <code className="text-ink">202612210004_inventory_suppliers_po.sql</code>.
           </div>
         ) : initialOrders.length === 0 ? (
-          <div className="p-5 text-xs text-av-graphite">No purchase orders created yet.</div>
+          <div className="p-5 text-xs text-muted">No purchase orders created yet.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+              <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
                 <tr>
                   <th className="px-4 py-2.5">PO #</th>
                   <th className="px-4 py-2.5">Supplier</th>
@@ -157,27 +157,27 @@ export function PurchaseOrdersManager({
                   {canWrite && <th className="px-4 py-2.5 text-right">Workflow</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pb-border/60">
+              <tbody className="divide-y divide-line">
                 {initialOrders.map((po) => {
                   const items = (po.purchase_order_items as any[]) ?? []
                   const ordered = items.reduce((s, i) => s + (i.qty_ordered ?? 0), 0)
                   const received = items.reduce((s, i) => s + (i.qty_received ?? 0), 0)
                   return (
-                    <tr key={po.id} className="hover:bg-av-raised/40">
-                      <td className="px-4 py-2.5 font-mono text-av-ivory">{po.po_number}</td>
-                      <td className="px-4 py-2.5 text-av-mist">{po.suppliers?.name}</td>
-                      <td className="px-4 py-2.5 text-av-mist">{po.stock_locations?.name}</td>
-                      <td className="px-4 py-2.5 text-av-graphite">{po.expected_delivery_date ?? '—'}</td>
-                      <td className="px-4 py-2.5 text-av-mist">
+                    <tr key={po.id} className="hover:bg-sunken/40">
+                      <td className="px-4 py-2.5 font-mono text-ink">{po.po_number}</td>
+                      <td className="px-4 py-2.5 text-body">{po.suppliers?.name}</td>
+                      <td className="px-4 py-2.5 text-body">{po.stock_locations?.name}</td>
+                      <td className="px-4 py-2.5 text-muted">{po.expected_delivery_date ?? '—'}</td>
+                      <td className="px-4 py-2.5 text-body">
                         {received} / {ordered} units
                       </td>
-                      <td className="px-4 py-2.5 capitalize text-av-accent">{po.status}</td>
+                      <td className="px-4 py-2.5 capitalize text-brand">{po.status}</td>
                       {canWrite && (
                         <td className="px-4 py-2.5 text-right space-x-1.5 whitespace-nowrap">
                           {po.status === 'draft' && (
                             <button
                               onClick={() => handlePoAction(po.id, 'submit')}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-page border border-line text-ink"
                             >
                               <Send size={11} /> Submit
                             </button>
@@ -192,7 +192,7 @@ export function PurchaseOrdersManager({
                                 setReceiveQuantities(initQty)
                                 setReceiveTarget(po)
                               }}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-pb-success/15 border border-pb-success/30 text-pb-success"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-success/15 border border-success/30 text-success"
                             >
                               <PackageCheck size={11} /> Receive
                             </button>
@@ -200,7 +200,7 @@ export function PurchaseOrdersManager({
                           {po.status !== 'received' && po.status !== 'cancelled' && (
                             <button
                               onClick={() => handlePoAction(po.id, 'cancel')}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-rose-300"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-rose-700"
                             >
                               <XCircle size={11} /> Cancel
                             </button>
@@ -218,11 +218,11 @@ export function PurchaseOrdersManager({
 
       {/* Create PO Modal */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-av-abyss/80 px-4">
-          <div className="w-full max-w-lg bg-av-panel border border-pb-border rounded-lg p-5 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface px-4">
+          <div className="w-full max-w-lg bg-surface border border-line rounded-lg p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm text-av-ivory">Create Purchase Order</h2>
-              <button onClick={() => setCreateOpen(false)} className="text-av-mist">
+              <h2 className="text-sm text-ink">Create Purchase Order</h2>
+              <button onClick={() => setCreateOpen(false)} className="text-body">
                 <X size={15} />
               </button>
             </div>
@@ -232,7 +232,7 @@ export function PurchaseOrdersManager({
                   required
                   value={supplierId}
                   onChange={(e) => setSupplierId(e.target.value)}
-                  className="px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="px-3 py-2 rounded bg-page border border-line text-ink"
                 >
                   {suppliers.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -244,7 +244,7 @@ export function PurchaseOrdersManager({
                   required
                   value={locationId}
                   onChange={(e) => setLocationId(e.target.value)}
-                  className="px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="px-3 py-2 rounded bg-page border border-line text-ink"
                 >
                   {locations.map((l) => (
                     <option key={l.id} value={l.id}>
@@ -257,7 +257,7 @@ export function PurchaseOrdersManager({
                 required
                 value={variantId}
                 onChange={(e) => setVariantId(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                className="w-full px-3 py-2 rounded bg-page border border-line text-ink"
               >
                 {variants.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -273,7 +273,7 @@ export function PurchaseOrdersManager({
                   placeholder="Qty"
                   value={qtyOrdered}
                   onChange={(e) => setQtyOrdered(Number(e.target.value))}
-                  className="px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="px-3 py-2 rounded bg-page border border-line text-ink"
                 />
                 <input
                   type="number"
@@ -283,16 +283,16 @@ export function PurchaseOrdersManager({
                   placeholder="Unit Cost £"
                   value={unitCostGbp}
                   onChange={(e) => setUnitCostGbp(Number(e.target.value))}
-                  className="px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="px-3 py-2 rounded bg-page border border-line text-ink"
                 />
                 <input
                   type="date"
                   value={expectedDate}
                   onChange={(e) => setExpectedDate(e.target.value)}
-                  className="px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="px-3 py-2 rounded bg-page border border-line text-ink"
                 />
               </div>
-              <label className="flex items-center gap-2 text-av-mist">
+              <label className="flex items-center gap-2 text-body">
                 <input
                   type="checkbox"
                   checked={submitNow}
@@ -304,13 +304,13 @@ export function PurchaseOrdersManager({
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="px-3 py-1.5 rounded bg-av-canvas border border-pb-border text-av-mist"
+                  className="px-3 py-1.5 rounded bg-page border border-line text-body"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded bg-av-accent text-av-abyss font-normal"
+                  className="px-4 py-1.5 rounded bg-brand text-white font-normal"
                 >
                   Create PO
                 </button>
@@ -322,11 +322,11 @@ export function PurchaseOrdersManager({
 
       {/* Receive Goods Modal */}
       {receiveTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-av-abyss/80 px-4">
-          <div className="w-full max-w-lg bg-av-panel border border-pb-border rounded-lg p-5 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface px-4">
+          <div className="w-full max-w-lg bg-surface border border-line rounded-lg p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm text-av-ivory">Receive Goods — {receiveTarget.po_number}</h2>
-              <button onClick={() => setReceiveTarget(null)} className="text-av-mist">
+              <h2 className="text-sm text-ink">Receive Goods — {receiveTarget.po_number}</h2>
+              <button onClick={() => setReceiveTarget(null)} className="text-body">
                 <X size={15} />
               </button>
             </div>
@@ -334,10 +334,10 @@ export function PurchaseOrdersManager({
               {(receiveTarget.purchase_order_items ?? []).map((item: any) => {
                 const remaining = Math.max(0, item.qty_ordered - item.qty_received)
                 return (
-                  <div key={item.id} className="flex items-center justify-between gap-3 p-2.5 rounded bg-av-canvas border border-pb-border">
+                  <div key={item.id} className="flex items-center justify-between gap-3 p-2.5 rounded bg-page border border-line">
                     <div>
-                      <div className="font-mono text-av-ivory">{item.product_variants?.sku}</div>
-                      <div className="text-av-graphite">Remaining: {remaining}</div>
+                      <div className="font-mono text-ink">{item.product_variants?.sku}</div>
+                      <div className="text-muted">Remaining: {remaining}</div>
                     </div>
                     <input
                       type="number"
@@ -350,7 +350,7 @@ export function PurchaseOrdersManager({
                           [item.id]: Number(e.target.value),
                         }))
                       }
-                      className="w-24 px-2 py-1 rounded bg-av-panel border border-pb-border text-av-ivory"
+                      className="w-24 px-2 py-1 rounded bg-surface border border-line text-ink"
                     />
                   </div>
                 )
@@ -359,13 +359,13 @@ export function PurchaseOrdersManager({
                 <button
                   type="button"
                   onClick={() => setReceiveTarget(null)}
-                  className="px-3 py-1.5 rounded bg-av-canvas border border-pb-border text-av-mist"
+                  className="px-3 py-1.5 rounded bg-page border border-line text-body"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded bg-pb-success text-av-abyss font-normal"
+                  className="px-4 py-1.5 rounded bg-success text-white font-normal"
                 >
                   Commit Goods Receipt
                 </button>

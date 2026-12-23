@@ -3,17 +3,23 @@
 import React, { useState } from 'react'
 import { useParams } from 'next/navigation'
 import { Link } from '@/lib/next-link'
-import { motion, AnimatePresence } from 'framer-motion'
-import {
-  ShoppingCart, Heart, Star, ShieldCheck, Truck, RotateCcw,
-  Zap, Wrench, CheckCircle2, ChevronRight, Info, Clock, Ruler, ArrowRight
-} from 'lucide-react'
+import { Heart, Ruler, X } from 'lucide-react'
 import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { findSelectedVariant, getOptionGroups } from '../lib/storefront/variant-options'
 import VariantPicker from '../components/ui/VariantPicker.jsx'
+import { Modal } from '../components/ui/Modal'
+import { Breadcrumbs } from '../components/layout/PageHero'
+import { FREE_DELIVERY_THRESHOLD_GBP, STANDARD_DELIVERY_GBP } from '../config/facts'
 import ProductCard from '../components/ui/ProductCard.jsx'
 import { getBrandDiscoveryLinksForProduct } from '../lib/brands/ecosystem'
+
+const PRODUCT_SECTIONS = {
+  Components: { label: 'Components', href: '/components' },
+  Clothing: { label: 'Clothing', href: '/clothing' },
+  Helmets: { label: 'Helmets', href: '/helmets' },
+  Accessories: { label: 'Accessories', href: '/accessories' },
+}
 
 const sizeGuideData = [
   { size: 'S', heightImperial: "5'2\" - 5'6\"", heightMetric: '157 - 168 cm', insideLeg: '27" - 30"' },
@@ -36,35 +42,19 @@ function ProductPage({ slug }) {
   const [selectedImage, setSelectedImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const [selection, setSelection] = useState({})
-  const [activeTab, setActiveTab] = useState('specs')
   const [showSizeModal, setShowSizeModal] = useState(false)
   const [addedToCart, setAddedToCart] = useState(false)
 
   if (!product) {
     return (
-      <div className="pt-[var(--pb-nav-height,112px)] min-h-[70vh] bg-[#F7F7F5] text-[#17191B] flex flex-col items-center justify-center px-6 text-center space-y-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#4A6B4E]">
-          Peak Bikes Catalogue
-        </p>
-        <h1 className="text-2xl sm:text-4xl font-light tracking-tight text-[#17191B]">
-          Product Unavailable
-        </h1>
-        <p className="text-sm text-[#373B3E] max-w-md leading-relaxed">
-          This product is not currently published in the live Peak Bikes catalogue.
-        </p>
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <Link
-            to="/bikes/all"
-            className="inline-flex items-center gap-2 rounded-[4px] bg-[#17191B] hover:bg-[#4A6B4E] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors"
-          >
-            Browse All Bikes
-          </Link>
-          <Link
-            to="/services"
-            className="inline-flex items-center gap-2 rounded-[4px] border border-[#E5E5E2] bg-white hover:border-[#4A6B4E] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#17191B] transition-colors"
-          >
-            Workshop Services
-          </Link>
+      <div className="min-h-[70vh] bg-page pt-[var(--nav-height)]">
+        <div className="wrap py-16 lg:py-24">
+          <h1 className="title-section">This product is not in the shop</h1>
+          <p className="mt-3 text-lg text-body">It may have sold out for good, or the link may be wrong.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link to="/shop" className="btn btn-primary">See everything we sell</Link>
+            <Link to="/services" className="btn btn-secondary">Go to the workshop</Link>
+          </div>
         </div>
       </div>
     )
@@ -91,7 +81,6 @@ function ProductPage({ slug }) {
         ? [product.image]
         : []
 
-  // Related products for "Frequently Bought Together"
   const relatedProducts = products.filter(p => p.id !== product.id).slice(0, 4)
 
   const handleAddToCart = () => {
@@ -100,511 +89,208 @@ function ProductPage({ slug }) {
     setTimeout(() => setAddedToCart(false), 2000)
   }
 
+  const section = PRODUCT_SECTIONS[product.category] || { label: 'Bikes', href: '/bikes' }
+  const specs = Object.entries(product.specs || {})
+  const geometry = Object.entries(product.geometry || {})
+  const hasReviews = product.reviewsCount > 0 && product.rating
+  const brandLink = getBrandDiscoveryLinksForProduct(product.slug)[0]
+
   return (
-    <div className="pt-[var(--pb-nav-height,112px)] min-h-screen bg-[#F7F7F5] text-[#17191B]">
-      {/* Breadcrumb Bar */}
-      <div className="bg-white border-b border-[#E5E5E2]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3">
-          <nav className="flex items-center gap-2 text-xs text-[#74787B] overflow-x-auto whitespace-nowrap">
-            <Link to="/" className="hover:text-[#4A6B4E] transition-colors">Home</Link>
-            <ChevronRight size={12} />
-            <Link to="/bikes" className="hover:text-[#4A6B4E] transition-colors">Mountain Bikes</Link>
-            <ChevronRight size={12} />
-            <span className="text-[#373B3E]">{product.category}</span>
-            <ChevronRight size={12} />
-            <span className="text-[#17191B] font-medium truncate">{product.name}</span>
-          </nav>
-        </div>
-      </div>
+    <div className="min-h-screen bg-page pt-[var(--nav-height)]">
+      <div className="wrap pb-12 pt-5 lg:pb-20 lg:pt-7">
+        <Breadcrumbs items={[{ label: 'Home', href: '/' }, section, { label: product.name }]} />
 
-      {/* Main Product Showcase Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-
-          {/* Left Column: Visual Gallery (7 cols) */}
-          <div className="lg:col-span-7 space-y-4">
-            {/* Primary Main Image Frame */}
-            <div className="relative aspect-[4/3] rounded-[4px] bg-white border border-[#E5E5E2] overflow-hidden pb-img-zoom group">
+        <div className="mt-5 grid gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-7">
+            <div className="aspect-[4/3] overflow-hidden rounded border border-line bg-surface">
               {images[selectedImage] ? (
-                <img
-                  src={images[selectedImage]}
-                  alt={product.name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
+                <img src={images[selectedImage]} alt={product.name} fetchPriority="high" className="h-full w-full object-cover" />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-[#F7F7F5] text-xs uppercase tracking-widest text-[#74787B]">
-                  No Product Image Uploaded
-                </div>
+                <div className="flex h-full items-center justify-center text-base text-muted">We have no photo of this yet</div>
               )}
-
-              {/* Badges */}
-              <div className="absolute top-4 left-4 flex flex-col gap-2">
-                {product.badge && (
-                  <span className="inline-block bg-[#739376] text-[#0A1020] text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-[3px]">
-                    {product.badge}
-                  </span>
-                )}
-                {product.inStock && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] bg-white/95 border border-emerald-300 text-[11px] font-semibold text-emerald-800 uppercase tracking-wider">
-                    <CheckCircle2 size={12} /> In Stock
-                  </span>
-                )}
+            </div>
+            {images.length > 1 && (
+              <div className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-5">
+                {images.map((img, idx) => (
+                  <button
+                    key={img}
+                    type="button"
+                    onClick={() => setSelectedImage(idx)}
+                    aria-label={`Show photo ${idx + 1}`}
+                    aria-pressed={selectedImage === idx}
+                    className={`aspect-[4/3] overflow-hidden rounded border-2 bg-surface ${selectedImage === idx ? 'border-brand' : 'border-line hover:border-ink'}`}
+                  >
+                    <img src={img} alt="" className="h-full w-full object-cover" />
+                  </button>
+                ))}
               </div>
-
-              {/* Wishlist Button */}
-              <button
-                onClick={() => toggleWishlist(product.id)}
-                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 border border-[#E5E5E2] flex items-center justify-center text-[#373B3E] hover:text-[#4A6B4E] transition-colors"
-                aria-label="Save to Wishlist"
-              >
-                <Heart size={18} className={wish ? 'fill-[#739376] text-[#739376]' : ''} />
-              </button>
-            </div>
-
-            {/* Thumbnail Navigation Strip */}
-            <div className="grid grid-cols-4 gap-3">
-              {images.map((img, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setSelectedImage(idx)}
-                  className={`relative aspect-[4/3] rounded-[4px] border overflow-hidden bg-white transition-all ${
-                    selectedImage === idx
-                      ? 'border-[#4A6B4E] ring-1 ring-[#4A6B4E]'
-                      : 'border-[#E5E5E2] hover:border-[#17191B]/40 opacity-75 hover:opacity-100'
-                  }`}
-                >
-                  <img src={img} alt={`Angle ${idx + 1}`} className="w-full h-full object-cover" />
-                </button>
-              ))}
-            </div>
+            )}
           </div>
 
-          {/* Right Column: Commercial Buying Box (5 cols) */}
-          <div className="lg:col-span-5 space-y-6">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold uppercase tracking-widest text-[#4A6B4E]">
-                  {product.brand} · {product.category}
-                </span>
-                {variant?.sku && (
-                  <span className="text-xs font-mono text-[#5B5F62]">SKU: {variant.sku}</span>
-                )}
-              </div>
-
-              <h1 className="text-2xl sm:text-4xl font-light text-[#17191B] tracking-tight leading-tight">
-                {product.name}
-              </h1>
-
-              {(() => {
-                const brandLinks = getBrandDiscoveryLinksForProduct(product.slug)
-                if (brandLinks.length === 0) return null
-                const primaryLink = brandLinks[0]
-                return (
-                  <Link
-                    to={primaryLink.href}
-                    className="mt-3 inline-flex items-center gap-2 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2] px-3 py-1.5 text-xs text-[#373B3E] hover:border-[#E65B27] hover:text-[#E65B27] transition-colors"
-                  >
-                    <span className="font-semibold text-[#E65B27] uppercase tracking-wider text-[10px]">
-                      {primaryLink.brandName}
-                    </span>
-                    <span>{primaryLink.label}</span>
-                    <ArrowRight size={12} />
-                  </Link>
-                )
-              })()}
-
-              {/* Reviews & Social Proof (only when verified reviews exist) */}
-              {product.reviewsCount > 0 && product.rating ? (
-                <div className="flex items-center gap-3 mt-3">
-                  <div className="flex items-center text-amber-500">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        size={15}
-                        className={i < Math.round(product.rating) ? 'fill-amber-500' : 'text-[#E5E5E2]'}
-                      />
-                    ))}
-                  </div>
-                  <span className="font-semibold text-xs text-[#17191B]">
-                    {Number(product.rating).toFixed(1)} / 5.0
-                  </span>
-                  <span className="text-[#74787B] text-xs">
-                    ({product.reviewsCount} Verified Rider Reviews)
-                  </span>
-                </div>
-              ) : null}
-            </div>
-
-            {/* Price & Savings */}
-            <div className="p-4 rounded-[4px] bg-white border border-[#E5E5E2] space-y-2">
-              <div className="flex items-baseline gap-3">
-                <span className="font-semibold text-3xl sm:text-4xl text-[#17191B] tabular-nums">
-                  {pricesVary && <span className="text-base font-normal">From </span>}£{(pricesVary ? Math.min(...product.variants.map((v) => v.price)) : price).toLocaleString()}
-                </span>
-                {hasSale && (
-                  <>
-                    <span className="text-[#74787B] text-lg line-through tabular-nums">
-                      £{rrp.toLocaleString()}
-                    </span>
-                    <span className="text-[#4A6B4E] text-xs font-semibold uppercase tracking-wider">
-                      Save £{saveAmount}
-                    </span>
-                  </>
-                )}
-              </div>
-
-              <div className="pt-2 border-t border-[#E5E5E2] flex items-center justify-between text-xs">
-                <span className="text-[#373B3E]">
-                  Free delivery on orders of £50 or more
-                </span>
-                <Link to="/legal/shipping-delivery" className="text-[#4A6B4E] font-semibold uppercase tracking-wider hover:underline">
-                  Delivery details →
-                </Link>
-              </div>
-            </div>
-
-            {/* Stock & Dispatch Status */}
-            <div className="space-y-1.5 text-xs">
-              <div
-                className={`flex items-center gap-2 font-semibold uppercase tracking-wider ${
-                  soldOut ? 'text-red-700' : 'text-emerald-700'
-                }`}
-              >
-                <Clock size={15} />
-                <span>
-                  {soldOut
-                    ? 'Out of stock'
-                    : variant && stock <= 3
-                      ? `In stock: ${stock} left`
-                      : 'In stock'}
-                </span>
-              </div>
-              <p className="text-[#74787B] text-xs">
-                14 days to change your mind
+          <div className="lg:col-span-5">
+            <p className="text-base text-muted">{product.brand}</p>
+            <h1 className="mt-1 text-3xl font-medium leading-tight tracking-tight lg:text-4xl">{product.name}</h1>
+            {brandLink && (
+              <Link to={brandLink.href} className="mt-3 inline-block text-base font-medium text-alkota-dark underline underline-offset-4">
+                {brandLink.brandName}: {brandLink.label}
+              </Link>
+            )}
+            {hasReviews && (
+              <p className="mt-2 text-base text-body">
+                Rated {Number(product.rating).toFixed(1)} out of 5 from {product.reviewsCount} {product.reviewsCount === 1 ? 'review' : 'reviews'}
               </p>
-            </div>
+            )}
 
-            {/* Options, built from the product's real variants */}
-            <div className="space-y-3">
+            <p className="mt-5 flex flex-wrap items-baseline gap-x-3 tabular-nums">
+              <span className="text-3xl font-semibold lg:text-4xl">
+                {pricesVary && <span className="text-lg font-normal">From </span>}
+                £{(pricesVary ? Math.min(...product.variants.map((v) => v.price)) : price).toLocaleString()}
+              </span>
+              {hasSale && (
+                <>
+                  <span className="text-lg text-muted line-through">£{rrp.toLocaleString()}</span>
+                  <span className="text-lg font-medium text-brand">Save £{saveAmount.toLocaleString()}</span>
+                </>
+              )}
+            </p>
+            <p className={`mt-2 text-base font-medium ${soldOut ? 'text-red-700' : 'text-success'}`}>
+              {soldOut ? 'Out of stock' : variant && stock <= 3 ? `In stock: ${stock} left` : 'In stock'}
+            </p>
+
+            <div className="mt-6 space-y-3 border-t border-line pt-6">
               <VariantPicker product={product} selection={selection} onChange={setSelection} />
               {isBike && hasFrameSizes && (
+                <button type="button" onClick={() => setShowSizeModal(true)} className="inline-flex min-h-11 items-center gap-2 text-base font-medium text-brand underline-offset-4 hover:underline">
+                  <Ruler size={17} /> Which size am I?
+                </button>
+              )}
+            </div>
+
+            <div className="mt-6 flex gap-3">
+              <div className="flex shrink-0 items-center rounded border border-line-strong bg-surface">
+                <button type="button" onClick={() => setQuantity(Math.max(1, qty - 1))} aria-label="Decrease quantity" className="h-[50px] w-11 text-lg hover:bg-sunken">−</button>
+                <span className="w-8 text-center text-base tabular-nums" aria-live="polite">{qty}</span>
                 <button
                   type="button"
-                  onClick={() => setShowSizeModal(true)}
-                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#4A6B4E] hover:underline"
+                  onClick={() => setQuantity(qty + 1)}
+                  disabled={!variant || qty >= stock}
+                  aria-label="Increase quantity"
+                  className="h-[50px] w-11 text-lg hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <Ruler size={15} />
-                  Size and rider height guide
+                  +
                 </button>
-              )}
-            </div>
-
-            {/* Quantity and Primary Add to Basket Button */}
-            <div className="space-y-3 pt-2">
-              <div className="flex gap-3">
-                {/* Quantity Spinner */}
-                <div className="flex items-center border border-[#E5E5E2] rounded-[4px] overflow-hidden bg-white flex-shrink-0">
-                  <button
-                    onClick={() => setQuantity(Math.max(1, qty - 1))}
-                    aria-label="Decrease quantity"
-                    className="w-11 h-12 flex items-center justify-center text-[#373B3E] hover:text-[#17191B] hover:bg-[#F7F7F5] text-sm font-medium"
-                  >
-                    −
-                  </button>
-                  <span className="w-10 h-12 flex items-center justify-center font-mono font-medium text-[#17191B] text-sm">
-                    {qty}
-                  </span>
-                  <button
-                    onClick={() => setQuantity(qty + 1)}
-                    disabled={!variant || qty >= stock}
-                    aria-label="Increase quantity"
-                    className="disabled:opacity-40 disabled:cursor-not-allowed w-11 h-12 flex items-center justify-center text-[#373B3E] hover:text-[#17191B] hover:bg-[#F7F7F5] text-sm font-medium"
-                  >
-                    +
-                  </button>
-                </div>
-
-                {/* Add to Basket */}
-                <motion.button
-                  onClick={handleAddToCart}
-                  disabled={soldOut || !variant}
-                  whileTap={variant && !soldOut ? { scale: 0.98 } : undefined}
-                  className={`flex-1 flex items-center justify-center gap-2 h-12 rounded-[4px] font-semibold text-sm uppercase tracking-wider transition-colors ${
-                    soldOut || !variant
-                      ? 'bg-[#E5E5E2] border border-[#E5E5E2] text-[#74787B] cursor-not-allowed'
-                      : addedToCart
-                        ? 'bg-emerald-700 text-white'
-                        : 'bg-[#739376] hover:bg-[#87A88A] text-[#0A1020]'
-                  }`}
-                >
-                  <ShoppingCart size={17} />
-                  {soldOut ? 'Out of stock' : !variant ? 'Choose an option' : addedToCart ? 'Added to basket' : 'Add to basket'}
-                </motion.button>
               </div>
-
-              {/* 3 Core Trust Badges */}
-              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#E5E5E2] text-center text-xs">
-                <div className="p-2.5 rounded-[4px] bg-white border border-[#E5E5E2]">
-                  <Truck size={16} className="mx-auto text-[#4A6B4E] mb-1" />
-                  <span className="block font-semibold uppercase text-[10px] text-[#17191B]">Free Delivery</span>
-                  <span className="text-[10px] text-[#74787B]">£50 or more</span>
-                </div>
-                <div className="p-2.5 rounded-[4px] bg-white border border-[#E5E5E2]">
-                  <ShieldCheck size={16} className="mx-auto text-[#4A6B4E] mb-1" />
-                  <span className="block font-semibold uppercase text-[10px] text-[#17191B]">Faulty Goods</span>
-                  <span className="text-[10px] text-[#74787B]">Your rights</span>
-                </div>
-                <div className="p-2.5 rounded-[4px] bg-white border border-[#E5E5E2]">
-                  <RotateCcw size={16} className="mx-auto text-[#4A6B4E] mb-1" />
-                  <span className="block font-semibold uppercase text-[10px] text-[#17191B]">14-Day Returns</span>
-                  <span className="text-[10px] text-[#74787B]">From delivery</span>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-
-      {/* Deep-Dive Technical Tabs (Overview, Full Specs, Geometry, Reviews) */}
-      <div className="border-t border-[#E5E5E2] bg-white mt-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-          {/* Tab Navigation */}
-          <div className="flex border-b border-[#E5E5E2] gap-6 overflow-x-auto hide-scrollbar mb-8">
-            {[
-              { id: 'specs', label: 'Technical Specifications' },
-              { id: 'overview', label: 'Overview & Highlights' },
-              { id: 'geometry', label: 'Geometry Chart' },
-              { id: 'reviews', label: `Customer Reviews (${product.reviewsCount || 0})` },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`pb-3.5 font-semibold text-sm uppercase tracking-wider relative transition-colors whitespace-nowrap ${
-                  activeTab === tab.id ? 'text-[#17191B]' : 'text-[#74787B] hover:text-[#17191B]'
-                }`}
-              >
-                {tab.label}
-                {activeTab === tab.id && (
-                  <motion.div
-                    layoutId="activeTabUnderline"
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#739376]"
-                  />
-                )}
+              <button type="button" onClick={handleAddToCart} disabled={soldOut || !variant} className="btn btn-primary min-h-[52px] flex-1 text-base">
+                {soldOut ? 'Out of stock' : !variant ? 'Choose an option' : addedToCart ? 'Added to basket' : 'Add to basket'}
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => toggleWishlist(product.id)}
+                aria-pressed={wish}
+                aria-label={wish ? 'Remove from wishlist' : 'Save to wishlist'}
+                className="btn btn-secondary min-h-[52px] w-[52px] shrink-0 px-0"
+              >
+                <Heart size={20} className={wish ? 'fill-brand text-brand' : ''} />
+              </button>
+            </div>
+
+            <ul className="mt-6 space-y-2 border-t border-line pt-5 text-base text-body">
+              <li>
+                {price >= FREE_DELIVERY_THRESHOLD_GBP ? 'Free UK delivery on this order.' : `UK delivery £${STANDARD_DELIVERY_GBP}, or free from £${FREE_DELIVERY_THRESHOLD_GBP}.`}{' '}
+                <Link to="/legal/shipping-delivery" className="font-medium text-brand underline underline-offset-4">Delivery details</Link>
+              </li>
+              <li>14 days to change your mind after delivery.</li>
+              {variant?.sku && <li className="text-sm text-muted">Product code {variant.sku}</li>}
+            </ul>
           </div>
+        </div>
+      </div>
 
-          {/* Tab 1: Technical Specifications Table */}
-          {activeTab === 'specs' && (
-            <div className="space-y-4">
-              <h3 className="font-light text-lg text-[#17191B] mb-4">
-                Full Component Specification
-              </h3>
-              <div className="border border-[#E5E5E2] rounded-[4px] overflow-hidden divide-y divide-[#E5E5E2]">
-                {product.specs ? (
-                  Object.entries(product.specs).map(([key, val], i) => (
-                    <div key={key} className={`grid grid-cols-1 md:grid-cols-3 p-3.5 text-xs ${i % 2 === 0 ? 'bg-[#F7F7F5]' : 'bg-white'}`}>
-                      <span className="font-semibold uppercase text-[#74787B]">{key}</span>
-                      <span className="md:col-span-2 text-[#17191B]">{val}</span>
-                    </div>
-                  ))
-                ) : (
-                  <div className="p-6 text-center text-[#74787B] text-sm">
-                    We have no specifications recorded for this product yet. Contact us if you need one.
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Tab 2: Overview & Technology */}
-          {activeTab === 'overview' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-              <div className="space-y-4">
-                <h3 className="font-light text-lg text-[#17191B]">
-                  About This Product
-                </h3>
-                <p className="text-[#373B3E] text-sm leading-relaxed">
-                  {product.description}
-                </p>
-                {product.highlights?.length > 0 && (
-                  <div className="p-4 bg-[#F7F7F5] border border-[#E5E5E2] rounded-[4px] space-y-2 mt-4">
-                    <h4 className="font-light text-xs uppercase tracking-wider text-[#4A6B4E]">Highlights</h4>
-                    <ul className="space-y-2">
-                      {product.highlights.map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-2 text-xs text-[#373B3E]">
-                          <CheckCircle2 size={14} className="text-[#4A6B4E] flex-shrink-0 mt-0.5" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-
-              <div className="rounded-sm overflow-hidden border border-pb-border aspect-video bg-pb-black-mid">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Tab 3: Geometry Chart */}
-          {activeTab === 'geometry' && (
-            <div className="space-y-4">
-              <h3 className="font-display font-light text-lg uppercase text-av-ivory mb-4">
-                Frame Geometry
-              </h3>
-              <div className="border border-pb-border rounded-sm overflow-hidden divide-y divide-pb-border/70">
-                {product.geometry ? (
-                  Object.entries(product.geometry).map(([key, val], i) => (
-                    <div key={key} className={`grid grid-cols-2 p-3.5 text-xs ${i % 2 === 0 ? 'bg-pb-black/50' : 'bg-pb-black-card/50'}`}>
-                      <span className="font-display font-700 uppercase text-pb-muted">{key}</span>
-                      <span className="text-av-ivory font-mono font-light">{val}</span>
-                    </div>
-                  ))
-                ) : (
-                  <div className="p-6 text-center text-pb-muted text-sm">
-                    We have no geometry recorded for this product.
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Tab 4: Customer Reviews */}
-          {activeTab === 'reviews' && (
-            <div className="space-y-6">
-              {product.reviewsCount > 0 && product.rating ? (
-                <div className="flex flex-col sm:flex-row items-center justify-between p-6 bg-pb-black border border-pb-border rounded-sm gap-6">
-                  <div>
-                    <h3 className="font-display font-light text-3xl text-av-ivory">
-                      {Number(product.rating).toFixed(1)} <span className="text-base text-pb-muted font-normal">/ 5.0</span>
-                    </h3>
-                    <div className="flex items-center text-amber-400 gap-1 mt-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          size={16}
-                          className={i < Math.round(product.rating) ? 'fill-amber-400' : 'text-pb-border'}
-                        />
-                      ))}
-                    </div>
-                    <p className="text-xs text-pb-muted font-body mt-1">
-                      Based on {product.reviewsCount} verified rider reviews
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="p-6 bg-pb-black border border-pb-border rounded-sm text-center space-y-2">
-                  <p className="font-display font-700 text-sm uppercase text-av-ivory">
-                    No Verified Customer Reviews Yet
-                  </p>
-                  <p className="text-xs text-pb-muted font-body">
-                    Verified reviews appear here once customers have purchased and reviewed this product.
-                  </p>
-                </div>
+      {(product.description || product.highlights?.length > 0 || specs.length > 0 || geometry.length > 0) && (
+        <div className="border-t border-line bg-surface">
+          <div className="wrap grid gap-10 py-12 lg:grid-cols-12 lg:gap-12 lg:py-20">
+            <section aria-label="About this product" className="lg:col-span-5">
+              <h2 className="text-2xl font-medium">About this product</h2>
+              {product.description && <p className="mt-4 text-base leading-relaxed text-body">{product.description}</p>}
+              {product.highlights?.length > 0 && (
+                <ul className="mt-5 list-disc space-y-2 pl-5 text-base text-body">
+                  {product.highlights.map((item) => <li key={item}>{item}</li>)}
+                </ul>
               )}
+            </section>
+            <div className="space-y-10 lg:col-span-7">
+              <DataTable title="Specification" rows={specs} />
+              <DataTable title="Geometry" rows={geometry} />
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Frequently Bought Together / Related MTB Gear Rail */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 border-t border-pb-border">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h3 className="font-display font-light text-2xl uppercase tracking-tight text-av-ivory">
-              More From the Shop
-            </h3>
-            <p className="text-pb-muted font-body text-xs mt-0.5">
-              Other products in our catalogue
+      {relatedProducts.length > 0 && (
+        <section aria-label="More from the shop" className="border-t border-line">
+          <div className="wrap py-12 lg:py-20">
+            <h2 className="title-section mb-7">More from the shop</h2>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
+              {relatedProducts.map((rel) => <ProductCard key={rel.id} product={rel} />)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {showSizeModal && (
+        <Modal label="Bike size guide" onClose={() => setShowSizeModal(false)} className="max-w-xl">
+          <div className="p-5 sm:p-7">
+            <div className="flex items-start justify-between gap-4">
+              <h2 className="text-2xl font-medium">Which size am I?</h2>
+              <button type="button" onClick={() => setShowSizeModal(false)} aria-label="Close" className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded hover:bg-sunken">
+                <X size={20} />
+              </button>
+            </div>
+            <p className="mt-2 text-base text-body">
+              This is general guidance, so check the maker’s own chart too. Between sizes, the smaller frame is easier to move around and the larger one is steadier at speed.
             </p>
-          </div>
-          <Link to="/bikes" className="hidden sm:inline-flex items-center gap-1 text-xs font-display font-700 uppercase text-pb-orange hover:underline">
-            View All Gear <ArrowRight size={13} />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {relatedProducts.map((rel) => (
-            <ProductCard key={rel.id} product={rel} />
-          ))}
-        </div>
-      </div>
-
-      {/* Frame Size Guide Modal */}
-      <AnimatePresence>
-        {showSizeModal && (
-          <div className="fixed inset-0 z-[150] flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-pb-black/80 backdrop-blur-md"
-              onClick={() => setShowSizeModal(false)}
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-xl bg-pb-black-card border border-pb-border p-6 rounded-sm shadow-2xl z-10 space-y-4"
-            >
-              <div className="flex items-center justify-between pb-3 border-b border-pb-border">
-                <h3 className="font-display font-light text-lg uppercase text-av-ivory">
-                  Mountain Bike Frame Size & Rider Height Guide
-                </h3>
-                <button
-                  onClick={() => setShowSizeModal(false)}
-                  className="text-pb-muted hover:text-av-ivory"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <p className="text-xs text-pb-silver font-body leading-relaxed">
-                This is general guidance. Check the maker’s own chart too. If you are between sizes: choose the smaller frame for a more agile, flickable trail ride, or choose the larger size for enhanced high-speed stability and reach.
-              </p>
-
-              <div className="border border-pb-border rounded overflow-hidden">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-pb-black border-b border-pb-border font-display font-700 uppercase text-pb-muted">
-                    <tr>
-                      <th className="p-2.5">Frame Size</th>
-                      <th className="p-2.5">Rider Height (Imperial)</th>
-                      <th className="p-2.5">Rider Height (Metric)</th>
-                      <th className="p-2.5">Inside Leg</th>
+            <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="Size chart">
+              <table className="w-full min-w-[420px] text-left text-base">
+                <thead className="border-b border-line-strong text-sm">
+                  <tr>
+                    <th scope="col" className="py-2 pr-3 font-semibold">Frame</th>
+                    <th scope="col" className="py-2 pr-3 font-semibold">Your height</th>
+                    <th scope="col" className="py-2 pr-3 font-semibold">In cm</th>
+                    <th scope="col" className="py-2 font-semibold">Inside leg</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {sizeGuideData.map((row) => (
+                    <tr key={row.size} className={Object.values(selection).some((v) => v.toUpperCase() === row.size) ? 'bg-sage' : ''}>
+                      <th scope="row" className="py-3 pr-3 font-semibold">{row.size}</th>
+                      <td className="py-3 pr-3">{row.heightImperial}</td>
+                      <td className="py-3 pr-3">{row.heightMetric}</td>
+                      <td className="py-3">{row.insideLeg}</td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-pb-border/60">
-                    {sizeGuideData.map(row => (
-                      <tr key={row.size} className={Object.values(selection).some((v) => v.toUpperCase() === row.size) ? 'bg-pb-orange/10 font-light' : ''}>
-                        <td className="p-2.5 text-pb-orange font-mono font-light">{row.size}</td>
-                        <td className="p-2.5 text-av-ivory">{row.heightImperial}</td>
-                        <td className="p-2.5 text-pb-silver">{row.heightMetric}</td>
-                        <td className="p-2.5 text-pb-silver">{row.insideLeg}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="pt-2 flex justify-end">
-                <button
-                  onClick={() => setShowSizeModal(false)}
-                  className="pb-btn-primary text-xs px-4 py-2"
-                >
-                  Close
-                </button>
-              </div>
-            </motion.div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        )}
-      </AnimatePresence>
+        </Modal>
+      )}
     </div>
+  )
+}
+
+function DataTable({ title, rows }) {
+  if (rows.length === 0) return null
+  return (
+    <section aria-label={title}>
+      <h2 className="text-2xl font-medium">{title}</h2>
+      <dl className="mt-4 divide-y divide-line border-y border-line">
+        {rows.map(([key, value]) => (
+          <div key={key} className="grid gap-1 py-3 text-base sm:grid-cols-3 sm:gap-4">
+            <dt className="text-muted">{key}</dt>
+            <dd className="text-ink sm:col-span-2">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   )
 }

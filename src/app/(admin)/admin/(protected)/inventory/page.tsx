@@ -12,7 +12,7 @@ export default async function AdminInventoryPage() {
 
   if (isConfigured && (!ctx.profile || !hasPermission(ctx.profile.permissions, 'inventory:read'))) {
     return (
-      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-200">
+      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700">
         403 Forbidden — Missing permission: <code>inventory:read</code>
       </div>
     )

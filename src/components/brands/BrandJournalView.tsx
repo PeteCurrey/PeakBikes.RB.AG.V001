@@ -16,26 +16,26 @@ export function BrandJournalView({ brand }: { brand: BrandEcosystemEntry }) {
       : published.filter((j) => j.category === selectedCategory)
 
   return (
-    <div className="pt-[var(--pb-nav-height,112px)] min-h-screen bg-[#F7F7F5] text-[#17191B] pb-20">
-      <section className="bg-white border-b border-[#E5E5E2]">
+    <div className="pt-[var(--nav-height)] min-h-screen bg-page text-ink pb-20">
+      <section className="bg-white border-b border-line">
         <div className="max-w-7xl mx-auto px-6 py-10 space-y-4">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#74787B]">
-            <Link to="/" className="hover:text-[#E65B27]">Home</Link>
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-muted">
+            <Link to="/" className="hover:text-alkota">Home</Link>
             <ChevronRight size={12} />
-            <Link to="/brands" className="hover:text-[#E65B27]">Brands</Link>
+            <Link to="/brands" className="hover:text-alkota">Brands</Link>
             <ChevronRight size={12} />
-            <Link to={`/brands/${brand.slug}`} className="hover:text-[#E65B27]">{brand.name}</Link>
+            <Link to={`/brands/${brand.slug}`} className="hover:text-alkota">{brand.name}</Link>
             <ChevronRight size={12} />
-            <span className="text-[#17191B] font-medium">Development Journal</span>
+            <span className="text-ink font-medium">Development Journal</span>
           </nav>
 
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E65B27]">
+          <p className="text-sm font-semibold text-alkota-dark">
             {brand.tagline} · Engineering Log
           </p>
-          <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#17191B]">
+          <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-ink">
             ALKOTA Development Journal
           </h1>
-          <p className="text-base text-[#373B3E] max-w-2xl leading-relaxed">
+          <p className="text-base text-body max-w-2xl leading-relaxed">
             Published engineering notes, design decisions, and R00 baseline milestones from the Project 01 development programme.
           </p>
 
@@ -45,10 +45,10 @@ export function BrandJournalView({ brand }: { brand: BrandEcosystemEntry }) {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-[4px] text-xs font-semibold uppercase tracking-wider border transition-colors ${
+                className={`px-3 py-1.5 rounded-[4px] text-sm font-semibold border transition-colors ${
                   selectedCategory === cat
-                    ? 'bg-[#17191B] border-[#17191B] text-white'
-                    : 'bg-[#F7F7F5] border-[#E5E5E2] text-[#373B3E] hover:border-[#17191B]'
+                    ? 'bg-night border-ink text-white'
+                    : 'bg-page border-line text-body hover:border-ink'
                 }`}
               >
                 {cat}
@@ -63,9 +63,9 @@ export function BrandJournalView({ brand }: { brand: BrandEcosystemEntry }) {
           <article
             key={entry.id}
             id={entry.slug}
-            className="rounded-[4px] bg-white border border-[#E5E5E2] overflow-hidden"
+            className="rounded-[4px] bg-white border border-line overflow-hidden"
           >
-            <div className="aspect-[16/8] bg-[#17191B]">
+            <div className="aspect-[16/8] bg-night">
               <img
                 src={entry.heroImage}
                 alt={entry.heroAlt}
@@ -73,18 +73,18 @@ export function BrandJournalView({ brand }: { brand: BrandEcosystemEntry }) {
                 className="w-full h-full object-cover"
               />
             </div>
-            <p className="px-6 sm:px-8 pt-3 text-xs text-[#74787B]">Concept visualisation</p>
+            <p className="px-6 sm:px-8 pt-3 text-sm text-muted">Concept visualisation</p>
             <div className="p-6 sm:p-8 space-y-4">
-              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-wider text-[#E65B27]">
+              <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-alkota-dark">
                 <span>{entry.sequence} · {entry.category}</span>
-                <span className="text-[#74787B]">·</span>
-                <span className="text-[#74787B]">{entry.date}</span>
-                <span className="text-[#74787B]">·</span>
-                <span className="text-[#74787B]">By {entry.author}</span>
+                <span className="text-muted">·</span>
+                <span className="text-muted">{entry.date}</span>
+                <span className="text-muted">·</span>
+                <span className="text-muted">By {entry.author}</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-semibold text-[#17191B]">{entry.title}</h2>
-              <p className="text-sm font-medium text-[#373B3E]">{entry.subtitle}</p>
-              <div className="space-y-3 pt-2 text-sm text-[#373B3E] leading-relaxed">
+              <h2 className="text-2xl sm:text-3xl font-semibold text-ink">{entry.title}</h2>
+              <p className="text-sm font-medium text-body">{entry.subtitle}</p>
+              <div className="space-y-3 pt-2 text-sm text-body leading-relaxed">
                 {entry.body.map((para, i) => (
                   <p key={i}>{para}</p>
                 ))}

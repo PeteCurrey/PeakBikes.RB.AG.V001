@@ -1,76 +1,33 @@
 "use client"
 
-import React, { useState } from 'react'
-import { Link } from "@/lib/next-link"
-import { motion } from 'framer-motion'
+import React from 'react'
+import { Link } from '@/lib/next-link'
 import { useStorefrontCatalogue } from '../../context/StorefrontCatalogueContext.jsx'
 
 export default function BrandBar() {
   const { brands } = useStorefrontCatalogue()
-  const allBrands = [...brands, ...brands]
-  const [isPaused, setIsPaused] = useState(false)
+  if (brands.length === 0) return null
 
   return (
-    <section className="relative bg-white border-y border-[#E5E5E2] overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6 py-5 flex items-center gap-6">
-        {/* Label */}
-        <div className="flex-shrink-0 hidden md:block">
-          <Link
-            to="/brands"
-            className="text-xs font-semibold uppercase tracking-[0.14em] text-[#74787B] hover:text-[#4A6B4E] transition-colors whitespace-nowrap"
-          >
-            Brands →
-          </Link>
-        </div>
-
-        {/* Divider */}
-        <div className="hidden md:block w-px h-6 bg-[#E5E5E2] flex-shrink-0" />
-
-        {/* Scrolling brand strip */}
-        <div
-          className="flex-1 overflow-hidden"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
-          <motion.div
-            className="flex items-center gap-10"
-            animate={{ x: ['0%', '-50%'] }}
-            transition={{
-              duration: 28,
-              ease: 'linear',
-              repeat: Infinity,
-              repeatType: 'loop',
-            }}
-            style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
-          >
-            {allBrands.map((brand, idx) => (
-              <Link
-                key={`${brand.id}-${idx}`}
-                to={brand.url}
-                className="flex-shrink-0 group flex items-center justify-center"
-                aria-label={brand.name}
-                tabIndex={idx >= brands.length ? -1 : 0}
-                aria-hidden={idx >= brands.length}
-              >
+    <section aria-label="Brands" className="border-t border-line bg-surface">
+      <div className="wrap flex flex-wrap items-center gap-x-10 gap-y-3 py-8">
+        <h2 className="text-base font-semibold text-ink">Brands we list</h2>
+        <ul className="flex flex-wrap items-center gap-x-10 gap-y-2">
+          {brands.map((brand) => (
+            <li key={brand.id}>
+              <Link to={brand.url} className="flex min-h-[44px] items-center text-lg font-medium text-body hover:text-brand">
                 {brand.logo ? (
-                  <img
-                    src={brand.logo}
-                    alt={`${brand.name} logo`}
-                    loading="lazy"
-                    className="h-7 w-auto max-w-[130px] object-contain opacity-80 group-hover:opacity-100 transition-opacity duration-200"
-                  />
+                  <img src={brand.logo} alt={brand.name} loading="lazy" className="h-7 w-auto max-w-[130px] object-contain" />
                 ) : (
-                  <span
-                    className="font-semibold text-lg uppercase tracking-tight text-[#373B3E]/70 group-hover:text-[#4A6B4E] transition-colors duration-200 whitespace-nowrap"
-                    style={{ letterSpacing: '-0.02em' }}
-                  >
-                    {brand.name}
-                  </span>
+                  brand.name
                 )}
               </Link>
-            ))}
-          </motion.div>
-        </div>
+            </li>
+          ))}
+        </ul>
+        <Link to="/brands" className="flex min-h-[44px] items-center text-sm font-semibold text-brand underline-offset-4 hover:underline lg:ml-auto">
+          All brands
+        </Link>
       </div>
     </section>
   )

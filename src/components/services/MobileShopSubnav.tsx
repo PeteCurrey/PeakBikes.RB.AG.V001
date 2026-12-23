@@ -18,14 +18,14 @@ export function MobileShopSubnav() {
   const pathname = usePathname()
 
   return (
-    <div className="border-b border-[#E5E5E2] bg-white">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 py-3 flex flex-wrap items-center justify-between gap-4">
+    <div className="border-b border-line bg-white">
+      <div className="wrap py-3 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E65B27]">
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
             <MapPin className="h-3.5 w-3.5" />
             Peak Bikes Mobile
           </span>
-          <span className="hidden sm:inline text-[#E5E5E2]">|</span>
+          <span className="hidden sm:inline text-on-dark-soft">|</span>
           <nav aria-label="Peak Bikes Mobile Navigation" className="flex flex-wrap items-center gap-1 sm:gap-2">
             {MOBILE_NAV_LINKS.map((item) => {
               const active = pathname === item.href
@@ -33,10 +33,10 @@ export function MobileShopSubnav() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-2.5 py-1.5 text-xs font-medium tracking-[0.04em] rounded-[4px] transition-colors ${
+                  className={`px-2.5 py-1.5 text-sm font-medium tracking-[0.04em] rounded-[4px] transition-colors ${
                     active
-                      ? 'bg-[#17191B] text-white'
-                      : 'text-[#373B3E] hover:text-[#17191B] hover:bg-[#F7F7F5]'
+                      ? 'bg-night text-white'
+                      : 'text-body hover:text-ink hover:bg-page'
                   }`}
                 >
                   {item.label}
@@ -49,13 +49,13 @@ export function MobileShopSubnav() {
         <div className="flex items-center gap-4">
           <Link
             href="/services"
-            className="hidden md:inline-flex text-[11px] font-medium uppercase tracking-[0.14em] text-[#74787B] hover:text-[#17191B] transition-colors"
+            className="hidden md:inline-flex text-sm font-medium text-muted hover:text-ink transition-colors"
           >
             Chesterfield Workshop
           </Link>
           <Link
             href="/mobile-bike-shop/book"
-            className="inline-flex items-center gap-2 rounded-[4px] bg-[#E65B27] px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-white hover:bg-[#C94A1B] transition-colors"
+            className="inline-flex items-center gap-2 rounded-[4px] bg-brand px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-brand-dark transition-colors"
           >
             Book Mobile Service
             <ArrowRight className="h-3.5 w-3.5" />

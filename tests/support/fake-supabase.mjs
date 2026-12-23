@@ -3,6 +3,7 @@
  * queries this app makes and fails loudly on anything else. It runs as the database owner, so
  * it does NOT test row-level security.
  */
+import { SUPABASE_PORT } from './ports.mjs'
 import http from 'node:http'
 
 const id = (s) => {
@@ -172,6 +173,6 @@ export async function startFakeSupabase(db, users) {
     res.writeHead(status, { 'Content-Type': 'application/json' })
     res.end(body === undefined ? undefined : JSON.stringify(body))
   })
-  await new Promise((resolve) => server.listen(54399, '127.0.0.1', resolve))
+  await new Promise((resolve) => server.listen(SUPABASE_PORT, '127.0.0.1', resolve))
   return { server, problems }
 }

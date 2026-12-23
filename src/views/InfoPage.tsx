@@ -1,3 +1,4 @@
+import { PageHero } from '@/components/layout/PageHero'
 import React from 'react'
 import { ArrowRight, MapPin } from 'lucide-react'
 import { ContactForm } from '@/components/info/ContactForm'
@@ -33,7 +34,7 @@ export function isInfoPage(slug: string): slug is InfoPageSlug {
   return Object.hasOwn(INFO_PAGES, slug)
 }
 
-const CARD = 'rounded-[4px] border border-[#E5E5E2] bg-white p-6 sm:p-7'
+const CARD = 'rounded-[4px] border border-line bg-white p-6 sm:p-7'
 
 const SIZES = [
   { size: 'Small', imperial: '5′2″ to 5′6″', metric: '157 to 168 cm', leg: '68 to 76 cm', reach: '435 to 450 mm' },
@@ -68,20 +69,20 @@ const HELP_LINKS = [
 
 function LinkCard({ title, text, href }: { title: string; text: string; href: string }) {
   return (
-    <Link to={href} className={`${CARD} group block transition-colors hover:border-[#4A6B4E]`}>
+    <Link to={href} className={`${CARD} group block transition-colors hover:border-brand`}>
       <h2 className="flex items-center justify-between gap-3 text-lg font-medium">
         {title}
-        <ArrowRight size={16} aria-hidden="true" className="text-[#4A6B4E]" />
+        <ArrowRight size={16} aria-hidden="true" className="text-brand" />
       </h2>
-      <p className="mt-2 text-base text-[#373B3E]">{text}</p>
+      <p className="mt-2 text-base text-body">{text}</p>
     </Link>
   )
 }
 
 function Address() {
   return (
-    <address className="flex items-start gap-3 text-base not-italic text-[#373B3E]">
-      <MapPin size={18} aria-hidden="true" className="mt-1 shrink-0 text-[#4A6B4E]" />
+    <address className="flex items-start gap-3 text-base not-italic text-body">
+      <MapPin size={18} aria-hidden="true" className="mt-1 shrink-0 text-brand" />
       <span>
         {TRADING_NAME}
         <br />
@@ -100,23 +101,23 @@ function About() {
     <div className="grid gap-6 lg:grid-cols-3">
       <section className={CARD}>
         <h2 className="text-xl font-medium">The shop</h2>
-        <p className="mt-3 text-base leading-relaxed text-[#373B3E]">
+        <p className="mt-3 text-base leading-relaxed text-body">
           We sell bikes, components, clothing and accessories online. The size and stock shown on each product are the
           ones we check when you order.
         </p>
-        <Link to="/bikes" className="mt-4 inline-block font-medium text-[#4A6B4E] underline underline-offset-4">
+        <Link to="/bikes" className="mt-4 inline-block font-medium text-brand underline underline-offset-4">
           Shop bikes
         </Link>
       </section>
       <section className={CARD}>
         <h2 className="text-xl font-medium">The workshop</h2>
-        <p className="mt-3 text-base leading-relaxed text-[#373B3E]">
+        <p className="mt-3 text-base leading-relaxed text-body">
           We service and repair bikes in Chesterfield. Labour and parts are priced separately, and we ask for your
           approval before we do any extra work.
         </p>
         <Link
           to="/services"
-          className="mt-4 inline-block font-medium text-[#4A6B4E] underline underline-offset-4"
+          className="mt-4 inline-block font-medium text-brand underline underline-offset-4"
         >
           See workshop services
         </Link>
@@ -124,7 +125,7 @@ function About() {
       <section className={CARD}>
         <h2 className="mb-3 text-xl font-medium">Where we are</h2>
         <Address />
-        <Link to="/info/contact" className="mt-4 inline-block font-medium text-[#4A6B4E] underline underline-offset-4">
+        <Link to="/info/contact" className="mt-4 inline-block font-medium text-brand underline underline-offset-4">
           Contact us
         </Link>
       </section>
@@ -142,10 +143,10 @@ function Contact() {
         <div className={CARD}>
           <h2 className="mb-3 text-lg font-medium">Workshop address</h2>
           <Address />
-          <p className="mt-4 text-base text-[#373B3E]">Please book before you bring a bike in.</p>
+          <p className="mt-4 text-base text-body">Please book before you bring a bike in.</p>
           <Link
             to="/services/workshop-booking"
-            className="mt-3 inline-block font-medium text-[#4A6B4E] underline underline-offset-4"
+            className="mt-3 inline-block font-medium text-brand underline underline-offset-4"
           >
             Book a service
           </Link>
@@ -178,12 +179,12 @@ function Advice() {
     <div className="space-y-10">
       <section className={CARD}>
         <h2 className="text-xl font-medium">Frame size by height</h2>
-        <p className="mt-2 text-base text-[#373B3E]">
+        <p className="mt-2 text-base text-body">
           This is general guidance for adult mountain bikes. The maker’s own chart comes first.
         </p>
         <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="Frame size table">
           <table className="w-full min-w-[620px] text-left text-base">
-            <thead className="border-b border-[#17191B]/20 text-sm">
+            <thead className="border-b border-ink/20 text-sm">
               <tr>
                 {['Frame size', 'Height', 'Height (metric)', 'Inside leg', 'Typical reach'].map((h) => (
                   <th key={h} scope="col" className="py-3 pr-4 font-semibold">
@@ -192,10 +193,10 @@ function Advice() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E5E2] text-[#373B3E]">
+            <tbody className="divide-y divide-line text-body">
               {SIZES.map((row) => (
                 <tr key={row.size}>
-                  <th scope="row" className="py-3 pr-4 font-medium text-[#17191B]">
+                  <th scope="row" className="py-3 pr-4 font-medium text-ink">
                     {row.size}
                   </th>
                   <td className="py-3 pr-4">{row.imperial}</td>
@@ -207,7 +208,7 @@ function Advice() {
             </tbody>
           </table>
         </div>
-        <p className="mt-5 text-base text-[#373B3E]">
+        <p className="mt-5 text-base text-body">
           Between two sizes? The smaller frame is easier to move around. The larger one feels steadier at speed.
         </p>
       </section>
@@ -218,7 +219,7 @@ function Advice() {
           {GEOMETRY.map((item) => (
             <div key={item.title} className={CARD}>
               <h3 className="text-lg font-medium">{item.title}</h3>
-              <p className="mt-2 text-base leading-relaxed text-[#373B3E]">{item.text}</p>
+              <p className="mt-2 text-base leading-relaxed text-body">{item.text}</p>
             </div>
           ))}
         </div>
@@ -226,7 +227,7 @@ function Advice() {
 
       <p className="text-base">
         Still not sure?{' '}
-        <Link to="/info/contact" className="font-medium text-[#4A6B4E] underline underline-offset-4">
+        <Link to="/info/contact" className="font-medium text-brand underline underline-offset-4">
           Send us your height and the bike you are looking at
         </Link>
         .
@@ -247,20 +248,9 @@ export default function InfoPage({ slug }: { slug: InfoPageSlug }) {
   const Content = CONTENT[slug]
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] pt-[var(--pb-nav-height,112px)] text-[#17191B]">
-      <header className="border-b border-[#E5E5E2] bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-          <nav aria-label="Breadcrumb" className="mb-4 text-sm text-[#5C6063]">
-            <Link to="/" className="underline-offset-2 hover:underline">
-              Home
-            </Link>{' '}
-            / <span aria-current="page">{title}</span>
-          </nav>
-          <h1 className="text-3xl font-light tracking-tight sm:text-5xl">{title}</h1>
-          <p className="mt-4 max-w-2xl text-lg text-[#373B3E]">{intro}</p>
-        </div>
-      </header>
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+    <div className="min-h-screen bg-page">
+      <PageHero title={title} intro={intro} crumbs={[{ label: 'Home', href: '/' }, { label: title }]} />
+      <div className="wrap py-10 lg:py-14">
         <Content />
       </div>
     </div>

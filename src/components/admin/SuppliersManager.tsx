@@ -91,12 +91,12 @@ export function SuppliersManager({
     <div className="space-y-5 w-full">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+          <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
             <Factory size={18} />
           </div>
           <div>
-            <h1 className="text-xl text-av-ivory tracking-tight">Suppliers</h1>
-            <p className="text-xs text-av-graphite">
+            <h1 className="text-xl text-ink tracking-tight">Suppliers</h1>
+            <p className="text-xs text-muted">
               Supplier directory, lead times, payment terms, and SKU associations
             </p>
           </div>
@@ -104,7 +104,7 @@ export function SuppliersManager({
         {canWrite && (
           <button
             onClick={() => openModal(null)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-av-accent text-av-abyss text-xs font-normal"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-brand text-white text-xs font-normal"
           >
             <Plus size={14} /> Add Supplier
           </button>
@@ -115,8 +115,8 @@ export function SuppliersManager({
         <div
           className={`p-3 rounded border text-xs flex items-center gap-2 ${
             feedback.ok
-              ? 'bg-pb-success/10 border-pb-success/30 text-pb-success'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+              ? 'bg-success/10 border-success/30 text-success'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-700'
           }`}
         >
           {feedback.ok ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
@@ -124,17 +124,17 @@ export function SuppliersManager({
         </div>
       )}
 
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
+      <div className="rounded-lg bg-surface border border-line overflow-hidden">
         {!isDbReady ? (
-          <div className="p-5 text-xs text-av-mist">
-            Awaiting Supabase migration <code className="text-av-ivory">202612210004_inventory_suppliers_po.sql</code>.
+          <div className="p-5 text-xs text-body">
+            Awaiting Supabase migration <code className="text-ink">202612210004_inventory_suppliers_po.sql</code>.
           </div>
         ) : initialSuppliers.length === 0 ? (
-          <div className="p-5 text-xs text-av-graphite">No suppliers added yet.</div>
+          <div className="p-5 text-xs text-muted">No suppliers added yet.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+              <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
                 <tr>
                   <th className="px-4 py-2.5">Supplier</th>
                   <th className="px-4 py-2.5">Account Ref</th>
@@ -145,16 +145,16 @@ export function SuppliersManager({
                   {canWrite && <th className="px-4 py-2.5 text-right">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pb-border/60">
+              <tbody className="divide-y divide-line">
                 {initialSuppliers.map((s) => (
-                  <tr key={s.id} className="hover:bg-av-raised/40">
-                    <td className="px-4 py-2.5 text-av-ivory">{s.name}</td>
-                    <td className="px-4 py-2.5 font-mono text-av-graphite">{s.account_ref ?? '—'}</td>
-                    <td className="px-4 py-2.5 text-av-mist">{s.email ?? s.contact_name ?? '—'}</td>
-                    <td className="px-4 py-2.5 text-av-mist">{s.payment_terms ?? '—'}</td>
-                    <td className="px-4 py-2.5 text-av-mist">{s.lead_time_days} days</td>
+                  <tr key={s.id} className="hover:bg-sunken/40">
+                    <td className="px-4 py-2.5 text-ink">{s.name}</td>
+                    <td className="px-4 py-2.5 font-mono text-muted">{s.account_ref ?? '—'}</td>
+                    <td className="px-4 py-2.5 text-body">{s.email ?? s.contact_name ?? '—'}</td>
+                    <td className="px-4 py-2.5 text-body">{s.payment_terms ?? '—'}</td>
+                    <td className="px-4 py-2.5 text-body">{s.lead_time_days} days</td>
                     <td className="px-4 py-2.5">
-                      <span className={s.is_active ? 'text-pb-success' : 'text-av-graphite'}>
+                      <span className={s.is_active ? 'text-success' : 'text-muted'}>
                         {s.is_active ? 'Active' : 'Inactive'}
                       </span>
                     </td>
@@ -162,7 +162,7 @@ export function SuppliersManager({
                       <td className="px-4 py-2.5 text-right">
                         <button
                           onClick={() => openModal(s)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-av-canvas border border-pb-border text-av-mist hover:text-av-ivory"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-page border border-line text-body hover:text-ink"
                         >
                           <Edit3 size={11} /> Edit
                         </button>
@@ -177,11 +177,11 @@ export function SuppliersManager({
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-av-abyss/80 px-4">
-          <div className="w-full max-w-lg bg-av-panel border border-pb-border rounded-lg p-5 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface px-4">
+          <div className="w-full max-w-lg bg-surface border border-line rounded-lg p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm text-av-ivory">{editingId ? 'Edit Supplier' : 'New Supplier'}</h2>
-              <button onClick={() => setModalOpen(false)} className="text-av-mist">
+              <h2 className="text-sm text-ink">{editingId ? 'Edit Supplier' : 'New Supplier'}</h2>
+              <button onClick={() => setModalOpen(false)} className="text-body">
                 <X size={15} />
               </button>
             </div>
@@ -193,14 +193,14 @@ export function SuppliersManager({
                   placeholder="Supplier Name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="px-3 py-2 rounded bg-page border border-line text-ink"
                 />
                 <input
                   type="text"
                   placeholder="Account Reference"
                   value={accountRef}
                   onChange={(e) => setAccountRef(e.target.value)}
-                  className="px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="px-3 py-2 rounded bg-page border border-line text-ink"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -209,14 +209,14 @@ export function SuppliersManager({
                   placeholder="Contact Name"
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
-                  className="px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="px-3 py-2 rounded bg-page border border-line text-ink"
                 />
                 <input
                   type="email"
                   placeholder="Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="px-3 py-2 rounded bg-page border border-line text-ink"
                 />
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -225,14 +225,14 @@ export function SuppliersManager({
                   placeholder="Phone"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="px-3 py-2 rounded bg-page border border-line text-ink"
                 />
                 <input
                   type="text"
                   placeholder="Terms (Net 30)"
                   value={paymentTerms}
                   onChange={(e) => setPaymentTerms(e.target.value)}
-                  className="px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="px-3 py-2 rounded bg-page border border-line text-ink"
                 />
                 <input
                   type="number"
@@ -240,7 +240,7 @@ export function SuppliersManager({
                   placeholder="Lead Days"
                   value={leadTimeDays}
                   onChange={(e) => setLeadTimeDays(Number(e.target.value))}
-                  className="px-3 py-2 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                  className="px-3 py-2 rounded bg-page border border-line text-ink"
                 />
               </div>
               <textarea
@@ -248,9 +248,9 @@ export function SuppliersManager({
                 placeholder="Supplier notes..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full p-2.5 rounded bg-av-canvas border border-pb-border text-av-ivory"
+                className="w-full p-2.5 rounded bg-page border border-line text-ink"
               />
-              <label className="flex items-center gap-2 text-av-mist">
+              <label className="flex items-center gap-2 text-body">
                 <input
                   type="checkbox"
                   checked={isActive}
@@ -262,14 +262,14 @@ export function SuppliersManager({
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-3 py-1.5 rounded bg-av-canvas border border-pb-border text-av-mist"
+                  className="px-3 py-1.5 rounded bg-page border border-line text-body"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-1.5 rounded bg-av-accent text-av-abyss font-normal"
+                  className="px-4 py-1.5 rounded bg-brand text-white font-normal"
                 >
                   {saving ? 'Saving...' : 'Save Supplier'}
                 </button>

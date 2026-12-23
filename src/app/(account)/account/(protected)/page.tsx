@@ -89,21 +89,21 @@ export default async function AccountOverviewPage() {
   return (
     <div className="space-y-8">
       {/* Personalised Header */}
-      <div className="border-b border-pb-border pb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <div className="border-b border-line pb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent mb-2">
+          <p className="text-sm text-brand mb-2">
             Peak Bikes Rider Portal
           </p>
-          <h1 className="text-2xl sm:text-3xl font-light text-av-ivory tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-light text-ink tracking-tight">
             Welcome back, {displayName}
           </h1>
-          <p className="text-sm text-av-mist mt-1">
+          <p className="text-sm text-body mt-1">
             Manage your Peak Bikes orders, returns, support conversations, and ownership documents.
           </p>
         </div>
         <Link
           href="/bikes"
-          className="inline-flex items-center gap-2 h-10 px-4 rounded-sm border border-av-accent/60 bg-av-accent/10 text-xs uppercase tracking-[0.12em] text-av-ivory hover:bg-av-accent hover:text-av-canvas transition-colors self-start sm:self-auto"
+          className="btn btn-secondary self-start"
         >
           <span>Explore Bikes</span>
           <ArrowRight size={14} />
@@ -112,12 +112,12 @@ export default async function AccountOverviewPage() {
 
       {/* Account Completion Prompts */}
       {(profileIncomplete || needsAddress) && (
-        <div className="bg-av-panel border border-av-accent/35 rounded-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-surface border border-brand/35 rounded-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="text-xs uppercase tracking-[0.14em] text-av-accent">
+            <div className="text-sm text-brand">
               Complete Your Rider Profile
             </div>
-            <p className="text-sm text-av-mist">
+            <p className="text-sm text-body">
               {profileIncomplete && needsAddress
                 ? 'Add your contact details and default delivery address for faster checkout.'
                 : profileIncomplete
@@ -127,7 +127,7 @@ export default async function AccountOverviewPage() {
           </div>
           <Link
             href={profileIncomplete ? '/account/profile' : '/account/addresses'}
-            className="inline-flex items-center gap-2 h-9 px-4 rounded-sm bg-av-accent text-av-canvas text-xs uppercase tracking-[0.12em] shrink-0"
+            className="btn btn-primary shrink-0"
           >
             <span>{profileIncomplete ? 'Update Profile' : 'Add Address'}</span>
             <ArrowRight size={13} />
@@ -136,13 +136,13 @@ export default async function AccountOverviewPage() {
       )}
 
       {/* Peak Club Free Integrated Membership Strip */}
-      <div className="bg-av-panel border border-av-accent/35 rounded-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-surface border border-brand/35 rounded-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-av-accent">
+          <div className="inline-flex items-center gap-1.5 text-sm text-brand">
             <Award size={13} />
             <span>Peak Club Free · Active</span>
           </div>
-          <div className="text-sm text-av-ivory">
+          <div className="text-sm text-ink">
             {peakClub.bikesCount === 0
               ? 'Your Peak Club Free digital garage is ready — register your first bike anytime.'
               : `${peakClub.bikesCount} registered bike${peakClub.bikesCount === 1 ? '' : 's'} · ${peakClub.activeComponentsCount} components · ${peakClub.overdueMaintenanceCount > 0 ? `${peakClub.overdueMaintenanceCount} maintenance overdue` : `${peakClub.upcomingMaintenanceCount} upcoming maintenance`}`}
@@ -151,14 +151,14 @@ export default async function AccountOverviewPage() {
         <div className="flex flex-wrap gap-2 shrink-0">
           <Link
             href="/account/peak-club"
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-sm border border-av-accent/60 text-xs uppercase tracking-[0.12em] text-av-ivory hover:bg-av-accent hover:text-av-canvas transition-colors"
+            className="btn btn-secondary"
           >
             <span>Peak Club Hub</span>
             <ArrowRight size={13} />
           </Link>
           <Link
             href="/account/bikes"
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-sm border border-pb-border text-xs uppercase tracking-[0.12em] text-av-mist hover:text-av-ivory transition-colors"
+            className="btn btn-secondary"
           >
             <span>My Bikes</span>
           </Link>
@@ -167,49 +167,49 @@ export default async function AccountOverviewPage() {
 
       {/* Real Account Summary Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-av-panel border border-pb-border rounded-sm p-5">
-          <div className="flex items-center justify-between text-xs uppercase tracking-[0.14em] text-av-graphite mb-3">
+        <div className="bg-surface border border-line rounded-sm p-5">
+          <div className="flex items-center justify-between text-sm text-muted mb-3">
             <span>Total Orders</span>
-            <Package size={15} className="text-av-accent" />
+            <Package size={15} className="text-brand" />
           </div>
-          <div className="text-2xl font-light text-av-ivory">{summary.totalOrders}</div>
-          <Link href="/account/orders" className="inline-flex items-center gap-1 text-xs text-av-accent hover:underline mt-2">
+          <div className="text-2xl font-normal text-ink">{summary.totalOrders}</div>
+          <Link href="/account/orders" className="inline-flex items-center gap-1 text-sm text-brand hover:underline mt-2">
             <span>View orders</span>
             <ArrowRight size={12} />
           </Link>
         </div>
 
-        <div className="bg-av-panel border border-pb-border rounded-sm p-5">
-          <div className="flex items-center justify-between text-xs uppercase tracking-[0.14em] text-av-graphite mb-3">
+        <div className="bg-surface border border-line rounded-sm p-5">
+          <div className="flex items-center justify-between text-sm text-muted mb-3">
             <span>Open Returns</span>
-            <RotateCcw size={15} className="text-av-accent" />
+            <RotateCcw size={15} className="text-brand" />
           </div>
-          <div className="text-2xl font-light text-av-ivory">{openReturns.length}</div>
-          <Link href="/account/returns" className="inline-flex items-center gap-1 text-xs text-av-accent hover:underline mt-2">
+          <div className="text-2xl font-normal text-ink">{openReturns.length}</div>
+          <Link href="/account/returns" className="inline-flex items-center gap-1 text-sm text-brand hover:underline mt-2">
             <span>Returns & refunds</span>
             <ArrowRight size={12} />
           </Link>
         </div>
 
-        <div className="bg-av-panel border border-pb-border rounded-sm p-5">
-          <div className="flex items-center justify-between text-xs uppercase tracking-[0.14em] text-av-graphite mb-3">
+        <div className="bg-surface border border-line rounded-sm p-5">
+          <div className="flex items-center justify-between text-sm text-muted mb-3">
             <span>Open Support</span>
-            <LifeBuoy size={15} className="text-av-accent" />
+            <LifeBuoy size={15} className="text-brand" />
           </div>
-          <div className="text-2xl font-light text-av-ivory">{openTickets.length}</div>
-          <Link href="/account/support" className="inline-flex items-center gap-1 text-xs text-av-accent hover:underline mt-2">
+          <div className="text-2xl font-normal text-ink">{openTickets.length}</div>
+          <Link href="/account/support" className="inline-flex items-center gap-1 text-sm text-brand hover:underline mt-2">
             <span>Support Centre</span>
             <ArrowRight size={12} />
           </Link>
         </div>
 
-        <div className="bg-av-panel border border-pb-border rounded-sm p-5">
-          <div className="flex items-center justify-between text-xs uppercase tracking-[0.14em] text-av-graphite mb-3">
+        <div className="bg-surface border border-line rounded-sm p-5">
+          <div className="flex items-center justify-between text-sm text-muted mb-3">
             <span>Saved Addresses</span>
-            <MapPin size={15} className="text-av-accent" />
+            <MapPin size={15} className="text-brand" />
           </div>
-          <div className="text-2xl font-light text-av-ivory">{summary.addressCount}</div>
-          <Link href="/account/addresses" className="inline-flex items-center gap-1 text-xs text-av-accent hover:underline mt-2">
+          <div className="text-2xl font-normal text-ink">{summary.addressCount}</div>
+          <Link href="/account/addresses" className="inline-flex items-center gap-1 text-sm text-brand hover:underline mt-2">
             <span>Address book</span>
             <ArrowRight size={12} />
           </Link>
@@ -217,10 +217,10 @@ export default async function AccountOverviewPage() {
       </div>
 
       {/* Recent Orders */}
-      <section className="bg-av-panel border border-pb-border rounded-sm">
-        <div className="px-6 py-4 border-b border-pb-border flex items-center justify-between">
-          <h2 className="text-sm uppercase tracking-[0.14em] text-av-ivory">Recent Orders</h2>
-          <Link href="/account/orders" className="text-xs text-av-accent hover:underline inline-flex items-center gap-1">
+      <section className="bg-surface border border-line rounded-sm">
+        <div className="px-6 py-4 border-b border-line flex items-center justify-between">
+          <h2 className="text-sm text-ink">Recent Orders</h2>
+          <Link href="/account/orders" className="text-sm text-brand hover:underline inline-flex items-center gap-1">
             <span>All Orders</span>
             <ArrowRight size={12} />
           </Link>
@@ -228,35 +228,35 @@ export default async function AccountOverviewPage() {
 
         {summary.recentOrders.length === 0 ? (
           <div className="p-8 text-center space-y-3">
-            <div className="w-12 h-12 rounded-sm bg-av-raised border border-pb-border mx-auto flex items-center justify-center text-av-graphite">
+            <div className="w-12 h-12 rounded-sm bg-sunken border border-line mx-auto flex items-center justify-center text-muted">
               <Package size={20} />
             </div>
-            <h3 className="text-base font-light text-av-ivory">No orders placed yet</h3>
-            <p className="text-xs text-av-mist max-w-md mx-auto">
+            <h3 className="text-base font-normal text-ink">No orders placed yet</h3>
+            <p className="text-sm text-body max-w-md mx-auto">
               When you place an order with Peak Bikes, it will appear here with its status and any tracking details.
             </p>
             <Link
               href="/bikes"
-              className="inline-flex items-center gap-2 h-9 px-4 rounded-sm border border-av-accent/60 text-xs uppercase tracking-[0.12em] text-av-ivory hover:bg-av-accent hover:text-av-canvas transition-colors"
+              className="btn btn-secondary"
             >
               <span>Browse Bicycles</span>
               <ArrowRight size={13} />
             </Link>
           </div>
         ) : (
-          <div className="divide-y divide-pb-border">
+          <div className="divide-y divide-line">
             {summary.recentOrders.map((order) => {
               const latestFulfilment = order.fulfilments[0]
               return (
                 <div key={order.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-3">
-                      <span className="text-sm text-av-ivory font-normal">{order.orderNumber}</span>
-                      <span className="px-2 py-0.5 rounded-sm bg-av-raised border border-pb-border text-[10px] uppercase tracking-[0.12em] text-av-mist">
+                      <span className="text-sm text-ink font-normal">{order.orderNumber}</span>
+                      <span className="px-2 py-0.5 rounded-sm bg-sunken border border-line text-sm text-body">
                         {formatStatusLabel(order.status)}
                       </span>
                     </div>
-                    <div className="text-xs text-av-graphite">
+                    <div className="text-sm text-muted">
                       {new Date(order.createdAt).toLocaleDateString('en-GB', {
                         day: 'numeric',
                         month: 'short',
@@ -267,10 +267,10 @@ export default async function AccountOverviewPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="text-sm text-av-ivory">£{order.totalGbp.toFixed(2)}</span>
+                    <span className="text-sm text-ink">£{order.totalGbp.toFixed(2)}</span>
                     <Link
                       href={`/account/orders/${order.id}`}
-                      className="h-8 px-3 rounded-sm border border-pb-border text-xs text-av-mist hover:text-av-ivory hover:border-av-accent inline-flex items-center gap-1.5 transition-colors"
+                      className="h-8 px-3 rounded-sm border border-line text-sm text-body hover:text-ink hover:border-brand inline-flex items-center gap-1.5 transition-colors"
                     >
                       <span>View & Track</span>
                       <ArrowRight size={12} />
@@ -285,25 +285,25 @@ export default async function AccountOverviewPage() {
 
       {/* Activity Notifications & Recent Documents */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="bg-av-panel border border-pb-border rounded-sm">
-          <div className="px-6 py-4 border-b border-pb-border flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-av-ivory">
-            <Bell size={14} className="text-av-accent" />
+        <section className="bg-surface border border-line rounded-sm">
+          <div className="px-6 py-4 border-b border-line flex items-center gap-2 text-sm text-ink">
+            <Bell size={14} className="text-brand" />
             <h2>Account Notifications</h2>
           </div>
           {notifications.length === 0 ? (
-            <div className="p-6 text-xs text-av-graphite">
+            <div className="p-6 text-sm text-muted">
               No account notifications yet. Updates on returns, support replies, and documents will appear here.
             </div>
           ) : (
-            <div className="divide-y divide-pb-border">
+            <div className="divide-y divide-line">
               {notifications.map((n) => (
                 <div key={n.id} className="p-4 flex items-start justify-between gap-3">
                   <div className="space-y-1">
-                    <div className="text-xs text-av-ivory">{n.title}</div>
-                    <div className="text-xs text-av-mist">{n.body}</div>
+                    <div className="text-sm text-ink">{n.title}</div>
+                    <div className="text-sm text-body">{n.body}</div>
                   </div>
                   {n.action_url && (
-                    <Link href={n.action_url} className="text-xs text-av-accent hover:underline shrink-0">
+                    <Link href={n.action_url} className="text-sm text-brand hover:underline shrink-0">
                       View
                     </Link>
                   )}
@@ -313,31 +313,31 @@ export default async function AccountOverviewPage() {
           )}
         </section>
 
-        <section className="bg-av-panel border border-pb-border rounded-sm">
-          <div className="px-6 py-4 border-b border-pb-border flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-av-ivory">
-              <FileText size={14} className="text-av-accent" />
+        <section className="bg-surface border border-line rounded-sm">
+          <div className="px-6 py-4 border-b border-line flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sm text-ink">
+              <FileText size={14} className="text-brand" />
               <h2>Recent Documents</h2>
             </div>
-            <Link href="/account/documents" className="text-xs text-av-accent hover:underline">
+            <Link href="/account/documents" className="text-sm text-brand hover:underline">
               Documents Centre
             </Link>
           </div>
           {recentDocs.length === 0 ? (
-            <div className="p-6 text-xs text-av-graphite">
+            <div className="p-6 text-sm text-muted">
               No invoices, receipts, or warranty certificates attached yet.
             </div>
           ) : (
-            <div className="divide-y divide-pb-border">
+            <div className="divide-y divide-line">
               {recentDocs.map((d) => (
-                <div key={d.id} className="p-4 flex items-center justify-between gap-3 text-xs">
+                <div key={d.id} className="p-4 flex items-center justify-between gap-3 text-sm">
                   <div>
-                    <div className="text-av-ivory">{d.title || d.file_name}</div>
-                    <div className="text-av-graphite uppercase tracking-wider text-[10px]">
+                    <div className="text-ink">{d.title || d.file_name}</div>
+                    <div className="text-muted text-sm">
                       {formatStatusLabel(d.doc_type)}
                     </div>
                   </div>
-                  <Link href="/account/documents" className="text-av-accent hover:underline">
+                  <Link href="/account/documents" className="text-brand hover:underline">
                     Open
                   </Link>
                 </div>
@@ -348,15 +348,15 @@ export default async function AccountOverviewPage() {
       </div>
 
       {/* Account Security Notice */}
-      <div className="bg-av-panel/60 border border-pb-border rounded-sm p-4 flex items-center justify-between gap-4 text-xs text-av-mist">
+      <div className="bg-surface border border-line rounded-sm p-4 flex items-center justify-between gap-4 text-sm text-body">
         <div className="flex items-center gap-2.5">
-          <ShieldCheck size={16} className="text-pb-success shrink-0" />
+          <ShieldCheck size={16} className="text-success shrink-0" />
           <span>
-            Verified account: <span className="text-av-ivory">{customer.email}</span> · Preferred units:{' '}
-            <span className="uppercase text-av-ivory">{customer.preferredUnits}</span>
+            Verified account: <span className="text-ink">{customer.email}</span> · Preferred units:{' '}
+            <span className="text-ink">{customer.preferredUnits}</span>
           </span>
         </div>
-        <Link href="/account/profile" className="text-av-accent hover:underline shrink-0">
+        <Link href="/account/profile" className="text-brand hover:underline shrink-0">
           Manage Settings
         </Link>
       </div>

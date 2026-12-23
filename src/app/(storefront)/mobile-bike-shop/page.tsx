@@ -18,6 +18,7 @@ import { getMobileServiceAreas } from '@/lib/services/areas'
 import { MOBILE_WORKSHOP_MEDIA } from '@/lib/services/mobile-media'
 import { MobileWorkshopImage } from '@/components/services/MobileWorkshopImage'
 import { PostcodeChecker } from '@/components/services/PostcodeChecker'
+import { PageHero } from '@/components/layout/PageHero'
 
 export const metadata: Metadata = {
   title: 'Mobile Bike Servicing Around Chesterfield | Peak Bikes',
@@ -69,87 +70,43 @@ export default async function MobileBikeShopHomePage() {
   }
 
   return (
-    <div className="bg-[#F7F7F5] text-[#17191B] pb-24">
+    <div className="bg-page text-ink pb-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(mobileSchema) }}
       />
 
-      {/* 1. Cinematic Mobile Workshop Hero */}
-      <section className="relative min-h-[82vh] sm:min-h-[88vh] w-full flex items-end overflow-hidden bg-[#17191B]">
-        <img
-          src={MOBILE_WORKSHOP_MEDIA.lifestyleHero.src}
-          alt={MOBILE_WORKSHOP_MEDIA.lifestyleHero.alt}
-          width={MOBILE_WORKSHOP_MEDIA.lifestyleHero.width}
-          height={MOBILE_WORKSHOP_MEDIA.lifestyleHero.height}
-          className="absolute inset-0 w-full h-full object-cover object-center"
-          fetchPriority="high"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#17191B]/92 via-[#17191B]/55 to-[#17191B]/20"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#17191B]/90 via-transparent to-[#17191B]/40"
-        />
-
-        <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 pt-28 pb-16 sm:pb-24 w-full">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#739376] mb-4">
-            Peak Bikes Mobile Workshop
-          </p>
-          <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-extralight tracking-tight text-white max-w-4xl leading-[1.04]">
-            SPECIALIST SERVICING. AT YOUR DOOR.
-          </h1>
-          <p className="text-base sm:text-xl text-[#E5E5E2] font-light max-w-2xl mt-5 leading-relaxed">
-            Bike servicing and repairs at your home or workplace, in the postcodes listed below.
-          </p>
-
-          <div className="mt-9 flex flex-wrap gap-3.5">
-            <Link
-              href="/mobile-bike-shop/book"
-              className="inline-flex items-center gap-2.5 rounded-[2px] bg-[#739376] px-6 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#0A1020] hover:bg-[#87A88A] transition-colors"
-            >
-              Book Mobile Servicing
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <a
-              href="#coverage-check"
-              className="inline-flex items-center gap-2.5 rounded-[2px] border border-white/35 bg-white/10 backdrop-blur-sm px-6 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-white/20 transition-colors"
-            >
-              Check Coverage
-            </a>
-          </div>
-          <p className="mt-8 text-[11px] uppercase tracking-[0.16em] text-[#E5E5E2]/70">
-            {MOBILE_WORKSHOP_MEDIA.lifestyleHero.caption}
-          </p>
-        </div>
-      </section>
+      <PageHero
+        offset={false}
+        title="Bike servicing at your door."
+        intro="Servicing and repairs at your home or workplace, in the postcodes listed below."
+        image={{ src: MOBILE_WORKSHOP_MEDIA.lifestyleHero.src, alt: MOBILE_WORKSHOP_MEDIA.lifestyleHero.alt, concept: MOBILE_WORKSHOP_MEDIA.lifestyleHero.isConceptual }}
+      >
+        <Link href="/mobile-bike-shop/book" className="btn btn-primary min-h-[52px] px-7 text-base">Book a mobile service</Link>
+        <a href="#coverage-check" className="btn btn-on-dark min-h-[52px] px-7 text-base">Check your postcode</a>
+      </PageHero>
 
       {/* 2. How Peak Bikes Mobile Works (Alternating Image + Progression) */}
-      <section className="bg-white border-b border-[#E5E5E2] py-16 sm:py-24">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+      <section className="bg-white border-b border-line py-16 sm:py-24">
+        <div className="wrap grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
           <div className="lg:col-span-6 space-y-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4A6B4E]">
-              01 · How Peak Bikes Mobile Works
-            </p>
-            <h2 className="text-3xl sm:text-5xl font-extralight tracking-tight text-[#17191B] leading-[1.08]">
+            <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-ink leading-[1.08]">
               Servicing Without Loading Your Car.
             </h2>
-            <p className="text-base text-[#373B3E] leading-relaxed">
+            <p className="text-base text-body leading-relaxed">
               We work on your bike in your driveway or workplace car park. You need a safe, flat space where we can park and set up.
             </p>
-            <div className="divide-y divide-[#E5E5E2] border-y border-[#E5E5E2]">
+            <div className="divide-y divide-line border-y border-line">
               {[
                 { num: '01', title: 'Verify Postcode & Book', text: 'Confirm coverage, choose your service, and select a date window.' },
                 { num: '02', title: 'On-Site Mechanical Work', text: 'We do the work you booked. We ask before fitting parts or doing anything extra.' },
                 { num: '03', title: 'Digital Service Record', text: 'If you book with a bike saved in your account, the work is added to its history.' },
               ].map((step) => (
                 <div key={step.num} className="py-4 flex items-baseline gap-5">
-                  <span className="text-xs font-mono font-semibold text-[#4A6B4E]">{step.num}</span>
+                  <span className="text-sm font-mono font-semibold text-brand">{step.num}</span>
                   <div>
-                    <h3 className="text-base font-medium text-[#17191B]">{step.title}</h3>
-                    <p className="text-sm text-[#373B3E] mt-0.5">{step.text}</p>
+                    <h3 className="text-base font-medium text-ink">{step.title}</h3>
+                    <p className="text-sm text-body mt-0.5">{step.text}</p>
                   </div>
                 </div>
               ))}
@@ -168,40 +125,37 @@ export default async function MobileBikeShopHomePage() {
       </section>
 
       {/* 3. Actual Mobile Service Capabilities */}
-      <section className="py-16 sm:py-24 border-b border-[#E5E5E2]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E5E5E2]">
+      <section className="py-16 sm:py-24 border-b border-line">
+        <div className="wrap space-y-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-line">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4A6B4E] mb-2">
-                02 · Mobile Service Capabilities
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-extralight tracking-tight text-[#17191B]">
+              <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-ink">
                 What We Can Do at Your Door
               </h2>
             </div>
             <Link
               href="/mobile-bike-shop/services"
-              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#17191B] hover:text-[#4A6B4E] transition-colors"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-ink hover:text-brand transition-colors"
             >
               View All Mobile Services
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 divide-y divide-[#E5E5E2] border-b border-[#E5E5E2]">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 divide-y divide-line border-b border-line">
             {featuredMobileServices.map((svc) => (
               <Link
                 key={svc.id}
                 href={`/mobile-bike-shop/book?service=${encodeURIComponent(svc.slug)}`}
-                className="group py-5 flex items-center justify-between gap-4 border-t border-[#E5E5E2]"
+                className="group py-5 flex items-center justify-between gap-4 border-t border-line"
               >
                 <div className="space-y-1">
-                  <h3 className="text-lg font-light text-[#17191B] group-hover:text-[#4A6B4E] transition-colors">
+                  <h3 className="text-lg font-normal text-ink group-hover:text-brand transition-colors">
                     {svc.name}
                   </h3>
-                  <p className="text-xs text-[#373B3E] leading-relaxed">{svc.shortDescription}</p>
+                  <p className="text-sm text-body leading-relaxed">{svc.shortDescription}</p>
                 </div>
-                <ArrowRight className="h-4 w-4 text-[#74787B] group-hover:text-[#4A6B4E] shrink-0 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="h-4 w-4 text-muted group-hover:text-brand shrink-0 transition-transform group-hover:translate-x-1" />
               </Link>
             ))}
           </div>
@@ -209,8 +163,8 @@ export default async function MobileBikeShopHomePage() {
       </section>
 
       {/* 4. On-Location Work & 5. Workshop-Only Limitations */}
-      <section className="bg-white border-b border-[#E5E5E2] py-16 sm:py-24">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 space-y-12">
+      <section className="bg-white border-b border-line py-16 sm:py-24">
+        <div className="wrap space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <MobileWorkshopImage
               asset={MOBILE_WORKSHOP_MEDIA.rearDoorsOpen}
@@ -225,41 +179,35 @@ export default async function MobileBikeShopHomePage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 pt-4">
-            <div className="border-t-2 border-[#4A6B4E] pt-6 space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#4A6B4E]">
-                03 · Completed at Your Location
-              </p>
-              <h3 className="text-2xl font-light text-[#17191B]">
+            <div className="border-t-2 border-brand pt-6 space-y-4">
+              <h3 className="text-2xl font-normal text-ink">
                 Driveway &amp; Workplace Ready
               </h3>
-              <ul className="space-y-2.5 text-sm text-[#373B3E]">
+              <ul className="space-y-2.5 text-sm text-body">
                 {mobileServices.slice(0, 4).map((s) => s.name).map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
-                    <Check className="h-4 w-4 text-[#4A6B4E] shrink-0 mt-0.5" />
+                    <Check className="h-4 w-4 text-brand shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="border-t-2 border-[#17191B] pt-6 space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#74787B]">
-                04 · Workshop-Only Services &amp; Limitations
-              </p>
-              <h3 className="text-2xl font-light text-[#17191B]">
+            <div className="border-t-2 border-ink pt-6 space-y-4">
+              <h3 className="text-2xl font-normal text-ink">
                 In the Workshop
               </h3>
-              <p className="text-sm text-[#373B3E] leading-relaxed">
+              <p className="text-sm text-body leading-relaxed">
                 Some jobs need workshop tools, so we do them at our{' '}
-                <Link href="/services" className="text-[#4A6B4E] font-medium underline underline-offset-4">
+                <Link href="/services" className="text-brand font-medium underline underline-offset-4">
                   Chesterfield Workshop
                 </Link>
                 :
               </p>
-              <ul className="space-y-2 text-sm text-[#373B3E]">
+              <ul className="space-y-2 text-sm text-body">
                 {workshopOnlyServices.slice(0, 4).map((s) => s.name).map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
-                    <Minus className="h-4 w-4 text-[#74787B] shrink-0 mt-0.5" />
+                    <Minus className="h-4 w-4 text-muted shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -270,25 +218,22 @@ export default async function MobileBikeShopHomePage() {
       </section>
 
       {/* 6. Coverage Area & Postcode Checker */}
-      <section id="coverage-check" className="py-16 sm:py-24 border-b border-[#E5E5E2]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <section id="coverage-check" className="py-16 sm:py-24 border-b border-line">
+        <div className="wrap grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-5 space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4A6B4E]">
-              05 · Coverage Area
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-extralight tracking-tight text-[#17191B]">
+            <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-ink">
               Check Your Postcode
             </h2>
-            <p className="text-sm text-[#373B3E] leading-relaxed">
+            <p className="text-sm text-body leading-relaxed">
               We visit the postcodes below. If yours is not listed, you can book our Chesterfield workshop.
             </p>
             <div className="flex flex-wrap gap-2 pt-2">
               {areas.map((a) => (
                 <span
                   key={a.id}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] border border-[#E5E5E2] bg-white text-xs font-medium text-[#17191B]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] border border-line bg-white text-sm font-medium text-ink"
                 >
-                  <MapPin className="h-3 w-3 text-[#4A6B4E]" />
+                  <MapPin className="h-3 w-3 text-brand" />
                   {a.postcodePrefix} · {a.zoneName}
                 </span>
               ))}
@@ -302,59 +247,56 @@ export default async function MobileBikeShopHomePage() {
       </section>
 
       {/* 7. Mobile Service Plans */}
-      <section className="bg-white border-b border-[#E5E5E2] py-16 sm:py-24">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E5E5E2]">
+      <section className="bg-white border-b border-line py-16 sm:py-24">
+        <div className="wrap space-y-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-line">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4A6B4E] mb-2">
-                06 · Mobile Service Plans
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-extralight tracking-tight text-[#17191B]">
+              <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-ink">
                 Structured On-Site Servicing
               </h2>
             </div>
             <Link
               href="/mobile-bike-shop/service-plans"
-              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#17191B] hover:text-[#4A6B4E] transition-colors"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-ink hover:text-brand transition-colors"
             >
               Compare Plans &amp; Inclusions
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-[#E5E5E2] border border-[#E5E5E2]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-line border border-line">
             {mobilePlans.map((plan) => (
               <div
                 key={plan.id}
                 className="bg-white p-7 flex flex-col justify-between gap-8"
               >
                 <div className="space-y-5">
-                  <div className="space-y-1.5 pb-5 border-b border-[#E5E5E2]">
+                  <div className="space-y-1.5 pb-5 border-b border-line">
                     <div className="flex items-baseline justify-between gap-2">
-                      <h3 className="text-2xl font-light text-[#17191B]">{plan.name}</h3>
-                      <span className="text-base font-medium text-[#4A6B4E]">
+                      <h3 className="text-2xl font-normal text-ink">{plan.name}</h3>
+                      <span className="text-base font-medium text-brand">
                         {formatServicePrice(plan.priceGbp, plan.isPriceConfirmed, plan.pricingMode)}
                       </span>
                     </div>
-                    <p className="text-xs text-[#373B3E] leading-relaxed">{plan.tagline}</p>
+                    <p className="text-sm text-body leading-relaxed">{plan.tagline}</p>
                   </div>
                   <ul className="space-y-2">
                     {plan.inclusions.slice(0, 5).map((inc) => (
-                      <li key={inc} className="text-xs text-[#373B3E] flex items-start gap-2">
-                        <Check className="h-3.5 w-3.5 text-[#4A6B4E] shrink-0 mt-0.5" />
+                      <li key={inc} className="text-sm text-body flex items-start gap-2">
+                        <Check className="h-3.5 w-3.5 text-brand shrink-0 mt-0.5" />
                         <span>{inc}</span>
                       </li>
                     ))}
                   </ul>
                   {plan.labourNote && (
-                    <p className="text-xs text-[#74787B] pt-3 border-t border-[#E5E5E2]">
+                    <p className="text-sm text-muted pt-3 border-t border-line">
                       {plan.labourNote}
                     </p>
                   )}
                 </div>
                 <Link
                   href={`/mobile-bike-shop/book?plan=${encodeURIComponent(plan.slug)}`}
-                  className="inline-flex items-center justify-between rounded-[2px] bg-[#17191B] px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-[#4A6B4E] transition-colors"
+                  className="btn btn-primary"
                 >
                   Book {plan.name}
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -366,31 +308,28 @@ export default async function MobileBikeShopHomePage() {
       </section>
 
       {/* 8. Booking Process & 9. FAQs */}
-      <section className="py-16 sm:py-24 border-b border-[#E5E5E2]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <section className="py-16 sm:py-24 border-b border-line">
+        <div className="wrap grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-5 space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4A6B4E]">
-              07 · Frequently Asked Questions
-            </p>
-            <h2 className="text-3xl font-extralight tracking-tight text-[#17191B]">
+            <h2 className="text-3xl font-light tracking-tight text-ink">
               Preparing for Your Appointment
             </h2>
-            <p className="text-sm text-[#373B3E] leading-relaxed">
+            <p className="text-sm text-body leading-relaxed">
               Clear answers on driveway requirements, parts quotes, and workshop routing.
             </p>
             <Link
               href="/mobile-bike-shop/faq"
-              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#17191B] hover:text-[#4A6B4E]"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-ink hover:text-brand"
             >
               Read All FAQs <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <div className="lg:col-span-7 divide-y divide-[#E5E5E2] border-y border-[#E5E5E2]">
+          <div className="lg:col-span-7 divide-y divide-line border-y border-line">
             {MOBILE_FAQS.map((item) => (
               <div key={item.q} className="py-5 space-y-1.5">
-                <h3 className="text-base font-medium text-[#17191B]">{item.q}</h3>
-                <p className="text-sm text-[#373B3E] leading-relaxed">{item.a}</p>
+                <h3 className="text-base font-medium text-ink">{item.q}</h3>
+                <p className="text-sm text-body leading-relaxed">{item.a}</p>
               </div>
             ))}
           </div>
@@ -398,21 +337,21 @@ export default async function MobileBikeShopHomePage() {
       </section>
 
       {/* 10. Final Booking CTA */}
-      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 pt-16 sm:pt-20">
-        <div className="rounded-[2px] bg-[#17191B] p-10 sm:p-16 text-center space-y-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#739376]">
+      <section className="wrap pt-16 sm:pt-20">
+        <div className="rounded-[2px] bg-night p-10 sm:p-16 text-center space-y-6">
+          <p className="text-sm font-semibold text-brand-light">
             Peak Bikes Mobile
           </p>
-          <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extralight tracking-tight text-white">
-            SPECIALIST SERVICING. AT YOUR DOOR.
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-light tracking-tight text-white">
+            Book your mobile service.
           </h2>
-          <p className="text-sm sm:text-base text-[#E5E5E2] max-w-xl mx-auto">
+          <p className="text-sm sm:text-base text-on-dark-soft max-w-xl mx-auto">
             Check your postcode, then choose a service and a time.
           </p>
           <div className="pt-2">
             <Link
               href="/mobile-bike-shop/book"
-              className="inline-flex items-center gap-2.5 rounded-[2px] bg-[#739376] px-8 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-[#0A1020] hover:bg-[#87A88A] transition-colors"
+              className="btn btn-primary"
             >
               Book Mobile Servicing
               <ArrowRight className="h-4 w-4" />

@@ -3,7 +3,6 @@
 import React from 'react'
 import { CartProvider } from '@/context/CartContext.jsx'
 import { StorefrontCatalogueProvider } from '@/context/StorefrontCatalogueContext.jsx'
-import { SmoothScroll } from '@/components/motion/SmoothScroll'
 import Header from '@/components/nav/Header.jsx'
 import Footer from '@/components/footer/Footer.jsx'
 import CartDrawer from '@/components/cart/CartDrawer.jsx'
@@ -37,8 +36,7 @@ export function Providers({
       <CookieConsentProvider>
       <CartProvider>
       <VisitorBehaviorProvider proactiveNudgesEnabled={initialChatbotSettings.proactiveNudgesEnabled}>
-      <SmoothScroll>
-        <div className="relative flex flex-col min-h-screen overflow-x-clip bg-[#F7F7F5] text-[#17191B] font-normal">
+        <div className="relative flex flex-col min-h-screen overflow-x-clip bg-page text-ink font-normal">
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
@@ -48,7 +46,6 @@ export function Providers({
           <CookieConsentBanner />
           <TrailAssistantWidget settings={initialChatbotSettings} />
         </div>
-      </SmoothScroll>
       </VisitorBehaviorProvider>
     </CartProvider>
     </CookieConsentProvider>

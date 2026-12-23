@@ -80,17 +80,17 @@ export function AdminShell({
   )
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-av-abyss border-r border-pb-border select-none">
+    <div className="flex flex-col h-full bg-surface border-r border-line select-none">
       {/* Brand Header */}
-      <div className="h-14 flex items-center justify-between px-3 border-b border-pb-border shrink-0">
+      <div className="h-14 flex items-center justify-between px-3 border-b border-line shrink-0">
         <Link href="/admin" className="flex items-center gap-2.5 min-w-0">
-          <div className="w-7 h-7 rounded bg-av-accent/15 border border-av-accent/40 flex items-center justify-center text-av-accent text-xs font-normal shrink-0">
+          <div className="w-7 h-7 rounded bg-brand/15 border border-brand/40 flex items-center justify-center text-brand text-xs font-normal shrink-0">
             PB
           </div>
           {!collapsed && (
             <div className="min-w-0">
-              <div className="text-sm text-av-ivory tracking-tight truncate">Peak Bikes</div>
-              <div className="text-[10px] uppercase tracking-widest text-av-graphite truncate">
+              <div className="text-sm text-ink tracking-tight truncate">Peak Bikes</div>
+              <div className="text-xs uppercase tracking-widest text-muted truncate">
                 Commerce Admin
               </div>
             </div>
@@ -98,14 +98,14 @@ export function AdminShell({
         </Link>
         <button
           onClick={() => setCollapsed((c) => !c)}
-          className="hidden lg:flex w-6 h-6 items-center justify-center rounded text-av-mist hover:text-av-ivory hover:bg-av-panel"
+          className="hidden lg:flex w-6 h-6 items-center justify-center rounded text-body hover:text-ink hover:bg-surface"
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </button>
         <button
           onClick={() => setMobileOpen(false)}
-          className="lg:hidden p-1 text-av-mist hover:text-av-ivory"
+          className="lg:hidden p-1 text-body hover:text-ink"
           aria-label="Close navigation"
         >
           <X size={16} />
@@ -123,7 +123,7 @@ export function AdminShell({
           return (
             <div key={group.section}>
               {!collapsed && (
-                <div className="px-2.5 mb-1.5 text-[10px] uppercase tracking-[0.14em] text-av-graphite">
+                <div className="px-2.5 mb-1.5 text-xs uppercase tracking-[0.14em] text-muted">
                   {group.section}
                 </div>
               )}
@@ -140,16 +140,16 @@ export function AdminShell({
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
                       title={collapsed ? item.label : undefined}
-                      className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded text-[13px] transition-colors ${
+                      className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded text-sm transition-colors ${
                         isActive
-                          ? 'bg-av-accent/15 text-av-ivory border border-av-accent/30'
-                          : 'text-av-mist hover:text-av-ivory hover:bg-av-panel border border-transparent'
+                          ? 'bg-brand/15 text-ink border border-brand/30'
+                          : 'text-body hover:text-ink hover:bg-surface border border-transparent'
                       }`}
                     >
                       <AdminIcon
                         name={item.icon}
                         size={15}
-                        className={isActive ? 'text-av-accent shrink-0' : 'text-av-graphite shrink-0'}
+                        className={isActive ? 'text-brand shrink-0' : 'text-muted shrink-0'}
                       />
                       {!collapsed && <span className="truncate">{item.label}</span>}
                     </Link>
@@ -162,13 +162,13 @@ export function AdminShell({
       </nav>
 
       {/* Storefront Link */}
-      <div className="p-2 border-t border-pb-border shrink-0">
+      <div className="p-2 border-t border-line shrink-0">
         <Link
           href="/"
           target="_blank"
-          className="flex items-center gap-2 px-2.5 py-1.5 rounded text-xs text-av-mist hover:text-av-ivory hover:bg-av-panel transition-colors"
+          className="flex items-center gap-2 px-2.5 py-1.5 rounded text-xs text-body hover:text-ink hover:bg-surface transition-colors"
         >
-          <ExternalLink size={14} className="text-av-graphite shrink-0" />
+          <ExternalLink size={14} className="text-muted shrink-0" />
           {!collapsed && <span>View Public Storefront</span>}
         </Link>
       </div>
@@ -176,7 +176,7 @@ export function AdminShell({
   )
 
   return (
-    <div className="admin-light-theme min-h-screen bg-av-canvas text-av-ivory flex">
+    <div className="min-h-screen bg-page text-ink flex">
       {/* Desktop Sidebar */}
       <aside
         className={`hidden lg:block shrink-0 transition-all duration-150 ${
@@ -189,7 +189,7 @@ export function AdminShell({
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-av-abyss/80" onClick={() => setMobileOpen(false)} />
+          <div className="fixed inset-0 bg-surface" onClick={() => setMobileOpen(false)} />
           <div className="relative w-64 max-w-[85vw] h-full z-10">{sidebarContent}</div>
         </div>
       )}
@@ -197,11 +197,11 @@ export function AdminShell({
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Persistent Top Bar */}
-        <header className="sticky top-0 z-30 h-14 bg-av-abyss/95 backdrop-blur border-b border-pb-border px-4 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 h-14 bg-surface/95 backdrop-blur border-b border-line px-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-1.5 rounded border border-pb-border text-av-mist hover:text-av-ivory"
+              className="lg:hidden p-1.5 rounded border border-line text-body hover:text-ink"
               aria-label="Open menu"
             >
               <Menu size={16} />
@@ -210,11 +210,11 @@ export function AdminShell({
             {/* Global Search Trigger */}
             <button
               onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-2.5 px-3 py-1.5 w-56 sm:w-80 rounded bg-av-panel border border-pb-border text-xs text-av-graphite hover:border-av-accent/40 transition-colors"
+              className="flex items-center gap-2.5 px-3 py-1.5 w-56 sm:w-80 rounded bg-surface border border-line text-xs text-muted hover:border-brand/40 transition-colors"
             >
-              <Search size={14} className="text-av-mist shrink-0" />
+              <Search size={14} className="text-body shrink-0" />
               <span className="truncate flex-1 text-left">Search catalogue, orders, CRM...</span>
-              <kbd className="hidden sm:inline px-1.5 py-0.5 text-[10px] rounded bg-av-canvas border border-pb-border text-av-mist">
+              <kbd className="hidden sm:inline px-1.5 py-0.5 text-xs rounded bg-page border border-line text-body">
                 ⌘K
               </kbd>
             </button>
@@ -226,7 +226,7 @@ export function AdminShell({
               <div className="relative">
                 <button
                   onClick={() => setQuickCreateOpen((v) => !v)}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-av-accent text-av-abyss text-xs font-normal hover:bg-pb-orange-bright transition-colors"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-brand text-white text-xs font-normal hover:bg-brand-dark transition-colors"
                 >
                   <Plus size={14} />
                   <span className="hidden sm:inline">Quick Create</span>
@@ -237,13 +237,13 @@ export function AdminShell({
                       className="fixed inset-0 z-10"
                       onClick={() => setQuickCreateOpen(false)}
                     />
-                    <div className="absolute right-0 mt-1.5 w-52 rounded bg-av-panel border border-pb-border shadow-xl py-1 z-20">
+                    <div className="absolute right-0 mt-1.5 w-52 rounded bg-surface border border-line shadow-xl py-1 z-20">
                       {permittedQuickCreate.map((item) => (
                         <Link
                           key={item.href}
                           href={item.href}
                           onClick={() => setQuickCreateOpen(false)}
-                          className="block px-3 py-2 text-xs text-av-mist hover:text-av-ivory hover:bg-av-raised"
+                          className="block px-3 py-2 text-xs text-body hover:text-ink hover:bg-sunken"
                         >
                           {item.label}
                         </Link>
@@ -257,7 +257,7 @@ export function AdminShell({
             {/* Notifications */}
             <Link
               href="/admin/notifications"
-              className="p-2 rounded bg-av-panel border border-pb-border text-av-mist hover:text-av-ivory transition-colors"
+              className="p-2 rounded bg-surface border border-line text-body hover:text-ink transition-colors"
               title="Notifications"
             >
               <Bell size={15} />
@@ -266,12 +266,12 @@ export function AdminShell({
             {/* MFA Status Pill */}
             <Link
               href={mfaEnrolled ? '/admin/mfa/verify' : '/admin/mfa/enroll'}
-              className={`hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded border text-[11px] ${
+              className={`hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded border text-xs ${
                 aal === 'aal2'
-                  ? 'bg-pb-success/10 border-pb-success/30 text-pb-success'
+                  ? 'bg-success/10 border-success/30 text-success'
                   : mfaRequired
-                    ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
-                    : 'bg-av-panel border-pb-border text-av-mist'
+                    ? 'bg-amber-500/10 border-amber-500/30 text-amber-800'
+                    : 'bg-surface border-line text-body'
               }`}
               title="MFA Assurance Level"
             >
@@ -283,14 +283,14 @@ export function AdminShell({
             <div className="relative">
               <button
                 onClick={() => setUserMenuOpen((v) => !v)}
-                className="flex items-center gap-2 px-2.5 py-1 rounded bg-av-panel border border-pb-border hover:border-av-accent/40 transition-colors"
+                className="flex items-center gap-2 px-2.5 py-1 rounded bg-surface border border-line hover:border-brand/40 transition-colors"
               >
-                <div className="w-6 h-6 rounded-full bg-av-raised flex items-center justify-center text-[11px] text-av-ivory">
+                <div className="w-6 h-6 rounded-full bg-sunken flex items-center justify-center text-xs text-ink">
                   {user.fullName.slice(0, 2).toUpperCase()}
                 </div>
                 <div className="hidden sm:block text-left">
-                  <div className="text-xs text-av-ivory leading-tight">{user.fullName}</div>
-                  <div className="text-[10px] text-av-graphite leading-tight">
+                  <div className="text-xs text-ink leading-tight">{user.fullName}</div>
+                  <div className="text-xs text-muted leading-tight">
                     {user.roles[0]?.name ?? 'Unassigned'}
                   </div>
                 </div>
@@ -299,24 +299,24 @@ export function AdminShell({
               {userMenuOpen && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setUserMenuOpen(false)} />
-                  <div className="absolute right-0 mt-1.5 w-60 rounded bg-av-panel border border-pb-border shadow-xl py-1.5 z-20">
-                    <div className="px-3 py-2 border-b border-pb-border">
-                      <div className="text-xs text-av-ivory truncate">{user.email}</div>
-                      <div className="text-[11px] text-av-graphite mt-0.5">
+                  <div className="absolute right-0 mt-1.5 w-60 rounded bg-surface border border-line shadow-xl py-1.5 z-20">
+                    <div className="px-3 py-2 border-b border-line">
+                      <div className="text-xs text-ink truncate">{user.email}</div>
+                      <div className="text-xs text-muted mt-0.5">
                         Assurance: {aal.toUpperCase()} · {mfaEnrolled ? 'TOTP Active' : 'No TOTP'}
                       </div>
                     </div>
                     <Link
                       href="/admin/mfa/enroll"
                       onClick={() => setUserMenuOpen(false)}
-                      className="block px-3 py-2 text-xs text-av-mist hover:text-av-ivory hover:bg-av-raised"
+                      className="block px-3 py-2 text-xs text-body hover:text-ink hover:bg-sunken"
                     >
                       Security & MFA Settings
                     </Link>
                     {isConfigured && (
                       <button
                         onClick={handleSignOut}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-xs text-rose-300 hover:bg-av-raised text-left"
+                        className="w-full flex items-center gap-2 px-3 py-2 text-xs text-rose-700 hover:bg-sunken text-left"
                       >
                         <LogOut size={13} />
                         <span>Sign Out</span>
@@ -331,13 +331,13 @@ export function AdminShell({
 
         {/* Awaiting Supabase Config Notice (Honest State Banner) */}
         {!isConfigured && (
-          <div className="bg-amber-500/10 border-b border-amber-500/30 px-4 py-2 flex items-center justify-between gap-3 text-xs text-amber-200">
+          <div className="bg-amber-500/10 border-b border-amber-500/30 px-4 py-2 flex items-center justify-between gap-3 text-xs text-amber-800">
             <div className="flex items-center gap-2">
-              <AlertTriangle size={14} className="text-amber-400 shrink-0" />
+              <AlertTriangle size={14} className="text-amber-800 shrink-0" />
               <span>
                 <strong>Awaiting Supabase Configuration:</strong> Add your project credentials in{' '}
-                <code className="px-1 py-0.5 rounded bg-av-abyss text-amber-100">.env.local</code>{' '}
-                and apply <code className="px-1 py-0.5 rounded bg-av-abyss text-amber-100">supabase/migrations/</code>{' '}
+                <code className="px-1 py-0.5 rounded bg-surface text-amber-800">.env.local</code>{' '}
+                and apply <code className="px-1 py-0.5 rounded bg-surface text-amber-800">supabase/migrations/</code>{' '}
                 to activate live auth, MFA, audit logs, and database persistence.
               </span>
             </div>
@@ -345,17 +345,17 @@ export function AdminShell({
         )}
 
         {/* Breadcrumb Bar */}
-        <div className="px-6 py-2.5 border-b border-pb-border/60 bg-av-canvas flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2 text-av-graphite">
-            <Link href="/admin" className="hover:text-av-ivory">
+        <div className="px-6 py-2.5 border-b border-line bg-page flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2 text-muted">
+            <Link href="/admin" className="hover:text-ink">
               Admin
             </Link>
             {activeNav && (
               <>
                 <span>/</span>
-                <span className="text-av-mist">{activeNav.section}</span>
+                <span className="text-body">{activeNav.section}</span>
                 <span>/</span>
-                <span className="text-av-ivory">{activeNav.item.label}</span>
+                <span className="text-ink">{activeNav.item.label}</span>
               </>
             )}
           </div>

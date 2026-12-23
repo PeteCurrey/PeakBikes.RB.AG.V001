@@ -93,7 +93,7 @@ export function Project01InterestForm({ brandSlug = 'alkota' }: { brandSlug?: st
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label htmlFor="p01-name" className="block text-xs font-semibold uppercase tracking-wider text-[#373B3E] mb-1">
+          <label htmlFor="p01-name" className="block text-xs font-semibold uppercase tracking-wider text-body mb-1">
             Full Name *
           </label>
           <input
@@ -103,11 +103,11 @@ export function Project01InterestForm({ brandSlug = 'alkota' }: { brandSlug?: st
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your name"
-            className="w-full px-3.5 py-2.5 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2] text-sm text-[#17191B] focus:outline-none focus:border-[#E65B27]"
+            className="w-full px-3.5 py-2.5 rounded-[4px] bg-page border border-line text-sm text-ink focus:outline-none focus:border-alkota"
           />
         </div>
         <div>
-          <label htmlFor="p01-email" className="block text-xs font-semibold uppercase tracking-wider text-[#373B3E] mb-1">
+          <label htmlFor="p01-email" className="block text-xs font-semibold uppercase tracking-wider text-body mb-1">
             Email Address *
           </label>
           <input
@@ -117,20 +117,20 @@ export function Project01InterestForm({ brandSlug = 'alkota' }: { brandSlug?: st
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="w-full px-3.5 py-2.5 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2] text-sm text-[#17191B] focus:outline-none focus:border-[#E65B27]"
+            className="w-full px-3.5 py-2.5 rounded-[4px] bg-page border border-line text-sm text-ink focus:outline-none focus:border-alkota"
           />
         </div>
       </div>
 
       <div>
-        <label htmlFor="p01-riding" className="block text-xs font-semibold uppercase tracking-wider text-[#373B3E] mb-1">
+        <label htmlFor="p01-riding" className="block text-xs font-semibold uppercase tracking-wider text-body mb-1">
           Primary Riding Focus
         </label>
         <select
           id="p01-riding"
           value={ridingStyle}
           onChange={(e) => setRidingStyle(e.target.value)}
-          className="w-full px-3.5 py-2.5 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2] text-sm text-[#17191B] focus:outline-none focus:border-[#E65B27]"
+          className="w-full px-3.5 py-2.5 rounded-[4px] bg-page border border-line text-sm text-ink focus:outline-none focus:border-alkota"
         >
           <option value="All-Mountain / Enduro">All-Mountain / Enduro</option>
           <option value="Alpine & Technical Trail">Alpine &amp; Technical Trail</option>
@@ -139,7 +139,7 @@ export function Project01InterestForm({ brandSlug = 'alkota' }: { brandSlug?: st
       </div>
 
       <div>
-        <label htmlFor="p01-notes" className="block text-xs font-semibold uppercase tracking-wider text-[#373B3E] mb-1">
+        <label htmlFor="p01-notes" className="block text-xs font-semibold uppercase tracking-wider text-body mb-1">
           Questions or Frame Size Interest (Optional)
         </label>
         <textarea
@@ -148,30 +148,30 @@ export function Project01InterestForm({ brandSlug = 'alkota' }: { brandSlug?: st
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Ask about R00 geometry, frame sizing, or development milestones..."
-          className="w-full px-3.5 py-2.5 rounded-[4px] bg-[#F7F7F5] border border-[#E5E5E2] text-sm text-[#17191B] focus:outline-none focus:border-[#E65B27]"
+          className="w-full px-3.5 py-2.5 rounded-[4px] bg-page border border-line text-sm text-ink focus:outline-none focus:border-alkota"
         />
       </div>
 
       <div className="space-y-2 pt-1">
-        <label className="flex items-start gap-2.5 text-xs text-[#373B3E] cursor-pointer">
+        <label className="flex items-start gap-2.5 text-xs text-body cursor-pointer">
           <input
             type="checkbox"
             checked={privacyConsent}
             onChange={(e) => setPrivacyConsent(e.target.checked)}
             required
-            className="mt-0.5 accent-[#E65B27]"
+            className="mt-0.5 accent-alkota"
           />
           <span>
             I agree to Peak Bikes processing this enquiry in accordance with the UK GDPR Privacy Notice. *
           </span>
         </label>
 
-        <label className="flex items-start gap-2.5 text-xs text-[#373B3E] cursor-pointer">
+        <label className="flex items-start gap-2.5 text-xs text-body cursor-pointer">
           <input
             type="checkbox"
             checked={marketingConsent}
             onChange={(e) => setMarketingConsent(e.target.checked)}
-            className="mt-0.5 accent-[#E65B27]"
+            className="mt-0.5 accent-alkota"
           />
           <span>
             Keep me informed of ALKOTA Project 01 engineering milestones and development updates (optional).
@@ -189,7 +189,7 @@ export function Project01InterestForm({ brandSlug = 'alkota' }: { brandSlug?: st
       <button
         type="submit"
         disabled={status === 'submitting'}
-        className="inline-flex items-center gap-2 rounded-[4px] bg-[#E65B27] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#C94A1B] transition-colors disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-[4px] bg-alkota-dark px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white hover:bg-alkota-dark transition-colors disabled:opacity-50"
       >
         <Send size={14} />
         {status === 'submitting' ? 'Submitting...' : 'Register Interest'}

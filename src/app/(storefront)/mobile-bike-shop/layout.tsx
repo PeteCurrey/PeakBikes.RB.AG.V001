@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic'
 
 export default function MobileBikeShopLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="pt-[112px]">
+    <div className="pt-[var(--nav-height)]">
       {isMobileServiceLive() && <MobileShopSubnav />}
       {children}
     </div>

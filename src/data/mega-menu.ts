@@ -12,23 +12,17 @@ export interface MegaMenuColumn {
 export interface MegaMenuCategory {
   id: string
   label: string
+  /** Used in the desktop header, where space is short */
+  shortLabel: string
   href: string
   columns: MegaMenuColumn[]
-  feature: {
-    eyebrow: string
-    title: string
-    body: string
-    href: string
-    cta: string
-    image: string
-    imageAlt: string
-  }
 }
 
 export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
   {
     id: 'bikes',
-    label: 'Shop Bikes',
+    label: 'Bikes',
+    shortLabel: 'Bikes',
     href: '/bikes',
     columns: [
       {
@@ -53,25 +47,18 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
       {
         heading: 'Choose a Bike',
         links: [
+          { label: 'Everything in the shop', href: '/shop', detail: 'Bikes, parts and clothing' },
           { label: 'All Bikes Catalogue', href: '/bikes/all', detail: 'Filter and compare every bike' },
           { label: 'Bike Builder', href: '/builder', detail: 'Plan a bike and check parts against it' },
           { label: 'Sizing & Geometry Guide', href: '/info/advice', detail: 'Reach, stack and frame size' },
         ],
       },
     ],
-    feature: {
-      eyebrow: 'Mountain Bikes',
-      title: 'Explore Mountain Bikes',
-      body: 'Compare trail, enduro and gravity bikes by travel, wheel size and frame material.',
-      href: '/bikes/mountain',
-      cta: 'View Mountain Bikes',
-      image: '/peak-bikes-hero.png',
-      imageAlt: 'Mountain biker riding a steep, rocky trail',
-    },
   },
   {
     id: 'components',
-    label: 'MTB Components',
+    label: 'Components',
+    shortLabel: 'Components',
     href: '/components',
     columns: [
       {
@@ -99,19 +86,11 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
     ],
-    feature: {
-      eyebrow: 'Components',
-      title: 'Upgrade What You Ride',
-      body: 'Suspension, brakes, drivetrain and wheels, with a workshop that can fit them.',
-      href: '/components',
-      cta: 'Shop Components',
-      image: '/images/editorial/hero-trail-line.jpg',
-      imageAlt: 'Mountain biker on a trail',
-    },
   },
   {
     id: 'protection',
-    label: 'Protection & Helmets',
+    label: 'Helmets & Protection',
+    shortLabel: 'Protection',
     href: '/helmets',
     columns: [
       {
@@ -131,19 +110,11 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
     ],
-    feature: {
-      eyebrow: 'Protection',
-      title: 'Helmets & Armour',
-      body: 'Choose protection to suit how and where you ride.',
-      href: '/helmets',
-      cta: 'Shop Protection',
-      image: '/images/editorial/hero-trail-line.jpg',
-      imageAlt: 'Mountain biker on a trail',
-    },
   },
   {
     id: 'clothing',
-    label: 'Trail Clothing',
+    label: 'Clothing',
+    shortLabel: 'Clothing',
     href: '/clothing',
     columns: [
       {
@@ -164,19 +135,11 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
     ],
-    feature: {
-      eyebrow: 'All-Weather Kit',
-      title: 'Ride Through the Year',
-      body: 'Jackets, layers, shoes and gloves for British weather.',
-      href: '/clothing',
-      cta: 'Shop Trail Clothing',
-      image: '/images/editorial/hero-trail-line.jpg',
-      imageAlt: 'Mountain biker on a trail',
-    },
   },
   {
     id: 'accessories',
-    label: 'MTB Accessories',
+    label: 'Accessories',
+    shortLabel: 'Accessories',
     href: '/accessories',
     columns: [
       {
@@ -196,19 +159,11 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
     ],
-    feature: {
-      eyebrow: 'Accessories',
-      title: 'Ready for the Next Ride',
-      body: 'Lights, tubeless spares, tools and cleaning kit.',
-      href: '/accessories',
-      cta: 'Shop Accessories',
-      image: '/images/editorial/hero-trail-line.jpg',
-      imageAlt: 'Mountain biker on a trail',
-    },
   },
   {
     id: 'brands',
     label: 'Brands',
+    shortLabel: 'Brands',
     href: '/brands',
     columns: [
       {
@@ -221,19 +176,11 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
     ],
-    feature: {
-      eyebrow: 'Brands',
-      title: 'Shop by Brand',
-      body: 'Read about the brands we list and see their parts in the catalogue.',
-      href: '/brands',
-      cta: 'Browse Brands',
-      image: '/images/editorial/components-detail.jpg',
-      imageAlt: 'Close view of mountain bike components',
-    },
   },
   {
     id: 'sale',
     label: 'Offers',
+    shortLabel: 'Offers',
     href: '/sale',
     columns: [
       {
@@ -247,19 +194,11 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
     ],
-    feature: {
-      eyebrow: 'Offers',
-      title: 'Current Offers',
-      body: 'Every reduced item in the catalogue, in one place.',
-      href: '/sale',
-      cta: 'Explore Offers',
-      image: '/images/editorial/riding-experience.jpg',
-      imageAlt: 'Mountain biker on a trail',
-    },
   },
   {
     id: 'services',
     label: 'Workshop & Mobile',
+    shortLabel: 'Workshop',
     href: '/services',
     columns: [
       {
@@ -287,14 +226,5 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
     ],
-    feature: {
-      eyebrow: 'Workshop',
-      title: 'Book Your Bike In',
-      body: 'Servicing and repairs at our Chesterfield workshop.',
-      href: '/services/workshop-booking',
-      cta: 'Book a Service',
-      image: '/images/login/supplier-workshop.jpg',
-      imageAlt: 'Bike workshop bench and tools',
-    },
   },
 ]

@@ -110,12 +110,12 @@ export function InventoryDashboard({
     <div className="space-y-5 w-full">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+          <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
             <Boxes size={18} />
           </div>
           <div>
-            <h1 className="text-xl text-av-ivory tracking-tight">Inventory & Stock Control</h1>
-            <p className="text-xs text-av-graphite">
+            <h1 className="text-xl text-ink tracking-tight">Inventory & Stock Control</h1>
+            <p className="text-xs text-muted">
               Variant/SKU ledger · Available = On Hand − Reserved − Damaged − Quarantined
             </p>
           </div>
@@ -126,8 +126,8 @@ export function InventoryDashboard({
         <div
           className={`p-3 rounded border text-xs flex items-center gap-2 ${
             feedback.ok
-              ? 'bg-pb-success/10 border-pb-success/30 text-pb-success'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+              ? 'bg-success/10 border-success/30 text-success'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-700'
           }`}
         >
           {feedback.ok ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
@@ -150,26 +150,26 @@ export function InventoryDashboard({
             value: isDbReady && canReadCost ? `£${totals.value.toFixed(0)}` : '—',
           },
         ].map((kpi) => (
-          <div key={kpi.label} className="p-3 rounded-lg bg-av-panel border border-pb-border">
-            <div className="text-[11px] text-av-graphite">{kpi.label}</div>
-            <div className="text-lg text-av-ivory mt-1 font-light">{kpi.value}</div>
+          <div key={kpi.label} className="p-3 rounded-lg bg-surface border border-line">
+            <div className="text-xs text-muted">{kpi.label}</div>
+            <div className="text-lg text-ink mt-1 font-normal">{kpi.value}</div>
           </div>
         ))}
       </div>
 
       {/* Filters */}
-      <div className="p-3 rounded-lg bg-av-panel border border-pb-border flex flex-wrap gap-2.5">
+      <div className="p-3 rounded-lg bg-surface border border-line flex flex-wrap gap-2.5">
         <input
           type="text"
           value={skuFilter}
           onChange={(e) => setSkuFilter(e.target.value)}
           placeholder="Filter by SKU or product name..."
-          className="flex-1 min-w-[200px] px-3 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory"
+          className="flex-1 min-w-[200px] px-3 py-1.5 rounded bg-page border border-line text-xs text-ink"
         />
         <select
           value={locationFilter}
           onChange={(e) => setLocationFilter(e.target.value)}
-          className="px-2.5 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-mist"
+          className="px-2.5 py-1.5 rounded bg-page border border-line text-xs text-body"
         >
           <option value="all">All Locations</option>
           {locations.map((l) => (
@@ -181,7 +181,7 @@ export function InventoryDashboard({
         <select
           value={brandFilter}
           onChange={(e) => setBrandFilter(e.target.value)}
-          className="px-2.5 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-mist"
+          className="px-2.5 py-1.5 rounded bg-page border border-line text-xs text-body"
         >
           <option value="all">All Brands</option>
           {brands.map((b) => (
@@ -193,7 +193,7 @@ export function InventoryDashboard({
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-2.5 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-mist"
+          className="px-2.5 py-1.5 rounded bg-page border border-line text-xs text-body"
         >
           <option value="all">All Categories</option>
           {categories.map((c) => (
@@ -205,17 +205,17 @@ export function InventoryDashboard({
       </div>
 
       {/* Inventory Levels Table */}
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
+      <div className="rounded-lg bg-surface border border-line overflow-hidden">
         {!isDbReady ? (
-          <div className="p-5 text-xs text-av-mist">
-            Awaiting Supabase migration <code className="text-av-ivory">202612210004_inventory_suppliers_po.sql</code>.
+          <div className="p-5 text-xs text-body">
+            Awaiting Supabase migration <code className="text-ink">202612210004_inventory_suppliers_po.sql</code>.
           </div>
         ) : filtered.length === 0 ? (
-          <div className="p-5 text-xs text-av-graphite">No inventory records match the filter.</div>
+          <div className="p-5 text-xs text-muted">No inventory records match the filter.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+              <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
                 <tr>
                   <th className="px-3 py-2.5">SKU / Variant</th>
                   <th className="px-3 py-2.5">Location</th>
@@ -227,28 +227,28 @@ export function InventoryDashboard({
                   {canAdjust && <th className="px-3 py-2.5 text-right">Action</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pb-border/60">
+              <tbody className="divide-y divide-line">
                 {filtered.map((row) => (
-                  <tr key={row.id} className="hover:bg-av-raised/40">
+                  <tr key={row.id} className="hover:bg-sunken/40">
                     <td className="px-3 py-2.5">
-                      <div className="text-av-ivory">{row.product_variants?.products?.name}</div>
-                      <div className="text-[11px] font-mono text-av-graphite">
+                      <div className="text-ink">{row.product_variants?.products?.name}</div>
+                      <div className="text-xs font-mono text-muted">
                         {row.product_variants?.sku} · {row.product_variants?.title}
                       </div>
                     </td>
-                    <td className="px-3 py-2.5 text-av-mist">{row.stock_locations?.name}</td>
-                    <td className="px-3 py-2.5 text-right text-av-ivory">{row.on_hand}</td>
-                    <td className="px-3 py-2.5 text-right text-amber-300">{row.reserved}</td>
-                    <td className="px-3 py-2.5 text-right text-pb-success">{row.available_to_sell}</td>
-                    <td className="px-3 py-2.5 text-right text-av-accent">{row.incoming}</td>
-                    <td className="px-3 py-2.5 text-right text-rose-300">
+                    <td className="px-3 py-2.5 text-body">{row.stock_locations?.name}</td>
+                    <td className="px-3 py-2.5 text-right text-ink">{row.on_hand}</td>
+                    <td className="px-3 py-2.5 text-right text-amber-800">{row.reserved}</td>
+                    <td className="px-3 py-2.5 text-right text-success">{row.available_to_sell}</td>
+                    <td className="px-3 py-2.5 text-right text-brand">{row.incoming}</td>
+                    <td className="px-3 py-2.5 text-right text-rose-700">
                       {(row.damaged ?? 0) + (row.quarantined ?? 0)}
                     </td>
                     {canAdjust && (
                       <td className="px-3 py-2.5 text-right">
                         <button
                           onClick={() => setAdjustTarget(row)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-av-canvas border border-pb-border text-av-mist hover:text-av-ivory"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-page border border-line text-body hover:text-ink"
                         >
                           <Plus size={11} />
                           <span>Adjust</span>
@@ -264,17 +264,17 @@ export function InventoryDashboard({
       </div>
 
       {/* Recent Stock Movements Ledger */}
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
-        <div className="px-4 py-3 border-b border-pb-border flex items-center gap-2 text-sm text-av-ivory">
-          <ClipboardCheck size={15} className="text-av-accent" />
+      <div className="rounded-lg bg-surface border border-line overflow-hidden">
+        <div className="px-4 py-3 border-b border-line flex items-center gap-2 text-sm text-ink">
+          <ClipboardCheck size={15} className="text-brand" />
           <span>Recent Stock Movements (Immutable Ledger)</span>
         </div>
         {initialMovements.length === 0 ? (
-          <div className="p-4 text-xs text-av-graphite">No stock movements recorded yet.</div>
+          <div className="p-4 text-xs text-muted">No stock movements recorded yet.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+              <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
                 <tr>
                   <th className="px-3 py-2">Time</th>
                   <th className="px-3 py-2">SKU</th>
@@ -283,18 +283,18 @@ export function InventoryDashboard({
                   <th className="px-3 py-2">Reason</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pb-border/60">
+              <tbody className="divide-y divide-line">
                 {initialMovements.map((m) => (
-                  <tr key={m.id} className="hover:bg-av-raised/40">
-                    <td className="px-3 py-2 text-av-graphite whitespace-nowrap">
+                  <tr key={m.id} className="hover:bg-sunken/40">
+                    <td className="px-3 py-2 text-muted whitespace-nowrap">
                       {new Date(m.created_at).toLocaleString('en-GB')}
                     </td>
-                    <td className="px-3 py-2 font-mono text-av-ivory">{m.product_variants?.sku}</td>
-                    <td className="px-3 py-2 font-mono text-av-accent">{m.movement_type}</td>
-                    <td className="px-3 py-2 text-right text-av-mist">
+                    <td className="px-3 py-2 font-mono text-ink">{m.product_variants?.sku}</td>
+                    <td className="px-3 py-2 font-mono text-brand">{m.movement_type}</td>
+                    <td className="px-3 py-2 text-right text-body">
                       {m.qty_before} → {m.qty_after} ({m.qty_change >= 0 ? `+${m.qty_change}` : m.qty_change})
                     </td>
-                    <td className="px-3 py-2 text-av-mist">{m.reason}</td>
+                    <td className="px-3 py-2 text-body">{m.reason}</td>
                   </tr>
                 ))}
               </tbody>
@@ -305,23 +305,23 @@ export function InventoryDashboard({
 
       {/* Stock Adjustment Modal */}
       {adjustTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-av-abyss/80 px-4">
-          <div className="w-full max-w-md bg-av-panel border border-pb-border rounded-lg p-5 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface px-4">
+          <div className="w-full max-w-md bg-surface border border-line rounded-lg p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm text-av-ivory">
+              <h2 className="text-sm text-ink">
                 Record Stock Movement ({adjustTarget.product_variants?.sku})
               </h2>
-              <button onClick={() => setAdjustTarget(null)} className="text-av-mist">
+              <button onClick={() => setAdjustTarget(null)} className="text-body">
                 <X size={15} />
               </button>
             </div>
             <form onSubmit={handleAdjustSubmit} className="space-y-3">
               <div>
-                <label className="block text-xs text-av-mist mb-1">Movement Type</label>
+                <label className="block text-xs text-body mb-1">Movement Type</label>
                 <select
                   value={movementType}
                   onChange={(e) => setMovementType(e.target.value)}
-                  className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory"
+                  className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink"
                 >
                   <option value="stock_correction">Stock Correction</option>
                   <option value="goods_received">Goods Received</option>
@@ -332,17 +332,17 @@ export function InventoryDashboard({
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-av-mist mb-1">Quantity Delta (e.g. +5 or -2)</label>
+                <label className="block text-xs text-body mb-1">Quantity Delta (e.g. +5 or -2)</label>
                 <input
                   type="number"
                   required
                   value={qtyDelta}
                   onChange={(e) => setQtyDelta(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory"
+                  className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink"
                 />
               </div>
               <div>
-                <label className="block text-xs text-av-mist mb-1">Audit Reason</label>
+                <label className="block text-xs text-body mb-1">Audit Reason</label>
                 <input
                   type="text"
                   required
@@ -350,21 +350,21 @@ export function InventoryDashboard({
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="e.g. Cycle count variance verified"
-                  className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory"
+                  className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setAdjustTarget(null)}
-                  className="px-3 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-mist"
+                  className="px-3 py-1.5 rounded bg-page border border-line text-xs text-body"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-1.5 rounded bg-av-accent text-av-abyss text-xs font-normal"
+                  className="px-4 py-1.5 rounded bg-brand text-white text-xs font-normal"
                 >
                   {submitting ? 'Saving...' : 'Commit Movement'}
                 </button>

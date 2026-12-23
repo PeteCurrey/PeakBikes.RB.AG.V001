@@ -11,7 +11,7 @@ const TOPICS = [
 ] as const
 
 const FIELD =
-  'w-full rounded-[4px] border border-[#74787B] bg-white px-3.5 py-3 text-base text-[#17191B] focus:outline-none focus:ring-2 focus:ring-[#4A6B4E]'
+  'w-full rounded-[4px] border border-muted bg-white px-3.5 py-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-brand'
 
 export function ContactForm() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle')
@@ -52,9 +52,9 @@ export function ContactForm() {
 
   if (status === 'sent') {
     return (
-      <div role="status" className="rounded-[4px] border border-[#4A6B4E]/40 bg-[#D9E2D4]/45 p-6">
+      <div role="status" className="rounded-[4px] border border-brand/40 bg-sage/45 p-6">
         <h2 className="text-xl font-medium">Message sent</h2>
-        <p className="mt-2 text-base text-[#373B3E]">Thank you. We will reply to the email address you gave us.</p>
+        <p className="mt-2 text-base text-body">Thank you. We will reply to the email address you gave us.</p>
       </div>
     )
   }
@@ -102,13 +102,13 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === 'sending'}
-        className="min-h-[48px] rounded-[4px] bg-[#17191B] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#4A6B4E] disabled:opacity-60"
+        className="min-h-[48px] rounded-[4px] bg-night px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand disabled:opacity-60"
       >
         {status === 'sending' ? 'Sending…' : 'Send message'}
       </button>
-      <p className="text-sm text-[#5C6063]">
+      <p className="text-sm text-muted">
         We use your details only to answer you. See our{' '}
-        <Link to="/legal/privacy" className="underline underline-offset-2 hover:text-[#4A6B4E]">
+        <Link to="/legal/privacy" className="underline underline-offset-2 hover:text-brand">
           privacy notice
         </Link>
         .

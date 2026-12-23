@@ -13,7 +13,7 @@ export default async function AdminBrandsPage() {
 
   if (isConfigured && (!ctx.profile || !hasPermission(ctx.profile.permissions, 'products:read'))) {
     return (
-      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-200">
+      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700">
         403 Forbidden — Missing permission: <code>products:read</code>
       </div>
     )
@@ -42,20 +42,20 @@ export default async function AdminBrandsPage() {
   return (
     <div className="space-y-5 w-full">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+        <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
           <Award size={18} />
         </div>
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">Brands &amp; Editorial CMS</h1>
-          <p className="text-xs text-av-graphite">
+          <h1 className="text-xl text-ink tracking-tight">Brands &amp; Editorial CMS</h1>
+          <p className="text-xs text-muted">
             Manage specialist cycling brands, editorial content, FAQs, publication status, and SEO indexing eligibility
           </p>
         </div>
       </div>
 
       {!isDbReady ? (
-        <div className="p-5 rounded-lg bg-av-panel border border-pb-border text-xs text-av-mist">
-          Awaiting Supabase schema migration (<code className="text-av-ivory">brands</code> table).
+        <div className="p-5 rounded-lg bg-surface border border-line text-xs text-body">
+          Awaiting Supabase schema migration (<code className="text-ink">brands</code> table).
         </div>
       ) : (
         <AdminBrandsManager initialBrands={brands} initialSeo={seoRows} canWrite={canWrite} />

@@ -2,584 +2,116 @@
 @tailwind components;
 @tailwind utilities;
 
-/* =============================================
-   AVORRIA NOCTURNE DESIGN SYSTEM, PEAK BIKES
-   ============================================= */
-
+/* Colours live in tailwind.config.js. This file holds layout sizes, type and
+   the few shared pieces that every page uses. */
 :root {
-  /* Directive 016 Specialist Retail Light Tokens */
-  --pb-bg:               #F7F7F5;
-  --pb-surface:          #FFFFFF;
-  --pb-graphite:         #17191B;
-  --pb-slate:            #373B3E;
-  --pb-muted-text:       #74787B;
-  --pb-border-light:     #E5E5E2;
-  --pb-trail-orange:     #739376;
-  --pb-trail-orange-dark:#4A6B4E;
-  --pb-sage:             #D9E2D4;
-
-  /* Surfaces (Dark Editorial & Admin defaults) */
-  --av-abyss:   #060A14;
-  --av-canvas:  #0A1020;
-  --av-panel:   #111A2E;
-  --av-raised:  #17223A;
-  --av-line:    rgba(169, 178, 195, 0.14);
-  --av-line-strong: rgba(169, 178, 195, 0.32);
-
-  /* RGB triplets for Tailwind opacity modifiers */
-  --av-abyss-rgb: 6 10 20;
-  --av-canvas-rgb: 10 16 32;
-  --av-panel-rgb: 17 26 46;
-  --av-raised-rgb: 23 34 58;
-  --av-ivory-rgb: 242 238 230;
-  --av-mist-rgb: 169 178 195;
-  --av-graphite-rgb: 124 134 154;
-  --av-accent-rgb: 115 147 118;
-  --pb-orange-bright-rgb: 135 168 138;
-  --pb-border-rgb: 169 178 195;
-  --pb-border-alpha: 0.14;
-  --pb-success-rgb: 61 255 168;
-
-  /* Text */
-  --av-ivory:    #F2EEE6;
-  --av-mist:     #A9B2C3;
-  --av-graphite: #7C869A;
-
-  /* Accent: Turquoise */
-  --av-electric-blue: #739376;
-  --av-accent: var(--av-electric-blue);
-  --av-accent-soft: rgba(115, 147, 118, 0.22);
-
-  /* Scrim */
-  --av-scrim-rgb: 6, 10, 20;
-
-  /* Motion */
-  --av-ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
-  --av-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
-  --av-dur-fast:   240ms;
-  --av-dur-base:   700ms;
-  --av-dur-slow:   1400ms;
-
-  /* Legacy aliases mapped to Nocturne */
-  --pb-black:       var(--av-canvas);
-  --pb-black-deep:  var(--av-abyss);
-  --pb-black-card:  var(--av-panel);
-  --pb-orange:      var(--av-accent);
-  --pb-orange-dark: #4A6B4E;
-  --pb-white:       var(--av-ivory);
-  --pb-border:      var(--av-line);
-  --pb-muted:       var(--av-mist);
-  --pb-header-height: 72px;
-  --pb-nav-height: 112px;
-  --pb-transition:  var(--av-ease-out);
-
-  /* Directive 022 Standardised Design System Tokens */
-  --pb-container-max: 1440px;
-  --pb-content-max:   1280px;
-  --pb-gutter-sm:     1.25rem;
-  --pb-gutter-md:     2rem;
-  --pb-gutter-lg:     2.5rem;
-  --pb-section-y:     4.5rem;
-  --pb-section-y-sm:  3rem;
-  --pb-radius-sm:     2px;
-  --pb-radius-md:     4px;
-  --pb-btn-h:         44px;
-  --pb-input-h:       44px;
-
-  /* Typography Scale */
-  --pb-text-display:  clamp(2.5rem, 1.5rem + 4vw, 5.25rem);
-  --pb-text-h1:       clamp(2rem, 1.3rem + 2.5vw, 3.5rem);
-  --pb-text-h2:       clamp(1.625rem, 1.25rem + 1.5vw, 2.5rem);
-  --pb-text-h3:       clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
-  --pb-text-h4:       1.125rem;
-  --pb-text-body-lg:  1.125rem;
-  --pb-text-body:     1rem;
-  --pb-text-body-sm:  0.875rem;
-  --pb-text-label:    0.75rem;
-  --pb-text-caption:  0.6875rem;
-
-  /* ThreeDCanScroll tokens */
-  --rb-navy:       #060A14;
-  --rb-navy-deep:  #0A1020;
-  --rb-red:        #739376;
-  --rb-yellow:     #F2EEE6;
+  --nav-height: 112px; /* the fixed header: a 64px row and a 48px row */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  *, *::before, *::after {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html {
+    overflow-x: clip;
+    scroll-padding-top: calc(var(--nav-height) + 1rem);
+  }
+
+  body {
+    @apply bg-page text-ink;
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 400;
+  }
+
+  strong, b, th {
+    font-weight: 600;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+    outline-style: solid;
+  }
 }
 
-strong, b, th {
-  font-weight: 600;
-}
-
-html {
-  overflow-x: clip;
-}
-
-body {
-  margin: 0;
-  padding: 0;
-  background-color: var(--pb-bg);
-  color: var(--pb-graphite);
-  font-family: var(--font-work), 'Work Sans', sans-serif;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 1.65;
-  letter-spacing: 0.002em;
-  overflow-x: clip;
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: var(--av-abyss); }
-::-webkit-scrollbar-thumb { background: var(--av-raised); border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: var(--av-accent); }
-
-/* Scoped Light Theme for /admin Dashboard */
-.admin-light-theme {
-  --av-abyss: #FFFFFF;
-  --av-canvas: #F7F7F5;
-  --av-panel: #FFFFFF;
-  --av-raised: #F0F0EC;
-  --av-line: #E5E5E2;
-  --av-ivory: #17191B;
-  --av-mist: #373B3E;
-  --av-graphite: #64696E;
-  --av-accent: #4A6B4E;
-  --av-abyss-rgb: 255 255 255;
-  --av-canvas-rgb: 247 247 245;
-  --av-panel-rgb: 255 255 255;
-  --av-raised-rgb: 240 240 236;
-  --av-ivory-rgb: 23 25 27;
-  --av-mist-rgb: 55 59 62;
-  --av-graphite-rgb: 100 105 110;
-  --av-accent-rgb: 74 107 78;
-  --pb-orange-bright-rgb: 57 84 60;
-  --pb-border-rgb: 229 229 226;
-  --pb-border-alpha: 1;
-  --pb-success-rgb: 4 120 87;
-  color: #17191B;
-  background-color: #F7F7F5;
-}
-
-.admin-light-theme .text-rose-200,
-.admin-light-theme .text-rose-300 {
-  color: #BE123C;
-}
-
-.admin-light-theme .text-amber-100,
-.admin-light-theme .text-amber-200,
-.admin-light-theme .text-amber-300 {
-  color: #92400E;
-}
-
-.admin-light-theme .text-emerald-200,
-.admin-light-theme .text-emerald-300 {
-  color: #047857;
-}
-
-.admin-light-theme .text-sky-300 {
-  color: #0369A1;
-}
-
-/* =============================================
-   TYPOGRAPHY (Work Sans 200 & 300 only)
-   ============================================= */
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-work), 'Work Sans', sans-serif;
-  font-weight: 300;
-}
-
-.pb-title {
-  font-family: var(--font-work), 'Work Sans', sans-serif;
-  font-weight: 200;
-  letter-spacing: -0.025em;
-  line-height: 1.02;
-}
-
-.pb-section-title {
-  font-family: var(--font-work), 'Work Sans', sans-serif;
-  font-weight: 300;
-  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 4.25rem);
-  letter-spacing: -0.015em;
-  line-height: 1.08;
-}
-
-/* =============================================
-   HIDE SCROLLBAR (RAILS)
-   ============================================= */
-.hide-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.hide-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* =============================================
-   GLASSMORPHISM NAV (Avorria A7)
-   ============================================= */
-.nav-transparent {
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border-bottom: 1px solid transparent;
-}
-
-.glass-nav {
-  background: rgba(10, 16, 32, 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--av-line);
-}
-
-.glass-nav-solid {
-  background: rgba(10, 16, 32, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--av-line);
-}
-
-/* =============================================
-   CARD HOVER EFFECTS (No drop shadows)
-   ============================================= */
-.pb-card-hover {
-  transition: background-color var(--av-dur-fast) var(--av-ease-out), box-shadow var(--av-dur-fast) var(--av-ease-out);
-}
-.pb-card-hover:hover {
-  background-color: var(--av-raised);
-  box-shadow: inset 0 0 0 1px var(--av-accent-soft);
-}
-
-.pb-img-zoom img {
-  transition: transform 700ms var(--av-ease-out);
-}
-.pb-img-zoom:hover img {
-  transform: scale(1.04);
-}
-
-/* =============================================
-   ACCENT GLOW & LINK UNDERLINE (Avorria)
-   ============================================= */
-.pb-glow {
-  box-shadow: 0 0 30px rgba(115, 147, 118, 0.28), 0 0 60px rgba(115, 147, 118, 0.12);
-}
-
-.pb-glow-text {
-  text-shadow: 0 0 32px rgba(115, 147, 118, 0.35);
-}
-
-.av-link-underline {
-  position: relative;
-}
-.av-link-underline::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 320ms var(--av-ease-out);
-}
-.av-link-underline:hover::after {
-  transform: scaleX(1);
-}
-
-/* =============================================
-   PROGRESS BAR ANIMATION
-   ============================================= */
-@keyframes progress {
-  from { width: 0%; }
-  to   { width: 100%; }
-}
-
-.progress-animate {
-  animation: progress linear forwards;
-}
-
-/* =============================================
-   NAVIGATION DRAWER OVERLAY
-   ============================================= */
-.nav-overlay {
-  background: rgba(2, 8, 4, 0.92);
-  backdrop-filter: blur(8px);
-}
-
-/* =============================================
-   DRAG CURSOR FOR RAILS
-   ============================================= */
-.draggable-rail {
-  cursor: grab;
-  user-select: none;
-}
-.draggable-rail:active {
-  cursor: grabbing;
-}
-
-/* =============================================
-   BUTTON VARIANTS
-   ============================================= */
-.pb-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--av-accent);
-  color: var(--av-canvas);
-  font-family: 'Work Sans', sans-serif;
-  font-weight: 300;
-  font-size: 0.9375rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 12px 24px;
-  border-radius: 2px;
-  text-decoration: none;
-  transition: background 240ms var(--av-ease-out), transform 240ms var(--av-ease-out), box-shadow 240ms var(--av-ease-out);
-  border: none;
-  cursor: pointer;
-  position: relative;
+/* The page behind an open dialog must not scroll */
+html:has(dialog[open]) {
   overflow: hidden;
 }
-.pb-btn-primary::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(255,255,255,0.14), transparent);
-  opacity: 0;
-  transition: opacity 240ms var(--av-ease-out);
-}
-.pb-btn-primary:hover {
-  background: #87A88A;
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(115, 147, 118, 0.25);
-}
-.pb-btn-primary:hover::before { opacity: 1; }
 
-.pb-btn-outline {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: transparent;
-  color: var(--av-ivory);
-  font-family: 'Work Sans', sans-serif;
-  font-weight: 300;
-  font-size: 0.9375rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 11px 24px;
-  border-radius: 2px;
-  text-decoration: none;
-  border: 1px solid var(--av-line-strong);
-  transition: border-color 240ms var(--av-ease-out), background 240ms var(--av-ease-out), transform 240ms var(--av-ease-out);
-  cursor: pointer;
-}
-.pb-btn-outline:hover {
-  border-color: var(--av-accent);
-  background: rgba(115, 147, 118, 0.08);
-  transform: translateY(-1px);
-}
-
-.pb-btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  color: var(--av-mist);
-  font-family: 'Work Sans', sans-serif;
-  font-weight: 300;
-  font-size: 0.85rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 8px 0;
-  text-decoration: none;
-  border: none;
-  cursor: pointer;
-  transition: color 240ms var(--av-ease-out);
-}
-.pb-btn-ghost:hover { color: var(--av-accent); }
-
-/* =============================================
-   SECTION SPACING
-   ============================================= */
-.pb-section {
-  padding: 80px 0;
-}
-
-@media (max-width: 768px) {
-  .pb-section { padding: 48px 0; }
-}
-
-/* =============================================
-   CATEGORY PILL / TAG
-   ============================================= */
-.pb-tag {
-  display: inline-block;
-  font-family: var(--font-work), 'Work Sans', sans-serif;
-  font-weight: 600;
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 4px 10px;
-  border-radius: 2px;
-  background: var(--pb-orange);
-  color: white;
-}
-
-.pb-tag-outline {
-  background: transparent;
-  border: 1px solid rgba(255,255,255,0.35);
-  color: rgba(255,255,255,0.75);
-}
-
-.pb-tag-sale {
-  background: #ef4444;
-}
-
-.pb-tag-new {
-  background: var(--pb-orange);
-}
-
-/* =============================================
-   MEGA MENU
-   ============================================= */
-.mega-menu {
-  background: rgba(5, 13, 10, 0.97);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-bottom: 1px solid rgba(26, 48, 32, 0.8);
-}
-
-/* =============================================
-   SECTION DIVIDER ACCENT
-   ============================================= */
-.pb-accent-line::before {
-  content: '';
-  display: block;
-  width: 48px;
-  height: 3px;
-  background: var(--pb-orange);
-  margin-bottom: 16px;
-  border-radius: 2px;
-}
-
-/* =============================================
-   CINEMATIC HERO STYLES
-   ============================================= */
-.hero-text-shadow {
-  text-shadow: 0 4px 32px rgba(0,0,0,0.7), 0 2px 8px rgba(0,0,0,0.5);
-}
-
-/* =============================================
-   RED BULL COMPONENT CSS, required by ThreeDCanScroll
-   Copied verbatim from Red Bull index.css
-   ============================================= */
-.rb-title {
-  font-family: var(--font-work), 'Work Sans', sans-serif;
-  font-weight: 200;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  line-height: 1.0;
-}
-
-.rb-tag {
-  display: inline-block;
-  font-family: var(--font-work), 'Work Sans', sans-serif;
-  font-weight: 600;
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 2px;
-  background: var(--rb-red);
-  color: white;
-}
-
-.rb-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--rb-red);
-  color: white;
-  font-family: var(--font-work), 'Work Sans', sans-serif;
-  font-weight: 600;
-  font-size: 0.9rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  padding: 10px 20px;
-  border-radius: 2px;
-  text-decoration: none;
-  transition: background 0.2s ease;
-  border: none;
-  cursor: pointer;
-}
-.rb-btn-primary:hover { background: #4A6B4E; }
-
-.rb-btn-outline {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  color: white;
-  font-family: var(--font-work), 'Work Sans', sans-serif;
-  font-weight: 600;
-  font-size: 0.9rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  padding: 9px 20px;
-  border-radius: 2px;
-  text-decoration: none;
-  border: 1.5px solid rgba(255,255,255,0.4);
-  transition: border-color 0.2s ease, background 0.2s ease;
-  cursor: pointer;
-}
-.rb-btn-outline:hover {
-  border-color: white;
-  background: rgba(255,255,255,0.08);
-}
-
-@keyframes live-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(1.1); }
-}
-.live-pulse {
-  animation: live-pulse 1.5s ease-in-out infinite;
-}
-
-/* =============================================
-   EXPLORE BUTTON ANIMATION (TAFM pattern)
-   ============================================= */
-@keyframes pbBurgerBar {
-  0%,
-  28% {
-    background-color: #739376;
-    transform: scaleX(1.12);
+@layer components {
+  /* Work Sans 200: the large first line of a page, nothing else. */
+  .title-hero {
+    font-weight: 200;
+    letter-spacing: -0.025em;
+    line-height: 1.04;
   }
-  36%,
-  92% {
-    background-color: currentColor;
-    transform: scaleX(1);
+
+  .title-section {
+    font-weight: 300;
+    font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem);
+    letter-spacing: -0.015em;
+    line-height: 1.12;
   }
-  100% {
-    background-color: #739376;
-    transform: scaleX(1.12);
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.16em] text-brand;
   }
-}
 
-.explore-btn:hover .burger-bar-1 {
-  animation: pbBurgerBar 1.35s ease-in-out infinite 0s;
-}
+  .wrap {
+    @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-10;
+  }
 
-.explore-btn:hover .burger-bar-2 {
-  animation: pbBurgerBar 1.35s ease-in-out infinite 0.45s;
-}
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
 
-.explore-btn:hover .burger-bar-3 {
-  animation: pbBurgerBar 1.35s ease-in-out infinite 0.9s;
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-dark;
+  }
+
+  .btn-secondary {
+    @apply border border-line-strong bg-surface text-ink hover:border-ink;
+  }
+
+  /* For buttons on photographs and dark sections */
+  .btn-on-dark {
+    @apply border border-white/60 bg-night/40 text-white hover:bg-white hover:text-ink;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+
+  .field {
+    @apply min-h-[48px] w-full rounded border border-line-strong bg-surface px-3 text-base text-ink placeholder:text-muted;
+  }
+
+  .tag {
+    @apply inline-block rounded-sm bg-brand px-2.5 py-1 text-xs font-semibold text-white;
+  }
+
+  .img-zoom img {
+    transition: transform 700ms var(--ease-out);
+  }
+  .img-zoom:hover img {
+    transform: scale(1.03);
+  }
+
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -589,18 +121,4 @@ h1, h2, h3, h4, h5, h6 {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .explore-btn:hover .burger-bar-1,
-  .explore-btn:hover .burger-bar-2,
-  .explore-btn:hover .burger-bar-3 {
-    animation: none !important;
-    transform: none !important;
-  }
 }
-
-/* Accessible focus ring across storefront */
-:focus-visible {
-  outline: 2px solid #739376;
-  outline-offset: 2px;
-}
-
-

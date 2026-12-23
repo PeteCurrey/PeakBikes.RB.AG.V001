@@ -13,7 +13,7 @@ export default async function SalesAnalyticsPage() {
 
   if (isConfigured && (!ctx.profile || !hasPermission(ctx.profile.permissions, 'analytics:read'))) {
     return (
-      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-200">
+      <div className="p-6 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700">
         403 Forbidden — Missing permission: <code>analytics:read</code>
       </div>
     )
@@ -84,12 +84,12 @@ export default async function SalesAnalyticsPage() {
   return (
     <div className="space-y-5 w-full">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+        <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
           <TrendingUp size={18} />
         </div>
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">Sales & Margin Reconciliation</h1>
-          <p className="text-xs text-av-graphite">
+          <h1 className="text-xl text-ink tracking-tight">Sales & Margin Reconciliation</h1>
+          <p className="text-xs text-muted">
             Reconciled directly from paid orders, confirmed refunds, VAT snapshots, and variant COGS
           </p>
         </div>
@@ -97,15 +97,15 @@ export default async function SalesAnalyticsPage() {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {metrics.map((m) => (
-          <div key={m.label} className="p-4 rounded-lg bg-av-panel border border-pb-border">
-            <div className="text-xs text-av-graphite">{m.label}</div>
-            <div className="text-xl text-av-ivory mt-1 font-light">{m.value}</div>
+          <div key={m.label} className="p-4 rounded-lg bg-surface border border-line">
+            <div className="text-xs text-muted">{m.label}</div>
+            <div className="text-xl text-ink mt-1 font-normal">{m.value}</div>
           </div>
         ))}
       </div>
 
       {isDbReady && summary.itemsMissingCostCount > 0 && canReadCost && (
-        <div className="p-3 rounded bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
+        <div className="p-3 rounded bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800">
           Note: {summary.itemsMissingCostCount} sold unit(s) have no recorded purchase cost (`unit_cost_gbp`); COGS & margin reflect known costs only.
         </div>
       )}

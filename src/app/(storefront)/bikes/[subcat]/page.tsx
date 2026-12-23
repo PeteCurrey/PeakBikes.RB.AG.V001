@@ -93,7 +93,7 @@ export default async function BikesSubcatPage({
   }
 
   return (
-    <Suspense fallback={<div className="min-h-screen bg-av-canvas" />}>
+    <Suspense fallback={<div className="min-h-screen bg-page" />}>
       <PlpPage />
     </Suspense>
   )

@@ -1,167 +1,101 @@
 "use client"
 
-import React, { useState, useEffect, useRef } from 'react'
-import { Link } from "@/lib/next-link"
-import { motion, AnimatePresence } from 'framer-motion'
-import { X, Search, ArrowRight, Tag, Sparkles } from 'lucide-react'
+import React, { useState } from 'react'
+import { Search, X } from 'lucide-react'
+import { Link } from '@/lib/next-link'
 import { useCart } from '../../context/CartContext.jsx'
 import { useStorefrontCatalogue } from '../../context/StorefrontCatalogueContext.jsx'
+import { Modal } from '../ui/Modal'
 
-const categoryShortcuts = [
-  { label: 'Full Suspension', url: '/bikes/full-suspension' },
-  { label: 'Hardtail MTBs', url: '/bikes/hardtail' },
-  { label: 'Electric MTBs (e-MTB)', url: '/bikes/electric' },
-  { label: 'Downhill & Gravity', url: '/bikes/downhill' },
-  { label: 'Suspension Forks & Shocks', url: '/components/forks' },
-  { label: 'Helmets & Body Armour', url: '/helmets' },
+const SHORTCUTS = [
+  { label: 'Full suspension', url: '/bikes/full-suspension' },
+  { label: 'Hardtails', url: '/bikes/hardtail' },
+  { label: 'Electric', url: '/bikes/electric' },
+  { label: 'Forks', url: '/components/forks' },
+  { label: 'Helmets', url: '/helmets' },
+  { label: 'Repairs', url: '/services/repairs' },
 ]
 
 export default function SearchModal() {
-  const { isSearchOpen } = useCart()
-  // Mounted only while open, so every search starts empty
-  return isSearchOpen ? <SearchPanel /> : null
+  const { isSearchOpen, searchQuery } = useCart()
+  // Mounted only while open, so every search starts from what was typed in the header
+  return isSearchOpen ? <SearchPanel initialQuery={searchQuery} /> : null
 }
 
-function SearchPanel() {
+function SearchPanel({ initialQuery }) {
   const { products } = useStorefrontCatalogue()
   const { closeSearch } = useCart()
-  const [query, setQuery] = useState('')
-  const inputRef = useRef(null)
+  const [query, setQuery] = useState(initialQuery || '')
 
-  useEffect(() => {
-    const focusTimer = setTimeout(() => inputRef.current?.focus(), 80)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      clearTimeout(focusTimer)
-      document.body.style.overflow = ''
-    }
-  }, [])
-
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') closeSearch() }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [closeSearch])
-
-  // Filter products matching query
-  const filteredProducts = query.trim()
-    ? products.filter(p =>
-        p.name.toLowerCase().includes(query.toLowerCase()) ||
-        p.brand.toLowerCase().includes(query.toLowerCase()) ||
-        p.category.toLowerCase().includes(query.toLowerCase())
-      )
-    : []
+  const term = query.trim().toLowerCase()
+  const matches = term ? products.filter((p) => [p.name, p.brand, p.category].some((text) => (text || '').toLowerCase().includes(term))) : []
 
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[110] flex flex-col bg-pb-black-deep/95 backdrop-blur-xl"
-      >
-        {/* Top Search Input Bar */}
-        <div className="flex items-center gap-4 px-6 lg:px-16 py-6 border-b border-pb-border/80 bg-pb-black">
-          <Search size={24} className="text-pb-orange flex-shrink-0" />
+    <Modal label="Search" onClose={closeSearch} placement="full">
+      <div className="sticky top-0 z-10 border-b border-line bg-surface">
+        <div className="wrap flex items-center gap-3 py-4">
+          <Search size={22} className="shrink-0 text-muted" aria-hidden="true" />
           <input
-            ref={inputRef}
-            type="text"
+            type="search"
+            autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search the shop"
             placeholder="Search bikes, apparel, components, brands..."
-            className="flex-1 bg-transparent text-av-ivory text-xl lg:text-2xl font-body font-light placeholder:text-pb-muted/50 outline-none"
+            className="h-12 min-w-0 flex-1 bg-transparent text-lg text-ink outline-none placeholder:text-muted sm:text-xl [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
-            <button
-              onClick={() => setQuery('')}
-              className="p-1.5 text-pb-muted hover:text-av-ivory transition-colors text-xs font-mono"
-            >
-              CLEAR
+            <button type="button" onClick={() => setQuery('')} className="min-h-[44px] px-2 text-sm font-semibold text-body hover:text-ink">
+              Clear
             </button>
           )}
-          <button
-            onClick={closeSearch}
-            className="w-10 h-10 rounded-sm bg-pb-black-mid border border-pb-border flex items-center justify-center text-pb-silver hover:text-av-ivory hover:border-pb-orange/40 transition-colors"
-            aria-label="Close search"
-          >
-            <X size={20} />
+          <button type="button" onClick={closeSearch} aria-label="Close search" className="flex h-11 w-11 items-center justify-center rounded hover:bg-sunken">
+            <X size={22} />
           </button>
         </div>
+      </div>
 
-        {/* Search Results / Suggestions Area */}
-        <div className="flex-1 overflow-y-auto px-6 lg:px-16 py-8">
-          <div className="max-w-4xl mx-auto space-y-10">
-
-            {/* Live Filter Results */}
-            {query.trim() && (
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-av-ivory/60 text-xs font-display font-light uppercase tracking-widest flex items-center gap-2">
-                    <Sparkles size={14} className="text-pb-orange" />
-                    Products matching &quot;{query}&quot; ({filteredProducts.length})
-                  </h3>
-                </div>
-
-                {filteredProducts.length === 0 ? (
-                  <div className="p-8 text-center bg-pb-black-card border border-pb-border rounded-sm">
-                    <p className="font-display font-700 text-lg uppercase text-av-ivory mb-1">
-                      {products.length === 0 ? 'Explore the Collection' : 'No products found'}
-                    </p>
-                    <p className="text-pb-muted text-sm font-body">
-                      {products.length === 0
-                        ? 'Our product collection is being prepared. Check back soon as we add our first bikes, components and riding essentials.'
-                        : 'Try checking for spelling or searching a broader category.'}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {filteredProducts.map((p) => (
-                      <Link
-                        key={p.id}
-                        to={`/products/${p.slug}`}
-                        onClick={closeSearch}
-                        className="group flex gap-4 p-3 bg-pb-black-card border border-pb-border rounded-sm hover:border-pb-orange/50 transition-all"
-                      >
-                        <div className="w-16 h-16 bg-pb-black rounded overflow-hidden flex-shrink-0">
-                          <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                        </div>
-                        <div className="flex-1 min-w-0 flex flex-col justify-center">
-                          <span className="text-[10px] font-display font-700 uppercase text-pb-orange tracking-widest">{p.brand}</span>
-                          <h4 className="font-body text-sm font-light text-av-ivory group-hover:text-pb-orange transition-colors truncate">{p.name}</h4>
-                          <span className="font-display font-800 text-sm text-av-ivory mt-1">£{p.price.toLocaleString()}</span>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Quick Categories */}
-            <div>
-              <h3 className="text-pb-muted text-xs font-display font-light uppercase tracking-widest mb-4">
-                Explore Categories
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {categoryShortcuts.map((cat) => (
-                  <Link
-                    key={cat.label}
-                    to={cat.url}
-                    onClick={closeSearch}
-                    className="flex items-center justify-between p-3.5 bg-pb-black-card border border-pb-border rounded-sm hover:border-pb-orange/40 group transition-all"
-                  >
-                    <span className="font-display font-700 text-sm uppercase text-av-ivory group-hover:text-pb-orange transition-colors">
-                      {cat.label}
-                    </span>
-                    <ArrowRight size={14} className="text-pb-muted group-hover:text-pb-orange group-hover:translate-x-1 transition-all" />
-                  </Link>
+      <div className="wrap space-y-10 py-8">
+        {term && (
+          <section aria-label="Results">
+            <h2 className="mb-4 text-base font-semibold" aria-live="polite">
+              {products.length === 0 ? 'Our online shop opens soon' : `${matches.length} ${matches.length === 1 ? 'product' : 'products'} for “${query.trim()}”`}
+            </h2>
+            {products.length === 0 ? (
+              <p className="text-base text-body">Our product collection is being prepared. You can still book the workshop.</p>
+            ) : matches.length === 0 ? (
+              <p className="text-base text-body">Check the spelling, or try a wider word such as “fork” or “helmet”.</p>
+            ) : (
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {matches.map((p) => (
+                  <li key={p.id}>
+                    <Link to={`/products/${p.slug}`} onClick={closeSearch} className="flex h-full gap-4 rounded border border-line p-3 hover:border-ink">
+                      <span className="h-20 w-20 shrink-0 overflow-hidden rounded bg-sunken">
+                        {p.image && <img src={p.image} alt="" className="h-full w-full object-cover" />}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm text-muted">{p.brand}</span>
+                        <span className="block text-base font-medium leading-snug">{p.name}</span>
+                        <span className="mt-1 block text-base font-semibold tabular-nums">£{p.price.toLocaleString()}</span>
+                      </span>
+                    </Link>
+                  </li>
                 ))}
-              </div>
-            </div>
-
+              </ul>
+            )}
+          </section>
+        )}
+        <nav aria-label="Popular pages">
+          <h2 className="mb-3 text-base font-semibold">Popular pages</h2>
+          <div className="flex flex-wrap gap-2">
+            {SHORTCUTS.map((item) => (
+              <Link key={item.url} to={item.url} onClick={closeSearch} className="inline-flex min-h-[44px] items-center rounded-full border border-line-strong px-4 text-sm font-medium hover:border-ink">
+                {item.label}
+              </Link>
+            ))}
           </div>
-        </div>
-      </motion.div>
-    </AnimatePresence>
+        </nav>
+      </div>
+    </Modal>
   )
 }

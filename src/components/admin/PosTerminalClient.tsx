@@ -86,13 +86,13 @@ export function PosTerminalClient({
 
   return (
     <div className="space-y-6 w-full">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-pb-border pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent">
+          <p className="text-xs uppercase tracking-[0.18em] text-brand">
             Physical Point of Sale · Stripe Reader S710 (SDI)
           </p>
-          <h1 className="text-2xl font-light text-av-ivory mt-1">Peak Bikes Chesterfield POS</h1>
-          <p className="text-xs text-av-graphite">
+          <h1 className="text-2xl font-normal text-ink mt-1">Peak Bikes Chesterfield POS</h1>
+          <p className="text-xs text-muted">
             Unit 2 Old Brick Works Lane, Chesterfield, S41 7JD · GBP
           </p>
         </div>
@@ -100,14 +100,14 @@ export function PosTerminalClient({
       </div>
 
       {!stripeConfigured && (
-        <div className="p-4 border border-amber-500/40 bg-amber-500/10 text-amber-200 text-xs rounded-sm">
+        <div className="p-4 border border-amber-500/40 bg-amber-500/10 text-amber-800 text-xs rounded-sm">
           Stripe test-mode credentials (<code>STRIPE_SECRET_KEY</code>) are not configured. Reader
           registration and Terminal PaymentIntents are disabled until test keys are supplied.
         </div>
       )}
 
       {statusMsg && (
-        <div className="p-3 border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 text-xs rounded-sm flex items-center justify-between gap-3">
+        <div className="p-3 border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 text-xs rounded-sm flex items-center justify-between gap-3">
           <span>{statusMsg}</span>
           {activeOrderId && (
             <button
@@ -122,24 +122,24 @@ export function PosTerminalClient({
         </div>
       )}
       {error && (
-        <div className="p-3 border border-red-500/40 bg-red-500/10 text-red-200 text-xs rounded-sm">
+        <div className="p-3 border border-red-500/40 bg-red-500/10 text-red-700 text-xs rounded-sm">
           {error}
         </div>
       )}
 
       <div className="grid lg:grid-cols-2 gap-6">
-        <form onSubmit={handleStartPosPayment} className="bg-av-panel border border-pb-border rounded-sm p-5 space-y-4">
-          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-av-accent">
+        <form onSubmit={handleStartPosPayment} className="bg-surface border border-line rounded-sm p-5 space-y-4">
+          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-brand">
             <CreditCard size={15} />
             <h2>Take In-Store Payment (S710)</h2>
           </div>
 
           <div>
-            <label className="block text-xs text-av-mist mb-1">S710 Reader</label>
+            <label className="block text-xs text-body mb-1">S710 Reader</label>
             <select
               value={selectedReader}
               onChange={(e) => setSelectedReader(e.target.value)}
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-xs text-ink"
             >
               {readers.length === 0 && <option value="">No registered readers</option>}
               {readers.map((r) => (
@@ -152,11 +152,11 @@ export function PosTerminalClient({
 
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2">
-              <label className="block text-xs text-av-mist mb-1">Product Variant</label>
+              <label className="block text-xs text-body mb-1">Product Variant</label>
               <select
                 value={selectedVariant}
                 onChange={(e) => setSelectedVariant(e.target.value)}
-                className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+                className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-xs text-ink"
               >
                 {variants.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -166,65 +166,65 @@ export function PosTerminalClient({
               </select>
             </div>
             <div>
-              <label className="block text-xs text-av-mist mb-1">Qty</label>
+              <label className="block text-xs text-body mb-1">Qty</label>
               <input
                 type="number"
                 min={1}
                 max={20}
                 value={qty}
                 onChange={(e) => setQty(Number(e.target.value) || 1)}
-                className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+                className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-xs text-ink"
               />
             </div>
           </div>
 
-          <div className="p-3 bg-av-obsidian/60 border border-pb-border rounded-sm text-xs space-y-1">
-            <div className="flex justify-between text-av-mist">
+          <div className="p-3 bg-surface border border-line rounded-sm text-xs space-y-1">
+            <div className="flex justify-between text-body">
               <span>Displayed ({formatted.label})</span>
-              <span className="text-av-ivory font-medium">£{formatted.displayGbp.toFixed(2)}</span>
+              <span className="text-ink font-medium">£{formatted.displayGbp.toFixed(2)}</span>
             </div>
-            <div className="flex justify-between text-av-graphite">
+            <div className="flex justify-between text-muted">
               <span>Authoritative Stripe Charge (inc. £{formatted.breakdown.vatGbp.toFixed(2)} VAT)</span>
-              <span className="text-av-accent font-semibold">£{formatted.breakdown.grossGbp.toFixed(2)}</span>
+              <span className="text-brand font-semibold">£{formatted.breakdown.grossGbp.toFixed(2)}</span>
             </div>
           </div>
 
           <button
             type="submit"
             disabled={!selectedReader || !selectedVariant}
-            className="w-full py-2.5 bg-av-accent text-av-ink text-xs font-semibold uppercase tracking-[0.14em] rounded-sm disabled:opacity-40"
+            className="w-full py-2.5 bg-brand text-white text-xs font-semibold uppercase tracking-[0.14em] rounded-sm disabled:opacity-40"
           >
             Send Payment to S710 Reader
           </button>
         </form>
 
-        <form onSubmit={handleRegisterReader} className="bg-av-panel border border-pb-border rounded-sm p-5 space-y-4">
-          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-av-accent">
+        <form onSubmit={handleRegisterReader} className="bg-surface border border-line rounded-sm p-5 space-y-4">
+          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-brand">
             <Radio size={15} />
             <h2>Register Stripe Reader S710</h2>
           </div>
           <div>
-            <label className="block text-xs text-av-mist mb-1">Reader Label</label>
+            <label className="block text-xs text-body mb-1">Reader Label</label>
             <input
               required
               value={regLabel}
               onChange={(e) => setRegLabel(e.target.value)}
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-xs text-ink"
             />
           </div>
           <div>
-            <label className="block text-xs text-av-mist mb-1">Pairing / Registration Code</label>
+            <label className="block text-xs text-body mb-1">Pairing / Registration Code</label>
             <input
               required
               value={regCode}
               onChange={(e) => setRegCode(e.target.value)}
               placeholder="e.g. simulated-wpe or reader pairing code"
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-xs text-ink"
             />
           </div>
           <button
             type="submit"
-            className="w-full py-2.5 border border-pb-border text-av-ivory text-xs uppercase tracking-[0.14em] rounded-sm hover:border-av-accent"
+            className="w-full py-2.5 border border-line text-ink text-xs uppercase tracking-[0.14em] rounded-sm hover:border-brand"
           >
             Register Reader to Chesterfield Location
           </button>

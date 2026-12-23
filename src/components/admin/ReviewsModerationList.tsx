@@ -29,45 +29,45 @@ export function ReviewsModerationList({
   return (
     <div className="space-y-5 w-full">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+        <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
           <Star size={18} />
         </div>
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">Product Reviews Moderation</h1>
-          <p className="text-xs text-av-graphite">
+          <h1 className="text-xl text-ink tracking-tight">Product Reviews Moderation</h1>
+          <p className="text-xs text-muted">
             Approve or reject customer product reviews before storefront publication
           </p>
         </div>
       </div>
 
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
+      <div className="rounded-lg bg-surface border border-line overflow-hidden">
         {!isDbReady ? (
-          <div className="p-5 text-xs text-av-mist">
-            Awaiting Supabase migration <code className="text-av-ivory">202612210006_atomic_orders_shipping_crm.sql</code>.
+          <div className="p-5 text-xs text-body">
+            Awaiting Supabase migration <code className="text-ink">202612210006_atomic_orders_shipping_crm.sql</code>.
           </div>
         ) : reviews.length === 0 ? (
-          <div className="p-5 text-xs text-av-graphite">No product reviews submitted yet.</div>
+          <div className="p-5 text-xs text-muted">No product reviews submitted yet.</div>
         ) : (
-          <div className="divide-y divide-pb-border/60">
+          <div className="divide-y divide-line">
             {reviews.map((r) => (
               <div key={r.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
-                  <div className="text-xs text-av-ivory">
+                  <div className="text-xs text-ink">
                     {r.products?.name} · {r.rating}/5 ★ · {r.author_name}
                   </div>
-                  <div className="text-xs text-av-mist">{r.body}</div>
-                  <div className="text-[11px] text-av-graphite capitalize">Status: {r.status}</div>
+                  <div className="text-xs text-body">{r.body}</div>
+                  <div className="text-xs text-muted capitalize">Status: {r.status}</div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={() => handleModerate(r.id, 'approved')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-pb-success/15 border border-pb-success/30 text-xs text-pb-success"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-success/15 border border-success/30 text-xs text-success"
                   >
                     <Check size={12} /> Approve
                   </button>
                   <button
                     onClick={() => handleModerate(r.id, 'rejected')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700"
                   >
                     <X size={12} /> Reject
                   </button>

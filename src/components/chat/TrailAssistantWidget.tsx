@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useState, useEffect, useRef, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import {
   MessageCircle,
   X,
@@ -75,7 +74,7 @@ function renderFormattedText(text: string) {
         {parts.map((part, partIdx) => {
           if (part.startsWith('**') && part.endsWith('**')) {
             return (
-              <strong key={partIdx} className="font-semibold text-[#17191B]">
+              <strong key={partIdx} className="font-semibold text-ink">
                 {part.slice(2, -2)}
               </strong>
             )
@@ -176,7 +175,7 @@ export default function TrailAssistantWidget({
   // Auto-scroll to latest message
   useEffect(() => {
     if (isOpen) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+      messagesEndRef.current?.scrollIntoView({ behavior: 'auto' })
     }
   }, [messages, isTyping, isOpen])
 
@@ -411,19 +410,14 @@ export default function TrailAssistantWidget({
   return (
     <div className="fixed bottom-5 right-5 z-[90] flex flex-col items-end gap-3 pointer-events-none">
       {/* Proactive Nudge Bubble (only when consented & enabled) */}
-      <AnimatePresence>
         {!isOpen && proactiveNudge && (
-          <motion.div
+          <div
             key={proactiveNudge.id}
-            initial={{ opacity: 0, y: 12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            transition={{ duration: 0.25, ease: [0.25, 1, 0.5, 1] }}
-            className="pointer-events-auto relative max-w-[300px] sm:max-w-[320px] bg-white border border-[#E5E5E2] rounded-[4px] p-3.5 shadow-[0_14px_34px_rgba(23,25,27,0.14)]"
+            className="pointer-events-auto relative max-w-[300px] sm:max-w-[320px] bg-white border border-line rounded-[4px] p-3.5 shadow-[0_14px_34px_rgba(23,25,27,0.14)]"
           >
             <button
               onClick={() => dismissNudge(proactiveNudge.id)}
-              className="absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center text-[#74787B] hover:text-[#17191B] hover:bg-[#F7F7F5] transition-colors"
+              className="absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-page transition-colors"
               aria-label="Dismiss suggestion"
             >
               <X size={13} />
@@ -436,53 +430,47 @@ export default function TrailAssistantWidget({
             >
               <div className="flex items-center gap-2 mb-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#4A6B4E]">
+                <span className="text-sm font-semibold text-brand">
                   Peak Bikes Pit Crew
                 </span>
               </div>
-              <p className="text-xs sm:text-[13px] leading-relaxed text-[#17191B]">
+              <p className="text-sm leading-relaxed text-ink">
                 {proactiveNudge.message}
               </p>
-              <span className="inline-flex items-center gap-1 mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#4A6B4E] group-hover:translate-x-0.5 transition-transform">
+              <span className="inline-flex items-center gap-1 mt-2 text-sm font-semibold text-brand group-hover:translate-x-0.5 transition-transform">
                 Ask Pit Crew <ArrowRight size={12} />
               </span>
             </button>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
 
       {/* Expanded Chat Panel */}
-      <AnimatePresence>
         {isOpen && (
-          <motion.div
+          <div
             key="chat-panel"
-            initial={{ opacity: 0, y: 18, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.96 }}
-            transition={{ duration: 0.25, ease: [0.25, 1, 0.5, 1] }}
-            className="pointer-events-auto w-[calc(100vw-2.5rem)] sm:w-[400px] h-[560px] max-h-[calc(100vh-7rem)] bg-white border border-[#E5E5E2] rounded-[4px] shadow-[0_24px_60px_rgba(23,25,27,0.22)] flex flex-col overflow-hidden text-[#17191B]"
+            className="pointer-events-auto w-[calc(100vw-2.5rem)] sm:w-[400px] h-[560px] max-h-[calc(100vh-7rem)] bg-white border border-line rounded-[4px] shadow-[0_24px_60px_rgba(23,25,27,0.22)] flex flex-col overflow-hidden text-ink"
             role="dialog"
             aria-label="Peak Bikes Pit Crew"
           >
             {/* Header */}
-            <div className="px-4 py-3 bg-[#17191B] text-white border-b border-white/10 flex items-center justify-between gap-2">
+            <div className="px-4 py-3 bg-night text-white border-b border-line flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="relative w-9 h-9 rounded-full bg-[#739376]/20 border border-[#739376]/50 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                <div className="relative w-9 h-9 rounded-full bg-brand-light/20 border border-brand/50 flex items-center justify-center flex-shrink-0 overflow-hidden">
                   {avatarUrl ? (
                     <img src={avatarUrl} alt={assistantName} className="w-full h-full object-cover" />
                   ) : (
-                    <Wrench size={16} className="text-[#739376]" />
+                    <Wrench size={16} className="text-brand-light" />
                   )}
-                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#17191B]" />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-ink" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <h3 className="font-light text-sm text-white tracking-tight truncate">
+                    <h3 className="font-normal text-sm text-white tracking-tight truncate">
                       Peak Bikes Pit Crew
                     </h3>
                   </div>
-                  <div className="flex items-center gap-1 text-[11px] text-[#E5E5E2]/80 truncate">
-                    <Compass size={11} className="text-[#739376] flex-shrink-0" />
+                  <div className="flex items-center gap-1 text-sm text-on-dark-soft/80 truncate">
+                    <Compass size={11} className="text-brand-light flex-shrink-0" />
                     <span className="truncate">{assistantRole} · {pageContext.pageLabel}</span>
                   </div>
                 </div>
@@ -493,7 +481,7 @@ export default function TrailAssistantWidget({
                   type="button"
                   onClick={() => setShowTransparency((v) => !v)}
                   title="About this assistant"
-                  className="w-8 h-8 rounded flex items-center justify-center text-av-mist hover:text-av-ivory hover:bg-av-raised transition-colors"
+                  className="w-9 h-9 rounded flex items-center justify-center text-on-dark-soft hover:text-white hover:bg-night-raised transition-colors"
                   aria-label="About this assistant"
                 >
                   <Info size={14} />
@@ -502,7 +490,7 @@ export default function TrailAssistantWidget({
                   type="button"
                   onClick={handleResetChat}
                   title="Start fresh conversation"
-                  className="w-8 h-8 rounded flex items-center justify-center text-av-mist hover:text-av-ivory hover:bg-av-raised transition-colors"
+                  className="w-9 h-9 rounded flex items-center justify-center text-on-dark-soft hover:text-white hover:bg-night-raised transition-colors"
                   aria-label="Reset conversation"
                 >
                   <RotateCcw size={14} />
@@ -510,7 +498,7 @@ export default function TrailAssistantWidget({
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="w-8 h-8 rounded flex items-center justify-center text-av-mist hover:text-av-ivory hover:bg-av-raised transition-colors"
+                  className="w-9 h-9 rounded flex items-center justify-center text-on-dark-soft hover:text-white hover:bg-night-raised transition-colors"
                   aria-label="Minimize chat"
                 >
                   <Minimize2 size={15} />
@@ -519,7 +507,7 @@ export default function TrailAssistantWidget({
             </div>
 
             {/* Mode Switcher */}
-            <div className="px-3 py-2 bg-[#F7F7F5] border-b border-[#E5E5E2] flex items-center gap-1.5">
+            <div className="px-3 py-2 bg-page border-b border-line flex items-center gap-1.5">
               {(
                 [
                   { id: 'trail_assistant', label: 'Shop Advice', enabled: settings.trailAssistantEnabled },
@@ -533,10 +521,10 @@ export default function TrailAssistantWidget({
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveSpecialist(tab.id)}
-                    className={`px-2.5 py-1 rounded-[3px] text-[11px] font-medium transition-colors ${
+                    className={`px-2.5 py-1 rounded-[3px] text-sm font-medium transition-colors ${
                       activeSpecialist === tab.id
-                        ? 'bg-[#17191B] text-white'
-                        : 'bg-white text-[#373B3E] hover:text-[#17191B] border border-[#E5E5E2]'
+                        ? 'bg-night text-white'
+                        : 'bg-white text-body hover:text-ink border border-line'
                     }`}
                   >
                     {tab.label}
@@ -546,7 +534,7 @@ export default function TrailAssistantWidget({
                 <Link
                   to="/builder"
                   onClick={() => setIsOpen(false)}
-                  className="ml-auto text-[11px] font-semibold text-[#4A6B4E] hover:underline shrink-0"
+                  className="ml-auto text-sm font-semibold text-brand hover:underline shrink-0"
                 >
                   Bike Builder →
                 </Link>
@@ -555,8 +543,8 @@ export default function TrailAssistantWidget({
 
             {/* About this assistant */}
             {showTransparency && (
-              <div className="px-4 py-3 bg-av-abyss/90 border-b border-pb-border text-[11px] text-av-mist space-y-1.5">
-                <div className="font-display font-700 uppercase tracking-wider text-av-ivory">
+              <div className="px-4 py-3 bg-surface/90 border-b border-line text-sm text-body space-y-1.5">
+                <div className="font-semibold text-ink">
                   About This Assistant
                 </div>
                 <p className="leading-relaxed">
@@ -567,14 +555,14 @@ export default function TrailAssistantWidget({
                   <Link
                     to="/legal/automated-assistant"
                     onClick={() => setIsOpen(false)}
-                    className="text-pb-orange hover:underline"
+                    className="text-brand hover:underline"
                   >
                     How it works
                   </Link>
                   <button
                     type="button"
                     onClick={openPreferences}
-                    className="text-pb-orange hover:underline"
+                    className="text-brand hover:underline"
                   >
                     Cookie Preferences ({consent.aiPersonalisation ? 'Personalisation On' : 'Essential Only'})
                   </button>
@@ -584,7 +572,7 @@ export default function TrailAssistantWidget({
                       setShowTransparency(false)
                       sendMessage('Talk to a human')
                     }}
-                    className="text-av-ivory hover:underline"
+                    className="text-ink hover:underline"
                   >
                     Request Human
                   </button>
@@ -593,12 +581,12 @@ export default function TrailAssistantWidget({
             )}
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3.5 bg-[#F7F7F5]">
+            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3.5 bg-page">
               {messages.map((msg) => {
                 if (msg.role === 'context') {
                   return (
                     <div key={msg.id} className="flex items-center justify-center my-1">
-                      <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#E5E5E2] text-[10px] font-medium uppercase tracking-wider text-[#74787B]">
+                      <span className="px-2.5 py-0.5 rounded-full bg-white border border-line text-sm font-medium text-muted">
                         {msg.content}
                       </span>
                     </div>
@@ -612,10 +600,10 @@ export default function TrailAssistantWidget({
                 return (
                   <div key={msg.id} className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
                     <div
-                      className={`max-w-[88%] rounded-[4px] px-3.5 py-2.5 text-[13px] leading-relaxed ${
+                      className={`max-w-[88%] rounded-[4px] px-3.5 py-2.5 text-sm leading-relaxed ${
                         isUser
-                          ? 'bg-[#17191B] text-white font-medium'
-                          : 'bg-white border border-[#E5E5E2] text-[#17191B]'
+                          ? 'bg-night text-white font-medium'
+                          : 'bg-white border border-line text-ink'
                       }`}
                     >
                       {renderFormattedText(msg.content)}
@@ -630,16 +618,16 @@ export default function TrailAssistantWidget({
                             href={c.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="block p-2.5 rounded-md bg-av-panel border border-pb-border hover:border-pb-orange/50 transition-colors"
+                            className="block p-2.5 rounded-md bg-surface border border-line hover:border-brand/50 transition-colors"
                           >
-                            <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider text-pb-orange">
+                            <div className="flex items-center justify-between gap-2 text-sm text-brand">
                               <span>{c.sourceLabel} · {c.domain}</span>
                               <ExternalLink size={11} />
                             </div>
-                            <div className="text-xs font-medium text-av-ivory mt-0.5 line-clamp-1">
+                            <div className="text-sm font-medium text-ink mt-0.5 line-clamp-1">
                               {c.title}
                             </div>
-                            <div className="text-[11px] text-av-graphite mt-0.5 line-clamp-2">
+                            <div className="text-sm text-muted mt-0.5 line-clamp-2">
                               {c.snippet}
                             </div>
                           </a>
@@ -655,31 +643,31 @@ export default function TrailAssistantWidget({
                             key={prod.slug}
                             to={`/products/${prod.slug}`}
                             onClick={() => setIsOpen(false)}
-                            className="flex items-center gap-3 p-2 rounded-[4px] bg-white border border-[#E5E5E2] hover:border-[#4A6B4E] transition-colors group"
+                            className="flex items-center gap-3 p-2 rounded-[4px] bg-white border border-line hover:border-brand transition-colors group"
                           >
                             <img
                               src={prod.image}
                               alt={prod.name}
-                              className="w-14 h-12 object-cover rounded-[3px] bg-[#F7F7F5] flex-shrink-0"
+                              className="w-14 h-12 object-cover rounded-[3px] bg-page flex-shrink-0"
                             />
                             <div className="min-w-0 flex-1">
-                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#4A6B4E] truncate">
+                              <p className="text-sm font-semibold text-brand truncate">
                                 {prod.brand} · {prod.category}
                               </p>
-                              <p className="text-xs font-medium text-[#17191B] truncate group-hover:text-[#4A6B4E] transition-colors">
+                              <p className="text-sm font-medium text-ink truncate group-hover:text-brand transition-colors">
                                 {prod.name}
                               </p>
                               <div className="flex items-center gap-2 mt-0.5">
-                                <span className="text-xs font-semibold text-[#17191B]">
+                                <span className="text-sm font-semibold text-ink">
                                   £{prod.price.toLocaleString()}
                                 </span>
                                 {prod.rrp && prod.rrp > prod.price && (
-                                  <span className="text-[11px] text-[#74787B] line-through">
+                                  <span className="text-sm text-muted line-through">
                                     £{prod.rrp.toLocaleString()}
                                   </span>
                                 )}
                                 {prod.inStock === false && (
-                                  <span className="text-[10px] font-medium uppercase tracking-wider text-red-700">
+                                  <span className="text-sm font-medium text-red-700">
                                     Out of Stock
                                   </span>
                                 )}
@@ -687,7 +675,7 @@ export default function TrailAssistantWidget({
                             </div>
                             <ArrowRight
                               size={14}
-                              className="text-[#74787B] group-hover:text-[#4A6B4E] group-hover:translate-x-0.5 transition-all flex-shrink-0"
+                              className="text-muted group-hover:text-brand group-hover:translate-x-0.5 transition-all flex-shrink-0"
                             />
                           </Link>
                         ))}
@@ -696,9 +684,9 @@ export default function TrailAssistantWidget({
 
                     {/* Inline Workshop Handoff Form */}
                     {!isUser && msg.showHandoffForm && msg.id === latestAssistantMsgId && (
-                      <div className="mt-2.5 w-full rounded-md bg-av-panel border border-pb-border p-3">
+                      <div className="mt-2.5 w-full rounded-md bg-surface border border-line p-3">
                         {handoffStatus === 'sent' ? (
-                          <div className="flex items-start gap-2 text-xs text-pb-success">
+                          <div className="flex items-start gap-2 text-sm text-success">
                             <CheckCircle2 size={16} className="flex-shrink-0 mt-0.5" />
                             <span>
                               Sent to our human workshop team! We&apos;ve attached your page context and will email you back shortly.
@@ -706,7 +694,7 @@ export default function TrailAssistantWidget({
                           </div>
                         ) : (
                           <form onSubmit={handleHandoffSubmit} className="space-y-2">
-                            <div className="flex items-center gap-1.5 text-[11px] font-display font-700 uppercase tracking-wider text-pb-orange">
+                            <div className="flex items-center gap-1.5 text-sm font-semibold text-brand">
                               <Wrench size={12} /> Connect with a Human Specialist
                             </div>
                             <input
@@ -714,7 +702,7 @@ export default function TrailAssistantWidget({
                               placeholder="Your name"
                               value={handoffName}
                               onChange={(e) => setHandoffName(e.target.value)}
-                              className="w-full px-2.5 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory placeholder:text-av-graphite focus:outline-none focus:border-pb-orange"
+                              className="w-full px-2.5 py-1.5 rounded bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:border-brand"
                               required
                             />
                             <input
@@ -722,7 +710,7 @@ export default function TrailAssistantWidget({
                               placeholder="Email address"
                               value={handoffEmail}
                               onChange={(e) => setHandoffEmail(e.target.value)}
-                              className="w-full px-2.5 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory placeholder:text-av-graphite focus:outline-none focus:border-pb-orange"
+                              className="w-full px-2.5 py-1.5 rounded bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:border-brand"
                               required
                             />
                             <textarea
@@ -730,13 +718,13 @@ export default function TrailAssistantWidget({
                               placeholder="Anything specific for our mechanics or support team?"
                               value={handoffNote}
                               onChange={(e) => setHandoffNote(e.target.value)}
-                              className="w-full px-2.5 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory placeholder:text-av-graphite focus:outline-none focus:border-pb-orange resize-none"
+                              className="w-full px-2.5 py-1.5 rounded bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:border-brand resize-none"
                             />
-                            {handoffError && <p className="text-[11px] text-red-400">{handoffError}</p>}
+                            {handoffError && <p className="text-sm text-red-700">{handoffError}</p>}
                             <button
                               type="submit"
                               disabled={handoffStatus === 'submitting'}
-                              className="w-full py-1.5 rounded bg-pb-orange text-av-abyss font-display font-700 text-xs uppercase tracking-wider hover:bg-pb-orange-bright transition-colors disabled:opacity-50"
+                              className="w-full py-1.5 rounded bg-brand text-white font-semibold text-sm hover:bg-brand-dark transition-colors disabled:opacity-50"
                             >
                               {handoffStatus === 'submitting' ? 'Sending...' : 'Send to Human Team'}
                             </button>
@@ -747,12 +735,12 @@ export default function TrailAssistantWidget({
 
                     {/* Helpful feedback & Quick Replies */}
                     {!isUser && msg.id !== 'greet_0' && (
-                      <div className="mt-1.5 flex items-center gap-2 text-[10px] text-av-graphite">
+                      <div className="mt-1.5 flex items-center gap-2 text-sm text-muted">
                         <button
                           type="button"
                           onClick={() => handleFeedback(msg.id, 1, msg.intent)}
-                          className={`p-1 rounded hover:text-pb-orange transition-colors ${
-                            msg.feedbackGiven === 1 ? 'text-pb-orange' : ''
+                          className={`p-1 rounded hover:text-brand transition-colors ${
+                            msg.feedbackGiven === 1 ? 'text-brand' : ''
                           }`}
                           aria-label="Helpful reply"
                         >
@@ -761,8 +749,8 @@ export default function TrailAssistantWidget({
                         <button
                           type="button"
                           onClick={() => handleFeedback(msg.id, -1, msg.intent)}
-                          className={`p-1 rounded hover:text-rose-300 transition-colors ${
-                            msg.feedbackGiven === -1 ? 'text-rose-300' : ''
+                          className={`p-1 rounded hover:text-rose-700 transition-colors ${
+                            msg.feedbackGiven === -1 ? 'text-rose-700' : ''
                           }`}
                           aria-label="Unhelpful reply"
                         >
@@ -778,7 +766,7 @@ export default function TrailAssistantWidget({
                             key={chip}
                             type="button"
                             onClick={() => sendMessage(chip)}
-                            className="px-2.5 py-1 rounded-full bg-white border border-[#E5E5E2] hover:border-[#4A6B4E] hover:text-[#17191B] text-[11px] font-medium text-[#373B3E] transition-colors"
+                            className="px-2.5 py-1 rounded-full bg-white border border-line hover:border-brand hover:text-ink text-sm font-medium text-body transition-colors"
                           >
                             {chip}
                           </button>
@@ -791,10 +779,10 @@ export default function TrailAssistantWidget({
 
               {isTyping && (
                 <div className="flex items-start">
-                  <div className="px-3.5 py-2.5 rounded-lg rounded-bl-none bg-av-raised border border-pb-border flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-pb-orange animate-bounce [animation-delay:-0.2s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-pb-orange animate-bounce [animation-delay:-0.1s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-pb-orange animate-bounce" />
+                  <div className="px-3.5 py-2.5 rounded-lg rounded-bl-none bg-sunken border border-line flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-brand animate-bounce [animation-delay:-0.2s]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-brand animate-bounce [animation-delay:-0.1s]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-brand animate-bounce" />
                   </div>
                 </div>
               )}
@@ -808,7 +796,7 @@ export default function TrailAssistantWidget({
                 e.preventDefault()
                 sendMessage()
               }}
-              className="p-3 bg-white border-t border-[#E5E5E2] flex items-center gap-2"
+              className="p-3 bg-white border-t border-line flex items-center gap-2"
             >
               <input
                 ref={inputRef}
@@ -816,50 +804,47 @@ export default function TrailAssistantWidget({
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask about bikes, sizing, compatibility..."
-                className="flex-1 bg-[#F7F7F5] border border-[#E5E5E2] rounded-[4px] px-3 py-2 text-xs sm:text-[13px] text-[#17191B] placeholder:text-[#74787B] focus:outline-none focus:border-[#4A6B4E] transition-colors"
+                className="flex-1 bg-page border border-line rounded-[4px] px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:border-brand transition-colors"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || isTyping}
-                className="w-9 h-9 rounded-[4px] bg-[#739376] text-[#0A1020] flex items-center justify-center hover:bg-[#87A88A] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
+                className="w-9 h-9 rounded-[4px] bg-brand text-white flex items-center justify-center hover:bg-brand-dark transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
                 aria-label="Send message"
               >
                 <Send size={15} />
               </button>
             </form>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
 
       {/* Floating Launcher Button */}
-      <motion.button
+      <button
         type="button"
         onClick={() => (isOpen ? setIsOpen(false) : openChat(false))}
-        whileHover={{ scale: 1.03 }}
-        whileTap={{ scale: 0.97 }}
-        className="pointer-events-auto relative flex items-center gap-2.5 h-12 px-4 rounded-full bg-[#17191B] border border-white/15 text-white shadow-[0_12px_30px_rgba(23,25,27,0.28)] hover:border-[#739376] transition-colors"
-        aria-label={isOpen ? 'Close Peak Bikes Pit Crew' : 'Open Peak Bikes Pit Crew'}
+        className="pointer-events-auto relative flex items-center gap-2.5 h-12 px-4 rounded-full bg-night border border-line text-white shadow-[0_12px_30px_rgba(23,25,27,0.28)] hover:border-brand transition-colors"
+        aria-label={isOpen ? 'Close Peak Bikes Pit Crew' : `${launcherLabel}: open Peak Bikes Pit Crew`}
       >
         <span className="relative flex items-center justify-center">
           {isOpen ? (
-            <X size={18} className="text-[#739376]" />
+            <X size={18} className="text-brand-light" />
           ) : avatarUrl ? (
             <img
               src={avatarUrl}
               alt={assistantName}
-              className="w-6 h-6 rounded-full object-cover border border-[#739376]/50"
+              className="w-6 h-6 rounded-full object-cover border border-brand/50"
             />
           ) : (
-            <MessageCircle size={18} className="text-[#739376]" />
+            <MessageCircle size={18} className="text-brand-light" />
           )}
           {!isOpen && proactiveNudge && (
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[#17191B]" />
+            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-ink" />
           )}
         </span>
-        <span className="font-medium text-xs uppercase tracking-wider hidden sm:inline">
+        <span className="font-medium text-sm hidden sm:inline">
           {isOpen ? 'Close' : launcherLabel}
         </span>
-      </motion.button>
+      </button>
     </div>
   )
 }

@@ -30,30 +30,30 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-av-canvas flex flex-col justify-center px-4 py-12">
+    <div className="min-h-screen bg-page flex flex-col justify-center px-4 py-12">
       <div className="w-full max-w-md mx-auto">
-        <div className="bg-av-panel border border-pb-border rounded-sm p-7 sm:p-8 shadow-2xl">
+        <div className="bg-surface border border-line rounded-sm p-7 sm:p-8 shadow-2xl">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-9 h-9 rounded-sm bg-av-accent/15 border border-av-accent/40 flex items-center justify-center text-av-accent">
+            <div className="w-9 h-9 rounded-sm bg-brand/15 border border-brand/40 flex items-center justify-center text-brand">
               <Mail size={18} />
             </div>
             <div>
-              <h1 className="text-xl font-light text-av-ivory tracking-tight">Recover Password</h1>
-              <p className="text-xs text-av-graphite">We will send a secure reset link to your email</p>
+              <h1 className="text-xl font-normal text-ink tracking-tight">Recover Password</h1>
+              <p className="text-sm text-muted">We will send a secure reset link to your email</p>
             </div>
           </div>
 
           {sent ? (
             <div className="space-y-4">
-              <div className="p-4 rounded-sm bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200 flex items-start gap-2.5">
-                <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-pb-success" />
+              <div className="p-4 rounded-sm bg-emerald-500/10 border border-emerald-500/30 text-sm text-emerald-700 flex items-start gap-2.5">
+                <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-success" />
                 <span>
                   If an account exists for that email address, password recovery instructions have been sent.
                 </span>
               </div>
               <Link
                 href="/account/login"
-                className="inline-flex items-center gap-2 text-xs text-av-accent hover:underline"
+                className="inline-flex items-center gap-2 text-sm text-brand hover:underline"
               >
                 <ArrowLeft size={13} />
                 <span>Back to Sign In</span>
@@ -62,7 +62,7 @@ export default function ForgotPasswordPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="forgot-email" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1.5">
+                <label htmlFor="forgot-email" className="block text-sm text-body mb-1.5">
                   Email Address
                 </label>
                 <input
@@ -72,14 +72,14 @@ export default function ForgotPasswordPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="rider@example.com"
-                  className="w-full px-3.5 py-2.5 rounded-sm bg-av-canvas border border-pb-border text-sm text-av-ivory placeholder:text-av-graphite focus:outline-none focus:border-av-accent"
+                  className="w-full px-3.5 py-2.5 rounded-sm bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:border-brand"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading || !configured}
-                className="w-full h-11 rounded-sm bg-av-accent text-av-canvas text-xs uppercase tracking-[0.14em] font-normal hover:bg-pb-orange-bright transition-colors disabled:opacity-50"
+                className="w-full h-11 rounded-sm bg-brand text-white text-sm font-normal hover:bg-brand-dark transition-colors disabled:opacity-50"
               >
                 {loading ? 'Sending...' : 'Send Recovery Link'}
               </button>
@@ -87,7 +87,7 @@ export default function ForgotPasswordPage() {
               <div className="pt-2">
                 <Link
                   href="/account/login"
-                  className="inline-flex items-center gap-2 text-xs text-av-mist hover:text-av-ivory"
+                  className="inline-flex items-center gap-2 text-sm text-body hover:text-ink"
                 >
                   <ArrowLeft size={13} />
                   <span>Back to Sign In</span>

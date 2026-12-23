@@ -434,7 +434,7 @@ export function ServicesAdminManager({
   return (
     <div className="space-y-6">
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-pb-border pb-4">
+      <div className="flex flex-wrap gap-2 border-b border-line pb-4">
         {(
           [
             { id: 'bookings', label: `Bookings (${bookings.length})` },
@@ -452,8 +452,8 @@ export function ServicesAdminManager({
             onClick={() => setTab(t.id)}
             className={`px-3.5 py-2 rounded text-xs uppercase tracking-[0.12em] border transition-colors ${
               tab === t.id
-                ? 'border-av-accent bg-av-accent/15 text-av-ivory'
-                : 'border-pb-border text-av-mist hover:text-av-ivory'
+                ? 'border-brand bg-brand/15 text-ink'
+                : 'border-line text-body hover:text-ink'
             }`}
           >
             {t.label}
@@ -465,8 +465,8 @@ export function ServicesAdminManager({
         <div
           className={`rounded border p-3 text-xs ${
             message.type === 'ok'
-              ? 'border-av-accent/40 bg-av-accent/10 text-av-ivory'
-              : 'border-red-500/40 bg-red-500/10 text-red-200'
+              ? 'border-brand/40 bg-brand/10 text-ink'
+              : 'border-red-500/40 bg-red-500/10 text-red-700'
           }`}
         >
           {message.text}
@@ -481,12 +481,12 @@ export function ServicesAdminManager({
               value={bookingQuery}
               onChange={(e) => setBookingQuery(e.target.value)}
               placeholder="Search booking ref, customer, postcode, or bike..."
-              className="flex-1 min-w-[220px] h-9 px-3 bg-av-abyss border border-pb-border rounded text-xs text-av-ivory"
+              className="flex-1 min-w-[220px] h-9 px-3 bg-surface border border-line rounded text-xs text-ink"
             />
             <select
               value={bookingChannelFilter}
               onChange={(e) => setBookingChannelFilter(e.target.value as any)}
-              className="h-9 px-3 bg-av-abyss border border-pb-border rounded text-xs text-av-ivory"
+              className="h-9 px-3 bg-surface border border-line rounded text-xs text-ink"
             >
               <option value="all">All Channels</option>
               <option value="workshop">Workshop Only</option>
@@ -495,7 +495,7 @@ export function ServicesAdminManager({
             <select
               value={bookingStatusFilter}
               onChange={(e) => setBookingStatusFilter(e.target.value)}
-              className="h-9 px-3 bg-av-abyss border border-pb-border rounded text-xs text-av-ivory"
+              className="h-9 px-3 bg-surface border border-line rounded text-xs text-ink"
             >
               <option value="all">All Statuses</option>
               {BOOKING_STATUSES.map((st) => (
@@ -507,7 +507,7 @@ export function ServicesAdminManager({
           </div>
 
           {filteredBookings.length === 0 ? (
-            <p className="text-xs text-av-mist">No bookings match the current filters.</p>
+            <p className="text-xs text-body">No bookings match the current filters.</p>
           ) : (
             filteredBookings.map((b) => {
               const isEditing = editingBookingId === b.id
@@ -517,25 +517,25 @@ export function ServicesAdminManager({
               return (
                 <div
                   key={b.id}
-                  className="rounded border border-pb-border bg-av-panel/70 p-5 space-y-3"
+                  className="rounded border border-line bg-surface p-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <p className="text-[11px] uppercase tracking-[0.14em] text-av-accent">
+                      <p className="text-xs uppercase tracking-[0.14em] text-brand">
                         {b.booking_reference} · {b.channel.toUpperCase()} ·{' '}
                         {b.booking_kind.replace(/_/g, ' ')}
                       </p>
-                      <h3 className="text-base text-av-ivory mt-0.5">{b.selected_service_title}</h3>
-                      <p className="text-xs text-av-mist">
+                      <h3 className="text-base text-ink mt-0.5">{b.selected_service_title}</h3>
+                      <p className="text-xs text-body">
                         {b.customer_name} · {b.customer_email} · {b.customer_phone || 'No phone'}
                       </p>
-                      <p className="text-xs text-av-mist mt-0.5">
+                      <p className="text-xs text-body mt-0.5">
                         Bike: {b.bike_type} {b.bike_manufacturer} {b.bike_model}{' '}
                         {b.bike_serial_number ? `(S/N: ${b.bike_serial_number})` : ''}
                         {b.bike_id ? ' · Linked to Customer Garage' : ''}
                       </p>
                       {b.channel === 'mobile' && (
-                        <p className="text-xs text-av-graphite mt-0.5">
+                        <p className="text-xs text-muted mt-0.5">
                           Location: {b.service_address_line1}, {b.service_city}, {b.service_postcode}{' '}
                           {b.parking_access_notes ? `(${b.parking_access_notes})` : ''}
                         </p>
@@ -543,31 +543,31 @@ export function ServicesAdminManager({
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-1 rounded border border-pb-border text-[10px] uppercase tracking-[0.12em] text-av-accent">
+                      <span className="px-2.5 py-1 rounded border border-line text-xs uppercase tracking-[0.12em] text-brand">
                         {b.status.replace(/_/g, ' ')}
                       </span>
                       <button
                         type="button"
                         onClick={() => setEditingBookingId(isEditing ? null : b.id)}
-                        className="px-3 py-1.5 rounded border border-pb-border text-xs text-av-ivory hover:border-av-accent"
+                        className="px-3 py-1.5 rounded border border-line text-xs text-ink hover:border-brand"
                       >
                         {isEditing ? 'Close' : 'Manage'}
                       </button>
                     </div>
                   </div>
 
-                  <p className="text-xs text-av-mist border-t border-pb-border/60 pt-2">
+                  <p className="text-xs text-body border-t border-line pt-2">
                     {b.issue_description}
                   </p>
 
                   {isEditing && (
-                    <div className="border-t border-pb-border pt-4 space-y-3 text-xs">
+                    <div className="border-t border-line pt-4 space-y-3 text-xs">
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           disabled={busy}
                           onClick={() => emailBooking(b, 'estimate')}
-                          className="px-3 py-1.5 rounded border border-pb-border text-av-ivory disabled:opacity-50"
+                          className="px-3 py-1.5 rounded border border-line text-ink disabled:opacity-50"
                         >
                           Email saved estimate
                         </button>
@@ -575,15 +575,15 @@ export function ServicesAdminManager({
                           type="button"
                           disabled={busy}
                           onClick={() => emailBooking(b, 'awaiting_parts')}
-                          className="px-3 py-1.5 rounded border border-pb-border text-av-ivory disabled:opacity-50"
+                          className="px-3 py-1.5 rounded border border-line text-ink disabled:opacity-50"
                         >
                           Email: awaiting parts
                         </button>
-                        <span className="text-av-mist">Save changes before emailing an estimate.</span>
+                        <span className="text-body">Save changes before emailing an estimate.</span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                         <div>
-                          <label className="block text-av-graphite mb-1">Status</label>
+                          <label className="block text-muted mb-1">Status</label>
                           <select
                             value={b.status}
                             onChange={(e) =>
@@ -593,7 +593,7 @@ export function ServicesAdminManager({
                                 )
                               )
                             }
-                            className="w-full h-9 px-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                            className="w-full h-9 px-2 bg-surface border border-line rounded text-ink"
                           >
                             {BOOKING_STATUSES.map((st) => (
                               <option key={st} value={st}>
@@ -604,7 +604,7 @@ export function ServicesAdminManager({
                         </div>
 
                         <div>
-                          <label className="block text-av-graphite mb-1">Assign Slot</label>
+                          <label className="block text-muted mb-1">Assign Slot</label>
                           <select
                             value={b._assignSlotId ?? b.slot_id ?? ''}
                             onChange={(e) =>
@@ -614,7 +614,7 @@ export function ServicesAdminManager({
                                 )
                               )
                             }
-                            className="w-full h-9 px-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                            className="w-full h-9 px-2 bg-surface border border-line rounded text-ink"
                           >
                             <option value="">Keep current / unassigned</option>
                             {matchingSlots.map((s) => (
@@ -626,7 +626,7 @@ export function ServicesAdminManager({
                         </div>
 
                         <div>
-                          <label className="block text-av-graphite mb-1">Quoted Labour (£)</label>
+                          <label className="block text-muted mb-1">Quoted Labour (£)</label>
                           <input
                             type="number"
                             step="0.01"
@@ -638,12 +638,12 @@ export function ServicesAdminManager({
                                 )
                               )
                             }
-                            className="w-full h-9 px-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                            className="w-full h-9 px-2 bg-surface border border-line rounded text-ink"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-av-graphite mb-1">Parts Estimate (£)</label>
+                          <label className="block text-muted mb-1">Parts Estimate (£)</label>
                           <input
                             type="number"
                             step="0.01"
@@ -655,14 +655,14 @@ export function ServicesAdminManager({
                                 )
                               )
                             }
-                            className="w-full h-9 px-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                            className="w-full h-9 px-2 bg-surface border border-line rounded text-ink"
                           />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                          <label className="block text-av-graphite mb-1">Internal Service Notes</label>
+                          <label className="block text-muted mb-1">Internal Service Notes</label>
                           <textarea
                             rows={2}
                             value={b.service_notes ?? ''}
@@ -673,11 +673,11 @@ export function ServicesAdminManager({
                                 )
                               )
                             }
-                            className="w-full p-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                            className="w-full p-2 bg-surface border border-line rounded text-ink"
                           />
                         </div>
                         <div>
-                          <label className="block text-av-graphite mb-1">
+                          <label className="block text-muted mb-1">
                             Completed Work Summary
                           </label>
                           <textarea
@@ -692,11 +692,11 @@ export function ServicesAdminManager({
                                 )
                               )
                             }
-                            className="w-full p-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                            className="w-full p-2 bg-surface border border-line rounded text-ink"
                           />
                         </div>
                         <div>
-                          <label className="block text-av-graphite mb-1">Parts Used</label>
+                          <label className="block text-muted mb-1">Parts Used</label>
                           <textarea
                             rows={2}
                             value={b.parts_used_summary ?? ''}
@@ -707,7 +707,7 @@ export function ServicesAdminManager({
                                 )
                               )
                             }
-                            className="w-full p-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                            className="w-full p-2 bg-surface border border-line rounded text-ink"
                           />
                         </div>
                       </div>
@@ -716,7 +716,7 @@ export function ServicesAdminManager({
                         type="button"
                         disabled={busy}
                         onClick={() => saveBooking(b)}
-                        className="px-4 py-2 rounded bg-av-accent text-av-canvas text-xs uppercase tracking-[0.12em] disabled:opacity-50"
+                        className="px-4 py-2 rounded bg-brand text-white text-xs uppercase tracking-[0.12em] disabled:opacity-50"
                       >
                         Save Booking Changes
                       </button>
@@ -738,12 +738,12 @@ export function ServicesAdminManager({
                 value={catalogQuery}
                 onChange={(e) => setCatalogQuery(e.target.value)}
                 placeholder="Search service name or slug..."
-                className="flex-1 min-w-[200px] h-9 px-3 bg-av-abyss border border-pb-border rounded text-xs text-av-ivory"
+                className="flex-1 min-w-[200px] h-9 px-3 bg-surface border border-line rounded text-xs text-ink"
               />
               <select
                 value={catalogModeFilter}
                 onChange={(e) => setCatalogModeFilter(e.target.value)}
-                className="h-9 px-3 bg-av-abyss border border-pb-border rounded text-xs text-av-ivory"
+                className="h-9 px-3 bg-surface border border-line rounded text-xs text-ink"
               >
                 <option value="all">All Operation Modes</option>
                 <option value="both">Workshop &amp; Mobile</option>
@@ -778,7 +778,7 @@ export function ServicesAdminManager({
                   is_active: true,
                 })
               }
-              className="h-9 px-4 rounded bg-av-accent text-av-canvas text-xs uppercase tracking-[0.12em]"
+              className="h-9 px-4 rounded bg-brand text-white text-xs uppercase tracking-[0.12em]"
             >
               + Add Service
             </button>
@@ -787,16 +787,16 @@ export function ServicesAdminManager({
           {editingService && (
             <form
               onSubmit={saveService}
-              className="rounded border border-av-accent/40 bg-av-panel p-5 space-y-4 text-xs"
+              className="rounded border border-brand/40 bg-surface p-5 space-y-4 text-xs"
             >
               <div className="flex items-center justify-between">
-                <h3 className="text-sm text-av-ivory">
+                <h3 className="text-sm text-ink">
                   {editingService.id ? `Edit: ${editingService.name}` : 'Create New Service'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setEditingService(null)}
-                  className="text-av-mist hover:text-av-ivory"
+                  className="text-body hover:text-ink"
                 >
                   Cancel
                 </button>
@@ -804,31 +804,31 @@ export function ServicesAdminManager({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-av-graphite mb-1">Service Name *</label>
+                  <label className="block text-muted mb-1">Service Name *</label>
                   <input
                     required
                     value={editingService.name}
                     onChange={(e) => setEditingService({ ...editingService, name: e.target.value })}
-                    className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                    className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-av-graphite mb-1">Slug *</label>
+                  <label className="block text-muted mb-1">Slug *</label>
                   <input
                     required
                     value={editingService.slug}
                     onChange={(e) => setEditingService({ ...editingService, slug: e.target.value })}
-                    className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                    className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-av-graphite mb-1">Category</label>
+                  <label className="block text-muted mb-1">Category</label>
                   <select
                     value={editingService.category_id ?? ''}
                     onChange={(e) =>
                       setEditingService({ ...editingService, category_id: e.target.value })
                     }
-                    className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                    className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
                   >
                     <option value="">Uncategorised</option>
                     {categories.map((c) => (
@@ -842,30 +842,30 @@ export function ServicesAdminManager({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-av-graphite mb-1">Short Description *</label>
+                  <label className="block text-muted mb-1">Short Description *</label>
                   <input
                     required
                     value={editingService.short_description}
                     onChange={(e) =>
                       setEditingService({ ...editingService, short_description: e.target.value })
                     }
-                    className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                    className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-av-graphite mb-1">Symptoms / Reasons to Book</label>
+                  <label className="block text-muted mb-1">Symptoms / Reasons to Book</label>
                   <input
                     value={editingService.symptoms_or_reasons ?? ''}
                     onChange={(e) =>
                       setEditingService({ ...editingService, symptoms_or_reasons: e.target.value })
                     }
-                    className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                    className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-av-graphite mb-1">What the Work Involves *</label>
+                <label className="block text-muted mb-1">What the Work Involves *</label>
                 <textarea
                   required
                   rows={2}
@@ -873,19 +873,19 @@ export function ServicesAdminManager({
                   onChange={(e) =>
                     setEditingService({ ...editingService, work_involved: e.target.value })
                   }
-                  className="w-full p-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                  className="w-full p-2.5 bg-surface border border-line rounded text-ink"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="block text-av-graphite mb-1">Operation Mode</label>
+                  <label className="block text-muted mb-1">Operation Mode</label>
                   <select
                     value={editingService.operation_mode}
                     onChange={(e) =>
                       setEditingService({ ...editingService, operation_mode: e.target.value })
                     }
-                    className="w-full h-9 px-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                    className="w-full h-9 px-2 bg-surface border border-line rounded text-ink"
                   >
                     <option value="both">Workshop &amp; Mobile</option>
                     <option value="workshop_only">Workshop Only</option>
@@ -893,13 +893,13 @@ export function ServicesAdminManager({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-av-graphite mb-1">Pricing Mode</label>
+                  <label className="block text-muted mb-1">Pricing Mode</label>
                   <select
                     value={editingService.pricing_mode || 'quote_only'}
                     onChange={(e) =>
                       setEditingService({ ...editingService, pricing_mode: e.target.value })
                     }
-                    className="w-full h-9 px-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                    className="w-full h-9 px-2 bg-surface border border-line rounded text-ink"
                   >
                     {PRICING_MODE_OPTIONS.map((pm) => (
                       <option key={pm.value} value={pm.value}>
@@ -909,7 +909,7 @@ export function ServicesAdminManager({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-av-graphite mb-1">Workshop Price (£)</label>
+                  <label className="block text-muted mb-1">Workshop Price (£)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -917,11 +917,11 @@ export function ServicesAdminManager({
                     onChange={(e) =>
                       setEditingService({ ...editingService, workshop_price_gbp: e.target.value })
                     }
-                    className="w-full h-9 px-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                    className="w-full h-9 px-2 bg-surface border border-line rounded text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-av-graphite mb-1">Mobile Price (£)</label>
+                  <label className="block text-muted mb-1">Mobile Price (£)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -929,13 +929,13 @@ export function ServicesAdminManager({
                     onChange={(e) =>
                       setEditingService({ ...editingService, mobile_price_gbp: e.target.value })
                     }
-                    className="w-full h-9 px-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                    className="w-full h-9 px-2 bg-surface border border-line rounded text-ink"
                   />
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-4">
-                <label className="flex items-center gap-2 text-av-mist">
+                <label className="flex items-center gap-2 text-body">
                   <input
                     type="checkbox"
                     checked={Boolean(editingService.is_price_confirmed)}
@@ -945,7 +945,7 @@ export function ServicesAdminManager({
                   />
                   Price Confirmed
                 </label>
-                <label className="flex items-center gap-2 text-av-mist">
+                <label className="flex items-center gap-2 text-body">
                   <input
                     type="checkbox"
                     checked={Boolean(editingService.is_duration_confirmed)}
@@ -958,7 +958,7 @@ export function ServicesAdminManager({
                   />
                   Duration Confirmed
                 </label>
-                <label className="flex items-center gap-2 text-av-mist">
+                <label className="flex items-center gap-2 text-body">
                   <input
                     type="checkbox"
                     checked={Boolean(editingService.workshop_capability_verified)}
@@ -971,7 +971,7 @@ export function ServicesAdminManager({
                   />
                   Workshop Verified
                 </label>
-                <label className="flex items-center gap-2 text-av-mist">
+                <label className="flex items-center gap-2 text-body">
                   <input
                     type="checkbox"
                     checked={Boolean(editingService.mobile_capability_verified)}
@@ -984,7 +984,7 @@ export function ServicesAdminManager({
                   />
                   Mobile Verified
                 </label>
-                <label className="flex items-center gap-2 text-av-mist">
+                <label className="flex items-center gap-2 text-body">
                   <input
                     type="checkbox"
                     checked={Boolean(editingService.is_active)}
@@ -998,7 +998,7 @@ export function ServicesAdminManager({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-av-graphite mb-1">Inclusions (1 per line)</label>
+                  <label className="block text-muted mb-1">Inclusions (1 per line)</label>
                   <textarea
                     rows={3}
                     value={
@@ -1008,11 +1008,11 @@ export function ServicesAdminManager({
                     onChange={(e) =>
                       setEditingService({ ...editingService, _inclusionsText: e.target.value })
                     }
-                    className="w-full p-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                    className="w-full p-2 bg-surface border border-line rounded text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-av-graphite mb-1">Exclusions (1 per line)</label>
+                  <label className="block text-muted mb-1">Exclusions (1 per line)</label>
                   <textarea
                     rows={3}
                     value={
@@ -1022,18 +1022,18 @@ export function ServicesAdminManager({
                     onChange={(e) =>
                       setEditingService({ ...editingService, _exclusionsText: e.target.value })
                     }
-                    className="w-full p-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                    className="w-full p-2 bg-surface border border-line rounded text-ink"
                   />
                 </div>
               </div>
 
               <div>
-                <p className="text-av-graphite mb-1">Supported Bike Types</p>
+                <p className="text-muted mb-1">Supported Bike Types</p>
                 <div className="flex flex-wrap gap-3">
                   {SERVICE_BIKE_TYPES.map((bt) => {
                     const checked = (editingService.supported_bike_types || []).includes(bt.value)
                     return (
-                      <label key={bt.value} className="flex items-center gap-1.5 text-av-mist">
+                      <label key={bt.value} className="flex items-center gap-1.5 text-body">
                         <input
                           type="checkbox"
                           checked={checked}
@@ -1055,7 +1055,7 @@ export function ServicesAdminManager({
               <button
                 type="submit"
                 disabled={busy}
-                className="px-5 py-2 rounded bg-av-accent text-av-canvas uppercase tracking-[0.12em]"
+                className="px-5 py-2 rounded bg-brand text-white uppercase tracking-[0.12em]"
               >
                 Save Service
               </button>
@@ -1063,7 +1063,7 @@ export function ServicesAdminManager({
           )}
 
           {filteredCatalog.length === 0 ? (
-            <p className="text-xs text-av-mist">
+            <p className="text-xs text-body">
               No services found in database. Run migration 202612220002 or click &ldquo;+ Add Service&rdquo;.
             </p>
           ) : (
@@ -1071,32 +1071,32 @@ export function ServicesAdminManager({
               {filteredCatalog.map((svc) => (
                 <div
                   key={svc.id}
-                  className="rounded border border-pb-border bg-av-panel/60 p-4 flex flex-wrap items-center justify-between gap-4 text-xs"
+                  className="rounded border border-line bg-surface p-4 flex flex-wrap items-center justify-between gap-4 text-xs"
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <p className="text-sm text-av-ivory">{svc.name}</p>
+                      <p className="text-sm text-ink">{svc.name}</p>
                       {!svc.is_active && (
-                        <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-300 text-[10px] uppercase">
+                        <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-700 text-xs uppercase">
                           Inactive
                         </span>
                       )}
                       {!svc.is_price_confirmed && (
-                        <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] uppercase">
+                        <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-800 text-xs uppercase">
                           Unconfirmed Price
                         </span>
                       )}
                     </div>
-                    <p className="text-av-mist mt-0.5">{svc.short_description}</p>
+                    <p className="text-body mt-0.5">{svc.short_description}</p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="px-2.5 py-1 rounded border border-pb-border text-av-accent uppercase tracking-[0.12em]">
+                    <span className="px-2.5 py-1 rounded border border-line text-brand uppercase tracking-[0.12em]">
                       {svc.operation_mode.replace(/_/g, ' ')}
                     </span>
                     <button
                       type="button"
                       onClick={() => setEditingService(svc)}
-                      className="px-3 py-1.5 rounded border border-pb-border text-av-ivory hover:border-av-accent"
+                      className="px-3 py-1.5 rounded border border-line text-ink hover:border-brand"
                     >
                       Edit
                     </button>
@@ -1113,49 +1113,49 @@ export function ServicesAdminManager({
         <div className="space-y-6">
           <form
             onSubmit={saveCategory}
-            className="rounded border border-pb-border bg-av-panel/70 p-5 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end text-xs"
+            className="rounded border border-line bg-surface p-5 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end text-xs"
           >
             <div>
-              <label className="block text-av-graphite mb-1">Slug *</label>
+              <label className="block text-muted mb-1">Slug *</label>
               <input
                 required
                 value={catForm.slug}
                 onChange={(e) => setCatForm({ ...catForm, slug: e.target.value })}
                 placeholder="suspension"
-                className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
               />
             </div>
             <div>
-              <label className="block text-av-graphite mb-1">Name *</label>
+              <label className="block text-muted mb-1">Name *</label>
               <input
                 required
                 value={catForm.name}
                 onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
                 placeholder="Suspension & Droppers"
-                className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
               />
             </div>
             <div>
-              <label className="block text-av-graphite mb-1">Description</label>
+              <label className="block text-muted mb-1">Description</label>
               <input
                 value={catForm.description}
                 onChange={(e) => setCatForm({ ...catForm, description: e.target.value })}
-                className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
               />
             </div>
             <div>
-              <label className="block text-av-graphite mb-1">Sort Order</label>
+              <label className="block text-muted mb-1">Sort Order</label>
               <input
                 type="number"
                 value={catForm.sortOrder}
                 onChange={(e) => setCatForm({ ...catForm, sortOrder: Number(e.target.value) })}
-                className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
               />
             </div>
             <button
               type="submit"
               disabled={busy}
-              className="h-9 px-4 rounded bg-av-accent text-av-canvas uppercase tracking-[0.12em]"
+              className="h-9 px-4 rounded bg-brand text-white uppercase tracking-[0.12em]"
             >
               {catForm.id ? 'Update Category' : 'Add Category'}
             </button>
@@ -1165,13 +1165,13 @@ export function ServicesAdminManager({
             {categories.map((c) => (
               <div
                 key={c.id}
-                className="rounded border border-pb-border bg-av-panel/60 p-4 flex items-center justify-between gap-4 text-xs"
+                className="rounded border border-line bg-surface p-4 flex items-center justify-between gap-4 text-xs"
               >
                 <div>
-                  <p className="text-sm text-av-ivory">
+                  <p className="text-sm text-ink">
                     #{c.sort_order} · {c.name} ({c.slug})
                   </p>
-                  <p className="text-av-mist">{c.description}</p>
+                  <p className="text-body">{c.description}</p>
                 </div>
                 <button
                   type="button"
@@ -1185,7 +1185,7 @@ export function ServicesAdminManager({
                       isActive: Boolean(c.is_active),
                     })
                   }
-                  className="px-3 py-1.5 rounded border border-pb-border text-av-ivory hover:border-av-accent"
+                  className="px-3 py-1.5 rounded border border-line text-ink hover:border-brand"
                 >
                   Edit
                 </button>
@@ -1201,20 +1201,20 @@ export function ServicesAdminManager({
           {plans.map((plan) => (
             <div
               key={plan.id}
-              className="rounded border border-pb-border bg-av-panel/70 p-5 space-y-3 text-xs"
+              className="rounded border border-line bg-surface p-5 space-y-3 text-xs"
             >
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-av-accent">
+                  <p className="text-xs uppercase tracking-[0.14em] text-brand">
                     {plan.channel} · {plan.tier_code}
                   </p>
-                  <h3 className="text-base text-av-ivory">{plan.name}</h3>
+                  <h3 className="text-base text-ink">{plan.name}</h3>
                 </div>
                 <span
-                  className={`px-2 py-0.5 rounded text-[10px] uppercase tracking-[0.1em] ${
+                  className={`px-2 py-0.5 rounded text-xs uppercase tracking-[0.1em] ${
                     plan.is_price_confirmed && plan.is_active
-                      ? 'bg-emerald-500/15 text-emerald-300'
-                      : 'bg-amber-500/15 text-amber-300'
+                      ? 'bg-emerald-500/15 text-emerald-700'
+                      : 'bg-amber-500/15 text-amber-800'
                   }`}
                 >
                   {plan.is_price_confirmed && plan.is_active
@@ -1225,7 +1225,7 @@ export function ServicesAdminManager({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-av-graphite mb-1">Pricing Mode</label>
+                  <label className="block text-muted mb-1">Pricing Mode</label>
                   <select
                     value={plan.pricing_mode || 'quote_only'}
                     onChange={(e) =>
@@ -1235,7 +1235,7 @@ export function ServicesAdminManager({
                         )
                       )
                     }
-                    className="w-full h-9 px-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                    className="w-full h-9 px-2 bg-surface border border-line rounded text-ink"
                   >
                     {PRICING_MODE_OPTIONS.map((pm) => (
                       <option key={pm.value} value={pm.value}>
@@ -1245,7 +1245,7 @@ export function ServicesAdminManager({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-av-graphite mb-1">Price (£ GBP)</label>
+                  <label className="block text-muted mb-1">Price (£ GBP)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -1255,11 +1255,11 @@ export function ServicesAdminManager({
                         prev.map((p) => (p.id === plan.id ? { ...p, price_gbp: e.target.value } : p))
                       )
                     }
-                    className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                    className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-av-graphite mb-1">Duration (mins)</label>
+                  <label className="block text-muted mb-1">Duration (mins)</label>
                   <input
                     type="number"
                     value={plan.estimated_duration_minutes ?? ''}
@@ -1272,11 +1272,11 @@ export function ServicesAdminManager({
                         )
                       )
                     }
-                    className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                    className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-av-graphite mb-1">Recommended Interval</label>
+                  <label className="block text-muted mb-1">Recommended Interval</label>
                   <input
                     value={plan.recommended_frequency}
                     onChange={(e) =>
@@ -1286,13 +1286,13 @@ export function ServicesAdminManager({
                         )
                       )
                     }
-                    className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                    className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
                   />
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-4">
-                <label className="flex items-center gap-1.5 text-av-mist">
+                <label className="flex items-center gap-1.5 text-body">
                   <input
                     type="checkbox"
                     checked={Boolean(plan.is_price_confirmed)}
@@ -1306,7 +1306,7 @@ export function ServicesAdminManager({
                   />
                   Price Confirmed
                 </label>
-                <label className="flex items-center gap-1.5 text-av-mist">
+                <label className="flex items-center gap-1.5 text-body">
                   <input
                     type="checkbox"
                     checked={Boolean(plan.is_duration_confirmed)}
@@ -1320,7 +1320,7 @@ export function ServicesAdminManager({
                   />
                   Duration Confirmed
                 </label>
-                <label className="flex items-center gap-1.5 text-av-mist">
+                <label className="flex items-center gap-1.5 text-body">
                   <input
                     type="checkbox"
                     checked={Boolean(plan.is_active)}
@@ -1340,7 +1340,7 @@ export function ServicesAdminManager({
                 type="button"
                 disabled={busy}
                 onClick={() => updatePlan(plan)}
-                className="px-4 py-2 rounded bg-av-accent text-av-canvas text-xs uppercase tracking-[0.12em]"
+                className="px-4 py-2 rounded bg-brand text-white text-xs uppercase tracking-[0.12em]"
               >
                 Save Plan
               </button>
@@ -1354,61 +1354,61 @@ export function ServicesAdminManager({
         <div className="space-y-6">
           <form
             onSubmit={handleUpsertArea}
-            className="rounded border border-pb-border bg-av-panel/70 p-5 grid grid-cols-1 sm:grid-cols-6 gap-3 items-end text-xs"
+            className="rounded border border-line bg-surface p-5 grid grid-cols-1 sm:grid-cols-6 gap-3 items-end text-xs"
           >
             <div>
-              <label className="block text-av-graphite mb-1">Postcode Prefix *</label>
+              <label className="block text-muted mb-1">Postcode Prefix *</label>
               <input
                 required
                 value={areaForm.postcodePrefix}
                 onChange={(e) => setAreaForm({ ...areaForm, postcodePrefix: e.target.value })}
                 placeholder="S44"
-                className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
               />
             </div>
             <div>
-              <label className="block text-av-graphite mb-1">Zone Name *</label>
+              <label className="block text-muted mb-1">Zone Name *</label>
               <input
                 required
                 value={areaForm.zoneName}
                 onChange={(e) => setAreaForm({ ...areaForm, zoneName: e.target.value })}
                 placeholder="Bolsover & East"
-                className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
               />
             </div>
             <div>
-              <label className="block text-av-graphite mb-1">Towns Covered</label>
+              <label className="block text-muted mb-1">Towns Covered</label>
               <input
                 value={areaForm.townsCovered}
                 onChange={(e) => setAreaForm({ ...areaForm, townsCovered: e.target.value })}
                 placeholder="Bolsover, Sutton"
-                className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
               />
             </div>
             <div>
-              <label className="block text-av-graphite mb-1">Surcharge (£)</label>
+              <label className="block text-muted mb-1">Surcharge (£)</label>
               <input
                 type="number"
                 step="0.01"
                 value={areaForm.travelSurchargeGbp}
                 onChange={(e) => setAreaForm({ ...areaForm, travelSurchargeGbp: e.target.value })}
-                className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
               />
             </div>
             <div>
-              <label className="block text-av-graphite mb-1">Min Booking (£)</label>
+              <label className="block text-muted mb-1">Min Booking (£)</label>
               <input
                 type="number"
                 step="0.01"
                 value={areaForm.minimumBookingGbp}
                 onChange={(e) => setAreaForm({ ...areaForm, minimumBookingGbp: e.target.value })}
-                className="w-full h-9 px-2.5 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                className="w-full h-9 px-2.5 bg-surface border border-line rounded text-ink"
               />
             </div>
             <button
               type="submit"
               disabled={busy}
-              className="h-9 px-4 rounded bg-av-accent text-av-canvas uppercase tracking-[0.12em]"
+              className="h-9 px-4 rounded bg-brand text-white uppercase tracking-[0.12em]"
             >
               {areaForm.id ? 'Update Zone' : 'Save Zone'}
             </button>
@@ -1418,10 +1418,10 @@ export function ServicesAdminManager({
             {areas.map((a) => (
               <div
                 key={a.id}
-                className="rounded border border-pb-border bg-av-panel/60 p-4 text-xs space-y-2"
+                className="rounded border border-line bg-surface p-4 text-xs space-y-2"
               >
                 <div className="flex items-center justify-between">
-                  <p className="text-sm text-av-accent">
+                  <p className="text-sm text-brand">
                     {a.postcode_prefix} · {a.zone_name}
                   </p>
                   <button
@@ -1438,13 +1438,13 @@ export function ServicesAdminManager({
                         isActive: Boolean(a.is_active),
                       })
                     }
-                    className="text-av-mist hover:text-av-ivory"
+                    className="text-body hover:text-ink"
                   >
                     Edit
                   </button>
                 </div>
-                <p className="text-av-mist">{a.towns_covered}</p>
-                <p className="text-av-graphite">
+                <p className="text-body">{a.towns_covered}</p>
+                <p className="text-muted">
                   Surcharge: £{Number(a.travel_surcharge_gbp).toFixed(2)}
                   {a.minimum_booking_gbp !== null
                     ? ` · Min: £${Number(a.minimum_booking_gbp).toFixed(2)}`
@@ -1461,60 +1461,60 @@ export function ServicesAdminManager({
         <div className="space-y-6">
           <form
             onSubmit={handleCreateSlot}
-            className="rounded border border-pb-border bg-av-panel/70 p-5 grid grid-cols-1 sm:grid-cols-6 gap-3 items-end text-xs"
+            className="rounded border border-line bg-surface p-5 grid grid-cols-1 sm:grid-cols-6 gap-3 items-end text-xs"
           >
             <div>
-              <label className="block text-av-graphite mb-1">Channel</label>
+              <label className="block text-muted mb-1">Channel</label>
               <select
                 value={slotChannel}
                 onChange={(e) => setSlotChannel(e.target.value as 'workshop' | 'mobile')}
-                className="w-full h-9 px-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                className="w-full h-9 px-2 bg-surface border border-line rounded text-ink"
               >
                 <option value="workshop">Workshop</option>
                 <option value="mobile">Mobile</option>
               </select>
             </div>
             <div>
-              <label className="block text-av-graphite mb-1">Date *</label>
+              <label className="block text-muted mb-1">Date *</label>
               <input
                 type="date"
                 required
                 value={slotDate}
                 onChange={(e) => setSlotDate(e.target.value)}
-                className="w-full h-9 px-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                className="w-full h-9 px-2 bg-surface border border-line rounded text-ink"
               />
             </div>
             <div>
-              <label className="block text-av-graphite mb-1">Start</label>
+              <label className="block text-muted mb-1">Start</label>
               <input
                 type="time"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="w-full h-9 px-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                className="w-full h-9 px-2 bg-surface border border-line rounded text-ink"
               />
             </div>
             <div>
-              <label className="block text-av-graphite mb-1">End</label>
+              <label className="block text-muted mb-1">End</label>
               <input
                 type="time"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className="w-full h-9 px-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                className="w-full h-9 px-2 bg-surface border border-line rounded text-ink"
               />
             </div>
             <div>
-              <label className="block text-av-graphite mb-1">Window Label</label>
+              <label className="block text-muted mb-1">Window Label</label>
               <input
                 required
                 value={windowLabel}
                 onChange={(e) => setWindowLabel(e.target.value)}
-                className="w-full h-9 px-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                className="w-full h-9 px-2 bg-surface border border-line rounded text-ink"
               />
             </div>
             <button
               type="submit"
               disabled={busy}
-              className="h-9 px-4 rounded bg-av-accent text-av-canvas uppercase tracking-[0.12em]"
+              className="h-9 px-4 rounded bg-brand text-white uppercase tracking-[0.12em]"
             >
               Publish Slot
             </button>
@@ -1522,20 +1522,20 @@ export function ServicesAdminManager({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {slots.map((s) => (
-              <div key={s.id} className="rounded border border-pb-border bg-av-panel/60 p-4 text-xs flex justify-between items-center">
+              <div key={s.id} className="rounded border border-line bg-surface p-4 text-xs flex justify-between items-center">
                 <div>
-                  <p className="text-av-accent uppercase">
+                  <p className="text-brand uppercase">
                     {s.channel} · {s.slot_date}
                   </p>
-                  <p className="text-av-ivory mt-1">{s.window_label}</p>
-                  <p className="text-av-mist mt-0.5">
+                  <p className="text-ink mt-1">{s.window_label}</p>
+                  <p className="text-body mt-0.5">
                     Booked {s.booked_count} / {s.capacity}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => toggleSlot(s.id, !s.is_active)}
-                  className="px-2.5 py-1 rounded border border-pb-border text-av-mist hover:text-av-ivory"
+                  className="px-2.5 py-1 rounded border border-line text-body hover:text-ink"
                 >
                   {s.is_active ? 'Deactivate' : 'Activate'}
                 </button>
@@ -1549,26 +1549,26 @@ export function ServicesAdminManager({
       {tab === 'enquiries' && (
         <div className="space-y-3">
           {enquiries.length === 0 ? (
-            <p className="text-xs text-av-mist">No out-of-area enquiries yet.</p>
+            <p className="text-xs text-body">No out-of-area enquiries yet.</p>
           ) : (
             enquiries.map((e) => (
               <div
                 key={e.id}
-                className="rounded border border-pb-border bg-av-panel/60 p-4 text-xs flex flex-wrap items-center justify-between gap-4"
+                className="rounded border border-line bg-surface p-4 text-xs flex flex-wrap items-center justify-between gap-4"
               >
                 <div>
-                  <p className="text-av-accent">{e.postcode}</p>
-                  <p className="text-av-ivory">
+                  <p className="text-brand">{e.postcode}</p>
+                  <p className="text-ink">
                     {e.email} {e.name ? `(${e.name})` : ''}
                   </p>
-                  <p className="text-av-graphite">
+                  <p className="text-muted">
                     {new Date(e.created_at).toLocaleString('en-GB')}
                   </p>
                 </div>
                 <select
                   value={e.status}
                   onChange={(ev) => updateEnquiryStatus(e.id, ev.target.value)}
-                  className="h-8 px-2 bg-av-abyss border border-pb-border rounded text-av-ivory"
+                  className="h-8 px-2 bg-surface border border-line rounded text-ink"
                 >
                   {['new', 'reviewed', 'notified', 'closed'].map((st) => (
                     <option key={st} value={st}>

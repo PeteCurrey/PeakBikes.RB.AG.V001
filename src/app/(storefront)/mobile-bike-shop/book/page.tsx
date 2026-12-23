@@ -12,6 +12,7 @@ import {
   ServiceBookingFlow,
   type CustomerGarageBikeOption,
 } from '@/components/services/ServiceBookingFlow'
+import { PageHero } from '@/components/layout/PageHero'
 
 export const metadata: Metadata = {
   title: 'Book Mobile Bike Service | Peak Bikes Mobile',
@@ -60,27 +61,14 @@ export default async function MobileBookingPage({
   }
 
   return (
-    <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 py-14 pb-24 space-y-10">
-      <header className="border-b border-white/10 pb-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <div className="lg:col-span-7 space-y-3">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-av-accent">
-            Peak Bikes Mobile Booking
-          </p>
-          <h1 className="pb-title text-3xl sm:text-5xl text-av-ivory">
-            Book Your Mobile Service
-          </h1>
-          <p className="text-sm text-av-mist max-w-2xl">
-            Verify your postcode, enter your service address and parking notes, and choose an available appointment slot or submit a booking request.
-          </p>
-        </div>
-        <div className="lg:col-span-5">
-          <MobileWorkshopImage
-            asset={MOBILE_WORKSHOP_MEDIA.customerHome}
-            showCaption
-            sizes="(max-width: 1024px) 100vw, 40vw"
-          />
-        </div>
-      </header>
+    <>
+      <PageHero
+        title="Book a mobile service"
+        intro="Check your postcode, tell us where to park, then pick a free slot or send us a request."
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Mobile', href: '/mobile-bike-shop' }, { label: 'Book' }]}
+        offset={false}
+      />
+    <div className="wrap pt-10 lg:pt-14 pb-24 space-y-10">
 
       <ServiceBookingFlow
         channel="mobile"
@@ -94,5 +82,6 @@ export default async function MobileBookingPage({
         garageBikes={garageBikes}
       />
     </div>
+    </>
   )
 }

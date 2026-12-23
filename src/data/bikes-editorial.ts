@@ -1,3 +1,5 @@
+import type { HeroImage } from '@/components/layout/PageHero'
+
 export type BikeCategorySlug = 'mountain' | 'road' | 'gravel' | 'electric' | 'kids'
 
 export interface EditorialSubcategory {
@@ -6,8 +8,6 @@ export interface EditorialSubcategory {
   eyebrow: string
   description: string
   href: string
-  image: string
-  imageAlt: string
   specs?: string
 }
 
@@ -35,11 +35,9 @@ export interface BikeCategoryConfig {
   heroEyebrow: string
   heroHeadline: string
   heroCopy: string
-  heroImage: string
-  heroImageAlt: string
+  /** Only when we have a picture of this kind of bike. Leave it out otherwise. */
+  heroImage?: HeroImage
   cardDescription: string
-  cardImage: string
-  cardImageAlt: string
   editorialIntro: {
     eyebrow: string
     heading: string
@@ -90,12 +88,9 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
     heroHeadline: 'BUILT FOR THE TRAILS.',
     heroCopy:
       'Find a bike for the trails you ride, from flowing singletrack to steep descents.',
-    heroImage: '/peak-bikes-hero.png',
-    heroImageAlt: 'Mountain biker descending a rocky trail',
+    heroImage: { src: '/peak-bikes-hero.png', alt: 'Mountain biker descending a rocky trail' },
     cardDescription:
       'Full suspension, trail hardtails and gravity bikes.',
-    cardImage: '/images/editorial/hero-trail-line.jpg',
-    cardImageAlt: 'Mountain biker on a trail',
     editorialIntro: {
       eyebrow: 'Where to Start',
       heading: 'Choose the bike for the trails you ride most.',
@@ -115,8 +110,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Suspension at both ends, for grip and control on rough and steep trails.',
         href: '/bikes/full-suspension',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Full suspension enduro mountain bike',
         specs: 'Typically 130mm to 170mm',
       },
       {
@@ -126,8 +119,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Suspension at the front only. Lighter, simpler and easier to look after.',
         href: '/bikes/hardtail',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Hardtail trail mountain bike',
         specs: 'Typically 100mm to 140mm',
       },
       {
@@ -137,8 +128,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Long-travel bikes for bike parks and uplift days.',
         href: '/bikes/downhill',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Downhill gravity mountain bike',
         specs: 'Typically 180mm to 200mm',
       },
       {
@@ -148,8 +137,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Small, strong bikes for pumptracks, skateparks and jumps.',
         href: '/bikes/dirt-jump',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Dirt jump mountain bike',
         specs: 'Often 26" wheels',
       },
       {
@@ -159,8 +146,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'A motor adds to your own effort, so you can ride further or climb more.',
         href: '/bikes/electric',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Electric mountain bike',
         specs: 'Motor · Battery',
       },
       {
@@ -170,8 +155,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Bikes sized for young riders, with parts they can use easily.',
         href: '/bikes/kids',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Youth trail mountain bike',
         specs: 'Often 24" wheels',
       },
     ],
@@ -259,12 +242,8 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
     heroHeadline: 'ENGINEERED FOR SPEED.',
     heroCopy:
       'Road bikes for long climbs, fast group rides and all-day distance.',
-    heroImage: '/images/editorial/hero-trail-line.jpg',
-    heroImageAlt: 'Road cyclist riding along open mountain tarmac pass',
     cardDescription:
       'Lightweight climbing frames, aero race silhouettes, and long-distance endurance road geometry.',
-    cardImage: '/images/editorial/hero-trail-line.jpg',
-    cardImageAlt: 'Precision road bicycle on tarmac',
     editorialIntro: {
       eyebrow: 'Tarmac Architecture',
       heading: 'Efficiency measured in watts, compliance built for British roads.',
@@ -284,8 +263,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Slightly taller head tubes and compliant seatstays engineered to absorb rough chipseal over 100km+ days.',
         href: '/info/advice',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Endurance road bike',
         specs: 'Comfort Geometry · 32mm+ Clearance',
       },
       {
@@ -295,8 +272,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Truncated aerofoil tube shapes and integrated cockpits built to hold high speeds in the peloton or solo.',
         href: '/info/advice',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Aero race road bike',
         specs: 'Integrated Cockpit · Race Fit',
       },
       {
@@ -306,8 +281,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Minimalist carbon layups and compact gearing tuned for steep gradients and rapid accelerations.',
         href: '/info/advice',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Lightweight climbing road bike',
         specs: 'Carbon Layup · Compact Gearing',
       },
     ],
@@ -393,12 +366,8 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
     heroHeadline: 'BEYOND THE TARMAC.',
     heroCopy:
       'Built for bridleways, forest fire roads, and multi-day epics where the paved road ends and the real route begins.',
-    heroImage: '/images/editorial/hero-trail-line.jpg',
-    heroImageAlt: 'Cyclist riding off-road gravel and forest trail',
     cardDescription:
       'Mixed-surface versatility with generous tyre clearance, flared bars, and expedition mounting.',
-    cardImage: '/images/editorial/hero-trail-line.jpg',
-    cardImageAlt: 'Gravel and all-road adventure cycling',
     editorialIntro: {
       eyebrow: 'Mixed-Terrain Capability',
       heading: 'One platform for B-roads, bridleways, and cross-country link-ups.',
@@ -418,8 +387,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Relaxed geometry with fork, top-tube, and rack mounts for self-supported overnighters and long-distance tracks.',
         href: '/info/advice',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Adventure gravel cycling',
         specs: '45mm–50mm Clearance · Pack Mounts',
       },
       {
@@ -429,8 +396,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Snappier wheelbase and lighter tube profiles for fast forest roads, towpaths, and gravel events.',
         href: '/info/advice',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Fast gravel bike',
         specs: '40mm–45mm Clearance · 1x Drivetrain',
       },
       {
@@ -440,8 +405,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Need more control on rocky bridleways? A trail hardtail may suit you better.',
         href: '/bikes/hardtail',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Trail Hardtail Mountain Bike',
         specs: 'Front suspension',
       },
     ],
@@ -538,12 +501,8 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
     heroHeadline: 'AMPLIFY EVERY CLIMB.',
     heroCopy:
       'Pedal-assist mountain bikes for bigger loops and steeper climbs.',
-    heroImage: '/images/login/rider-trail.jpg',
-    heroImageAlt: 'Mountain biker on a forest trail',
     cardDescription:
       'Pedal-assist bikes for longer rides and steeper climbs.',
-    cardImage: '/images/editorial/hero-trail-line.jpg',
-    cardImageAlt: 'Mountain biker on a trail',
     editorialIntro: {
       eyebrow: 'Where to Start',
       heading: 'Look at the whole bike, not only the motor.',
@@ -563,8 +522,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Full suspension and hardtail bikes with pedal assist.',
         href: '/bikes/all?category=Electric+MTB',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Full-Power Electric Mountain Bike',
         specs: 'Compare torque and battery',
       },
       {
@@ -574,8 +531,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Four-piston brakes and larger rotors help to control the extra weight.',
         href: '/components/brakes',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: '4-piston hydraulic disc brakes',
         specs: 'Check your frame first',
       },
       {
@@ -585,8 +540,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'How to charge and store a battery, and the signs that something is wrong.',
         href: '/legal/ebike-battery-safety',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'E-MTB battery safety guide',
         specs: 'Safety guide',
       },
     ],
@@ -665,12 +618,8 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
     heroHeadline: 'BUILT FOR FUTURE RIDERS.',
     heroCopy:
       'Find a bike that fits now, with brakes and gears that small hands can use.',
-    heroImage: '/images/editorial/hero-trail-line.jpg',
-    heroImageAlt: 'Youth mountain bike trail session',
     cardDescription:
       'Bikes sized for young riders.',
-    cardImage: '/images/editorial/hero-trail-line.jpg',
-    cardImageAlt: 'Mountain biker on a trail',
     editorialIntro: {
       eyebrow: 'Where to Start',
       heading: 'Fit and weight matter most.',
@@ -690,8 +639,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Mountain bikes for riders who have outgrown 20" wheels.',
         href: '/bikes/all?subcat=kids',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: '24-inch Youth Trail Mountain Bike',
         specs: 'About 130cm to 150cm tall',
       },
       {
@@ -701,8 +648,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'For older youth and teens progressing to pumptracks, dirt jumps, and skatepark lines.',
         href: '/bikes/dirt-jump',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: '26-inch Dirt Jump Bike',
         specs: 'For older riders',
       },
       {
@@ -712,8 +657,6 @@ export const BIKE_CATEGORIES: Record<BikeCategorySlug, BikeCategoryConfig> = {
         description:
           'Helmets, knee pads and elbow pads for new and growing riders.',
         href: '/helmets',
-        image: '/images/editorial/hero-trail-line.jpg',
-        imageAlt: 'Mountain bike helmets and protection',
         specs: 'Trail & Full-Face',
       },
     ],
@@ -800,8 +743,6 @@ export interface RidingStyleItem {
   eyebrow: string
   description: string
   href: string
-  image: string
-  imageAlt: string
 }
 
 /**
@@ -814,8 +755,6 @@ export const RIDE_YOUR_WAY_STYLES: RidingStyleItem[] = [
     eyebrow: 'Hardtail',
     description: 'Everyday singletrack, with as much climbing as descending.',
     href: '/bikes/hardtail',
-    image: '/images/editorial/hero-trail-line.jpg',
-    imageAlt: 'Trail riding on singletrack',
   },
   {
     id: 'enduro',
@@ -823,8 +762,6 @@ export const RIDE_YOUR_WAY_STYLES: RidingStyleItem[] = [
     eyebrow: 'Full Suspension',
     description: 'Pedal to the top, then ride steep and rough descents.',
     href: '/bikes/full-suspension',
-    image: '/images/editorial/hero-trail-line.jpg',
-    imageAlt: 'Enduro mountain biking',
   },
   {
     id: 'downhill',
@@ -832,8 +769,6 @@ export const RIDE_YOUR_WAY_STYLES: RidingStyleItem[] = [
     eyebrow: 'Bike Park & Uplift',
     description: 'Uplift days, bike parks and the steepest tracks.',
     href: '/bikes/downhill',
-    image: '/images/editorial/hero-trail-line.jpg',
-    imageAlt: 'Downhill mountain biking',
   },
   {
     id: 'emtb',
@@ -841,8 +776,6 @@ export const RIDE_YOUR_WAY_STYLES: RidingStyleItem[] = [
     eyebrow: 'Pedal Assist',
     description: 'Pedal assist for longer rides and more climbs.',
     href: '/bikes/electric',
-    image: '/images/editorial/hero-trail-line.jpg',
-    imageAlt: 'Electric mountain biking',
   },
   {
     id: 'dirt-jump',
@@ -850,8 +783,6 @@ export const RIDE_YOUR_WAY_STYLES: RidingStyleItem[] = [
     eyebrow: 'Jump Bikes',
     description: 'Pumptracks, jumps and skateparks.',
     href: '/bikes/dirt-jump',
-    image: '/images/editorial/hero-trail-line.jpg',
-    imageAlt: 'Dirt jump cycling',
   },
   {
     id: 'youth',
@@ -859,8 +790,6 @@ export const RIDE_YOUR_WAY_STYLES: RidingStyleItem[] = [
     eyebrow: 'Young Riders',
     description: 'First trail bikes for younger riders.',
     href: '/bikes/kids',
-    image: '/images/editorial/hero-trail-line.jpg',
-    imageAlt: 'Youth mountain biking',
   },
 ]
 

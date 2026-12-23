@@ -3,12 +3,21 @@
 import { publicBrandName } from '@/config/facts'
 import React, { useState, useMemo } from 'react'
 import { useParams, usePathname, useSearchParams } from 'next/navigation'
-import { Link } from '@/lib/next-link'
-import { motion, AnimatePresence } from 'framer-motion'
-import { SlidersHorizontal, ChevronDown, Grid2X2, List, X, Check, ArrowRight, RotateCcw, ChevronRight } from 'lucide-react'
+import { SlidersHorizontal, X } from 'lucide-react'
+import { PageHero } from '../components/layout/PageHero'
 import { useStorefrontCatalogue } from '../context/StorefrontCatalogueContext.jsx'
+import { Link } from '@/lib/next-link'
 import ProductCard from '../components/ui/ProductCard.jsx'
 import { EmptyCatalogueState } from '../components/ui/EmptyCatalogueState'
+
+const SECTIONS = [
+  { label: 'Bikes', href: '/bikes' },
+  { label: 'Components', href: '/components' },
+  { label: 'Clothing', href: '/clothing' },
+  { label: 'Helmets', href: '/helmets' },
+  { label: 'Accessories', href: '/accessories' },
+  { label: 'Brands', href: '/brands' },
+]
 
 const categoryOptions = ['All', 'Full Suspension', 'Hardtail', 'Electric MTB', 'Components', 'Clothing', 'Helmets', 'Accessories']
 const wheelSizeOptions = ['29"', '27.5"', 'Mullet (29/27.5")', '26"', '24"']
@@ -132,7 +141,6 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
   // View & sort
   const initialSort = sortParam === 'new' ? 'Newest First' : 'Recommended'
   const [sortBy, setSortBy] = useState(initialSort)
-  const [gridView, setGridView] = useState('grid')
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
 
   // Reset the filters when the route changes
@@ -230,64 +238,45 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
       if (sortBy === 'Newest First') return b.id - a.id
       return 0 // Recommended default
     })
-  }, [isSalePath, selectedCategory, selectedSubcat, selectedWheelSize, selectedTravel, selectedMaterial, selectedBrands, inStockOnly, maxPrice, sortBy])
+  }, [products, bikesOnly, catParam, isSalePath, selectedCategory, selectedSubcat, selectedWheelSize, selectedTravel, selectedMaterial, selectedBrands, inStockOnly, maxPrice, sortBy])
+
+  const filterCount =
+    (selectedSubcat ? 1 : 0) + selectedWheelSize.length + selectedTravel.length + selectedMaterial.length +
+    (matchedBrand ? 0 : selectedBrands.length) + (inStockOnly ? 1 : 0) + (maxPrice < 7000 ? 1 : 0)
+  const activeFilters = [
+    selectedSubcat && { label: selectedSubcat.replace(/-/g, ' '), clear: () => setSelectedSubcat(null) },
+    ...selectedWheelSize.map((v) => ({ label: `Wheel ${v}`, clear: () => toggleItem(selectedWheelSize, setSelectedWheelSize, v) })),
+    ...selectedTravel.map((v) => ({ label: `Travel ${v}`, clear: () => toggleItem(selectedTravel, setSelectedTravel, v) })),
+    ...selectedMaterial.map((v) => ({ label: `Frame ${v}`, clear: () => toggleItem(selectedMaterial, setSelectedMaterial, v) })),
+    ...selectedBrands.map((v) => ({ label: v, clear: () => toggleItem(selectedBrands, setSelectedBrands, v) })),
+    inStockOnly && { label: 'In stock', clear: () => setInStockOnly(false) },
+    maxPrice < 7000 && { label: `Up to £${maxPrice.toLocaleString()}`, clear: () => setMaxPrice(7000) },
+  ].filter(Boolean)
+  const section = SECTIONS.find((item) => location.pathname.startsWith(item.href))
+  const crumbs = [{ label: 'Home', href: '/' }]
+  if (section && section.href !== location.pathname) crumbs.push(section)
+  crumbs.push({ label: pageTitle })
 
   return (
-    <div className="pt-[var(--pb-nav-height,112px)] min-h-screen bg-[#F7F7F5] text-[#17191B]">
-      {/* Page Header Banner */}
-      <div className="bg-white border-b border-[#E5E5E2]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-          <nav className="flex items-center gap-2 text-xs text-[#74787B] mb-3">
-            <Link to="/" className="hover:text-[#4A6B4E] transition-colors">Home</Link>
-            <ChevronRight size={12} />
-            <Link to="/bikes" className="hover:text-[#4A6B4E] transition-colors">Bikes</Link>
-            {selectedCategory !== 'All' && (
-              <>
-                <ChevronRight size={12} />
-                <span className="text-[#373B3E]">{selectedCategory}</span>
-              </>
-            )}
-            {subcatInfo && (
-              <>
-                <ChevronRight size={12} />
-                <span className="text-[#17191B] font-medium">{subcatInfo.title}</span>
-              </>
-            )}
-            {matchedBrand && (
-              <>
-                <ChevronRight size={12} />
-                <span className="text-[#17191B] font-medium">{matchedBrand}</span>
-              </>
-            )}
-          </nav>
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-            <h1 className="text-3xl sm:text-5xl font-light text-[#17191B] tracking-tight">
-              {pageTitle}
-            </h1>
-            <span className="text-[#74787B] font-semibold text-xs uppercase tracking-widest">
-              Showing {filteredProducts.length} of {products.length} Products
-            </span>
-          </div>
-        </div>
-      </div>
+    <div className="min-h-screen bg-page">
+      <PageHero title={pageTitle} crumbs={crumbs} />
 
-      {/* Top Filter Bar (Sticky) */}
-      <div className="bg-white/95 backdrop-blur-md border-b border-[#E5E5E2] sticky top-[var(--pb-nav-height,112px)] z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-
-          {/* Category Chips Scroller */}
-          <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar flex-1 mr-2">
+      {products.length === 0 ? (
+        <EmptyCatalogueState />
+      ) : (
+        <div className="wrap py-6 lg:py-10">
+          <div className="hide-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-4 sm:mx-0 sm:px-0" role="group" aria-label="Category">
             {(bikesOnly ? ['All', 'Full Suspension', 'Hardtail', 'Electric MTB'] : categoryOptions).map((cat) => (
               <button
                 key={cat}
+                type="button"
+                aria-pressed={selectedCategory === cat}
                 onClick={() => {
                   setSelectedCategory(cat)
                   setSelectedSubcat(null)
                 }}
-                className={`flex-shrink-0 px-3.5 py-1.5 rounded-[4px] font-medium text-xs uppercase tracking-wider transition-all ${
-                  selectedCategory === cat
-                    ? 'bg-[#739376] text-[#0A1020]'
-                    : 'bg-[#F7F7F5] border border-[#E5E5E2] text-[#373B3E] hover:border-[#17191B] hover:text-[#17191B]'
+                className={`min-h-[44px] shrink-0 rounded-full border px-4 text-sm font-medium ${
+                  selectedCategory === cat ? 'border-ink bg-ink text-white' : 'border-line-strong bg-surface text-ink hover:border-ink'
                 }`}
               >
                 {cat}
@@ -295,309 +284,121 @@ export default function PlpPage({ title: defaultTitle = undefined, category: ini
             ))}
           </div>
 
-          {/* Controls: Filter Button & Sort */}
-          <div className="flex items-center gap-2.5 flex-shrink-0">
-            <button
-              onClick={() => setMobileFilterOpen(prev => !prev)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] font-medium text-xs uppercase tracking-wider border transition-colors ${
-                hasActiveFilters
-                  ? 'bg-[#739376]/15 border-[#4A6B4E] text-[#4A6B4E]'
-                  : 'bg-[#F7F7F5] border-[#E5E5E2] text-[#373B3E] hover:border-[#17191B]'
-              }`}
-            >
-              <SlidersHorizontal size={14} />
-              <span>Filters</span>
-              {hasActiveFilters && (
-                <span className="w-4 h-4 rounded-full bg-[#739376] text-[#0A1020] text-[9px] flex items-center justify-center font-mono">
-                  {(selectedCategory !== 'All' ? 1 : 0) + selectedWheelSize.length + selectedTravel.length + selectedMaterial.length + selectedBrands.length + (inStockOnly ? 1 : 0)}
-                </span>
-              )}
-            </button>
-
-            <div className="relative hidden sm:block">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-y border-line py-3">
+            <p role="status" className="text-base text-body">
+              {filteredProducts.length === 1 ? '1 product' : `${filteredProducts.length} products`}
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMobileFilterOpen((open) => !open)}
+                aria-expanded={mobileFilterOpen}
+                aria-controls="product-filters"
+                className="btn btn-secondary px-4 lg:hidden"
+              >
+                <SlidersHorizontal size={16} /> Filters{filterCount > 0 ? ` (${filterCount})` : ''}
+              </button>
+              <label htmlFor="product-sort" className="sr-only">Sort by</label>
               <select
+                id="product-sort"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="appearance-none bg-[#F7F7F5] border border-[#E5E5E2] text-[#17191B] font-medium text-xs uppercase tracking-wide px-3 py-1.5 pr-8 rounded-[4px] cursor-pointer hover:border-[#17191B] focus:outline-none focus:border-[#4A6B4E]"
+                className="h-11 max-w-[11rem] rounded border border-line-strong bg-surface px-3 text-sm font-medium text-ink"
               >
-                {sortOptions.map(opt => (
-                  <option key={opt} value={opt}>{opt}</option>
-                ))}
+                {sortOptions.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
               </select>
-              <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#74787B] pointer-events-none" />
-            </div>
-
-            <div className="hidden lg:flex items-center border border-[#E5E5E2] rounded-[4px] overflow-hidden">
-              <button
-                onClick={() => setGridView('grid')}
-                className={`p-1.5 transition-colors ${gridView === 'grid' ? 'bg-[#17191B] text-white' : 'bg-white text-[#74787B] hover:text-[#17191B]'}`}
-                aria-label="Grid view"
-              >
-                <Grid2X2 size={16} />
-              </button>
-              <button
-                onClick={() => setGridView('list')}
-                className={`p-1.5 transition-colors ${gridView === 'list' ? 'bg-[#17191B] text-white' : 'bg-white text-[#74787B] hover:text-[#17191B]'}`}
-                aria-label="List view"
-              >
-                <List size={16} />
-              </button>
             </div>
           </div>
-        </div>
 
-        {/* Active Filter Badges Bar */}
-        {hasActiveFilters && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 border-t border-pb-border/50 flex items-center gap-2 flex-wrap">
-            <span className="text-[11px] font-display font-700 uppercase tracking-widest text-pb-muted mr-1">Active:</span>
-
-            {selectedCategory !== 'All' && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-av-ivory">
-                {selectedCategory}
-                <button onClick={() => setSelectedCategory('All')} className="text-pb-muted hover:text-av-ivory"><X size={12} /></button>
-              </span>
-            )}
-            {selectedSubcat && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-av-ivory">
-                Subcategory: {selectedSubcat}
-                <button onClick={() => setSelectedSubcat(null)} className="text-pb-muted hover:text-av-ivory"><X size={12} /></button>
-              </span>
-            )}
-            {selectedWheelSize.map(w => (
-              <span key={w} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-av-ivory">
-                Wheel: {w}
-                <button onClick={() => toggleItem(selectedWheelSize, setSelectedWheelSize, w)} className="text-pb-muted hover:text-av-ivory"><X size={12} /></button>
-              </span>
-            ))}
-            {selectedTravel.map(t => (
-              <span key={t} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-av-ivory">
-                Travel: {t}
-                <button onClick={() => toggleItem(selectedTravel, setSelectedTravel, t)} className="text-pb-muted hover:text-av-ivory"><X size={12} /></button>
-              </span>
-            ))}
-            {selectedMaterial.map(m => (
-              <span key={m} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-av-ivory">
-                Frame: {m}
-                <button onClick={() => toggleItem(selectedMaterial, setSelectedMaterial, m)} className="text-pb-muted hover:text-av-ivory"><X size={12} /></button>
-              </span>
-            ))}
-            {selectedBrands.map(b => (
-              <span key={b} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-av-ivory">
-                Brand: {b}
-                <button onClick={() => toggleItem(selectedBrands, setSelectedBrands, b)} className="text-pb-muted hover:text-av-ivory"><X size={12} /></button>
-              </span>
-            ))}
-            {inStockOnly && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-pb-black border border-pb-border text-xs text-pb-success">
-                In Stock Only
-                <button onClick={() => setInStockOnly(false)} className="text-pb-muted hover:text-av-ivory"><X size={12} /></button>
-              </span>
-            )}
-
-            <button
-              onClick={clearAllFilters}
-              className="text-xs font-display font-700 uppercase tracking-wider text-pb-orange hover:underline ml-2"
-            >
-              Clear All
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Main Content Area */}
-      {products.length === 0 ? (
-        <EmptyCatalogueState
-          heading={pageTitle === 'Mountain Bikes & Gear' ? 'Explore the Collection' : pageTitle}
-          message="Our product collection is being prepared. Check back soon as we add our first bikes, components and riding essentials."
-        />
-      ) : (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        <div className="flex gap-8 items-start">
-
-          {/* Faceted Filter Sidebar (Desktop or Opened) */}
-          <div className={`${mobileFilterOpen ? 'block' : 'hidden lg:block'} w-full lg:w-64 flex-shrink-0 bg-white border border-[#E5E5E2] p-5 rounded-[4px] space-y-6`}>
-            <div className="flex items-center justify-between pb-3 border-b border-[#E5E5E2]">
-              <h3 className="font-light text-sm uppercase tracking-wider text-[#17191B]">
-                {bikesOnly ? 'Filter Bikes' : 'Filter Mountain Bikes'}
-              </h3>
-              {hasActiveFilters && (
+          {activeFilters.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 pt-4">
+              {activeFilters.map((filter) => (
                 <button
-                  onClick={clearAllFilters}
-                  className="text-xs text-[#4A6B4E] hover:underline font-medium"
+                  key={filter.label}
+                  type="button"
+                  onClick={filter.clear}
+                  aria-label={`Remove filter: ${filter.label}`}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-sage px-4 text-sm font-medium text-ink hover:bg-brand-pale"
                 >
-                  Reset
+                  {filter.label} <X size={14} />
                 </button>
+              ))}
+              <button type="button" onClick={clearAllFilters} className="min-h-[44px] px-2 text-sm font-semibold text-brand underline-offset-4 hover:underline">
+                Clear all
+              </button>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-6 pt-6 lg:flex-row lg:items-start lg:gap-8">
+            <div id="product-filters" className={`${mobileFilterOpen ? 'block' : 'hidden'} w-full shrink-0 space-y-6 rounded border border-line bg-surface p-5 lg:block lg:w-64`}>
+              <h2 className="text-lg font-medium">Filters</h2>
+              <Check label="In stock only" checked={inStockOnly} onChange={() => setInStockOnly(!inStockOnly)} />
+              <CheckGroup title="Wheel size" options={wheelSizeOptions} selected={selectedWheelSize} onToggle={(v) => toggleItem(selectedWheelSize, setSelectedWheelSize, v)} />
+              <CheckGroup title="Suspension travel" options={travelOptions} selected={selectedTravel} onToggle={(v) => toggleItem(selectedTravel, setSelectedTravel, v)} />
+              <CheckGroup title="Frame material" options={materialOptions} selected={selectedMaterial} onToggle={(v) => toggleItem(selectedMaterial, setSelectedMaterial, v)} />
+              <CheckGroup title="Brand" options={brandOptions} selected={selectedBrands} onToggle={(v) => toggleItem(selectedBrands, setSelectedBrands, v)} />
+              <div>
+                <label htmlFor="max-price" className="flex justify-between text-sm font-semibold">
+                  <span>Highest price</span>
+                  <span className="tabular-nums">£{maxPrice.toLocaleString()}</span>
+                </label>
+                <input
+                  id="max-price"
+                  type="range"
+                  min="20"
+                  max="7000"
+                  step="20"
+                  value={maxPrice}
+                  onChange={(e) => setMaxPrice(Number(e.target.value))}
+                  className="mt-2 h-6 w-full cursor-pointer accent-brand"
+                />
+              </div>
+            </div>
+
+            <div className="min-w-0 flex-1">
+              {filteredProducts.length === 0 ? (
+                <div className="rounded border border-line bg-surface p-6 sm:p-10">
+                  <h2 className="text-xl font-medium">{hasActiveFilters ? 'Nothing matches those filters' : 'We have none of these to order online yet'}</h2>
+                  <p className="mt-2 text-base text-body">
+                    {hasActiveFilters ? 'Take one off, or clear them all to see every product.' : 'Ask us about a part, or see what else we have.'}
+                  </p>
+                  <div className="mt-5 flex flex-wrap gap-3">
+                    {hasActiveFilters
+                      ? <button type="button" onClick={clearAllFilters} className="btn btn-primary">Clear all filters</button>
+                      : pathname !== '/shop' && <Link to="/shop" className="btn btn-primary">See everything we sell</Link>}
+                    <Link to="/info/contact" className="btn btn-secondary">Contact us</Link>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-5">
+                  <h2 className="sr-only">Products</h2>
+                  {filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}
+                </div>
               )}
             </div>
-
-            {/* In Stock Toggle */}
-            <div className="flex items-center justify-between cursor-pointer" onClick={() => setInStockOnly(!inStockOnly)}>
-              <span className="text-xs text-[#373B3E] font-medium">In Stock Only</span>
-              <div className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${inStockOnly ? 'bg-[#739376] border-[#739376] text-[#0A1020]' : 'bg-[#F7F7F5] border-[#E5E5E2]'}`}>
-                {inStockOnly && <Check size={13} />}
-              </div>
-            </div>
-
-            {/* Wheel Size */}
-            <div>
-              <h4 className="font-display font-light text-xs uppercase tracking-wider text-pb-muted mb-3">
-                Wheel Size
-              </h4>
-              <div className="space-y-2">
-                {wheelSizeOptions.map((size) => {
-                  const active = selectedWheelSize.includes(size)
-                  return (
-                    <label
-                      key={size}
-                      className="flex items-center gap-2.5 text-xs text-[#373B3E] hover:text-[#17191B] cursor-pointer select-none"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={active}
-                        onChange={() => toggleItem(selectedWheelSize, setSelectedWheelSize, size)}
-                        className="rounded border-[#E5E5E2] accent-[#4A6B4E]"
-                      />
-                      <span>{size}</span>
-                    </label>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Suspension Travel */}
-            <div>
-              <h4 className="font-light text-xs uppercase tracking-wider text-[#74787B] mb-3">
-                Suspension Travel
-              </h4>
-              <div className="space-y-2">
-                {travelOptions.map((tr) => {
-                  const active = selectedTravel.includes(tr)
-                  return (
-                    <label
-                      key={tr}
-                      className="flex items-center gap-2.5 text-xs text-[#373B3E] hover:text-[#17191B] cursor-pointer select-none"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={active}
-                        onChange={() => toggleItem(selectedTravel, setSelectedTravel, tr)}
-                        className="rounded border-[#E5E5E2] accent-[#4A6B4E]"
-                      />
-                      <span>{tr}</span>
-                    </label>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Frame Material */}
-            <div>
-              <h4 className="font-light text-xs uppercase tracking-wider text-[#74787B] mb-3">
-                Frame Material
-              </h4>
-              <div className="space-y-2">
-                {materialOptions.map((mat) => {
-                  const active = selectedMaterial.includes(mat)
-                  return (
-                    <label
-                      key={mat}
-                      className="flex items-center gap-2.5 text-xs text-[#373B3E] hover:text-[#17191B] cursor-pointer select-none"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={active}
-                        onChange={() => toggleItem(selectedMaterial, setSelectedMaterial, mat)}
-                        className="rounded border-[#E5E5E2] accent-[#4A6B4E]"
-                      />
-                      <span>{mat}</span>
-                    </label>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Brand Filter */}
-            <div>
-              <h4 className="font-light text-xs uppercase tracking-wider text-[#74787B] mb-3">
-                Brand
-              </h4>
-              <div className="space-y-2">
-                {brandOptions.map((brand) => {
-                  const active = selectedBrands.includes(brand)
-                  return (
-                    <label
-                      key={brand}
-                      className="flex items-center gap-2.5 text-xs text-[#373B3E] hover:text-[#17191B] cursor-pointer select-none"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={active}
-                        onChange={() => toggleItem(selectedBrands, setSelectedBrands, brand)}
-                        className="rounded border-[#E5E5E2] accent-[#4A6B4E]"
-                      />
-                      <span>{brand}</span>
-                    </label>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Price Slider */}
-            <div>
-              <div className="flex items-center justify-between text-xs text-[#74787B] mb-2">
-                <span className="font-semibold uppercase tracking-wider">Max Price</span>
-                <span className="font-mono text-[#17191B] font-semibold">£{maxPrice.toLocaleString()}</span>
-              </div>
-              <input
-                type="range"
-                min="20"
-                max="7000"
-                step="20"
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="w-full accent-[#4A6B4E] cursor-pointer"
-              />
-            </div>
           </div>
-
-          {/* Product Grid / List Results */}
-          <div className="flex-1">
-            {filteredProducts.length === 0 ? (
-              <div className="p-12 text-center bg-white border border-[#E5E5E2] rounded-[4px]">
-                <h3 className="font-light text-xl text-[#17191B] mb-2">
-                  No mountain bike products match your selected filters
-                </h3>
-                <p className="text-[#373B3E] text-sm max-w-md mx-auto mb-6">
-                  Try clearing some filter options or reset all filters to view our full mountain bike catalogue.
-                </p>
-                <button
-                  onClick={clearAllFilters}
-                  className="bg-[#739376] hover:bg-[#87A88A] text-[#0A1020] font-semibold text-xs uppercase tracking-wider rounded-[4px] px-5 py-2.5 inline-flex items-center gap-2 transition-colors"
-                >
-                  <RotateCcw size={14} />
-                  Reset All Filters
-                </button>
-              </div>
-            ) : (
-              <div className={
-                gridView === 'grid'
-                  ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'
-                  : 'space-y-4'
-              }>
-                {filteredProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    className={gridView === 'list' ? 'flex-row' : ''}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-
         </div>
-      </div>
       )}
     </div>
+  )
+}
+
+function Check({ label, checked, onChange }) {
+  return (
+    <label className="flex min-h-[36px] cursor-pointer items-center gap-3 text-base text-body hover:text-ink">
+      <input type="checkbox" checked={checked} onChange={onChange} className="h-5 w-5 shrink-0 accent-brand" />
+      {label}
+    </label>
+  )
+}
+
+function CheckGroup({ title, options, selected, onToggle }) {
+  return (
+    <fieldset>
+      <legend className="mb-1 text-sm font-semibold">{title}</legend>
+      {options.map((option) => (
+        <Check key={option} label={option} checked={selected.includes(option)} onChange={() => onToggle(option)} />
+      ))}
+    </fieldset>
   )
 }

@@ -67,20 +67,20 @@ export function DocumentsCentreClient({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-av-graphite" />
+          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by document name or order reference..."
-            className="w-full pl-9 pr-3.5 py-2.5 rounded-sm bg-av-panel border border-pb-border text-sm text-av-ivory placeholder:text-av-graphite focus:outline-none focus:border-av-accent"
+            className="w-full pl-9 pr-3.5 py-2.5 rounded-sm bg-surface border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:border-brand"
           />
         </div>
         <select
           aria-label="Filter by document category"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="px-3.5 py-2.5 rounded-sm bg-av-panel border border-pb-border text-sm text-av-ivory"
+          className="px-3.5 py-2.5 rounded-sm bg-surface border border-line text-sm text-ink"
         >
           <option value="">All Categories</option>
           {Object.entries(DOC_TYPE_LABELS).map(([k, label]) => (
@@ -90,33 +90,33 @@ export function DocumentsCentreClient({
       </div>
 
       {error && (
-        <div role="alert" className="p-3 rounded-sm bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200">
+        <div role="alert" className="p-3 rounded-sm bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700">
           {error}
         </div>
       )}
 
       {filteredPrivate.length === 0 && filteredProduct.length === 0 ? (
-        <div className="bg-av-panel border border-pb-border rounded-sm p-10 text-center space-y-2">
-          <FileText size={22} className="mx-auto text-av-graphite" />
-          <h2 className="text-base font-light text-av-ivory">No documents available</h2>
-          <p className="text-xs text-av-mist max-w-md mx-auto">
+        <div className="bg-surface border border-line rounded-sm p-10 text-center space-y-2">
+          <FileText size={22} className="mx-auto text-muted" />
+          <h2 className="text-base font-normal text-ink">No documents available</h2>
+          <p className="text-sm text-body max-w-md mx-auto">
             Order invoices, receipts, refund confirmations, and product warranty manuals associated with your purchases will appear here.
           </p>
         </div>
       ) : (
         <div className="space-y-4">
           {filteredPrivate.length > 0 && (
-            <section className="bg-av-panel border border-pb-border rounded-sm divide-y divide-pb-border">
+            <section className="bg-surface border border-line rounded-sm divide-y divide-line">
               {filteredPrivate.map((doc) => (
                 <div key={doc.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2.5">
-                      <span className="text-sm text-av-ivory">{doc.title || doc.file_name}</span>
-                      <span className="px-2 py-0.5 rounded-sm bg-av-raised border border-pb-border text-[10px] uppercase tracking-[0.12em] text-av-accent">
+                      <span className="text-sm text-ink">{doc.title || doc.file_name}</span>
+                      <span className="px-2 py-0.5 rounded-sm bg-sunken border border-line text-sm text-brand">
                         {DOC_TYPE_LABELS[doc.doc_type] ?? doc.doc_type}
                       </span>
                     </div>
-                    <div className="text-xs text-av-graphite">
+                    <div className="text-sm text-muted">
                       {doc.orders?.order_number ? `Order ${doc.orders.order_number} · ` : ''}
                       {doc.order_returns?.return_number ? `Return ${doc.order_returns.return_number} · ` : ''}
                       {new Date(doc.created_at).toLocaleDateString('en-GB')}
@@ -126,9 +126,9 @@ export function DocumentsCentreClient({
                     type="button"
                     onClick={() => handleSignedDownload(doc.id)}
                     disabled={downloadingId === doc.id}
-                    className="h-9 px-4 rounded-sm border border-pb-border text-xs text-av-ivory hover:border-av-accent inline-flex items-center gap-2 self-start sm:self-auto disabled:opacity-50"
+                    className="h-9 px-4 rounded-sm border border-line text-sm text-ink hover:border-brand inline-flex items-center gap-2 self-start sm:self-auto disabled:opacity-50"
                   >
-                    <Download size={13} className="text-av-accent" />
+                    <Download size={13} className="text-brand" />
                     <span>{downloadingId === doc.id ? 'Preparing...' : 'Download'}</span>
                   </button>
                 </div>
@@ -137,24 +137,24 @@ export function DocumentsCentreClient({
           )}
 
           {filteredProduct.length > 0 && (
-            <section className="bg-av-panel border border-pb-border rounded-sm divide-y divide-pb-border">
-              <div className="px-4 py-3 text-[11px] uppercase tracking-[0.14em] text-av-mist">
+            <section className="bg-surface border border-line rounded-sm divide-y divide-line">
+              <div className="px-4 py-3 text-sm text-body">
                 Product Manuals & Specifications
               </div>
               {filteredProduct.map((pDoc) => (
                 <div key={pDoc.id} className="p-4 flex items-center justify-between gap-4">
                   <div>
-                    <div className="text-sm text-av-ivory">{pDoc.title}</div>
-                    <div className="text-xs text-av-graphite">{pDoc.products?.name}</div>
+                    <div className="text-sm text-ink">{pDoc.title}</div>
+                    <div className="text-sm text-muted">{pDoc.products?.name}</div>
                   </div>
                   <a
                     href={pDoc.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-9 px-4 rounded-sm border border-pb-border text-xs text-av-ivory hover:border-av-accent inline-flex items-center gap-2"
+                    className="h-9 px-4 rounded-sm border border-line text-sm text-ink hover:border-brand inline-flex items-center gap-2"
                   >
                     <span>Open</span>
-                    <ExternalLink size={12} className="text-av-accent" />
+                    <ExternalLink size={12} className="text-brand" />
                   </a>
                 </div>
               ))}

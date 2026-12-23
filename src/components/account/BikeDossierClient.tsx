@@ -259,19 +259,19 @@ export function BikeDossierClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-pb-border pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
         <div className="space-y-1">
           <Link
             href="/account/bikes"
-            className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-av-mist hover:text-av-ivory"
+            className="inline-flex items-center gap-1.5 text-sm text-body hover:text-ink"
           >
             <ArrowLeft size={14} />
             <span>Back to My Bikes</span>
           </Link>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent pt-1">
+          <p className="text-sm text-brand pt-1">
             {bike.ownership_reference} · {bike.manufacturer} {bike.model_year ?? ''}
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl text-av-ivory">{bike.model}</h1>
+          <h1 className="text-2xl sm:text-3xl text-ink">{bike.model}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {allBikes.length > 1 && (
@@ -279,7 +279,7 @@ export function BikeDossierClient({
               aria-label="Switch bike"
               value={bike.id}
               onChange={(e) => router.push(`/account/bikes/${e.target.value}`)}
-              className="px-3 py-1.5 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="px-3 py-1.5 bg-surface border border-line rounded-sm text-sm text-ink"
             >
               {allBikes.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -292,28 +292,28 @@ export function BikeDossierClient({
             <button
               type="button"
               onClick={handleSetPrimary}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] border border-av-accent/60 text-av-ivory rounded-sm hover:bg-av-accent hover:text-av-ink transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm border border-brand/60 text-ink rounded-sm hover:bg-brand hover:text-white transition-colors"
             >
               <Star size={12} />
               <span>Set Primary</span>
             </button>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] uppercase tracking-[0.14em] bg-av-accent/15 border border-av-accent/40 rounded-sm text-av-accent">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-sm bg-brand/15 border border-brand/40 rounded-sm text-brand">
               <Star size={12} />
               <span>Primary Bike</span>
             </span>
           )}
-          <span className="px-3 py-1 text-[11px] uppercase tracking-[0.14em] border border-pb-border rounded-sm text-av-ivory">
+          <span className="px-3 py-1 text-sm border border-line rounded-sm text-ink">
             Verification: {bike.verification_status.replace('_', ' ')}
           </span>
-          <span className="px-3 py-1 text-[11px] uppercase tracking-[0.14em] border border-pb-border rounded-sm text-av-mist">
+          <span className="px-3 py-1 text-sm border border-line rounded-sm text-body">
             Warranty: {bike.warranty_status.replace('_', ' ')}
           </span>
           {!confirmRemove ? (
             <button
               type="button"
               onClick={() => setConfirmRemove(true)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] uppercase tracking-[0.12em] border border-pb-border text-av-graphite hover:text-red-300 hover:border-red-500/40 rounded-sm transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-sm border border-line text-muted hover:text-red-700 hover:border-red-500/40 rounded-sm transition-colors"
             >
               <Trash2 size={12} />
               <span>Remove</span>
@@ -323,14 +323,14 @@ export function BikeDossierClient({
               <button
                 type="button"
                 onClick={handleRemoveBike}
-                className="px-2.5 py-1.5 text-[11px] uppercase tracking-[0.12em] bg-red-500/20 border border-red-500/50 text-red-200 rounded-sm"
+                className="px-2.5 py-1.5 text-sm bg-red-500/20 border border-red-500/50 text-red-700 rounded-sm"
               >
                 Confirm Remove
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmRemove(false)}
-                className="px-2 py-1.5 text-[11px] text-av-mist"
+                className="px-2 py-1.5 text-sm text-body"
               >
                 Cancel
               </button>
@@ -339,7 +339,7 @@ export function BikeDossierClient({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 border-b border-pb-border pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-line pb-3">
         {(
           [
             ['overview', 'Overview'],
@@ -354,10 +354,10 @@ export function BikeDossierClient({
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`px-3.5 py-2 text-xs uppercase tracking-[0.13em] rounded-sm border transition-colors ${
+            className={`px-3.5 py-2 text-sm rounded-sm border transition-colors ${
               tab === key
-                ? 'bg-av-panel border-av-accent text-av-ivory'
-                : 'border-transparent text-av-mist hover:text-av-ivory'
+                ? 'bg-surface border-brand text-ink'
+                : 'border-transparent text-body hover:text-ink'
             }`}
           >
             {label}
@@ -366,20 +366,20 @@ export function BikeDossierClient({
       </div>
 
       {feedback && (
-        <div className="p-3 border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 text-xs rounded-sm">
+        <div className="p-3 border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 text-sm rounded-sm">
           {feedback}
         </div>
       )}
       {error && (
-        <div className="p-3 border border-red-500/40 bg-red-500/10 text-red-200 text-xs rounded-sm">
+        <div className="p-3 border border-red-500/40 bg-red-500/10 text-red-700 text-sm rounded-sm">
           {error}
         </div>
       )}
 
       {tab === 'overview' && (
         <div className="grid lg:grid-cols-3 gap-6">
-          <div className="bg-av-panel border border-pb-border rounded-sm overflow-hidden">
-            <div className="relative h-56 bg-av-obsidian flex items-center justify-center">
+          <div className="bg-surface border border-line rounded-sm overflow-hidden">
+            <div className="relative h-56 bg-surface flex items-center justify-center">
               {bike.image_url ? (
                 <Image
                   src={bike.image_url}
@@ -389,10 +389,10 @@ export function BikeDossierClient({
                   sizes="(max-width: 1024px) 100vw, 33vw"
                 />
               ) : (
-                <Bike size={44} className="text-av-graphite" />
+                <Bike size={44} className="text-muted" />
               )}
             </div>
-            <div className="p-4 space-y-2 text-xs text-av-mist">
+            <div className="p-4 space-y-2 text-sm text-body">
               <div>Purchase Source: {bike.purchase_source === 'peak_bikes' ? 'Peak Bikes' : 'External Retailer'}</div>
               <div>Original Retailer: {bike.original_retailer || '—'}</div>
               <div>Purchase Date: {bike.purchase_date || '—'}</div>
@@ -401,38 +401,38 @@ export function BikeDossierClient({
           </div>
 
           <div className="lg:col-span-2 space-y-6">
-            <div className="bg-av-panel border border-pb-border rounded-sm p-5 space-y-3">
-              <h2 className="text-xs uppercase tracking-[0.16em] text-av-accent">Identity &amp; Specifications</h2>
-              <div className="grid sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 bg-av-obsidian/50 border border-pb-border rounded-sm">
-                  <span className="text-av-graphite block">Frame Serial Number</span>
-                  <span className="text-av-ivory font-medium">{bike.frame_serial_number || 'Not recorded'}</span>
+            <div className="bg-surface border border-line rounded-sm p-5 space-y-3">
+              <h2 className="text-sm text-brand">Identity &amp; Specifications</h2>
+              <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                <div className="p-3 bg-surface border border-line rounded-sm">
+                  <span className="text-muted block">Frame Serial Number</span>
+                  <span className="text-ink font-medium">{bike.frame_serial_number || 'Not recorded'}</span>
                 </div>
-                <div className="p-3 bg-av-obsidian/50 border border-pb-border rounded-sm">
-                  <span className="text-av-graphite block">Frame Size / Colour</span>
-                  <span className="text-av-ivory font-medium">
+                <div className="p-3 bg-surface border border-line rounded-sm">
+                  <span className="text-muted block">Frame Size / Colour</span>
+                  <span className="text-ink font-medium">
                     {[bike.frame_size, bike.colour].filter(Boolean).join(' · ') || '—'}
                   </span>
                 </div>
-                <div className="p-3 bg-av-obsidian/50 border border-pb-border rounded-sm">
-                  <span className="text-av-graphite block">Category</span>
-                  <span className="text-av-ivory font-medium uppercase">{bike.bike_category}</span>
+                <div className="p-3 bg-surface border border-line rounded-sm">
+                  <span className="text-muted block">Category</span>
+                  <span className="text-ink font-medium">{bike.bike_category}</span>
                 </div>
-                <div className="p-3 bg-av-obsidian/50 border border-pb-border rounded-sm">
-                  <span className="text-av-graphite block">Active Components</span>
-                  <span className="text-av-ivory font-medium">{activeComponents.length} recorded</span>
+                <div className="p-3 bg-surface border border-line rounded-sm">
+                  <span className="text-muted block">Active Components</span>
+                  <span className="text-ink font-medium">{activeComponents.length} recorded</span>
                 </div>
               </div>
             </div>
 
-            <div className="bg-av-panel border border-pb-border rounded-sm p-5 space-y-3">
-              <h2 className="text-xs uppercase tracking-[0.16em] text-av-accent">Ownership Audit Timeline</h2>
+            <div className="bg-surface border border-line rounded-sm p-5 space-y-3">
+              <h2 className="text-sm text-brand">Ownership Audit Timeline</h2>
               <div className="space-y-2">
                 {initialHistory.map((h) => (
-                  <div key={h.id} className="text-xs border-l-2 border-av-accent/60 pl-3 py-1">
-                    <div className="text-av-ivory font-medium">{h.event_type.replace('_', ' ')}</div>
-                    <div className="text-av-mist">{h.note}</div>
-                    <div className="text-[11px] text-av-graphite">
+                  <div key={h.id} className="text-sm border-l-2 border-brand/60 pl-3 py-1">
+                    <div className="text-ink font-medium">{h.event_type.replace('_', ' ')}</div>
+                    <div className="text-body">{h.note}</div>
+                    <div className="text-sm text-muted">
                       {new Date(h.created_at).toLocaleString('en-GB')}
                     </div>
                   </div>
@@ -445,12 +445,12 @@ export function BikeDossierClient({
 
       {tab === 'components' && (
         <div className="grid lg:grid-cols-3 gap-6">
-          <form onSubmit={handleAddComponent} className="bg-av-panel border border-pb-border rounded-sm p-5 space-y-3">
-            <h2 className="text-xs uppercase tracking-[0.16em] text-av-accent">Add or Replace Component</h2>
+          <form onSubmit={handleAddComponent} className="bg-surface border border-line rounded-sm p-5 space-y-3">
+            <h2 className="text-sm text-brand">Add or Replace Component</h2>
             <select
               value={compCategory}
               onChange={(e) => setCompCategory(e.target.value)}
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             >
               {COMPONENT_CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
@@ -463,25 +463,25 @@ export function BikeDossierClient({
               value={compMfg}
               onChange={(e) => setCompMfg(e.target.value)}
               placeholder="Manufacturer (e.g. Fox)"
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             />
             <input
               required
               value={compModel}
               onChange={(e) => setCompModel(e.target.value)}
               placeholder="Model (e.g. 36 Factory Grip2)"
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             />
             <input
               value={compSerial}
               onChange={(e) => setCompSerial(e.target.value)}
               placeholder="Serial Number (optional)"
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             />
             <select
               value={compOrigin}
               onChange={(e) => setCompOrigin(e.target.value as any)}
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             >
               <option value="original">Original Equipment</option>
               <option value="upgrade">Upgrade</option>
@@ -491,7 +491,7 @@ export function BikeDossierClient({
               <select
                 value={replacesId}
                 onChange={(e) => setReplacesId(e.target.value)}
-                className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+                className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
               >
                 <option value="">Not replacing an existing component</option>
                 {activeComponents.map((c) => (
@@ -503,7 +503,7 @@ export function BikeDossierClient({
             )}
             <button
               type="submit"
-              className="w-full py-2.5 bg-av-accent text-av-ink text-xs font-semibold uppercase tracking-[0.14em] rounded-sm"
+              className="w-full py-2.5 bg-brand text-white text-sm font-semibold rounded-sm"
             >
               Save Component
             </button>
@@ -511,32 +511,32 @@ export function BikeDossierClient({
 
           <div className="lg:col-span-2 space-y-3">
             {components.length === 0 ? (
-              <div className="bg-av-panel border border-pb-border rounded-sm p-6 text-xs text-av-mist">
+              <div className="bg-surface border border-line rounded-sm p-6 text-sm text-body">
                 No components recorded yet. Add forks, shocks, brakes, drivetrain, or wheels to track upgrades and serial numbers.
               </div>
             ) : (
               components.map((c) => (
                 <div
                   key={c.id}
-                  className="bg-av-panel border border-pb-border rounded-sm p-4 flex flex-wrap items-center justify-between gap-3"
+                  className="bg-surface border border-line rounded-sm p-4 flex flex-wrap items-center justify-between gap-3"
                 >
                   <div>
-                    <div className="text-[11px] uppercase tracking-[0.14em] text-av-accent">
+                    <div className="text-sm text-brand">
                       {c.category.replace('_', ' ')} · {c.origin_type}
                     </div>
-                    <div className="text-sm text-av-ivory font-medium">
+                    <div className="text-sm text-ink font-medium">
                       {c.manufacturer} {c.model}
                     </div>
-                    <div className="text-xs text-av-mist">
+                    <div className="text-sm text-body">
                       Serial: {c.serial_number || '—'} · Installed: {c.installed_at || '—'}
                       {c.replaced_at ? ` · Replaced: ${c.replaced_at}` : ''}
                     </div>
                   </div>
                   <span
-                    className={`px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] border rounded-sm ${
+                    className={`px-2.5 py-1 text-sm border rounded-sm ${
                       c.status === 'active'
-                        ? 'border-emerald-500/40 text-emerald-300'
-                        : 'border-pb-border text-av-graphite'
+                        ? 'border-emerald-500/40 text-emerald-700'
+                        : 'border-line text-muted'
                     }`}
                   >
                     {c.status}
@@ -550,40 +550,40 @@ export function BikeDossierClient({
 
       {tab === 'warranty' && (
         <div className="grid lg:grid-cols-3 gap-6">
-          <form onSubmit={handleAddWarranty} className="bg-av-panel border border-pb-border rounded-sm p-5 space-y-3">
-            <h2 className="text-xs uppercase tracking-[0.16em] text-av-accent">Record Warranty</h2>
+          <form onSubmit={handleAddWarranty} className="bg-surface border border-line rounded-sm p-5 space-y-3">
+            <h2 className="text-sm text-brand">Record Warranty</h2>
             <input
               required
               value={wProvider}
               onChange={(e) => setWProvider(e.target.value)}
               placeholder="Warranty Provider (e.g. Santa Cruz)"
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             />
             <input
               required
               value={wType}
               onChange={(e) => setWType(e.target.value)}
               placeholder="Warranty Type"
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             />
             <input
               value={wRef}
               onChange={(e) => setWRef(e.target.value)}
               placeholder="Warranty Reference (optional)"
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             />
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="date"
                 value={wStart}
                 onChange={(e) => setWStart(e.target.value)}
-                className="px-2 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+                className="px-2 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
               />
               <input
                 type="date"
                 value={wEnd}
                 onChange={(e) => setWEnd(e.target.value)}
-                className="px-2 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+                className="px-2 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
               />
             </div>
             <textarea
@@ -591,17 +591,17 @@ export function BikeDossierClient({
               value={wCoverage}
               onChange={(e) => setWCoverage(e.target.value)}
               placeholder="Coverage notes"
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             />
             <button
               type="submit"
-              className="w-full py-2.5 bg-av-accent text-av-ink text-xs font-semibold uppercase tracking-[0.14em] rounded-sm"
+              className="w-full py-2.5 bg-brand text-white text-sm font-semibold rounded-sm"
             >
               Submit Warranty Record
             </button>
-            <p className="text-[11px] text-av-graphite">
+            <p className="text-sm text-muted">
               Need to raise a warranty claim? Open a Warranty ticket in the{' '}
-              <Link href="/account/support" className="text-av-accent underline">
+              <Link href="/account/support" className="text-brand underline">
                 Support Centre
               </Link>
               .
@@ -610,28 +610,28 @@ export function BikeDossierClient({
 
           <div className="lg:col-span-2 space-y-3">
             {warranties.length === 0 ? (
-              <div className="bg-av-panel border border-pb-border rounded-sm p-6 text-xs text-av-mist">
+              <div className="bg-surface border border-line rounded-sm p-6 text-sm text-body">
                 No warranty records added yet. Customer-submitted records are clearly labelled until verified.
               </div>
             ) : (
               warranties.map((w) => (
-                <div key={w.id} className="bg-av-panel border border-pb-border rounded-sm p-4 space-y-1.5">
+                <div key={w.id} className="bg-surface border border-line rounded-sm p-4 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-sm text-av-ivory font-medium inline-flex items-center gap-2">
-                      <ShieldCheck size={15} className="text-av-accent" />
+                    <div className="text-sm text-ink font-medium inline-flex items-center gap-2">
+                      <ShieldCheck size={15} className="text-brand" />
                       <span>
                         {w.warranty_provider} — {w.warranty_type}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] border border-pb-border rounded-sm text-av-mist">
+                    <span className="px-2 py-0.5 text-sm border border-line rounded-sm text-body">
                       {w.status.replace('_', ' ')}
                     </span>
                   </div>
-                  <div className="text-xs text-av-mist">
+                  <div className="text-sm text-body">
                     Ref: {w.warranty_reference || '—'} · Start: {w.start_date || '—'} · End: {w.end_date || '—'}
                   </div>
                   {w.coverage_description && (
-                    <p className="text-xs text-av-graphite">{w.coverage_description}</p>
+                    <p className="text-sm text-muted">{w.coverage_description}</p>
                   )}
                 </div>
               ))
@@ -642,28 +642,28 @@ export function BikeDossierClient({
 
       {tab === 'services' && (
         <div className="grid lg:grid-cols-3 gap-6">
-          <form onSubmit={handleAddService} className="bg-av-panel border border-pb-border rounded-sm p-5 space-y-3">
-            <h2 className="text-xs uppercase tracking-[0.16em] text-av-accent">Log Service Record</h2>
+          <form onSubmit={handleAddService} className="bg-surface border border-line rounded-sm p-5 space-y-3">
+            <h2 className="text-sm text-brand">Log Service Record</h2>
             <input
               type="date"
               required
               value={sDate}
               onChange={(e) => setSDate(e.target.value)}
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             />
             <input
               required
               value={sType}
               onChange={(e) => setSType(e.target.value)}
               placeholder="Service Type"
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             />
             <input
               required
               value={sProvider}
               onChange={(e) => setSProvider(e.target.value)}
               placeholder="Service Provider / Workshop"
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             />
             <textarea
               required
@@ -671,23 +671,23 @@ export function BikeDossierClient({
               value={sWork}
               onChange={(e) => setSWork(e.target.value)}
               placeholder="Work performed"
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             />
             <input
               value={sParts}
               onChange={(e) => setSParts(e.target.value)}
               placeholder="Parts replaced (optional)"
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             />
             <input
               type="file"
               accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
               onChange={(e) => setSFile(e.target.files?.[0] ?? null)}
-              className="text-xs text-av-mist"
+              className="text-sm text-body"
             />
             <button
               type="submit"
-              className="w-full py-2.5 bg-av-accent text-av-ink text-xs font-semibold uppercase tracking-[0.14em] rounded-sm"
+              className="w-full py-2.5 bg-brand text-white text-sm font-semibold rounded-sm"
             >
               Save Service Record
             </button>
@@ -695,29 +695,29 @@ export function BikeDossierClient({
 
           <div className="lg:col-span-2 space-y-3">
             {services.length === 0 ? (
-              <div className="bg-av-panel border border-pb-border rounded-sm p-6 text-xs text-av-mist">
+              <div className="bg-surface border border-line rounded-sm p-6 text-sm text-body">
                 No service records logged yet. Keep a permanent workshop &amp; home service history with receipts.
               </div>
             ) : (
               services.map((s) => (
-                <div key={s.id} className="bg-av-panel border border-pb-border rounded-sm p-4 space-y-1.5">
+                <div key={s.id} className="bg-surface border border-line rounded-sm p-4 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-sm text-av-ivory font-medium inline-flex items-center gap-2">
-                      <Wrench size={14} className="text-av-accent" />
+                    <div className="text-sm text-ink font-medium inline-flex items-center gap-2">
+                      <Wrench size={14} className="text-brand" />
                       <span>
                         {s.service_type} — {s.service_provider}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] border border-pb-border rounded-sm text-av-mist">
+                    <span className="px-2 py-0.5 text-sm border border-line rounded-sm text-body">
                       {s.verification_status.replaceAll('_', ' ')}
                     </span>
                   </div>
-                  <div className="text-xs text-av-mist">
+                  <div className="text-sm text-body">
                     {s.service_reference} · {s.service_date}
                   </div>
-                  <p className="text-xs text-av-ivory/90">{s.work_performed}</p>
+                  <p className="text-sm text-ink/90">{s.work_performed}</p>
                   {s.parts_replaced && (
-                    <p className="text-xs text-av-graphite">Parts: {s.parts_replaced}</p>
+                    <p className="text-sm text-muted">Parts: {s.parts_replaced}</p>
                   )}
                 </div>
               ))
@@ -728,19 +728,19 @@ export function BikeDossierClient({
 
       {tab === 'maintenance' && (
         <div className="grid lg:grid-cols-3 gap-6">
-          <form onSubmit={handleAddMaintenanceTask} className="bg-av-panel border border-pb-border rounded-sm p-5 space-y-3">
-            <h2 className="text-xs uppercase tracking-[0.16em] text-av-accent">Add Maintenance Reminder</h2>
+          <form onSubmit={handleAddMaintenanceTask} className="bg-surface border border-line rounded-sm p-5 space-y-3">
+            <h2 className="text-sm text-brand">Add Maintenance Reminder</h2>
             <input
               required
               value={mTitle}
               onChange={(e) => setMTitle(e.target.value)}
               placeholder="Task (e.g. Rear Shock Air Can Service)"
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             />
             <select
               value={mCategory}
               onChange={(e) => setMCategory(e.target.value as any)}
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             >
               <option value="general">General Bike</option>
               <option value="suspension">Suspension</option>
@@ -755,11 +755,11 @@ export function BikeDossierClient({
               value={mInterval}
               onChange={(e) => setMInterval(e.target.value)}
               placeholder="Interval (days)"
-              className="w-full px-3 py-2 bg-av-obsidian border border-pb-border rounded-sm text-xs text-av-ivory"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-sm text-ink"
             />
             <button
               type="submit"
-              className="w-full py-2.5 bg-av-accent text-av-ink text-xs font-semibold uppercase tracking-[0.14em] rounded-sm"
+              className="w-full py-2.5 bg-brand text-white text-sm font-semibold rounded-sm"
             >
               Add Task
             </button>
@@ -769,25 +769,25 @@ export function BikeDossierClient({
             {tasks.map((t) => (
               <div
                 key={t.id}
-                className="bg-av-panel border border-pb-border rounded-sm p-4 flex flex-wrap items-center justify-between gap-3"
+                className="bg-surface border border-line rounded-sm p-4 flex flex-wrap items-center justify-between gap-3"
               >
                 <div>
-                  <div className="text-[11px] uppercase tracking-[0.12em] text-av-accent">
+                  <div className="text-sm text-brand">
                     {t.category} · {t.guidance_source === 'manufacturer_guidance' ? 'Manufacturer Guidance' : 'General Recommendation'}
                   </div>
-                  <div className="text-sm text-av-ivory font-medium">{t.title}</div>
-                  <div className="text-xs text-av-mist">
+                  <div className="text-sm text-ink font-medium">{t.title}</div>
+                  <div className="text-sm text-body">
                     Due: {t.next_due_at || '—'} · Last completed: {t.last_completed_at || 'Never'}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] border border-pb-border rounded-sm text-av-mist">
+                  <span className="px-2 py-0.5 text-sm border border-line rounded-sm text-body">
                     {t.status.replace('_', ' ')}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCompleteTask(t.id)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 border border-av-accent/60 text-av-ivory text-xs rounded-sm hover:bg-av-accent hover:text-av-ink transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 border border-brand/60 text-ink text-sm rounded-sm hover:bg-brand hover:text-white transition-colors"
                   >
                     <CheckCircle2 size={13} />
                     <span>Mark Done</span>
@@ -802,27 +802,27 @@ export function BikeDossierClient({
       {tab === 'documents' && (
         <div className="space-y-3">
           {initialDocuments.length === 0 ? (
-            <div className="bg-av-panel border border-pb-border rounded-sm p-6 text-xs text-av-mist">
+            <div className="bg-surface border border-line rounded-sm p-6 text-sm text-body">
               No bike-linked documents uploaded yet. Proof of purchase and service receipts uploaded here or during registration appear in your private Documents Centre.
             </div>
           ) : (
             initialDocuments.map((doc) => (
               <div
                 key={doc.id}
-                className="bg-av-panel border border-pb-border rounded-sm p-4 flex items-center justify-between gap-3"
+                className="bg-surface border border-line rounded-sm p-4 flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3">
-                  <FileText size={16} className="text-av-accent" />
+                  <FileText size={16} className="text-brand" />
                   <div>
-                    <div className="text-sm text-av-ivory">{doc.title || doc.file_name}</div>
-                    <div className="text-xs text-av-mist">
+                    <div className="text-sm text-ink">{doc.title || doc.file_name}</div>
+                    <div className="text-sm text-body">
                       {doc.doc_type.replaceAll('_', ' ')} · {new Date(doc.created_at).toLocaleDateString('en-GB')}
                     </div>
                   </div>
                 </div>
                 <a
                   href={`/api/account/documents/${doc.id}`}
-                  className="px-3 py-1.5 border border-pb-border text-xs text-av-ivory rounded-sm hover:border-av-accent"
+                  className="px-3 py-1.5 border border-line text-sm text-ink rounded-sm hover:border-brand"
                 >
                   Download
                 </a>

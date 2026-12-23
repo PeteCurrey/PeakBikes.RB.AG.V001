@@ -4,11 +4,14 @@ import React, { useMemo, useState } from 'react'
 import { Link } from '@/lib/next-link'
 import { ArrowRight, CheckCircle2, Info, MapPin, Wrench } from 'lucide-react'
 import {
+  SERVICE_BIKE_TYPES,
   formatServiceDuration,
   formatServicePrice,
   type ServiceCatalogItem,
   type ServiceCategory,
 } from '@/lib/services/shared'
+
+const BIKE_TYPE_LABELS: Record<string, string> = Object.fromEntries(SERVICE_BIKE_TYPES.map((type) => [type.value, type.label]))
 
 interface RepairsDirectoryClientProps {
   categories: ServiceCategory[]
@@ -39,15 +42,15 @@ export function RepairsDirectoryClient({
   return (
     <div className="space-y-8">
       {/* Filter Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-y border-white/10 py-5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-y border-line py-5">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setActiveCategory('all')}
-            className={`px-3.5 py-2 rounded-[2px] border text-xs uppercase tracking-[0.12em] transition-colors ${
+            className={`px-3.5 py-2 rounded-[2px] border text-sm min-h-[44px] transition-colors ${
               activeCategory === 'all'
-                ? 'border-av-accent bg-av-accent/15 text-av-ivory'
-                : 'border-white/10 text-av-mist hover:text-av-ivory'
+                ? 'border-brand bg-brand/15 text-ink'
+                : 'border-line text-body hover:text-ink'
             }`}
           >
             All Categories ({services.length})
@@ -57,10 +60,10 @@ export function RepairsDirectoryClient({
               key={cat.id}
               type="button"
               onClick={() => setActiveCategory(cat.slug)}
-              className={`px-3.5 py-2 rounded-[2px] border text-xs uppercase tracking-[0.12em] transition-colors ${
+              className={`px-3.5 py-2 rounded-[2px] border text-sm min-h-[44px] transition-colors ${
                 activeCategory === cat.slug
-                  ? 'border-av-accent bg-av-accent/15 text-av-ivory'
-                  : 'border-white/10 text-av-mist hover:text-av-ivory'
+                  ? 'border-brand bg-brand/15 text-ink'
+                  : 'border-line text-body hover:text-ink'
               }`}
             >
               {cat.name}
@@ -81,10 +84,10 @@ export function RepairsDirectoryClient({
                 key={opt.id}
                 type="button"
                 onClick={() => setOperationFilter(opt.id)}
-                className={`px-3 py-1.5 rounded-[2px] border text-[11px] uppercase tracking-[0.12em] transition-colors ${
+                className={`px-3 py-1.5 rounded-[2px] border text-sm min-h-[44px] transition-colors ${
                   operationFilter === opt.id
-                    ? 'border-av-accent bg-av-accent/15 text-av-ivory'
-                    : 'border-white/10 text-av-graphite hover:text-av-mist'
+                    ? 'border-brand bg-brand/15 text-ink'
+                    : 'border-line text-muted hover:text-body'
                 }`}
               >
                 {opt.label}
@@ -96,16 +99,16 @@ export function RepairsDirectoryClient({
 
       {/* Directory Grid */}
       {filtered.length === 0 ? (
-        <div className="rounded-[2px] border border-white/10 bg-[#111A2E]/60 p-10 text-center space-y-4">
-          <p className="text-base font-light text-av-ivory">
+        <div className="rounded-[2px] border border-line bg-surface p-10 text-center space-y-4">
+          <p className="text-base font-normal text-ink">
             No repairs are currently listed for this filter.
           </p>
-          <p className="text-xs text-av-mist max-w-md mx-auto">
+          <p className="text-sm text-body max-w-md mx-auto">
             You can still send us a request. Tell us what is wrong and we will reply with a price and a time.
           </p>
           <Link
             href={mode === 'mobile' ? '/mobile-bike-shop/book' : '/services/workshop-booking'}
-            className="inline-flex items-center gap-2 rounded-[2px] bg-av-accent px-5 py-2.5 text-xs uppercase tracking-[0.14em] text-av-canvas"
+            className="btn btn-primary"
           >
             Submit a Booking Request
             <ArrowRight className="h-3.5 w-3.5" />
@@ -132,15 +135,15 @@ export function RepairsDirectoryClient({
           return (
             <article
               key={svc.id}
-              className="rounded-[2px] border border-white/10 bg-[#111A2E]/70 p-6 sm:p-8 flex flex-col justify-between gap-6 hover:border-av-accent/40 transition-colors"
+              className="rounded-[2px] border border-line bg-surface p-6 sm:p-8 flex flex-col justify-between gap-6 hover:border-brand/40 transition-colors"
             >
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] border text-[10px] uppercase tracking-[0.14em] ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] border text-sm ${
                       isMobileCapable
-                        ? 'border-av-accent/40 bg-av-accent/10 text-av-accent'
-                        : 'border-white/15 bg-white/5 text-av-mist'
+                        ? 'border-brand/40 bg-brand/10 text-brand'
+                        : 'border-line bg-sunken text-body'
                     }`}
                   >
                     {isMobileCapable ? (
@@ -156,62 +159,65 @@ export function RepairsDirectoryClient({
                     )}
                   </span>
 
-                  <span className="text-xs text-av-ivory">{priceDisplay}</span>
+                  <span className="text-sm text-ink">{priceDisplay}</span>
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-light text-av-ivory">{svc.name}</h3>
-                  <p className="text-sm text-av-mist mt-1.5">{svc.shortDescription}</p>
+                  <h2 className="text-xl font-normal text-ink">{svc.name}</h2>
+                  <p className="text-sm text-body mt-1.5">{svc.shortDescription}</p>
                 </div>
 
-                <div className="space-y-2.5 text-xs border-t border-white/10 pt-4">
+                <details className="border-t border-line pt-1 text-base">
+                  <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-semibold text-brand">What it involves and what is extra</summary>
+                  <div className="space-y-2.5 pt-1">
                   {svc.symptomsOrReasons && (
                     <div>
-                      <span className="uppercase tracking-[0.12em] text-av-graphite">
+                      <span className="text-muted">
                         When to book:{' '}
                       </span>
-                      <span className="text-av-mist">{svc.symptomsOrReasons}</span>
+                      <span className="text-body">{svc.symptomsOrReasons}</span>
                     </div>
                   )}
                   <div>
-                    <span className="uppercase tracking-[0.12em] text-av-graphite">
+                    <span className="text-muted">
                       What it involves:{' '}
                     </span>
-                    <span className="text-av-mist">{svc.workInvolves}</span>
+                    <span className="text-body">{svc.workInvolves}</span>
                   </div>
                   <div>
-                    <span className="uppercase tracking-[0.12em] text-av-graphite">
+                    <span className="text-muted">
                       Bike types:{' '}
                     </span>
-                    <span className="text-av-ivory uppercase">
-                      {svc.supportedBikeTypes.join(' · ')}
+                    <span className="text-ink">
+                      {svc.supportedBikeTypes.map((type) => BIKE_TYPE_LABELS[type] ?? type).join(', ')}
                     </span>
                   </div>
                   <div>
-                    <span className="uppercase tracking-[0.12em] text-av-graphite">
+                    <span className="text-muted">
                       Duration:{' '}
                     </span>
-                    <span className="text-av-mist">
+                    <span className="text-body">
                       {formatServiceDuration(svc.estimatedDurationMinutes, svc.isDurationConfirmed)}
                     </span>
                   </div>
-                  <div className="flex items-start gap-2 text-av-mist">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-av-accent shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-2 text-body">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-brand shrink-0 mt-0.5" />
                     <span>{svc.partsNote}</span>
                   </div>
                   {svc.limitations && (
-                    <div className="flex items-start gap-2 text-amber-200/90">
+                    <div className="flex items-start gap-2 text-amber-800">
                       <Info className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                       <span>{svc.limitations}</span>
                     </div>
                   )}
                 </div>
+                </details>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-white/10">
+              <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-line">
                 <Link
                   href={bookingHref}
-                  className="inline-flex items-center gap-2 rounded-[2px] border border-av-accent/70 bg-av-accent/15 px-4 py-2.5 text-xs uppercase tracking-[0.12em] text-av-ivory hover:bg-av-accent hover:text-av-canvas transition-colors"
+                  className="btn btn-secondary"
                 >
                   {mode === 'mobile' ? 'Book Mobile Service' : 'Book Workshop'}
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -219,7 +225,7 @@ export function RepairsDirectoryClient({
                 {mode === 'all' && mobileLive && isMobileCapable && (
                   <Link
                     href={`/mobile-bike-shop/book?service=${encodeURIComponent(svc.slug)}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs uppercase tracking-[0.12em] text-av-mist hover:text-av-accent transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-sm text-body hover:text-brand transition-colors"
                   >
                     Or Book Mobile
                     <ArrowRight className="h-3.5 w-3.5" />

@@ -1,10 +1,12 @@
 "use client"
 
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useState, useEffect, useSyncExternalStore } from 'react'
 import { trackBrandConversionEvent } from '@/lib/analytics/brand-events'
 import { getVariantStock, resolveProductVariant } from '@/lib/storefront/cart-utils'
 
 const CartContext = createContext(null)
+const NOTHING_SAVED = []
+const subscribeToNothing = () => () => {}
 
 function normalizeCartItem(item) {
   if (!item?.product) return null
@@ -27,8 +29,12 @@ function normalizeCartItem(item) {
 }
 
 export function CartProvider({ children }) {
+  // The server cannot see what this browser has saved, so the first render must
+  // show an empty basket and wishlist or the two versions of the page disagree.
+  const hydrated = useSyncExternalStore(subscribeToNothing, () => true, () => false)
+
   // Initialize cart from localStorage if available
-  const [cartItems, setCartItems] = useState(() => {
+  const [savedItems, setCartItems] = useState(() => {
     try {
       const saved = localStorage.getItem('pb_cart')
       if (saved) {
@@ -43,38 +49,46 @@ export function CartProvider({ children }) {
     return []
   })
 
-  const [wishlist, setWishlist] = useState(() => {
+  const [savedWishlist, setWishlist] = useState(() => {
     try {
       const saved = localStorage.getItem('pb_wishlist')
-      if (saved) return JSON.parse(saved)
+      const parsed = saved ? JSON.parse(saved) : []
+      if (Array.isArray(parsed)) return parsed
     } catch (e) {
       // ignore
     }
     return []
   })
 
+  const cartItems = hydrated ? savedItems : NOTHING_SAVED
+  const wishlist = hydrated ? savedWishlist : NOTHING_SAVED
+
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
   const [quickViewProduct, setQuickViewProduct] = useState(null)
 
   // Persist cart to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem('pb_cart', JSON.stringify(cartItems))
+      localStorage.setItem('pb_cart', JSON.stringify(savedItems))
     } catch (e) {}
-  }, [cartItems])
+  }, [savedItems])
 
   // Persist wishlist to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem('pb_wishlist', JSON.stringify(wishlist))
+      localStorage.setItem('pb_wishlist', JSON.stringify(savedWishlist))
     } catch (e) {}
-  }, [wishlist])
+  }, [savedWishlist])
 
   const openCart = () => setIsCartOpen(true)
   const closeCart = () => setIsCartOpen(false)
 
-  const openSearch = () => setIsSearchOpen(true)
+  const openSearch = (query = '') => {
+    setSearchQuery(typeof query === 'string' ? query : '')
+    setIsSearchOpen(true)
+  }
   const closeSearch = () => setIsSearchOpen(false)
 
   const openQuickView = (product) => setQuickViewProduct(product)
@@ -199,6 +213,7 @@ export function CartProvider({ children }) {
         clearCart,
         updateQuantity,
         isSearchOpen,
+        searchQuery,
         openSearch,
         closeSearch,
         quickViewProduct,

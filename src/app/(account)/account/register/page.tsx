@@ -63,42 +63,42 @@ export default function CustomerRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-av-canvas flex flex-col justify-center px-4 py-12">
+    <main className="min-h-screen bg-page flex flex-col justify-center px-4 py-12">
       <div className="w-full max-w-md mx-auto">
         <div className="mb-8 flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center gap-2.5 text-av-ivory hover:opacity-85 transition-opacity">
-            <Image src="/peak-bikes-logo.png" alt="Peak Bikes" width={120} height={32} className="h-8 w-auto object-contain" priority />
+          <Link href="/" className="inline-flex items-center gap-2.5 text-ink hover:opacity-85 transition-opacity">
+            <Image src="/peak-bikes-logo.png" alt="Peak Bikes" width={120} height={32} className="h-8 w-auto object-contain brightness-0" priority />
           </Link>
-          <Link href="/account/login" className="text-xs uppercase tracking-[0.14em] text-av-mist hover:text-av-ivory transition-colors">
+          <Link href="/account/login" className="text-sm text-body hover:text-ink transition-colors">
             Sign In
           </Link>
         </div>
 
-        <div className="bg-av-panel border border-pb-border rounded-sm p-7 sm:p-8 shadow-2xl">
+        <div className="bg-surface border border-line rounded-sm p-7 sm:p-8">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-9 h-9 rounded-sm bg-av-accent/15 border border-av-accent/40 flex items-center justify-center text-av-accent">
+            <div className="w-9 h-9 rounded-sm bg-brand/15 border border-brand/40 flex items-center justify-center text-brand">
               <UserPlus size={18} />
             </div>
             <div>
-              <h1 className="text-xl font-light text-av-ivory tracking-tight">Create Rider Account</h1>
-              <p className="text-xs text-av-graphite">Track orders, manage addresses and sync past purchases</p>
+              <h1 className="text-xl font-normal text-ink tracking-tight">Create Rider Account</h1>
+              <p className="text-sm text-muted">Track orders, manage addresses and sync past purchases</p>
             </div>
           </div>
 
           {submitted ? (
             <div className="space-y-4">
-              <div className="p-4 rounded-sm bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200 flex items-start gap-2.5">
-                <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-pb-success" />
+              <div className="p-4 rounded-sm bg-emerald-500/10 border border-emerald-500/30 text-sm text-emerald-700 flex items-start gap-2.5">
+                <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-success" />
                 <div className="space-y-1">
-                  <p className="font-normal text-av-ivory">Check your inbox to verify your email</p>
+                  <p className="font-normal text-ink">Check your inbox to verify your email</p>
                   <p>
-                    If an account can be created for <span className="text-av-ivory">{email.trim().toLowerCase()}</span>, a verification link has been sent. Once verified, any previous Peak Bikes orders with that email will link automatically.
+                    If an account can be created for <span className="text-ink">{email.trim().toLowerCase()}</span>, a verification link has been sent. Once verified, any previous Peak Bikes orders with that email will link automatically.
                   </p>
                 </div>
               </div>
               <Link
                 href="/account/login"
-                className="w-full h-11 rounded-sm border border-pb-border text-xs uppercase tracking-[0.14em] text-av-ivory hover:border-av-accent inline-flex items-center justify-center gap-2 transition-colors"
+                className="w-full h-11 rounded-sm border border-line text-sm text-ink hover:border-brand inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <span>Proceed to Sign In</span>
                 <ArrowRight size={14} />
@@ -107,8 +107,8 @@ export default function CustomerRegisterPage() {
           ) : (
             <>
               {error && (
-                <div role="alert" className="mb-5 p-3 rounded-sm bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 flex items-start gap-2">
-                  <AlertCircle size={14} className="shrink-0 mt-0.5 text-rose-400" />
+                <div role="alert" className="mb-5 p-3 rounded-sm bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700 flex items-start gap-2">
+                  <AlertCircle size={14} className="shrink-0 mt-0.5 text-rose-700" />
                   <span>{error}</span>
                 </div>
               )}
@@ -116,7 +116,7 @@ export default function CustomerRegisterPage() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="reg-first" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1.5">
+                    <label htmlFor="reg-first" className="block text-sm text-body mb-1.5">
                       First Name
                     </label>
                     <input
@@ -125,11 +125,11 @@ export default function CustomerRegisterPage() {
                       required
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-sm bg-av-canvas border border-pb-border text-sm text-av-ivory focus:outline-none focus:border-av-accent"
+                      className="w-full px-3.5 py-2.5 rounded-sm bg-page border border-line text-sm text-ink focus:outline-none focus:border-brand"
                     />
                   </div>
                   <div>
-                    <label htmlFor="reg-last" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1.5">
+                    <label htmlFor="reg-last" className="block text-sm text-body mb-1.5">
                       Last Name
                     </label>
                     <input
@@ -138,13 +138,13 @@ export default function CustomerRegisterPage() {
                       required
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-sm bg-av-canvas border border-pb-border text-sm text-av-ivory focus:outline-none focus:border-av-accent"
+                      className="w-full px-3.5 py-2.5 rounded-sm bg-page border border-line text-sm text-ink focus:outline-none focus:border-brand"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="reg-email" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1.5">
+                  <label htmlFor="reg-email" className="block text-sm text-body mb-1.5">
                     Email Address
                   </label>
                   <input
@@ -155,12 +155,12 @@ export default function CustomerRegisterPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="rider@example.com"
-                    className="w-full px-3.5 py-2.5 rounded-sm bg-av-canvas border border-pb-border text-sm text-av-ivory placeholder:text-av-graphite focus:outline-none focus:border-av-accent"
+                    className="w-full px-3.5 py-2.5 rounded-sm bg-page border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:border-brand"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="reg-pass" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1.5">
+                  <label htmlFor="reg-pass" className="block text-sm text-body mb-1.5">
                     Password (min. 8 characters)
                   </label>
                   <input
@@ -171,12 +171,12 @@ export default function CustomerRegisterPage() {
                     autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-sm bg-av-canvas border border-pb-border text-sm text-av-ivory focus:outline-none focus:border-av-accent"
+                    className="w-full px-3.5 py-2.5 rounded-sm bg-page border border-line text-sm text-ink focus:outline-none focus:border-brand"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="reg-confirm" className="block text-xs uppercase tracking-[0.12em] text-av-mist mb-1.5">
+                  <label htmlFor="reg-confirm" className="block text-sm text-body mb-1.5">
                     Confirm Password
                   </label>
                   <input
@@ -187,14 +187,14 @@ export default function CustomerRegisterPage() {
                     autoComplete="new-password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-sm bg-av-canvas border border-pb-border text-sm text-av-ivory focus:outline-none focus:border-av-accent"
+                    className="w-full px-3.5 py-2.5 rounded-sm bg-page border border-line text-sm text-ink focus:outline-none focus:border-brand"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading || !configured}
-                  className="w-full h-11 rounded-sm bg-av-accent text-av-canvas text-xs uppercase tracking-[0.14em] font-normal hover:bg-pb-orange-bright transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-2"
+                  className="w-full h-11 rounded-sm bg-brand text-white text-sm font-normal hover:bg-brand-dark transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-2"
                 >
                   <span>{loading ? 'Creating account...' : 'Create Account'}</span>
                   <ArrowRight size={14} />
@@ -203,14 +203,14 @@ export default function CustomerRegisterPage() {
             </>
           )}
 
-          <div className="mt-6 pt-5 border-t border-pb-border text-center text-xs text-av-mist">
+          <div className="mt-6 pt-5 border-t border-line text-center text-sm text-body">
             Already have an account?{' '}
-            <Link href="/account/login" className="text-av-accent hover:underline">
+            <Link href="/account/login" className="text-brand underline underline-offset-4">
               Sign in here
             </Link>
           </div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

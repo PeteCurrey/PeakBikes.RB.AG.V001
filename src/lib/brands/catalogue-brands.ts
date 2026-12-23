@@ -132,7 +132,7 @@ function mapCategoryHref(categorySlug: string, brandName: string): string {
   if (categorySlug === 'electric-mtb') return `/bikes/electric?brand=${encoded}`
   if (categorySlug === 'full-suspension') return `/bikes/full-suspension?brand=${encoded}`
   if (categorySlug === 'hardtail') return `/bikes/hardtail?brand=${encoded}`
-  return `/bikes/all?brand=${encoded}`
+  return `/shop?brand=${encoded}`
 }
 
 export async function getPublishedCatalogueBrandPageData(

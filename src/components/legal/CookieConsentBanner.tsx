@@ -29,22 +29,22 @@ export function CookieConsentBanner() {
         <div
           role="region"
           aria-label="Cookie and Privacy Consent"
-          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-lg z-[95] bg-av-panel/95 backdrop-blur-md border border-pb-border rounded-lg p-4 sm:p-5 shadow-[0_20px_50px_rgba(6,10,20,0.85)]"
+          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-lg z-[95] bg-surface/95 backdrop-blur-md border border-line rounded-lg p-4 sm:p-5 shadow-[0_20px_50px_rgba(6,10,20,0.85)]"
         >
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded bg-av-accent/15 border border-av-accent/35 flex items-center justify-center text-av-accent shrink-0 mt-0.5">
+            <div className="w-8 h-8 rounded bg-brand/15 border border-brand/35 flex items-center justify-center text-brand shrink-0 mt-0.5">
               <ShieldCheck size={16} />
             </div>
             <div className="space-y-2.5 flex-1">
               <div>
-                <h2 className="text-xs font-display font-light uppercase tracking-wider text-av-ivory">
+                <h2 className="text-sm font-normal text-ink">
                   Your Privacy & Cookie Choices
                 </h2>
-                <p className="text-xs text-av-mist leading-relaxed mt-1">
+                <p className="text-sm text-body leading-relaxed mt-1">
                   We use strictly necessary cookies for your basket and security. With your
                   permission, we also use session personalisation so our shopping assistant can
                   offer relevant bike comparisons and sizing help.{' '}
-                  <Link to="/legal/cookies" className="text-av-accent hover:underline">
+                  <Link to="/legal/cookies" className="text-brand hover:underline">
                     Cookie Policy
                   </Link>
                 </p>
@@ -53,14 +53,14 @@ export function CookieConsentBanner() {
                 <button
                   type="button"
                   onClick={acceptAll}
-                  className="px-3.5 py-1.5 rounded bg-av-accent text-av-abyss font-display font-700 text-xs uppercase tracking-wider hover:opacity-90 transition-opacity"
+                  className="px-3.5 py-1.5 rounded bg-brand text-white font-semibold text-sm hover:opacity-90 transition-opacity"
                 >
                   Accept All
                 </button>
                 <button
                   type="button"
                   onClick={rejectNonEssential}
-                  className="px-3.5 py-1.5 rounded bg-av-raised border border-pb-border text-xs font-display font-700 uppercase tracking-wider text-av-ivory hover:border-av-accent/40 transition-colors"
+                  className="px-3.5 py-1.5 rounded bg-sunken border border-line text-sm font-semibold text-ink hover:border-brand/40 transition-colors"
                 >
                   Reject Non-Essential
                 </button>
@@ -72,7 +72,7 @@ export function CookieConsentBanner() {
                     setAiPersonalisation(consent.aiPersonalisation)
                     openPreferences()
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs text-av-mist hover:text-av-ivory transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-sm text-body hover:text-ink transition-colors"
                 >
                   <SlidersHorizontal size={12} /> Manage Preferences
                 </button>
@@ -84,42 +84,42 @@ export function CookieConsentBanner() {
 
       {isPreferencesOpen && (
         <div
-          className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-pb-black/80 backdrop-blur-sm"
+          className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-night/60 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label="Cookie and personalisation preferences"
         >
-          <div className="w-full max-w-md bg-av-panel border border-pb-border rounded-lg p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-pb-border pb-3">
+          <div className="w-full max-w-md bg-surface border border-line rounded-lg p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2">
-                <ShieldCheck size={16} className="text-av-accent" />
-                <h3 className="text-sm font-display font-light uppercase tracking-wider text-av-ivory">
+                <ShieldCheck size={16} className="text-brand" />
+                <h3 className="text-sm font-normal text-ink">
                   Privacy Preferences
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={closePreferences}
-                className="w-7 h-7 rounded flex items-center justify-center text-av-mist hover:text-av-ivory hover:bg-av-raised"
+                className="w-7 h-7 rounded flex items-center justify-center text-body hover:text-ink hover:bg-sunken"
                 aria-label="Close privacy preferences"
               >
                 <X size={15} />
               </button>
             </div>
 
-            <div className="space-y-3 text-xs">
-              <div className="p-3 rounded bg-av-canvas border border-pb-border flex items-center justify-between gap-3">
+            <div className="space-y-3 text-sm">
+              <div className="p-3 rounded bg-page border border-line flex items-center justify-between gap-3">
                 <div>
-                  <div className="font-medium text-av-ivory">Strictly Necessary</div>
-                  <div className="text-av-graphite">Basket, checkout, authentication & consent choice.</div>
+                  <div className="font-medium text-ink">Strictly Necessary</div>
+                  <div className="text-muted">Basket, checkout, authentication & consent choice.</div>
                 </div>
-                <span className="text-[11px] uppercase tracking-wider text-av-accent">Always On</span>
+                <span className="text-sm text-brand">Always On</span>
               </div>
 
-              <label className="p-3 rounded bg-av-canvas border border-pb-border flex items-center justify-between gap-3 cursor-pointer">
+              <label className="p-3 rounded bg-page border border-line flex items-center justify-between gap-3 cursor-pointer">
                 <div>
-                  <div className="font-medium text-av-ivory">Personalisation</div>
-                  <div className="text-av-graphite">
+                  <div className="font-medium text-ink">Personalisation</div>
+                  <div className="text-muted">
                     Lets the shopping assistant use the bikes you have viewed to offer comparisons.
                   </div>
                 </div>
@@ -127,49 +127,49 @@ export function CookieConsentBanner() {
                   type="checkbox"
                   checked={aiPersonalisation}
                   onChange={(e) => setAiPersonalisation(e.target.checked)}
-                  className="h-4 w-4 accent-[#739376]"
+                  className="h-4 w-4 accent-brand"
                 />
               </label>
 
-              <label className="p-3 rounded bg-av-canvas border border-pb-border flex items-center justify-between gap-3 cursor-pointer">
+              <label className="p-3 rounded bg-page border border-line flex items-center justify-between gap-3 cursor-pointer">
                 <div>
-                  <div className="font-medium text-av-ivory">Functional Preferences</div>
-                  <div className="text-av-graphite">Remembers UI preferences such as dismissed banners.</div>
+                  <div className="font-medium text-ink">Functional Preferences</div>
+                  <div className="text-muted">Remembers UI preferences such as dismissed banners.</div>
                 </div>
                 <input
                   type="checkbox"
                   checked={functional}
                   onChange={(e) => setFunctional(e.target.checked)}
-                  className="h-4 w-4 accent-[#739376]"
+                  className="h-4 w-4 accent-brand"
                 />
               </label>
 
-              <label className="p-3 rounded bg-av-canvas border border-pb-border flex items-center justify-between gap-3 cursor-pointer">
+              <label className="p-3 rounded bg-page border border-line flex items-center justify-between gap-3 cursor-pointer">
                 <div>
-                  <div className="font-medium text-av-ivory">Aggregate Analytics</div>
-                  <div className="text-av-graphite">Helps us measure storefront & assistant helpfulness.</div>
+                  <div className="font-medium text-ink">Aggregate Analytics</div>
+                  <div className="text-muted">Helps us measure storefront & assistant helpfulness.</div>
                 </div>
                 <input
                   type="checkbox"
                   checked={analytics}
                   onChange={(e) => setAnalytics(e.target.checked)}
-                  className="h-4 w-4 accent-[#739376]"
+                  className="h-4 w-4 accent-brand"
                 />
               </label>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-pb-border">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
               <button
                 type="button"
                 onClick={rejectNonEssential}
-                className="px-3 py-1.5 rounded bg-av-raised border border-pb-border text-xs text-av-mist hover:text-av-ivory"
+                className="px-3 py-1.5 rounded bg-sunken border border-line text-sm text-body hover:text-ink"
               >
                 Reject All
               </button>
               <button
                 type="button"
                 onClick={() => saveCustomConsent({ functional, analytics, aiPersonalisation })}
-                className="px-3.5 py-1.5 rounded bg-av-accent text-av-abyss font-display font-700 text-xs uppercase tracking-wider"
+                className="px-3.5 py-1.5 rounded bg-brand text-white font-semibold text-sm"
               >
                 Save Preferences
               </button>

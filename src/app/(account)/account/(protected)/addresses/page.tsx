@@ -22,10 +22,10 @@ export default async function CustomerAddressesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-pb-border pb-5">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent mb-1.5">Account Management</p>
-        <h1 className="text-2xl font-light text-av-ivory tracking-tight">Address Book</h1>
-        <p className="text-sm text-av-mist mt-1">
+      <div className="border-b border-line pb-5">
+        <p className="text-sm text-brand mb-1.5">Account Management</p>
+        <h1 className="text-2xl font-normal text-ink tracking-tight">Address Book</h1>
+        <p className="text-sm text-body mt-1">
           Manage your UK delivery and billing addresses.
         </p>
       </div>

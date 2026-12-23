@@ -67,31 +67,31 @@ export function SupportTicketThread({
             key={m.id}
             className={`p-4 rounded-sm border text-sm ${
               m.senderType === 'staff'
-                ? 'bg-av-panel border-av-accent/40 text-av-ivory'
-                : 'bg-av-canvas border-pb-border text-av-mist'
+                ? 'bg-surface border-brand/40 text-ink'
+                : 'bg-page border-line text-body'
             }`}
           >
-            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.14em] text-av-graphite mb-2">
-              <span className={m.senderType === 'staff' ? 'text-av-accent' : 'text-av-mist'}>
+            <div className="flex items-center justify-between text-sm text-muted mb-2">
+              <span className={m.senderType === 'staff' ? 'text-brand' : 'text-body'}>
                 {m.senderType === 'staff' ? 'Peak Bikes Support' : 'You'}
               </span>
               <span>{new Date(m.createdAt).toLocaleString('en-GB')}</span>
             </div>
             <p className="whitespace-pre-wrap leading-relaxed">{m.body}</p>
             {m.attachmentName && (
-              <div className="mt-3 pt-2 border-t border-pb-border/60 text-xs">
+              <div className="mt-3 pt-2 border-t border-line text-sm">
                 {m.attachmentSignedUrl ? (
                   <a
                     href={m.attachmentSignedUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-av-accent hover:underline"
+                    className="inline-flex items-center gap-1.5 text-brand hover:underline"
                   >
                     <Paperclip size={12} />
                     <span>{m.attachmentName}</span>
                   </a>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 text-av-mist">
+                  <span className="inline-flex items-center gap-1.5 text-body">
                     <Paperclip size={12} />
                     <span>{m.attachmentName}</span>
                   </span>
@@ -103,14 +103,14 @@ export function SupportTicketThread({
       </div>
 
       {!isClosed ? (
-        <form onSubmit={handleReply} className="bg-av-panel border border-pb-border rounded-sm p-5 space-y-3">
+        <form onSubmit={handleReply} className="bg-surface border border-line rounded-sm p-5 space-y-3">
           {error && (
-            <div role="alert" className="p-3 rounded-sm bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 flex items-center gap-2">
+            <div role="alert" className="p-3 rounded-sm bg-rose-500/10 border border-rose-500/30 text-sm text-rose-700 flex items-center gap-2">
               <AlertCircle size={14} />
               <span>{error}</span>
             </div>
           )}
-          <label htmlFor="reply-body" className="block text-xs uppercase tracking-[0.12em] text-av-mist">
+          <label htmlFor="reply-body" className="block text-sm text-body">
             Reply to Ticket
           </label>
           <textarea
@@ -120,19 +120,19 @@ export function SupportTicketThread({
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder="Write your reply..."
-            className="w-full px-3.5 py-2.5 rounded-sm bg-av-canvas border border-pb-border text-sm text-av-ivory"
+            className="w-full px-3.5 py-2.5 rounded-sm bg-page border border-line text-sm text-ink"
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <input
               type="file"
               accept="application/pdf,image/png,image/jpeg"
               onChange={(e) => setAttachment(e.target.files?.[0] ?? null)}
-              className="text-xs text-av-mist file:mr-3 file:py-1.5 file:px-3 file:rounded-sm file:border file:border-pb-border file:bg-av-canvas file:text-av-ivory"
+              className="text-sm text-body file:mr-3 file:py-1.5 file:px-3 file:rounded-sm file:border file:border-line file:bg-page file:text-ink"
             />
             <button
               type="submit"
               disabled={sending}
-              className="h-9 px-4 rounded-sm bg-av-accent text-av-canvas text-xs uppercase tracking-[0.12em] inline-flex items-center gap-2 disabled:opacity-50"
+              className="btn btn-primary"
             >
               <Send size={13} />
               <span>{sending ? 'Sending...' : 'Send Reply'}</span>
@@ -140,7 +140,7 @@ export function SupportTicketThread({
           </div>
         </form>
       ) : (
-        <div className="p-4 rounded-sm bg-av-panel border border-pb-border text-xs text-av-graphite">
+        <div className="p-4 rounded-sm bg-surface border border-line text-sm text-muted">
           This ticket is closed. Open a new support request if you need further assistance.
         </div>
       )}

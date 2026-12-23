@@ -28,9 +28,9 @@ export default async function AdminBikesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-av-accent">Customers &amp; Ownership</p>
-        <h1 className="font-display text-2xl text-av-ivory mt-1">Bike Ownership Registry</h1>
-        <p className="text-xs text-av-mist mt-1">
+        <p className="text-xs uppercase tracking-[0.18em] text-brand">Customers &amp; Ownership</p>
+        <h1 className="text-2xl text-ink mt-1">Bike Ownership Registry</h1>
+        <p className="text-xs text-body mt-1">
           Verify customer bike registrations, inspect serial numbers, and manage warranty &amp; service records.
         </p>
       </div>

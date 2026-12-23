@@ -50,33 +50,33 @@ function CheckoutReturnContent() {
 
   if (state.loading) {
     return (
-      <div className="p-8 bg-av-panel border border-pb-border rounded-sm text-center text-sm text-av-mist">
-        <Clock className="mx-auto mb-3 text-av-accent" size={28} />
+      <div className="p-8 bg-surface border border-line rounded-sm text-center text-sm text-body">
+        <Clock className="mx-auto mb-3 text-brand" size={28} />
         Verifying your payment with Stripe...
       </div>
     )
   }
 
   return (
-    <div className="p-8 bg-av-panel border border-pb-border rounded-sm space-y-4">
+    <div className="p-8 bg-surface border border-line rounded-sm space-y-4">
       {isPaid ? (
         <>
-          <div className="flex items-center gap-2 text-emerald-300 text-lg font-medium">
+          <div className="flex items-center gap-2 text-emerald-700 text-lg font-medium">
             <CheckCircle2 size={22} />
-            <span>Payment Confirmed</span>
+            <span>Payment confirmed</span>
           </div>
-          <p className="text-sm text-av-mist">
+          <p className="text-sm text-body">
             Thank you for your order{state.order?.order_number ? ` (${state.order.order_number})` : ''}.
             We will email your confirmation shortly.
           </p>
         </>
       ) : (
         <>
-          <div className="flex items-center gap-2 text-amber-300 text-lg font-medium">
+          <div className="flex items-center gap-2 text-amber-800 text-lg font-medium">
             <AlertCircle size={22} />
-            <span>Payment Not Confirmed Yet</span>
+            <span>Payment not confirmed yet</span>
           </div>
-          <p className="text-sm text-av-mist">
+          <p className="text-sm text-body">
             {state.error ||
               `Stripe session status: ${state.sessionStatus ?? 'unknown'} (payment: ${state.paymentStatus ?? 'unpaid'}).`}
           </p>
@@ -85,15 +85,15 @@ function CheckoutReturnContent() {
       <div className="pt-2 flex flex-wrap gap-3">
         <Link
           href="/account/orders"
-          className="px-4 py-2 bg-av-accent text-av-ink text-xs font-semibold uppercase tracking-[0.14em] rounded-sm"
+          className="btn btn-primary"
         >
-          View My Orders
+          See my orders
         </Link>
         <Link
           href="/bikes"
-          className="px-4 py-2 border border-pb-border text-xs uppercase tracking-[0.14em] text-av-ivory rounded-sm"
+          className="btn btn-secondary"
         >
-          Return to Store
+          Back to the shop
         </Link>
       </div>
     </div>
@@ -102,9 +102,10 @@ function CheckoutReturnContent() {
 
 export default function CheckoutReturnPage() {
   return (
-    <div className="min-h-screen bg-av-canvas text-av-ivory py-16 px-4">
+    <div className="min-h-screen bg-page px-5 py-12">
       <div className="max-w-xl mx-auto">
-        <Suspense fallback={<div className="text-sm text-av-mist">Loading...</div>}>
+        <h1 className="title-section mb-6">Your order</h1>
+        <Suspense fallback={<div className="text-sm text-body">Loading...</div>}>
           <CartProvider>
             <CheckoutReturnContent />
           </CartProvider>

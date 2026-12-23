@@ -6,6 +6,7 @@ import { Link } from '@/lib/next-link'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import { MOBILE_WORKSHOP_MEDIA } from '@/lib/services/mobile-media'
 import { MobileWorkshopImage } from '@/components/services/MobileWorkshopImage'
+import { PageHero } from '@/components/layout/PageHero'
 
 export const metadata: Metadata = {
   title: 'How Mobile Bike Servicing Works | Peak Bikes Mobile',
@@ -17,18 +18,14 @@ export const metadata: Metadata = {
 export default function MobileHowItWorksPage() {
   if (!isMobileServiceLive()) redirect('/mobile-bike-shop')
   return (
-    <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 py-14 pb-24 space-y-16">
-      <header className="border-b border-white/10 pb-10 space-y-4">
-        <p className="text-[11px] uppercase tracking-[0.2em] text-av-accent">
-          The Mobile Process
-        </p>
-        <h1 className="pb-title text-4xl sm:text-5xl text-av-ivory max-w-3xl">
-          How Peak Bikes Mobile Works
-        </h1>
-        <p className="text-sm sm:text-base text-av-mist max-w-2xl leading-relaxed">
-          From online booking to handover, here is what to expect.
-        </p>
-      </header>
+    <>
+      <PageHero
+        title="How the mobile service works"
+        intro="What to expect, from booking to handover."
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Mobile', href: '/mobile-bike-shop' }, { label: 'How it works' }]}
+        offset={false}
+      />
+    <div className="wrap pt-10 lg:pt-14 pb-24 space-y-16">
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {[
@@ -68,20 +65,20 @@ export default function MobileHowItWorksPage() {
         ].map((item) => (
           <div
             key={item.step}
-            className="rounded-[2px] border border-white/10 bg-[#111A2E]/75 overflow-hidden flex flex-col"
+            className="rounded-[2px] border border-line bg-surface overflow-hidden flex flex-col"
           >
             <MobileWorkshopImage
               asset={item.asset}
-              className="border-0 border-b border-white/10 rounded-none"
+              className="border-0 border-b border-line rounded-none"
               sizes="(max-width: 768px) 100vw, 33vw"
             />
             <div className="p-8 space-y-5 flex-1">
-              <p className="text-xs uppercase tracking-[0.2em] text-av-accent">{item.step}</p>
-              <h2 className="text-2xl font-light text-av-ivory">{item.title}</h2>
-              <ul className="space-y-3 pt-2 border-t border-white/10">
+              <p className="text-sm text-brand">{item.step}</p>
+              <h2 className="text-2xl font-normal text-ink">{item.title}</h2>
+              <ul className="space-y-3 pt-2 border-t border-line">
                 {item.points.map((pt) => (
-                  <li key={pt} className="text-xs text-av-mist flex items-start gap-2.5 leading-relaxed">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-av-accent shrink-0 mt-0.5" />
+                  <li key={pt} className="text-sm text-body flex items-start gap-2.5 leading-relaxed">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-brand shrink-0 mt-0.5" />
                     <span>{pt}</span>
                   </li>
                 ))}
@@ -94,18 +91,19 @@ export default function MobileHowItWorksPage() {
       <div className="flex flex-wrap gap-4">
         <Link
           href="/mobile-bike-shop/book"
-          className="inline-flex items-center gap-2 rounded-[2px] bg-av-accent px-6 py-3.5 text-xs uppercase tracking-[0.14em] text-av-canvas hover:bg-pb-orange-bright transition-colors"
+          className="btn btn-primary"
         >
           Book Your Mobile Service
           <ArrowRight className="h-4 w-4" />
         </Link>
         <Link
           href="/mobile-bike-shop/areas"
-          className="inline-flex items-center gap-2 rounded-[2px] border border-white/20 px-6 py-3.5 text-xs uppercase tracking-[0.14em] text-av-ivory hover:border-av-accent transition-colors"
+          className="btn btn-secondary"
         >
           Check Coverage Areas
         </Link>
       </div>
     </div>
+    </>
   )
 }

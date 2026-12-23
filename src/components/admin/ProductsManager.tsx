@@ -178,10 +178,10 @@ export function ProductsManager({
   }
 
   const statusBadge = (status: string) => {
-    if (status === 'published') return 'text-pb-success bg-pb-success/10 border-pb-success/30'
-    if (status === 'scheduled') return 'text-av-accent bg-av-accent/10 border-av-accent/30'
-    if (status === 'archived') return 'text-av-graphite bg-av-abyss border-pb-border'
-    return 'text-amber-300 bg-amber-500/10 border-amber-500/30'
+    if (status === 'published') return 'text-success bg-success/10 border-success/30'
+    if (status === 'scheduled') return 'text-brand bg-brand/10 border-brand/30'
+    if (status === 'archived') return 'text-muted bg-surface border-line'
+    return 'text-amber-800 bg-amber-500/10 border-amber-500/30'
   }
 
   return (
@@ -189,8 +189,8 @@ export function ProductsManager({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl text-av-ivory tracking-tight">Products Catalogue</h1>
-          <p className="text-xs text-av-graphite mt-0.5">
+          <h1 className="text-xl text-ink tracking-tight">Products Catalogue</h1>
+          <p className="text-xs text-muted mt-0.5">
             {filtered.length} product(s) · Specialist bicycles, components, and accessories
           </p>
         </div>
@@ -200,7 +200,7 @@ export function ProductsManager({
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
             href="/api/admin/products/export"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-av-panel border border-pb-border text-xs text-av-mist hover:text-av-ivory"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface border border-line text-xs text-body hover:text-ink"
           >
             <Download size={13} />
             <span>Export CSV</span>
@@ -212,14 +212,14 @@ export function ProductsManager({
                   setImportOpen(true)
                   setImportResult(null)
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-av-panel border border-pb-border text-xs text-av-mist hover:text-av-ivory"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface border border-line text-xs text-body hover:text-ink"
               >
                 <Upload size={13} />
                 <span>Import CSV</span>
               </button>
               <Link
                 href="/admin/products/new"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-av-accent text-av-abyss text-xs font-normal hover:bg-pb-orange-bright"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-brand text-white text-xs font-normal hover:bg-brand-dark"
               >
                 <Plus size={14} />
                 <span>Add Product</span>
@@ -230,22 +230,22 @@ export function ProductsManager({
       </div>
 
       {/* Filters Bar */}
-      <div className="p-3 rounded-lg bg-av-panel border border-pb-border flex flex-wrap items-center gap-2.5">
+      <div className="p-3 rounded-lg bg-surface border border-line flex flex-wrap items-center gap-2.5">
         <div className="relative flex-1 min-w-[200px]">
-          <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-av-graphite" />
+          <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by name, slug, or SKU..."
-            className="w-full pl-8 pr-3 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory placeholder:text-av-graphite focus:outline-none focus:border-av-accent"
+            className="w-full pl-8 pr-3 py-1.5 rounded bg-page border border-line text-xs text-ink placeholder:text-muted focus:outline-none focus:border-brand"
           />
         </div>
 
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="px-2.5 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-mist"
+          className="px-2.5 py-1.5 rounded bg-page border border-line text-xs text-body"
         >
           <option value="all">All Types</option>
           <option value="bicycle">Bicycles</option>
@@ -256,7 +256,7 @@ export function ProductsManager({
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-2.5 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-mist"
+          className="px-2.5 py-1.5 rounded bg-page border border-line text-xs text-body"
         >
           <option value="all">All Statuses</option>
           <option value="published">Published</option>
@@ -268,7 +268,7 @@ export function ProductsManager({
         <select
           value={brandFilter}
           onChange={(e) => setBrandFilter(e.target.value)}
-          className="px-2.5 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-mist"
+          className="px-2.5 py-1.5 rounded bg-page border border-line text-xs text-body"
         >
           <option value="all">All Brands</option>
           {brands.map((b) => (
@@ -281,7 +281,7 @@ export function ProductsManager({
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-2.5 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-mist"
+          className="px-2.5 py-1.5 rounded bg-page border border-line text-xs text-body"
         >
           <option value="all">All Categories</option>
           {categories.map((c) => (
@@ -294,7 +294,7 @@ export function ProductsManager({
         <select
           value={stockFilter}
           onChange={(e) => setStockFilter(e.target.value)}
-          className="px-2.5 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-mist"
+          className="px-2.5 py-1.5 rounded bg-page border border-line text-xs text-body"
         >
           <option value="all">All Stock</option>
           <option value="in_stock">In Stock</option>
@@ -304,7 +304,7 @@ export function ProductsManager({
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
-          className="px-2.5 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-mist"
+          className="px-2.5 py-1.5 rounded bg-page border border-line text-xs text-body"
         >
           <option value="updated_desc">Recently Updated</option>
           <option value="name_asc">Name (A–Z)</option>
@@ -316,15 +316,15 @@ export function ProductsManager({
         <div className="relative">
           <button
             onClick={() => setColumnsOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-mist hover:text-av-ivory"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-page border border-line text-xs text-body hover:text-ink"
           >
             <Columns3 size={13} />
             <span>Columns</span>
           </button>
           {columnsOpen && (
-            <div className="absolute right-0 mt-1 w-44 p-2 rounded bg-av-panel border border-pb-border shadow-xl z-20 space-y-1">
+            <div className="absolute right-0 mt-1 w-44 p-2 rounded bg-surface border border-line shadow-xl z-20 space-y-1">
               {Object.entries(visibleCols).map(([col, checked]) => (
-                <label key={col} className="flex items-center gap-2 px-1.5 py-1 text-xs text-av-mist cursor-pointer">
+                <label key={col} className="flex items-center gap-2 px-1.5 py-1 text-xs text-body cursor-pointer">
                   <input
                     type="checkbox"
                     checked={checked}
@@ -342,27 +342,27 @@ export function ProductsManager({
 
       {/* Bulk Action Bar */}
       {selectedIds.length > 0 && canPublish && (
-        <div className="px-4 py-2.5 rounded-lg bg-av-accent/10 border border-av-accent/30 flex items-center justify-between text-xs">
-          <span className="text-av-ivory">{selectedIds.length} product(s) selected</span>
+        <div className="px-4 py-2.5 rounded-lg bg-brand/10 border border-brand/30 flex items-center justify-between text-xs">
+          <span className="text-ink">{selectedIds.length} product(s) selected</span>
           <div className="flex items-center gap-2">
             <button
               disabled={busyAction !== null}
               onClick={() => handleBulk('publish')}
-              className="px-2.5 py-1 rounded bg-pb-success/15 border border-pb-success/30 text-pb-success hover:bg-pb-success/25"
+              className="px-2.5 py-1 rounded bg-success/15 border border-success/30 text-success hover:bg-success/25"
             >
               Bulk Publish
             </button>
             <button
               disabled={busyAction !== null}
               onClick={() => handleBulk('unpublish')}
-              className="px-2.5 py-1 rounded bg-av-panel border border-pb-border text-av-mist hover:text-av-ivory"
+              className="px-2.5 py-1 rounded bg-surface border border-line text-body hover:text-ink"
             >
               Move to Draft
             </button>
             <button
               disabled={busyAction !== null}
               onClick={() => handleBulk('archive')}
-              className="px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-rose-300 hover:bg-rose-500/20"
+              className="px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-rose-700 hover:bg-rose-500/20"
             >
               Archive
             </button>
@@ -371,24 +371,24 @@ export function ProductsManager({
       )}
 
       {/* Table */}
-      <div className="rounded-lg bg-av-panel border border-pb-border overflow-hidden">
+      <div className="rounded-lg bg-surface border border-line overflow-hidden">
         {!isDbReady ? (
-          <div className="p-6 text-xs text-av-mist space-y-1">
+          <div className="p-6 text-xs text-body space-y-1">
             <div>Catalogue tables not yet created in Supabase.</div>
-            <div className="text-av-graphite">
-              Apply <code className="text-av-ivory">202612210000_base_schema.sql</code> and{' '}
-              <code className="text-av-ivory">202612210003_catalogue_merchandising.sql</code> to
+            <div className="text-muted">
+              Apply <code className="text-ink">202612210000_base_schema.sql</code> and{' '}
+              <code className="text-ink">202612210003_catalogue_merchandising.sql</code> to
               manage live products, variants, and SKUs.
             </div>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="p-6 text-xs text-av-graphite">
+          <div className="p-6 text-xs text-muted">
             No products match the current filters.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-av-abyss/60 text-av-graphite uppercase tracking-wider border-b border-pb-border">
+              <thead className="bg-surface text-muted uppercase tracking-wider border-b border-line">
                 <tr>
                   <th className="px-3 py-2.5 w-8">
                     <input
@@ -407,14 +407,14 @@ export function ProductsManager({
                   <th className="px-3 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pb-border/60">
+              <tbody className="divide-y divide-line">
                 {filtered.map((p) => {
                   const totalStock = (p.product_variants ?? []).reduce(
                     (acc, v) => acc + (v.stock_count ?? 0),
                     0
                   )
                   return (
-                    <tr key={p.id} className="hover:bg-av-raised/40">
+                    <tr key={p.id} className="hover:bg-sunken/40">
                       <td className="px-3 py-2.5">
                         <input
                           type="checkbox"
@@ -425,34 +425,34 @@ export function ProductsManager({
                       <td className="px-3 py-2.5">
                         <Link
                           href={`/admin/products/${p.id}`}
-                          className="text-av-ivory hover:text-av-accent"
+                          className="text-ink hover:text-brand"
                         >
                           {p.name}
                         </Link>
-                        <div className="text-[11px] text-av-graphite font-mono">/{p.slug}</div>
+                        <div className="text-xs text-muted font-mono">/{p.slug}</div>
                       </td>
                       {visibleCols.type && (
-                        <td className="px-3 py-2.5 capitalize text-av-mist">
+                        <td className="px-3 py-2.5 capitalize text-body">
                           {p.product_type}
                           {p.subtype ? ` · ${p.subtype}` : ''}
                         </td>
                       )}
                       {visibleCols.brand && (
-                        <td className="px-3 py-2.5 text-av-mist">{p.brands?.name ?? '—'}</td>
+                        <td className="px-3 py-2.5 text-body">{p.brands?.name ?? '—'}</td>
                       )}
                       {visibleCols.variants && (
-                        <td className="px-3 py-2.5 text-av-mist">
+                        <td className="px-3 py-2.5 text-body">
                           {p.product_variants?.length ?? 0} SKU(s)
                         </td>
                       )}
                       {visibleCols.price && (
-                        <td className="px-3 py-2.5 text-av-ivory">
+                        <td className="px-3 py-2.5 text-ink">
                           £{Number(p.price_gbp).toFixed(2)}
                         </td>
                       )}
                       {visibleCols.stock && (
                         <td className="px-3 py-2.5">
-                          <span className={p.in_stock ? 'text-pb-success' : 'text-rose-300'}>
+                          <span className={p.in_stock ? 'text-success' : 'text-rose-700'}>
                             {p.product_variants?.length ? `${totalStock} units` : p.in_stock ? 'In stock' : 'Out'}
                           </span>
                         </td>
@@ -460,7 +460,7 @@ export function ProductsManager({
                       {visibleCols.status && (
                         <td className="px-3 py-2.5">
                           <span
-                            className={`px-2 py-0.5 rounded border text-[11px] capitalize ${statusBadge(
+                            className={`px-2 py-0.5 rounded border text-xs capitalize ${statusBadge(
                               p.status
                             )}`}
                           >
@@ -471,7 +471,7 @@ export function ProductsManager({
                       <td className="px-3 py-2.5 text-right space-x-1 whitespace-nowrap">
                         <Link
                           href={`/admin/products/${p.id}`}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-av-canvas border border-pb-border text-av-mist hover:text-av-ivory"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-page border border-line text-body hover:text-ink"
                         >
                           <Edit3 size={12} />
                           <span>Edit</span>
@@ -480,7 +480,7 @@ export function ProductsManager({
                           <button
                             onClick={() => handleDuplicate(p.id)}
                             disabled={busyAction === `dup:${p.id}`}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-av-canvas border border-pb-border text-av-mist hover:text-av-ivory"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-page border border-line text-body hover:text-ink"
                             title="Duplicate product"
                           >
                             <Copy size={12} />
@@ -498,17 +498,17 @@ export function ProductsManager({
 
       {/* CSV Import Modal */}
       {importOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-av-abyss/80 px-4">
-          <div className="w-full max-w-2xl bg-av-panel border border-pb-border rounded-lg p-6 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface px-4">
+          <div className="w-full max-w-2xl bg-surface border border-line rounded-lg p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h2 className="text-base text-av-ivory">Validated CSV Import</h2>
-              <button onClick={() => setImportOpen(false)} className="text-av-mist hover:text-av-ivory">
+              <h2 className="text-base text-ink">Validated CSV Import</h2>
+              <button onClick={() => setImportOpen(false)} className="text-body hover:text-ink">
                 <X size={16} />
               </button>
             </div>
-            <p className="text-xs text-av-graphite">
-              Required column: <code className="text-av-ivory">slug</code>. Optional columns:{' '}
-              <code className="text-av-mist">
+            <p className="text-xs text-muted">
+              Required column: <code className="text-ink">slug</code>. Optional columns:{' '}
+              <code className="text-body">
                 name, product_type, subtype, status, sku, variant_title, price_gbp, compare_at_gbp,
                 cost_price_gbp, stock_count, short_description, tags
               </code>
@@ -521,14 +521,14 @@ export function ProductsManager({
                 value={csvText}
                 onChange={(e) => setCsvText(e.target.value)}
                 placeholder={'slug,name,product_type,status,sku,price_gbp,stock_count\nenduro-carbon-pro-29,Peak Enduro Carbon Pro 29,bicycle,published,PB-END-29-M,3999,5'}
-                className="w-full p-3 rounded bg-av-canvas border border-pb-border text-xs font-mono text-av-ivory focus:outline-none focus:border-av-accent"
+                className="w-full p-3 rounded bg-page border border-line text-xs font-mono text-ink focus:outline-none focus:border-brand"
               />
               {importResult && (
                 <div
                   className={`p-3 rounded border text-xs space-y-2 ${
                     importResult.ok
-                      ? 'bg-pb-success/10 border-pb-success/30 text-pb-success'
-                      : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+                      ? 'bg-success/10 border-success/30 text-success'
+                      : 'bg-rose-500/10 border-rose-500/30 text-rose-700'
                   }`}
                 >
                   <div className="flex items-center gap-2">
@@ -536,7 +536,7 @@ export function ProductsManager({
                     <span>{importResult.message}</span>
                   </div>
                   {importResult.errors && importResult.errors.length > 0 && (
-                    <ul className="list-disc pl-5 space-y-0.5 text-[11px]">
+                    <ul className="list-disc pl-5 space-y-0.5 text-xs">
                       {importResult.errors.map((err, i) => (
                         <li key={i}>
                           Row {err.row} ({err.field}): {err.message}
@@ -550,14 +550,14 @@ export function ProductsManager({
                 <button
                   type="button"
                   onClick={() => setImportOpen(false)}
-                  className="px-3 py-1.5 rounded bg-av-canvas border border-pb-border text-xs text-av-mist"
+                  className="px-3 py-1.5 rounded bg-page border border-line text-xs text-body"
                 >
                   Close
                 </button>
                 <button
                   type="submit"
                   disabled={importing}
-                  className="px-4 py-1.5 rounded bg-av-accent text-av-abyss text-xs font-normal hover:bg-pb-orange-bright disabled:opacity-50"
+                  className="px-4 py-1.5 rounded bg-brand text-white text-xs font-normal hover:bg-brand-dark disabled:opacity-50"
                 >
                   {importing ? 'Validating & Importing...' : 'Validate & Import'}
                 </button>

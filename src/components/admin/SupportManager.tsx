@@ -67,12 +67,12 @@ export function SupportManager({
     <div className="space-y-5 w-full">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded bg-av-panel border border-pb-border flex items-center justify-center text-av-accent">
+          <div className="w-9 h-9 rounded bg-surface border border-line flex items-center justify-center text-brand">
             <LifeBuoy size={18} />
           </div>
           <div>
-            <h1 className="text-xl text-av-ivory tracking-tight">Customer Support Tickets</h1>
-            <p className="text-xs text-av-graphite">
+            <h1 className="text-xl text-ink tracking-tight">Customer Support Tickets</h1>
+            <p className="text-xs text-muted">
               Connected to customer profiles, orders and internal staff notes
             </p>
           </div>
@@ -81,7 +81,7 @@ export function SupportManager({
         <select
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
-          className="px-3 py-1.5 rounded bg-av-panel border border-pb-border text-xs text-av-ivory"
+          className="px-3 py-1.5 rounded bg-surface border border-line text-xs text-ink"
         >
           <option value="all">All Statuses</option>
           <option value="open">Open</option>
@@ -93,29 +93,29 @@ export function SupportManager({
       </div>
 
       {!isDbReady ? (
-        <div className="rounded-lg bg-av-panel border border-pb-border p-5 text-xs text-av-mist">
-          Awaiting Supabase migration <code className="text-av-ivory">202612210006</code> & <code className="text-av-ivory">202612210017</code>.
+        <div className="rounded-lg bg-surface border border-line p-5 text-xs text-body">
+          Awaiting Supabase migration <code className="text-ink">202612210006</code> & <code className="text-ink">202612210017</code>.
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-5 rounded-lg bg-av-panel border border-pb-border overflow-hidden">
+          <div className="lg:col-span-5 rounded-lg bg-surface border border-line overflow-hidden">
             {filtered.length === 0 ? (
-              <div className="p-5 text-xs text-av-graphite">No support tickets match this filter.</div>
+              <div className="p-5 text-xs text-muted">No support tickets match this filter.</div>
             ) : (
-              <div className="divide-y divide-pb-border/60">
+              <div className="divide-y divide-line">
                 {filtered.map((t) => (
                   <button
                     key={t.id}
                     type="button"
                     onClick={() => loadMessages(t.id)}
-                    className={`w-full text-left p-4 hover:bg-av-raised/40 transition-colors ${selectedId === t.id ? 'bg-av-raised/60' : ''}`}
+                    className={`w-full text-left p-4 hover:bg-sunken/40 transition-colors ${selectedId === t.id ? 'bg-sunken/60' : ''}`}
                   >
                     <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="font-mono text-av-ivory">{t.ticket_number}</span>
-                      <span className="capitalize text-av-accent">{t.status.replace(/_/g, ' ')}</span>
+                      <span className="font-mono text-ink">{t.ticket_number}</span>
+                      <span className="capitalize text-brand">{t.status.replace(/_/g, ' ')}</span>
                     </div>
-                    <div className="text-sm text-av-ivory truncate">{t.subject}</div>
-                    <div className="text-xs text-av-graphite mt-1">
+                    <div className="text-sm text-ink truncate">{t.subject}</div>
+                    <div className="text-xs text-muted mt-1">
                       {t.customers?.email} · Priority: {t.priority}
                     </div>
                   </button>
@@ -124,21 +124,21 @@ export function SupportManager({
             )}
           </div>
 
-          <div className="lg:col-span-7 rounded-lg bg-av-panel border border-pb-border p-5 space-y-4">
+          <div className="lg:col-span-7 rounded-lg bg-surface border border-line p-5 space-y-4">
             {!selectedTicket ? (
-              <div className="text-xs text-av-graphite">Select a ticket to view the conversation.</div>
+              <div className="text-xs text-muted">Select a ticket to view the conversation.</div>
             ) : (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-pb-border">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-line">
                   <div>
-                    <div className="text-sm text-av-ivory">{selectedTicket.subject}</div>
-                    <div className="text-xs text-av-graphite">{selectedTicket.customers?.email}</div>
+                    <div className="text-sm text-ink">{selectedTicket.subject}</div>
+                    <div className="text-xs text-muted">{selectedTicket.customers?.email}</div>
                   </div>
                   {canWrite && (
                     <select
                       value={selectedTicket.status}
                       onChange={(e) => handleStatusChange(selectedTicket.id, e.target.value)}
-                      className="px-2.5 py-1 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory"
+                      className="px-2.5 py-1 rounded bg-page border border-line text-xs text-ink"
                     >
                       <option value="open">Open</option>
                       <option value="in_progress">In Progress</option>
@@ -155,13 +155,13 @@ export function SupportManager({
                       key={m.id}
                       className={`p-3 rounded text-xs border ${
                         m.is_internal_note
-                          ? 'bg-amber-500/10 border-amber-500/30 text-amber-100'
+                          ? 'bg-amber-500/10 border-amber-500/30 text-amber-800'
                           : m.sender_type === 'staff'
-                            ? 'bg-av-accent/10 border-av-accent/30 text-av-ivory'
-                            : 'bg-av-canvas border-pb-border text-av-mist'
+                            ? 'bg-brand/10 border-brand/30 text-ink'
+                            : 'bg-page border-line text-body'
                       }`}
                     >
-                      <div className="flex items-center justify-between text-[10px] uppercase tracking-wider mb-1 opacity-80">
+                      <div className="flex items-center justify-between text-xs uppercase tracking-wider mb-1 opacity-80">
                         <span>{m.is_internal_note ? 'Internal Staff Note (Hidden from Customer)' : m.sender_type}</span>
                         <span>{new Date(m.created_at).toLocaleString('en-GB')}</span>
                       </div>
@@ -171,17 +171,17 @@ export function SupportManager({
                 </div>
 
                 {canWrite && (
-                  <form onSubmit={handleSendReply} className="space-y-2 pt-2 border-t border-pb-border">
+                  <form onSubmit={handleSendReply} className="space-y-2 pt-2 border-t border-line">
                     <textarea
                       rows={3}
                       required
                       value={replyBody}
                       onChange={(e) => setReplyBody(e.target.value)}
                       placeholder={isInternalNote ? 'Write an internal staff note...' : 'Write a reply to the customer...'}
-                      className="w-full px-3 py-2 rounded bg-av-canvas border border-pb-border text-xs text-av-ivory"
+                      className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink"
                     />
                     <div className="flex items-center justify-between">
-                      <label className="inline-flex items-center gap-1.5 text-xs text-amber-200 cursor-pointer">
+                      <label className="inline-flex items-center gap-1.5 text-xs text-amber-800 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={isInternalNote}
@@ -193,7 +193,7 @@ export function SupportManager({
                       <button
                         type="submit"
                         disabled={busy}
-                        className="px-3.5 py-1.5 rounded bg-av-accent text-av-canvas text-xs inline-flex items-center gap-1.5"
+                        className="px-3.5 py-1.5 rounded bg-brand text-white text-xs inline-flex items-center gap-1.5"
                       >
                         <Send size={12} />
                         <span>{busy ? 'Sending...' : 'Send'}</span>
