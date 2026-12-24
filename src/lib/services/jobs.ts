@@ -94,7 +94,7 @@ async function event(db: SupabaseClient, job: any, type: string, note: string, a
   })
 }
 const tellStaff = (db: SupabaseClient, job: any, title: string, body: string, severity = 'info') =>
-  db.from('admin_notifications').insert({ title: `${title}: ${job.booking_reference}`, body, severity, link_url: `/admin/services/${job.id}` })
+  db.from('admin_notifications').insert({ title: `${title}: ${job.booking_reference}`, body, severity, action_url: `/admin/services/${job.id}` })
 
 // --- What the customer can do --------------------------------------------------------------
 

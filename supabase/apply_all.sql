@@ -1,3 +1,7 @@
+-- STOP: this is an old copy and lacks the newest migrations. Checkout and bookings would not work.
+-- Use the files in supabase/migrations instead. This line stops the file from running by mistake.
+do $$ begin raise exception 'apply_all.sql is out of date. Run the files in supabase/migrations instead.'; end $$;
+
 -- Peak Bikes: Avorria Production Supabase Schema
 -- Run in Supabase SQL Editor or via `supabase db push`
 

@@ -80,9 +80,9 @@
 - **Production history may not match these file names.** The base tables came from the old `supabase/schema.sql`, applied outside the migration history. Never run `supabase db push` against production until its history has been compared and reconciled.
 - **`202612230001_safe_checkout.sql` must be applied before the code that uses it is deployed.** Checkout, payment webhooks, bookings and enquiries depend on it.
 - **`202612220003_services_operationalisation_017.sql`** was already run on production by hand, under the name `202612220002_services_operationalisation_017.sql`.
-- **`supabase/apply_all.sql` is an old combined copy.** For a new environment, run the files in this folder instead.
+- **`supabase/apply_all.sql` is an old combined copy** and now refuses to run. For a new environment, run the files in this folder instead.
 
-- **Migration History Tracking:** If deploying via `supabase db push`, the Supabase CLI tracks applied timestamps in `supabase_migrations.schema_migrations`. If you apply `supabase/apply_all.sql` manually in the SQL Editor, avoid mixing both methods without recording the migration versions in `supabase_migrations.schema_migrations`.
+- **Migration History Tracking:** If deploying via `supabase db push`, the Supabase CLI tracks applied timestamps in `supabase_migrations.schema_migrations`. If you run the files by hand in the SQL Editor instead, record their versions there before using `supabase db push`.
 - **Storage Bucket Permissions:** `product-media` and `brand-assets` are public-read for storefront rendering. Any future internal supplier invoices, customer quotes, or private admin documents must use a **private** bucket (`public: false`) with signed URLs generated strictly on the server after `requireAdminSession()`.
 
 ---

@@ -180,7 +180,7 @@ export async function POST(req: Request) {
           : `New order: ${order.order_number}`,
         body: `${order.customer_name} — £${Number(order.total_gbp).toFixed(2)}`,
         severity: outcome === 'needs_review' ? 'warning' : 'info',
-        link_url: '/admin/orders',
+        action_url: '/admin/orders',
       })
     }
 

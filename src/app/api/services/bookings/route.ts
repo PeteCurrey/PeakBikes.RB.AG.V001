@@ -98,7 +98,7 @@ export async function POST(req: Request) {
       title: `${input.startsAt ? 'New booking' : 'Booking request to confirm'}: ${booking.booking_reference}`,
       body: `${input.customerName}: ${work.quote.title}, ${formatSlotDay(day)}`,
       severity: 'info',
-      link_url: `/admin/services/${booking.id}`,
+      action_url: `/admin/services/${booking.id}`,
     })
     await emailBooking(db, booking, input.startsAt ? 'confirmed' : 'received', true)
 

@@ -1,23 +1,38 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { CreditCard, Radio, RefreshCw } from 'lucide-react'
-import { VatToggle } from '@/components/pricing/VatToggle'
-import { formatVatDisplayPrice } from '@/lib/pricing/vat'
+import { computeOrderVat } from '@/lib/checkout/vat'
+
+export interface TillItem {
+  id: string
+  name: string
+  title: string
+  sku: string
+  barcode: string | null
+  price: number
+  /** Null when the product's tax class is not one we know. It cannot be sold until that is fixed. */
+  taxRate: number | null
+}
 
 export function PosTerminalClient({
   variants,
   initialReaders,
+  showVat,
   stripeConfigured,
 }: {
-  variants: any[]
+  variants: TillItem[]
   initialReaders: any[]
+  showVat: boolean
   stripeConfigured: boolean
 }) {
-  const [vatMode, setVatMode] = useState<'inc_vat' | 'exc_vat'>('inc_vat')
   const [readers, setReaders] = useState(initialReaders)
   const [selectedReader, setSelectedReader] = useState(initialReaders[0]?.stripe_reader_id ?? '')
-  const [selectedVariant, setSelectedVariant] = useState(variants[0]?.id ?? '')
+  const [selectedVariant, setSelectedVariant] = useState('')
+  const [search, setSearch] = useState('')
+  const [sending, setSending] = useState(false)
+  // One key per sale, so pressing twice or losing the connection never charges twice
+  const saleKey = useRef<string | null>(null)
   const [qty, setQty] = useState(1)
   const [regCode, setRegCode] = useState('')
   const [regLabel, setRegLabel] = useState('Chesterfield Till 1 (S710)')
@@ -26,8 +41,15 @@ export function PosTerminalClient({
   const [activeOrderId, setActiveOrderId] = useState<string | null>(null)
 
   const currentVariant = variants.find((v) => v.id === selectedVariant)
-  const rawGross = currentVariant ? Number(currentVariant.price_gbp) * qty : 0
-  const formatted = formatVatDisplayPrice({ grossGbp: rawGross, vatRate: 0.2, mode: vatMode })
+  const total = currentVariant ? Math.round(currentVariant.price * 100 * qty) / 100 : 0
+  const vat = computeOrderVat([{ grossGbp: total, taxRate: currentVariant?.taxRate ?? 0 }], 0, 0).totalVatGbp
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean)
+  const found = variants.filter((v) => {
+    const all = `${v.name} ${v.title} ${v.sku} ${v.barcode ?? ''}`.toLowerCase()
+    return words.every((word) => all.includes(word))
+  })
+  const choices = found.slice(0, 50)
+  const newSale = () => { saleKey.current = null }
 
   const handleRegisterReader = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -53,24 +75,41 @@ export function PosTerminalClient({
     e.preventDefault()
     setError(null)
     setStatusMsg(null)
-    const res = await fetch('/api/admin/pos/checkout', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        idempotencyKey: `pos-${Date.now()}`,
-        readerId: selectedReader,
-        items: [{ variantId: selectedVariant, qty }],
-      }),
-    })
-    const data = await res.json()
-    if (!res.ok || !data.ok) {
-      setError(data.error || 'Could not initiate POS payment.')
-      return
+    if (sending) return
+    setSending(true)
+    saleKey.current ??= crypto.randomUUID()
+    try {
+      const res = await fetch('/api/admin/pos/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          idempotencyKey: saleKey.current,
+          readerId: selectedReader,
+          items: [{ variantId: selectedVariant, qty }],
+        }),
+      })
+      const data = await res.json()
+      // The server has answered, so the next press is a new sale
+      newSale()
+      if (!res.ok || !data.ok) {
+        setError(data.error || 'Could not start the payment.')
+        return
+      }
+      if (data.order.status === 'cancelled') {
+        setError('That payment did not start and nothing was charged. Press the button again.')
+        return
+      }
+      setActiveOrderId(data.order.id)
+      setStatusMsg(
+        data.deduplicated
+          ? `Order ${data.order.order_number} was already sent to the reader. Check its status before taking another payment.`
+          : `Order ${data.order.order_number} sent to the reader. Ask the customer to present their card.`
+      )
+    } catch {
+      setError('No answer from the server. Press the button again: the customer will not be charged twice.')
+    } finally {
+      setSending(false)
     }
-    setActiveOrderId(data.order.id)
-    setStatusMsg(
-      `Order ${data.order.order_number} sent to reader (${data.readerActionStatus}). Present card on S710.`
-    )
   }
 
   const handlePollStatus = async () => {
@@ -96,7 +135,6 @@ export function PosTerminalClient({
             Unit 2 Old Brick Works Lane, Chesterfield, S41 7JD · GBP
           </p>
         </div>
-        <VatToggle mode={vatMode} onChange={setVatMode} canToggle />
       </div>
 
       {!stripeConfigured && (
@@ -150,29 +188,46 @@ export function PosTerminalClient({
             </select>
           </div>
 
+          <div>
+            <label htmlFor="till-search" className="block text-xs text-body mb-1">Find by name, SKU or barcode</label>
+            <input
+              id="till-search"
+              type="search"
+              value={search}
+              onChange={(e) => { setSearch(e.target.value); setSelectedVariant(''); newSale() }}
+              className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-xs text-ink"
+            />
+            {found.length > choices.length && (
+              <p className="text-xs text-muted mt-1">Showing 50 of {found.length}. Type more to narrow the list.</p>
+            )}
+          </div>
+
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2">
-              <label className="block text-xs text-body mb-1">Product Variant</label>
+              <label htmlFor="till-item" className="block text-xs text-body mb-1">Item</label>
               <select
+                id="till-item"
                 value={selectedVariant}
-                onChange={(e) => setSelectedVariant(e.target.value)}
+                onChange={(e) => { setSelectedVariant(e.target.value); newSale() }}
                 className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-xs text-ink"
               >
-                {variants.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.products?.name} — {v.title} (£{Number(v.price_gbp).toFixed(2)})
+                <option value="">{found.length ? 'Choose an item' : 'Nothing on sale matches'}</option>
+                {choices.map((v) => (
+                  <option key={v.id} value={v.id} disabled={v.taxRate === null}>
+                    {v.name} — {v.title} (£{v.price.toFixed(2)}){v.taxRate === null ? ' — needs a tax class' : ''}
                   </option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-xs text-body mb-1">Qty</label>
+              <label htmlFor="till-qty" className="block text-xs text-body mb-1">Qty</label>
               <input
+                id="till-qty"
                 type="number"
                 min={1}
                 max={20}
                 value={qty}
-                onChange={(e) => setQty(Number(e.target.value) || 1)}
+                onChange={(e) => { setQty(Math.min(20, Math.max(1, Math.floor(Number(e.target.value)) || 1))); newSale() }}
                 className="w-full px-3 py-2 bg-surface border border-line rounded-sm text-xs text-ink"
               />
             </div>
@@ -180,21 +235,23 @@ export function PosTerminalClient({
 
           <div className="p-3 bg-surface border border-line rounded-sm text-xs space-y-1">
             <div className="flex justify-between text-body">
-              <span>Displayed ({formatted.label})</span>
-              <span className="text-ink font-medium">£{formatted.displayGbp.toFixed(2)}</span>
+              <span>To pay</span>
+              <span className="text-ink font-semibold">£{total.toFixed(2)}</span>
             </div>
-            <div className="flex justify-between text-muted">
-              <span>Authoritative Stripe Charge (inc. £{formatted.breakdown.vatGbp.toFixed(2)} VAT)</span>
-              <span className="text-brand font-semibold">£{formatted.breakdown.grossGbp.toFixed(2)}</span>
-            </div>
+            {showVat && (
+              <div className="flex justify-between text-muted">
+                <span>Includes VAT of</span>
+                <span>£{vat.toFixed(2)}</span>
+              </div>
+            )}
           </div>
 
           <button
             type="submit"
-            disabled={!selectedReader || !selectedVariant}
+            disabled={sending || !selectedReader || !selectedVariant}
             className="w-full py-2.5 bg-brand text-white text-xs font-semibold uppercase tracking-[0.14em] rounded-sm disabled:opacity-40"
           >
-            Send Payment to S710 Reader
+            {sending ? 'Sending…' : 'Send Payment to S710 Reader'}
           </button>
         </form>
 

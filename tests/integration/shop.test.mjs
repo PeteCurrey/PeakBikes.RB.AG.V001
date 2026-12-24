@@ -257,6 +257,29 @@ test('back in stock: one email, then the address is gone', async () => {
   assert.equal(await one('select count(*)::int from back_in_stock_subscriptions'), 0)
 })
 
+test('scheduled products go on sale when due, and an incomplete one goes back to draft', async () => {
+  const run = () => api('/api/internal/cron/orchestrator', undefined, { method: 'GET', cookie: adminCookie })
+  const add = async (n, slug, when, complete) => {
+    await q(`insert into products (id, slug, name, brand_id, product_type, status, price_gbp, compare_at_gbp, scheduled_publish_at, specs) values ($1,$2,$2,(select id from brands where slug='test-brand'),'accessory','scheduled',10,12,now() + $3::interval,'{"MPN":"M1","Colour":"Red"}')`, [id(n), slug, when])
+    await q(`insert into product_variants (id, product_id, sku, title, price_gbp, cost_price_gbp, shipping_class) values ($1,$2,$3,'Default',10,4,'standard')`, [id(n + 10), id(n), slug])
+    if (complete) await q(`insert into product_media (product_id, url, media_type, rights_basis) values ($1,'https://example.com/a.jpg','image','own')`, [id(n)])
+  }
+  await add(801, 'sched-ready', '-1 hour', true)
+  await add(802, 'sched-incomplete', '-1 hour', false)
+  await add(803, 'sched-later', '1 day', true)
+  assert.equal((await fetch(`${SITE}/products/sched-ready`)).status, 404)
+  assert.deepEqual((await run()).products, { published: 1, returnedToDraft: 1 })
+  assert.equal((await fetch(`${SITE}/products/sched-ready`)).status, 200)
+  assert.deepEqual((await q(`select status from products where slug like 'sched-%' order by slug`)).map((p) => p.status), ['draft', 'scheduled', 'published'])
+  assert.deepEqual((await run()).products, { published: 0, returnedToDraft: 0 })
+
+  const home = await (await fetch(`${SITE}/admin`, { headers: { cookie: adminCookie } })).text()
+  assert.match(home, /Not put on sale: sched-incomplete/)
+  assert.match(home, /New order: /)
+  assert.match(await (await fetch(`${SITE}/admin/notifications`, { headers: { cookie: adminCookie } })).text(), /Not put on sale: sched-incomplete/)
+  assert.doesNotMatch(await (await fetch(`${SITE}/admin`, { headers: { RSC: '1' } })).text(), /New order: /)
+})
+
 test('a signed-in customer sees the order, the booking and what was fitted', async () => {
   await q('update inventory_levels set on_hand=9, reserved=0 where variant_id=$1', [TYRE])
   const rider = await customer('ann@example.com')
@@ -342,6 +365,18 @@ test('in the browser: a phone buys a tyre with fitting, and staff see the job', 
   await desk.goto(`${SITE}/admin/configuration/shipping`)
   await desk.getByText('No price for:').first().waitFor()
   await shot(desk, 'p4-staff-delivery')
+  await q(`insert into stripe_terminal_readers (stripe_reader_id, label, status) values ('tmr_1', 'Test Reader', 'online') on conflict do nothing`)
+  await desk.goto(`${SITE}/admin/pos`)
+  await desk.getByLabel('Find by name, SKU or barcode').fill('tool 05')
+  await desk.getByLabel('Item').selectOption({ index: 1 })
+  await desk.getByLabel('Qty').fill('2')
+  await desk.getByText('£10.00', { exact: true }).waitFor()
+  assert.equal(await desk.getByText(/VAT/).count(), 0)
+  await desk.getByRole('button', { name: /Send Payment/ }).click()
+  await desk.getByText(/sent to the reader/).waitFor()
+  await shot(desk, 'till')
+  await desk.goto(`${SITE}/admin`)
+  await shot(desk, 'admin-home')
   assert.deepEqual(desk.problems, [])
 })
 

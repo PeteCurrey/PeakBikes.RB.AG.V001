@@ -272,7 +272,7 @@ export async function PATCH(
       await db.from('product_relations').insert(relations)
     }
 
-    const { status: savedStatus, notice } = await applyStatus(db, id, input.status, before.status)
+    const { status: savedStatus, notice } = await applyStatus(db, id, input.status, before.status, input.scheduled_publish_at)
 
     await recordAuditLog({
       actorId: profile.id,

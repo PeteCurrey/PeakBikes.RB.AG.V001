@@ -9,11 +9,14 @@ export function PeakClubManageClient({
   initialTier,
   initialSub,
   initialEvents,
+  otherPlan,
   stripeConfigured,
 }: {
   initialTier: 'free' | 'plus'
   initialSub: any | null
   initialEvents: any[]
+  /** The plan the member could switch to, with its price from the database. */
+  otherPlan: { slug: string; billing_interval: 'month' | 'year'; price_gbp: number } | null
   stripeConfigured: boolean
 }) {
   const router = useRouter()
@@ -153,23 +156,15 @@ export function PeakClubManageClient({
           </div>
 
           <div className="flex flex-wrap gap-3 pt-2 border-t border-line">
-            {initialSub.billing_interval === 'month' ? (
+            {otherPlan && (
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => runAction({ action: 'change_plan', planSlug: 'peak_club_plus_annual' })}
+                onClick={() => runAction({ action: 'change_plan', planSlug: otherPlan.slug })}
                 className="px-3.5 py-2 border border-brand/60 text-sm text-ink rounded-sm"
               >
-                Switch to Annual (£79.00/yr)
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => runAction({ action: 'change_plan', planSlug: 'peak_club_plus_monthly' })}
-                className="px-3.5 py-2 border border-line text-sm text-body rounded-sm"
-              >
-                Switch to Monthly (£7.99/mo)
+                Switch to {otherPlan.billing_interval === 'year' ? 'annual' : 'monthly'} (£
+                {Number(otherPlan.price_gbp).toFixed(2)} a {otherPlan.billing_interval})
               </button>
             )}
 

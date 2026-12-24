@@ -183,7 +183,7 @@ export async function startFakeSupabase(db, users) {
       rows = (await db.query(`delete from public.${id(table)} t${filter} returning to_jsonb(t) r`, args)).rows.map((x) => x.r)
     } else throw new Error(`Unsupported ${req.method} ${table}`)
 
-    if (req.method !== 'GET' && !prefer.includes('return=representation')) return [req.method === 'POST' ? 201 : 204]
+    if (!['GET', 'HEAD'].includes(req.method) && !prefer.includes('return=representation')) return [req.method === 'POST' ? 201 : 204]
     const shaped = await embed(rows, table, url.searchParams.get('select') ?? '*')
     if ((req.headers.accept ?? '').includes('vnd.pgrst.object')) {
       if (shaped.length !== 1) {
@@ -205,7 +205,8 @@ export async function startFakeSupabase(db, users) {
     } catch (error) {
       status = 400
       body = { code: error.code ?? 'FAKE', message: error.message }
-      if (!error.code) problems.push(`${req.method} ${url.pathname}: ${error.message}`)
+      // 42P01 and 42703: a table or column that does not exist
+      if (!error.code || ['42P01', '42703'].includes(error.code)) problems.push(`${req.method} ${url.pathname}: ${error.message}`)
     }
     res.writeHead(status, { 'Content-Type': 'application/json', ...headers })
     res.end(body === undefined ? undefined : JSON.stringify(body))

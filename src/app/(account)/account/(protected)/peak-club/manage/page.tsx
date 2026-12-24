@@ -1,5 +1,6 @@
 import React from 'react'
 import { requireCustomerSession } from '@/lib/customer/auth'
+import { visibleMembershipPlans } from '@/lib/customer/membership-plans'
 import { getCustomerEntitlementContext } from '@/lib/customer/entitlements'
 import { isStripeBillingConfigured } from '@/lib/payments/stripe-billing'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
@@ -11,8 +12,9 @@ export default async function PeakClubManagePage() {
   const { customer } = await requireCustomerSession()
   const db = createSupabaseServiceClient()
 
-  const [entCtx, eventsRes] = await Promise.all([
+  const [entCtx, plans, eventsRes] = await Promise.all([
     getCustomerEntitlementContext(customer),
+    visibleMembershipPlans(db, customer.email),
     db
       ? db
           .from('subscription_events')
@@ -27,6 +29,7 @@ export default async function PeakClubManagePage() {
     <PeakClubManageClient
       initialTier={entCtx.tier}
       initialSub={entCtx.subscription}
+      otherPlan={plans.find((plan) => plan.billing_interval !== entCtx.subscription?.billing_interval) ?? null}
       initialEvents={eventsRes.data ?? []}
       stripeConfigured={isStripeBillingConfigured()}
     />

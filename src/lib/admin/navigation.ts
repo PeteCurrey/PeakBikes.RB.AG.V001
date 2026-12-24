@@ -18,7 +18,6 @@ export const ADMIN_NAVIGATION: AdminNavGroup[] = [
     section: 'OVERVIEW',
     items: [
       { label: 'Dashboard', href: '/admin', icon: 'LayoutDashboard', permission: 'dashboard:read' },
-      { label: 'Activity', href: '/admin/activity', icon: 'Activity', permission: 'dashboard:read' },
       { label: 'Notifications', href: '/admin/notifications', icon: 'Bell', permission: 'dashboard:read' },
     ],
   },
@@ -70,9 +69,6 @@ export const ADMIN_NAVIGATION: AdminNavGroup[] = [
       { label: 'Pages', href: '/admin/website/pages', icon: 'FileText', permission: 'cms:read' },
       { label: 'Navigation', href: '/admin/website/navigation', icon: 'Menu', permission: 'cms:read' },
       { label: 'Homepage Management', href: '/admin/website/homepage', icon: 'Home', permission: 'cms:read' },
-      { label: 'Landing Pages', href: '/admin/website/landing-pages', icon: 'Layout', permission: 'cms:read' },
-      { label: 'Blog and Guides', href: '/admin/website/blog', icon: 'BookOpen', permission: 'cms:read' },
-      { label: 'Media Library', href: '/admin/website/media', icon: 'Image', permission: 'cms:read' },
     ],
   },
   {
@@ -81,8 +77,6 @@ export const ADMIN_NAVIGATION: AdminNavGroup[] = [
       { label: 'SEO Centre', href: '/admin/seo', icon: 'SearchCheck', permission: 'seo:read' },
       { label: 'Marketing', href: '/admin/marketing', icon: 'Megaphone', permission: 'marketing:read' },
       { label: 'Discounts', href: '/admin/discounts', icon: 'Percent', permission: 'marketing:read' },
-      { label: 'Promotions', href: '/admin/promotions', icon: 'Sparkles', permission: 'marketing:read' },
-      { label: 'Campaigns', href: '/admin/campaigns', icon: 'Send', permission: 'marketing:read' },
     ],
   },
   {
@@ -93,7 +87,6 @@ export const ADMIN_NAVIGATION: AdminNavGroup[] = [
       { label: 'Stock Intelligence', href: '/admin/analytics/stock', icon: 'PackageSearch', permission: 'analytics:read' },
       { label: 'Customer Analytics', href: '/admin/analytics/customers', icon: 'PieChart', permission: 'analytics:read' },
       { label: 'Website Performance', href: '/admin/analytics/website', icon: 'Gauge', permission: 'analytics:read' },
-      { label: 'SEO Performance', href: '/admin/analytics/seo', icon: 'LineChart', permission: 'analytics:read' },
       { label: 'Reports', href: '/admin/analytics/reports', icon: 'FileSpreadsheet', permission: 'analytics:read' },
     ],
   },
@@ -104,7 +97,6 @@ export const ADMIN_NAVIGATION: AdminNavGroup[] = [
       { label: 'Integrations', href: '/admin/configuration/integrations', icon: 'Plug', permission: 'settings:read' },
       { label: 'Store Settings', href: '/admin/configuration/settings', icon: 'Settings', permission: 'settings:read' },
       { label: 'Shipping', href: '/admin/configuration/shipping', icon: 'Truck', permission: 'settings:read' },
-      { label: 'Tax', href: '/admin/configuration/tax', icon: 'Receipt', permission: 'settings:read' },
       { label: 'Audit Logs', href: '/admin/configuration/audit-logs', icon: 'ScrollText', permission: 'audit:read' },
     ],
   },

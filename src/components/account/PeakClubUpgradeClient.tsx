@@ -2,34 +2,27 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
+import { annualSaving, type MembershipPlan } from '@/lib/customer/membership-plans'
 import { ArrowLeft, CheckCircle2, CreditCard, ShieldCheck } from 'lucide-react'
-
-interface PlanRow {
-  id: string
-  slug: 'peak_club_plus_monthly' | 'peak_club_plus_annual'
-  name: string
-  billing_interval: 'month' | 'year'
-  price_gbp: number
-  vat_rate: number
-}
 
 export function PeakClubUpgradeClient({
   plans,
   stripeConfigured,
   hasActiveSub,
 }: {
-  plans: PlanRow[]
+  plans: MembershipPlan[]
   stripeConfigured: boolean
   hasActiveSub: boolean
 }) {
-  const [selectedSlug, setSelectedSlug] = useState<'peak_club_plus_monthly' | 'peak_club_plus_annual'>(
-    'peak_club_plus_annual'
+  const [selectedSlug, setSelectedSlug] = useState<MembershipPlan['slug'] | undefined>(
+    (plans.find((p) => p.billing_interval === 'year') ?? plans[0])?.slug
   )
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const selectedPlan = plans.find((p) => p.slug === selectedSlug) ?? plans[0]
+  const selectedPlan = plans.find((p) => p.slug === selectedSlug)
+  const saving = annualSaving(plans)
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -121,7 +114,7 @@ export function PeakClubUpgradeClient({
               >
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-brand">
-                    {plan.billing_interval === 'year' ? 'Annual (Save £16.88)' : 'Monthly'}
+                    {plan.billing_interval === 'year' ? saving ? `Annual (save £${saving.toFixed(2)})` : 'Annual' : 'Monthly'}
                   </span>
                   {active && <CheckCircle2 size={16} className="text-brand" />}
                 </div>
@@ -141,6 +134,10 @@ export function PeakClubUpgradeClient({
             )
           })}
         </div>
+
+        {plans.length === 0 && (
+          <p className="text-sm text-body">No Peak Club Plus plans are open to join at the moment.</p>
+        )}
 
         {/* UK Pre-Contract Subscription Summary */}
         <div className="bg-surface border border-line rounded-sm p-5 space-y-3 text-sm text-body">
@@ -188,7 +185,7 @@ export function PeakClubUpgradeClient({
 
         <button
           type="submit"
-          disabled={loading || hasActiveSub}
+          disabled={loading || hasActiveSub || !selectedPlan}
           className="btn btn-primary"
         >
           <CreditCard size={15} />

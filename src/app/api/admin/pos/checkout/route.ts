@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
+import type Stripe from 'stripe'
 import { AdminAuthorizationError, requireAdminSession } from '@/lib/admin/auth'
-import { calculateOrderTotals, DEFAULT_SHIPPING_RULE, roundGbp } from '@/lib/admin/orders'
+import { roundGbp } from '@/lib/admin/orders'
+import { cancelUnpaidOrder, holdExpiry } from '@/lib/checkout/session'
+import { computeOrderVat } from '@/lib/checkout/vat'
 import {
   getStripeServerClient,
   isStripeTestModeConfigured,
@@ -132,26 +135,20 @@ export async function POST(req: Request) {
     }
 
     const variantMap = new Map(variants.map((v: any) => [v.id, v]))
-    const calcLines = []
-    const snapshotItems = []
+    const snapshotItems: any[] = []
 
     for (const reqItem of input.items) {
       const v: any = variantMap.get(reqItem.variantId)
-      if (!v || !v.is_active) {
-        return NextResponse.json({ ok: false, error: 'Variant unavailable.' }, { status: 400 })
+      if (!v || !v.is_active || v.products?.status !== 'published') {
+        return NextResponse.json({ ok: false, error: `${v?.products?.name ?? 'That item'} is not on sale.` }, { status: 400 })
       }
       const unitPrice = Number(v.price_gbp)
       const taxCode = v.products?.tax_class ?? 'standard_vat_20'
-      const taxRate = taxRateMap.get(taxCode) ?? (taxCode === 'standard_vat_20' ? 0.2 : 0)
+      const taxRate = taxRateMap.get(taxCode)
+      if (taxRate === undefined) {
+        return NextResponse.json({ ok: false, error: `${v.products.name} has no valid VAT rate. Set its tax class first.` }, { status: 422 })
+      }
       const lineGross = roundGbp(unitPrice * reqItem.qty)
-      const vatAmount = taxRate > 0 ? roundGbp(lineGross - lineGross / (1 + taxRate)) : 0
-
-      calcLines.push({
-        unitPriceGbp: unitPrice,
-        qty: reqItem.qty,
-        taxRate,
-        shippingClass: 'in_store_pos',
-      })
       snapshotItems.push({
         product_id: v.product_id,
         variant_id: v.id,
@@ -162,19 +159,17 @@ export async function POST(req: Request) {
         unit_price_gbp: unitPrice,
         unit_cost_gbp: v.cost_price_gbp !== null ? Number(v.cost_price_gbp) : null,
         tax_rate: taxRate,
-        vat_amount_gbp: vatAmount,
+        vat_amount_gbp: 0,
         discount_amount_gbp: 0,
         line_total_gbp: lineGross,
         qty_ordered: reqItem.qty,
       })
     }
 
-    // In-store POS has zero shipping fee
-    const totals = calculateOrderTotals(calcLines, {
-      ...DEFAULT_SHIPPING_RULE,
-      baseRateGbp: 0,
-      freeThresholdGbp: 0,
-    })
+    // The same VAT sums as the online checkout. Nothing is delivered or discounted at the till.
+    const vat = computeOrderVat(snapshotItems.map((i) => ({ grossGbp: i.line_total_gbp, taxRate: i.tax_rate })), 0, 0)
+    snapshotItems.forEach((item, i) => { item.vat_amount_gbp = vat.lineVatGbp[i] })
+    const totalGbp = roundGbp(snapshotItems.reduce((sum, i) => sum + i.line_total_gbp, 0))
 
     const { data: orderNumber, error: numberErr } = await db.rpc('next_order_number', { p_prefix: 'POS' })
     if (numberErr || !orderNumber) {
@@ -192,11 +187,13 @@ export async function POST(req: Request) {
         payment_provider: 'stripe_terminal',
         channel: 'pos',
         terminal_reader_id: input.readerId,
-        subtotal_gbp: totals.subtotalGbp,
+        subtotal_gbp: totalGbp,
         discount_total_gbp: 0,
         shipping_total_gbp: 0,
-        vat_total_gbp: totals.vatTotalGbp,
-        total_gbp: totals.totalGbp,
+        vat_total_gbp: vat.totalVatGbp,
+        total_gbp: totalGbp,
+        // A sale nobody finishes gives its stock back
+        reservation_expires_at: holdExpiry(),
       })
       .select('*')
       .single()
@@ -236,30 +233,50 @@ export async function POST(req: Request) {
     }
 
     // Create card_present PaymentIntent and hand off to S710 via Server-Driven Integration
-    const pi = await stripe.paymentIntents.create(
-      {
-        amount: toPence(totals.totalGbp),
-        currency: 'gbp',
-        // Terminal SDI requires card_present PaymentMethod type
-        payment_method_types: ['card_present'],
-        capture_method: 'automatic',
-        metadata: {
-          order_id: order.id,
-          order_number: order.order_number,
-          channel: 'pos',
-          terminal_reader_id: input.readerId,
+    let pi: Stripe.PaymentIntent | null = null
+    let readerStatus: string
+    try {
+      pi = await stripe.paymentIntents.create(
+        {
+          amount: toPence(totalGbp),
+          currency: 'gbp',
+          // Terminal SDI requires card_present PaymentMethod type
+          payment_method_types: ['card_present'],
+          capture_method: 'automatic',
+          metadata: {
+            order_id: order.id,
+            order_number: order.order_number,
+            channel: 'pos',
+            terminal_reader_id: input.readerId,
+          },
+        } as any,
+        { idempotencyKey: `pk-pos-pi-${order.id}` }
+      )
+
+      const { error: linkErr } = await db.from('orders').update({ payment_intent_id: pi.id }).eq('id', order.id)
+      if (linkErr) throw new Error(linkErr.message)
+
+      const readerAction = await stripe.terminal.readers.processPaymentIntent(
+        input.readerId,
+        { payment_intent: pi.id },
+        { idempotencyKey: `pk-pos-reader-${order.id}` }
+      )
+      readerStatus = 'action' in readerAction ? (readerAction.action?.status ?? 'in_progress') : 'in_progress'
+    } catch (error) {
+      console.error('[till] payment did not start', { orderId: order.id, error: error instanceof Error ? error.message : error })
+      // Stop the payment first. If Stripe will not cancel it, a card may still be charged, so keep the stock until the hold runs out.
+      const stopped = !pi || (await stripe.paymentIntents.cancel(pi.id).then(() => true, () => false))
+      if (stopped) await cancelUnpaidOrder(db, order.id, 'reader_failed')
+      return NextResponse.json(
+        {
+          ok: false,
+          error: stopped
+            ? 'The card reader did not start, so nothing was charged. Check the reader and try again.'
+            : `The card reader did not respond. Check order ${order.order_number} in Stripe before you try again.`,
         },
-      } as any,
-      { idempotencyKey: `pk-pos-pi-${order.id}` }
-    )
-
-    await db.from('orders').update({ payment_intent_id: pi.id }).eq('id', order.id)
-
-    const readerAction = await stripe.terminal.readers.processPaymentIntent(
-      input.readerId,
-      { payment_intent: pi.id },
-      { idempotencyKey: `pk-pos-reader-${order.id}` }
-    )
+        { status: 502 }
+      )
+    }
 
     await recordAuditLog({
       actorId: profile.id,
@@ -271,7 +288,7 @@ export async function POST(req: Request) {
         orderNumber: order.order_number,
         paymentIntentId: pi.id,
         readerId: input.readerId,
-        totalGbp: totals.totalGbp,
+        totalGbp,
       },
     })
 
@@ -280,8 +297,7 @@ export async function POST(req: Request) {
         ok: true,
         order,
         paymentIntentId: pi.id,
-        readerActionStatus:
-          'action' in readerAction ? (readerAction.action?.status ?? 'in_progress') : 'in_progress',
+        readerActionStatus: readerStatus,
       },
       { status: 201 }
     )

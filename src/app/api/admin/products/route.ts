@@ -234,7 +234,7 @@ export async function POST(req: Request) {
       await db.from('product_relations').insert(relations)
     }
 
-    const { status: savedStatus, notice } = await applyStatus(db, created.id, input.status, 'draft')
+    const { status: savedStatus, notice } = await applyStatus(db, created.id, input.status, 'draft', input.scheduled_publish_at)
 
     await recordAuditLog({
       actorId: profile.id,

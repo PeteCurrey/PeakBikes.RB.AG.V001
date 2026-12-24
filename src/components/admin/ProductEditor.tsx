@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import { PublishAtField, toLocalInput } from '@/components/admin/PublishAtField'
 import { SHIPPING_CLASSES } from '@/config/delivery'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -96,7 +97,7 @@ export function ProductEditor({
   )
   const [status, setStatus] = useState<ProductStatus>(initialProduct?.status ?? 'draft')
   const [scheduledAt, setScheduledAt] = useState<string>(
-    initialProduct?.scheduled_publish_at ? initialProduct.scheduled_publish_at.slice(0, 16) : ''
+    toLocalInput(initialProduct?.scheduled_publish_at)
   )
   const [priceGbp, setPriceGbp] = useState<number>(Number(initialProduct?.price_gbp ?? 0))
   const [compareAtGbp, setCompareAtGbp] = useState<string>(
@@ -547,17 +548,7 @@ export function ProductEditor({
               </div>
             </div>
 
-            {status === 'scheduled' && (
-              <div>
-                <label className="block text-xs text-body mb-1">Scheduled Publish Date/Time</label>
-                <input
-                  type="datetime-local"
-                  value={scheduledAt}
-                  onChange={(e) => setScheduledAt(e.target.value)}
-                  className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink"
-                />
-              </div>
-            )}
+            {status === 'scheduled' && <PublishAtField value={scheduledAt} onChange={setScheduledAt} />}
 
             <label className="flex items-center gap-2 text-xs text-body pt-1">
               <input
