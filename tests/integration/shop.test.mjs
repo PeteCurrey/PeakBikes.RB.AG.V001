@@ -244,6 +244,32 @@ test('a bike is collected at a booked set-up time', async () => {
   assert.equal((await bookingOf(r.order.id)).status, 'confirmed')
 })
 
+test('admin: opening stock is saved, and lists show real stock and parent categories', async () => {
+  const size = (sku, title, stock) => ({ sku, title, price_gbp: 10, stock_count: stock, option_values: { size: title } })
+  const body = { name: 'Admin Made Glove', slug: 'admin-made-glove', product_type: 'accessory', subtype: 'gloves', price_gbp: 10, status: 'draft' }
+  const made = await api('/api/admin/products', { ...body, variants: [size('AG-S', 'S', 4), size('AG-M', 'M', 0)] }, { cookie: adminCookie })
+  assert.equal(made.status, 201, JSON.stringify(made))
+  const stock = (sku) => one('select coalesce(sum(l.on_hand),0)::int from product_variants v left join inventory_levels l on l.variant_id=v.id where v.sku=$1', [sku])
+  assert.deepEqual([await stock('AG-S'), await stock('AG-M')], [4, 0])
+
+  const saved = await q('select id, sku, title from product_variants where product_id=$1 order by sku desc', [made.product.id])
+  const kept = saved.map((v) => ({ ...size(v.sku, v.title, 99), id: v.id }))
+  const changed = await api(`/api/admin/products/${made.product.id}`, { ...body, variants: [...kept, size('AG-L', 'L', 3)] }, { method: 'PATCH', cookie: adminCookie })
+  assert.equal(changed.ok, true, JSON.stringify(changed))
+  // Saving a product never changes the stock of a size it already had
+  assert.deepEqual([await stock('AG-S'), await stock('AG-L')], [4, 3])
+
+  const parent = await one(`insert into categories (slug, name) values ('hand-wear', 'Hand Wear') returning id`)
+  await q(`insert into categories (slug, name, parent_id) values ('warm-gloves', 'Warm Gloves', $1)`, [parent])
+  const read = async (path) => (await (await fetch(SITE + path, { headers: { cookie: adminCookie } })).text()).replace(/<!-- -->/g, '')
+  assert.match(await read('/admin/products'), /Admin Made Glove[\s\S]*?>7 units</)
+  assert.match(await read('/admin/inventory'), /AG-M · M/)
+  // As an import leaves it. Saving would clear a category that is not ticked.
+  await q(`update products set category_id=(select id from categories where slug='warm-gloves') where id=$1`, [made.product.id])
+  assert.match(await read(`/admin/products/${made.product.id}`), /checked=""[^>]*>\s*(<span>)?Warm Gloves/)
+  assert.match(await read('/admin/categories'), /Warm Gloves<\/td>[\s\S]*?>Hand Wear<\/td>/)
+})
+
 test('back in stock: one email, then the address is gone', async () => {
   const tool = id(303) // none in stock
   assert.equal((await api('/api/catalogue/alerts', { variantId: tool, email: 'wait@example.com', consent: false })).status, 400)

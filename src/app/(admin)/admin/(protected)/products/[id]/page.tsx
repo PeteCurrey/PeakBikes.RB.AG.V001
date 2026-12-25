@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getAdminSessionContext } from '@/lib/admin/auth'
 import { hasPermission } from '@/lib/admin/permissions'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
+import { withStock } from '@/lib/admin/stock'
 import { publishProblems } from '@/lib/admin/publish'
 import { ProductEditor } from '@/components/admin/ProductEditor'
 
@@ -59,7 +60,7 @@ export default async function AdminProductDetailPage({
             `
             *,
             product_categories ( category_id, is_primary ),
-            product_variants ( * ),
+            product_variants ( *, inventory_levels ( available_to_sell ) ),
             product_media ( * ),
             product_documents ( * ),
             product_relations!product_relations_product_id_fkey ( related_product_id, relation_type )
@@ -75,7 +76,7 @@ export default async function AdminProductDetailPage({
             return rest
           })
         }
-        product = data
+        product = { ...data, product_variants: (data.product_variants ?? []).map(withStock) }
         if (data.status !== 'published') publishNeeds = await publishProblems(db, id)
       }
     }

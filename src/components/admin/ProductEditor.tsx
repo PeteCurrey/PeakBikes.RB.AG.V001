@@ -93,8 +93,9 @@ export function ProductEditor({
   const [productType, setProductType] = useState<ProductType>(initialProduct?.product_type ?? 'bicycle')
   const [subtype, setSubtype] = useState<string>(initialProduct?.subtype ?? 'full-suspension')
   const [brandId, setBrandId] = useState<string>(initialProduct?.brand_id ?? '')
+  // The main category comes first. An imported product has only that one.
   const [categoryIds, setCategoryIds] = useState<string[]>(
-    (initialProduct?.product_categories ?? []).map((c: any) => c.category_id)
+    [...new Set<string>([initialProduct?.category_id, ...(initialProduct?.product_categories ?? []).map((c: any) => c.category_id)].filter(Boolean))]
   )
   const [status, setStatus] = useState<ProductStatus>(initialProduct?.status ?? 'draft')
   const [scheduledAt, setScheduledAt] = useState<string>(

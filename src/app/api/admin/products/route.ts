@@ -4,6 +4,7 @@ import { hasPermission } from '@/lib/admin/permissions'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { productInputSchema } from '@/lib/admin/catalogue'
 import { applyStatus } from '@/lib/admin/publish'
+import { saveOpeningStock } from '@/lib/admin/stock'
 import { recordAuditLog } from '@/lib/admin/audit'
 
 export async function GET(req: Request) {
@@ -164,8 +165,9 @@ export async function POST(req: Request) {
       )
     }
 
+    let stockNotice: string | null = null
     if (input.variants.length > 0) {
-      const { error: varError } = await db.from('product_variants').insert(
+      const { data: savedVariants, error: varError } = await db.from('product_variants').insert(
         input.variants.map((v, idx) => ({
           product_id: created.id,
           sku: v.sku,
@@ -181,10 +183,11 @@ export async function POST(req: Request) {
           is_active: v.is_active,
           sort_order: v.sort_order ?? idx,
         }))
-      )
+      ).select('id, sku, stock_count')
       if (varError) {
         return NextResponse.json({ ok: false, error: varError.message }, { status: 400 })
       }
+      stockNotice = await saveOpeningStock(db, savedVariants, profile.id)
     }
 
     if (input.media.length > 0) {
@@ -245,7 +248,7 @@ export async function POST(req: Request) {
       afterData: { slug: created.slug, name: created.name, status: savedStatus },
     })
 
-    return NextResponse.json({ ok: true, product: { ...created, status: savedStatus }, notice }, { status: 201 })
+    return NextResponse.json({ ok: true, product: { ...created, status: savedStatus }, notice: [notice, stockNotice].filter(Boolean).join(' ') || null }, { status: 201 })
   } catch (err) {
     if (err instanceof AdminAuthorizationError) {
       return NextResponse.json({ ok: false, error: err.message, code: err.code }, { status: err.httpStatus })

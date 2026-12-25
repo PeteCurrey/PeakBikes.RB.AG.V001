@@ -71,7 +71,7 @@ export default async function AdminCategoriesPage() {
                 <tr key={c.id} className="hover:bg-sunken/40">
                   <td className="px-4 py-2.5 text-ink">{c.name}</td>
                   <td className="px-4 py-2.5 font-mono text-muted">/{c.slug}</td>
-                  <td className="px-4 py-2.5 text-body">{c.parent_slug ?? '—'}</td>
+                  <td className="px-4 py-2.5 text-body">{categories.find((other) => other.id === c.parent_id)?.name ?? c.parent_slug ?? '—'}</td>
                   <td className="px-4 py-2.5 text-body">{c.sort_order ?? 0}</td>
                 </tr>
               ))}
