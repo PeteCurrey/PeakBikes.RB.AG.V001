@@ -3,6 +3,13 @@ import { z } from 'zod'
 export const PRODUCT_TYPES = ['bicycle', 'component', 'accessory'] as const
 export type ProductType = (typeof PRODUCT_TYPES)[number]
 
+/** The codes in the tax_classes table. Any other code has no VAT rate, so it cannot be sold. */
+export const TAX_CLASSES = [
+  { value: 'standard_vat_20', label: 'UK Standard VAT (20%)' },
+  { value: 'zero_rated_0', label: 'Zero-Rated (0%)' },
+  { value: 'exempt', label: 'Exempt' },
+] as const
+
 export const PRODUCT_STATUSES = ['draft', 'published', 'scheduled', 'archived'] as const
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number]
 
@@ -179,7 +186,7 @@ export const productInputSchema = z.object({
   scheduled_publish_at: z.string().datetime().nullable().optional(),
   price_gbp: z.coerce.number().min(0),
   compare_at_gbp: z.coerce.number().min(0).nullable().optional(),
-  tax_class: z.string().trim().default('standard_vat_20'),
+  tax_class: z.enum(TAX_CLASSES.map((item) => item.value) as [string, ...string[]], { error: 'Choose a tax classification.' }).default('standard_vat_20'),
   in_stock: z.boolean().default(true),
   is_featured: z.boolean().default(false),
   short_description: z.string().trim().max(500).nullable().optional(),

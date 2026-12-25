@@ -1,4 +1,4 @@
-import { PRODUCT_STATUSES, PRODUCT_TYPES, type ProductStatus, type ProductType } from './catalogue.ts'
+import { PRODUCT_STATUSES, PRODUCT_TYPES, TAX_CLASSES, type ProductStatus, type ProductType } from './catalogue.ts'
 import { SHIPPING_CLASSES, type ShippingClass } from '../../config/delivery.ts'
 
 export interface CsvRowError {
@@ -125,7 +125,7 @@ export function validateProductCsv(raw: string): { rows: ParsedProductCsvRow[]; 
     const cell = (column: string) => line[headers.indexOf(column)]?.trim() ?? ''
     const parsed: ParsedProductCsvRow = { rowNumber: row }
 
-    for (const column of ['name', 'brand', 'category', 'subtype', 'sku', 'supplier', 'supplier_sku', 'variant_title', 'tax_class', 'short_description', 'description'] as const) {
+    for (const column of ['name', 'brand', 'category', 'subtype', 'sku', 'supplier', 'supplier_sku', 'variant_title', 'short_description', 'description'] as const) {
       if (cell(column)) parsed[column] = cell(column)
     }
     const slug = cell('slug')
@@ -145,6 +145,7 @@ export function validateProductCsv(raw: string): { rows: ParsedProductCsvRow[]; 
     for (const [column, choices] of [
       ['product_type', PRODUCT_TYPES], ['status', PRODUCT_STATUSES.filter((s) => s !== 'scheduled')],
       ['shipping_class', SHIPPING_CLASSES.map((c) => c.value)], ['image_rights', ['own', 'supplier']],
+      ['tax_class', TAX_CLASSES.map((c) => c.value)],
     ] as const) {
       const value = cell(column)
       if (!value) continue

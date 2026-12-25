@@ -114,6 +114,20 @@ test('zero-rated goods carry no VAT', async () => {
   await webhook('checkout.session.expired', sessionOf(r.order.id))
 })
 
+test('goods with no VAT rate are refused, and nothing is held', async () => {
+  const before = await held(cat.helmet)
+  const setClass = (code) => q(`update products set tax_class=$1 where id=(select product_id from product_variants where id=$2)`, [code, cat.helmet])
+  await setClass('zero_rated')
+  try {
+    const r = await api('/api/checkout', basket([{ variantId: cat.small, qty: 1 }, { variantId: cat.helmet, qty: 1 }]))
+    assert.deepEqual([r.status, r.code], [422, 'not_for_sale'])
+    assert.match(r.error, /Test Helmet/)
+    assert.equal(await held(cat.helmet), before)
+  } finally {
+    await setClass('zero_rated_0')
+  }
+})
+
 test('Stripe failure: clear error, nothing held', async () => {
   const before = await held(cat.helmet)
   providers.state.failStripe = true

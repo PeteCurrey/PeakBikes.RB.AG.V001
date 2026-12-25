@@ -19,6 +19,7 @@ import {
   PRODUCT_TYPES,
   PRODUCT_SUBTYPES,
   PRODUCT_STATUSES,
+  TAX_CLASSES,
   SPEC_TEMPLATES,
   GEOMETRY_FIELDS,
   type ProductType,
@@ -541,9 +542,8 @@ export function ProductEditor({
                   onChange={(e) => setTaxClass(e.target.value)}
                   className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink"
                 >
-                  <option value="standard_vat_20">UK Standard VAT (20%)</option>
-                  <option value="zero_rated_0">Zero-Rated (0% — Helmets/Kids)</option>
-                  <option value="exempt">Exempt</option>
+                  {!TAX_CLASSES.some((c) => c.value === taxClass) && <option value={taxClass}>{taxClass} (no VAT rate: choose another)</option>}
+                  {TAX_CLASSES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                 </select>
               </div>
             </div>

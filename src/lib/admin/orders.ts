@@ -22,87 +22,8 @@ export const PAYMENT_STATUSES = [
 
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number]
 
-export interface OrderLineCalculationInput {
-  unitPriceGbp: number
-  qty: number
-  taxRate: number // e.g. 0.20 for 20% UK VAT, 0 for zero-rated
-  discountGbp?: number
-}
-
-export interface OrderTotalsSummary {
-  subtotalGbp: number
-  discountTotalGbp: number
-  shippingTotalGbp: number
-  vatTotalGbp: number
-  totalGbp: number
-}
-
 export function roundGbp(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100
-}
-
-export interface ShippingRuleConfig {
-  baseRateGbp: number
-  freeThresholdGbp: number | null
-  excludedShippingClasses?: string[]
-}
-
-export const DEFAULT_SHIPPING_RULE: ShippingRuleConfig = {
-  baseRateGbp: 4.99,
-  freeThresholdGbp: 50,
-  excludedShippingClasses: [],
-}
-
-/**
- * Computes UK VAT-inclusive retail totals using configurable shipping & tax rules:
- * - VAT extracted cleanly from VAT-inclusive line totals: vat = lineTotal - lineTotal / (1 + taxRate)
- * - Free shipping threshold & exclusions driven by shipping_methods config
- */
-export function calculateOrderTotals(
-  lines: (OrderLineCalculationInput & { shippingClass?: string })[],
-  shippingRule: ShippingRuleConfig = DEFAULT_SHIPPING_RULE
-): OrderTotalsSummary {
-  let subtotal = 0
-  let discountTotal = 0
-  let vatTotal = 0
-  let hasExcludedClass = false
-
-  for (const line of lines) {
-    const gross = roundGbp(line.unitPriceGbp * line.qty)
-    const discount = Math.min(gross, Math.max(0, roundGbp(line.discountGbp ?? 0)))
-    const netLine = roundGbp(gross - discount)
-    const vat =
-      line.taxRate > 0 ? roundGbp(netLine - netLine / (1 + line.taxRate)) : 0
-
-    if (
-      line.shippingClass &&
-      shippingRule.excludedShippingClasses?.includes(line.shippingClass)
-    ) {
-      hasExcludedClass = true
-    }
-
-    subtotal = roundGbp(subtotal + gross)
-    discountTotal = roundGbp(discountTotal + discount)
-    vatTotal = roundGbp(vatTotal + vat)
-  }
-
-  const afterDiscount = roundGbp(subtotal - discountTotal)
-  const qualifiesFree =
-    !hasExcludedClass &&
-    shippingRule.freeThresholdGbp !== null &&
-    afterDiscount >= shippingRule.freeThresholdGbp
-
-  const shipping =
-    afterDiscount === 0 || qualifiesFree ? 0 : roundGbp(shippingRule.baseRateGbp)
-
-  const total = roundGbp(afterDiscount + shipping)
-  return {
-    subtotalGbp: subtotal,
-    discountTotalGbp: discountTotal,
-    shippingTotalGbp: shipping,
-    vatTotalGbp: vatTotal,
-    totalGbp: total,
-  }
 }
 
 export function computeOrderStatusAfterFulfilment(

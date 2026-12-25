@@ -1,44 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  calculateOrderTotals,
   computeOrderStatusAfterFulfilment,
   computePaymentStatusAfterRefund,
   checkoutInputSchema,
 } from '../orders.ts'
 import { SYSTEM_ROLES, hasPermission } from '../permissions.ts'
-
-test('calculateOrderTotals computes UK VAT, discounts, and £50 free shipping threshold', () => {
-  // Under £50 -> £4.99 shipping added
-  const small = calculateOrderTotals([{ unitPriceGbp: 24, qty: 1, taxRate: 0.2 }])
-  assert.equal(small.subtotalGbp, 24)
-  assert.equal(small.vatTotalGbp, 4) // 24 - 24/1.2 = 4.00
-  assert.equal(small.shippingTotalGbp, 4.99)
-  assert.equal(small.totalGbp, 28.99)
-
-  // £50+ with discount -> free shipping
-  const bike = calculateOrderTotals([
-    { unitPriceGbp: 1200, qty: 1, taxRate: 0.2, discountGbp: 120 },
-  ])
-  assert.equal(bike.subtotalGbp, 1200)
-  assert.equal(bike.discountTotalGbp, 120)
-  assert.equal(bike.vatTotalGbp, 180) // 1080 - 1080/1.2 = 180
-  assert.equal(bike.shippingTotalGbp, 0)
-  assert.equal(bike.totalGbp, 1080)
-
-  // Configurable shipping rule with higher threshold & excluded shipping class
-  const customRule = {
-    baseRateGbp: 9.99,
-    freeThresholdGbp: 2000,
-    excludedShippingClasses: ['oversized_ebike'],
-  }
-  const excluded = calculateOrderTotals(
-    [{ unitPriceGbp: 2500, qty: 1, taxRate: 0.2, shippingClass: 'oversized_ebike' }],
-    customRule
-  )
-  assert.equal(excluded.shippingTotalGbp, 9.99)
-  assert.equal(excluded.totalGbp, 2509.99)
-})
 
 test('computeOrderStatusAfterFulfilment handles partial and full fulfilment', () => {
   assert.equal(

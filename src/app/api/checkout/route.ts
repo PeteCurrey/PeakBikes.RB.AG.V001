@@ -169,6 +169,15 @@ export async function POST(req: Request) {
       ? `Sorry, we can only supply ${short.most} of ${short.name} (${short.title}). Please change the quantity.`
       : `Sorry, we no longer have enough stock of ${short.name} (${short.title}).`)
   }
+  const taxCodeOf = (variantId: string) => String(basket.variants.get(variantId)?.products?.tax_class ?? '')
+  const untaxed = basket.lines.find((line) => !taxRateMap.has(taxCodeOf(line.variantId)))
+  if (untaxed) {
+    // Guessing a rate would put the wrong VAT on the order
+    console.error('[checkout] no VAT rate', { variantId: untaxed.variantId, taxClass: taxCodeOf(untaxed.variantId), message: taxRes.error?.message })
+    return taxRes.error
+      ? fail(503, 'unavailable', 'The shop is not available at the moment. Please try again shortly.')
+      : fail(422, 'not_for_sale', `Sorry, ${untaxed.name} cannot be bought online at the moment. Please take it out of your basket.`)
+  }
   if (basket.method === 'delivery') {
     if (!input.shippingAddress) return fail(400, 'address_needed', 'Enter the address for delivery.')
     if (delivery.available === false) return fail(422, 'no_delivery', delivery.reason)
@@ -231,8 +240,7 @@ export async function POST(req: Request) {
   for (const line of basket.lines) {
     const v: any = basket.variants.get(line.variantId)
     const baseUnitPrice = Number(v.price_gbp)
-    const taxCode = v.products?.tax_class ?? 'standard_vat_20'
-    const taxRate = taxRateMap.get(taxCode) ?? (taxCode === 'standard_vat_20' ? 0.2 : 0)
+    const taxRate = taxRateMap.get(taxCodeOf(line.variantId))!
     const promoPerUnit = promoEstimateRatio > 0 ? roundGbp(baseUnitPrice * promoEstimateRatio) : 0
 
     const memberEval = evaluateMemberProductPrice(
