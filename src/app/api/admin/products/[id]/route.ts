@@ -5,6 +5,7 @@ import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { productInputSchema } from '@/lib/admin/catalogue'
 import { planVariantSync } from '@/lib/admin/variant-sync'
 import { applyStatus } from '@/lib/admin/publish'
+import { saveOpeningStock } from '@/lib/admin/stock'
 import { recordAuditLog } from '@/lib/admin/audit'
 
 export async function GET(
@@ -181,33 +182,16 @@ export async function PATCH(
       }
     }
 
+    let stockNotice: string | null = null
     if (syncPlan.toInsert.length > 0) {
       const { data: insertedVars, error: insErr } = await db
         .from('product_variants')
         .insert(syncPlan.toInsert)
-        .select('id, stock_count')
+        .select('id, sku, stock_count')
       if (insErr) {
         return NextResponse.json({ ok: false, error: insErr.message }, { status: 400 })
       }
-      if (insertedVars && insertedVars.length > 0) {
-        const { data: defaultLoc } = await db
-          .from('stock_locations')
-          .select('id')
-          .eq('is_default', true)
-          .maybeSingle()
-        if (defaultLoc) {
-          await db.from('inventory_levels').upsert(
-            insertedVars.map((nv: any) => ({
-              variant_id: nv.id,
-              location_id: defaultLoc.id,
-              on_hand: Number(nv.stock_count ?? 0),
-              reserved: 0,
-              available_to_sell: Number(nv.stock_count ?? 0),
-            })),
-            { onConflict: 'variant_id,location_id' }
-          )
-        }
-      }
+      stockNotice = await saveOpeningStock(db, insertedVars, profile.id)
     }
 
     if (syncPlan.toDeactivateIds.length > 0) {
@@ -272,7 +256,7 @@ export async function PATCH(
       await db.from('product_relations').insert(relations)
     }
 
-    const { status: savedStatus, notice } = await applyStatus(db, id, input.status, before.status)
+    const { status: savedStatus, notice } = await applyStatus(db, id, input.status, before.status, input.scheduled_publish_at)
 
     await recordAuditLog({
       actorId: profile.id,
@@ -289,7 +273,7 @@ export async function PATCH(
       },
     })
 
-    return NextResponse.json({ ok: true, status: savedStatus, notice })
+    return NextResponse.json({ ok: true, status: savedStatus, notice: [notice, stockNotice].filter(Boolean).join(' ') || null })
   } catch (err) {
     if (err instanceof AdminAuthorizationError) {
       return NextResponse.json({ ok: false, error: err.message, code: err.code }, { status: err.httpStatus })

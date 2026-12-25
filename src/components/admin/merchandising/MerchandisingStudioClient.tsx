@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
+import { PublishAtField, toLocalInput } from '@/components/admin/PublishAtField'
 import { useRouter } from 'next/navigation'
 import {
   Layout,
@@ -81,7 +82,7 @@ export function MerchandisingStudioClient({
   const [heroOverlay, setHeroOverlay] = useState(currentPage?.hero_overlay ?? 'dark-gradient')
   const [status, setStatus] = useState(currentPage?.status ?? 'draft')
   const [scheduledAt, setScheduledAt] = useState(
-    currentPage?.scheduled_publish_at ? String(currentPage.scheduled_publish_at).slice(0, 16) : ''
+    toLocalInput(currentPage?.scheduled_publish_at)
   )
   const [blocks, setBlocks] = useState<MerchandisingBlock[]>(
     Array.isArray(currentPage?.blocks_json) ? currentPage.blocks_json : []
@@ -127,7 +128,7 @@ export function MerchandisingStudioClient({
       setHeroFocalPoint(found.hero_focal_point ?? 'center center')
       setHeroOverlay(found.hero_overlay ?? 'dark-gradient')
       setStatus(found.status ?? 'draft')
-      setScheduledAt(found.scheduled_publish_at ? String(found.scheduled_publish_at).slice(0, 16) : '')
+      setScheduledAt(toLocalInput(found.scheduled_publish_at))
       setBlocks(Array.isArray(found.blocks_json) ? found.blocks_json : [])
       setChangeSummary('')
       setFeedback(null)
@@ -668,17 +669,7 @@ export function MerchandisingStudioClient({
               </div>
             </div>
 
-            {status === 'scheduled' && (
-              <div>
-                <label className="block text-xs text-body mb-1">Scheduled Publish Date & Time (UTC)</label>
-                <input
-                  type="datetime-local"
-                  value={scheduledAt}
-                  onChange={(e) => setScheduledAt(e.target.value)}
-                  className="px-3 py-2 rounded bg-surface border border-line text-xs text-ink"
-                />
-              </div>
-            )}
+            {status === 'scheduled' && <PublishAtField value={scheduledAt} onChange={setScheduledAt} />}
 
             {/* Structured Blocks */}
             <div className="space-y-3 pt-4 border-t border-line">

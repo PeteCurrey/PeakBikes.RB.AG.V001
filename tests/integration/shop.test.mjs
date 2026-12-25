@@ -244,6 +244,32 @@ test('a bike is collected at a booked set-up time', async () => {
   assert.equal((await bookingOf(r.order.id)).status, 'confirmed')
 })
 
+test('admin: opening stock is saved, and lists show real stock and parent categories', async () => {
+  const size = (sku, title, stock) => ({ sku, title, price_gbp: 10, stock_count: stock, option_values: { size: title } })
+  const body = { name: 'Admin Made Glove', slug: 'admin-made-glove', product_type: 'accessory', subtype: 'gloves', price_gbp: 10, status: 'draft' }
+  const made = await api('/api/admin/products', { ...body, variants: [size('AG-S', 'S', 4), size('AG-M', 'M', 0)] }, { cookie: adminCookie })
+  assert.equal(made.status, 201, JSON.stringify(made))
+  const stock = (sku) => one('select coalesce(sum(l.on_hand),0)::int from product_variants v left join inventory_levels l on l.variant_id=v.id where v.sku=$1', [sku])
+  assert.deepEqual([await stock('AG-S'), await stock('AG-M')], [4, 0])
+
+  const saved = await q('select id, sku, title from product_variants where product_id=$1 order by sku desc', [made.product.id])
+  const kept = saved.map((v) => ({ ...size(v.sku, v.title, 99), id: v.id }))
+  const changed = await api(`/api/admin/products/${made.product.id}`, { ...body, variants: [...kept, size('AG-L', 'L', 3)] }, { method: 'PATCH', cookie: adminCookie })
+  assert.equal(changed.ok, true, JSON.stringify(changed))
+  // Saving a product never changes the stock of a size it already had
+  assert.deepEqual([await stock('AG-S'), await stock('AG-L')], [4, 3])
+
+  const parent = await one(`insert into categories (slug, name) values ('hand-wear', 'Hand Wear') returning id`)
+  await q(`insert into categories (slug, name, parent_id) values ('warm-gloves', 'Warm Gloves', $1)`, [parent])
+  const read = async (path) => (await (await fetch(SITE + path, { headers: { cookie: adminCookie } })).text()).replace(/<!-- -->/g, '')
+  assert.match(await read('/admin/products'), /Admin Made Glove[\s\S]*?>7 units</)
+  assert.match(await read('/admin/inventory'), /AG-M · M/)
+  // As an import leaves it. Saving would clear a category that is not ticked.
+  await q(`update products set category_id=(select id from categories where slug='warm-gloves') where id=$1`, [made.product.id])
+  assert.match(await read(`/admin/products/${made.product.id}`), /checked=""[^>]*>\s*(<span>)?Warm Gloves/)
+  assert.match(await read('/admin/categories'), /Warm Gloves<\/td>[\s\S]*?>Hand Wear<\/td>/)
+})
+
 test('back in stock: one email, then the address is gone', async () => {
   const tool = id(303) // none in stock
   assert.equal((await api('/api/catalogue/alerts', { variantId: tool, email: 'wait@example.com', consent: false })).status, 400)
@@ -255,6 +281,29 @@ test('back in stock: one email, then the address is gone', async () => {
   assert.equal((await run()).stockAlertsQueued, 1)
   assert.equal((await emails('Test Tool 03 is available again')).length, 1)
   assert.equal(await one('select count(*)::int from back_in_stock_subscriptions'), 0)
+})
+
+test('scheduled products go on sale when due, and an incomplete one goes back to draft', async () => {
+  const run = () => api('/api/internal/cron/orchestrator', undefined, { method: 'GET', cookie: adminCookie })
+  const add = async (n, slug, when, complete) => {
+    await q(`insert into products (id, slug, name, brand_id, product_type, status, price_gbp, compare_at_gbp, scheduled_publish_at, specs) values ($1,$2,$2,(select id from brands where slug='test-brand'),'accessory','scheduled',10,12,now() + $3::interval,'{"MPN":"M1","Colour":"Red"}')`, [id(n), slug, when])
+    await q(`insert into product_variants (id, product_id, sku, title, price_gbp, cost_price_gbp, shipping_class) values ($1,$2,$3,'Default',10,4,'standard')`, [id(n + 10), id(n), slug])
+    if (complete) await q(`insert into product_media (product_id, url, media_type, rights_basis) values ($1,'https://example.com/a.jpg','image','own')`, [id(n)])
+  }
+  await add(801, 'sched-ready', '-1 hour', true)
+  await add(802, 'sched-incomplete', '-1 hour', false)
+  await add(803, 'sched-later', '1 day', true)
+  assert.equal((await fetch(`${SITE}/products/sched-ready`)).status, 404)
+  assert.deepEqual((await run()).products, { published: 1, returnedToDraft: 1 })
+  assert.equal((await fetch(`${SITE}/products/sched-ready`)).status, 200)
+  assert.deepEqual((await q(`select status from products where slug like 'sched-%' order by slug`)).map((p) => p.status), ['draft', 'scheduled', 'published'])
+  assert.deepEqual((await run()).products, { published: 0, returnedToDraft: 0 })
+
+  const home = await (await fetch(`${SITE}/admin`, { headers: { cookie: adminCookie } })).text()
+  assert.match(home, /Not put on sale: sched-incomplete/)
+  assert.match(home, /New order: /)
+  assert.match(await (await fetch(`${SITE}/admin/notifications`, { headers: { cookie: adminCookie } })).text(), /Not put on sale: sched-incomplete/)
+  assert.doesNotMatch(await (await fetch(`${SITE}/admin`, { headers: { RSC: '1' } })).text(), /New order: /)
 })
 
 test('a signed-in customer sees the order, the booking and what was fitted', async () => {
@@ -342,6 +391,18 @@ test('in the browser: a phone buys a tyre with fitting, and staff see the job', 
   await desk.goto(`${SITE}/admin/configuration/shipping`)
   await desk.getByText('No price for:').first().waitFor()
   await shot(desk, 'p4-staff-delivery')
+  await q(`insert into stripe_terminal_readers (stripe_reader_id, label, status) values ('tmr_1', 'Test Reader', 'online') on conflict do nothing`)
+  await desk.goto(`${SITE}/admin/pos`)
+  await desk.getByLabel('Find by name, SKU or barcode').fill('tool 05')
+  await desk.getByLabel('Item').selectOption({ index: 1 })
+  await desk.getByLabel('Qty').fill('2')
+  await desk.getByText('£10.00', { exact: true }).waitFor()
+  assert.equal(await desk.getByText(/VAT/).count(), 0)
+  await desk.getByRole('button', { name: /Send Payment/ }).click()
+  await desk.getByText(/sent to the reader/).waitFor()
+  await shot(desk, 'till')
+  await desk.goto(`${SITE}/admin`)
+  await shot(desk, 'admin-home')
   assert.deepEqual(desk.problems, [])
 })
 

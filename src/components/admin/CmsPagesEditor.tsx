@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import { PublishAtField, toLocalInput } from '@/components/admin/PublishAtField'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -62,7 +63,7 @@ export function CmsPagesEditor({
       setSlug(page.slug ?? '')
       setPageType(page.page_type ?? 'standard')
       setStatus(page.status ?? 'draft')
-      setScheduledAt(page.scheduled_publish_at ? page.scheduled_publish_at.slice(0, 16) : '')
+      setScheduledAt(toLocalInput(page.scheduled_publish_at))
       setExcerpt(page.excerpt ?? '')
       setHeroImageUrl(page.hero_image_url ?? '')
       setBlocks(Array.isArray(page.blocks_json) ? page.blocks_json : [])
@@ -356,17 +357,7 @@ export function CmsPagesEditor({
             </div>
           </div>
 
-          {status === 'scheduled' && (
-            <div className="max-w-xs">
-              <label className="block text-xs text-body mb-1">Scheduled Publish At</label>
-              <input
-                type="datetime-local"
-                value={scheduledAt}
-                onChange={(e) => setScheduledAt(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink"
-              />
-            </div>
-          )}
+          {status === 'scheduled' && <PublishAtField value={scheduledAt} onChange={setScheduledAt} />}
 
           {/* Reusable Content Blocks */}
           <div className="space-y-3 pt-3 border-t border-line">

@@ -32,6 +32,7 @@ Fill in `.env.local` with the **staging** Supabase project and Stripe **test** k
 | `npm run typecheck` | TypeScript |
 | `npm test` | Unit tests, and database tests on an in-memory Postgres. Needs no keys |
 | `npm run test:buying` | Builds the site and tests buying, booking, refunds and emails against local stand-ins for Supabase, Stripe and Resend. Needs no keys. First run `npx playwright install chromium`. It does not replace a run against Stripe test mode, and does not test row-level security |
+| `npm run demo` | The shop and admin with 81 example products, on this computer only. Needs no keys. The products are in `demo/`: they are made up and are never for the live shop |
 | `npx playwright test` | Browser tests. Run `npm run build` first. Some create and delete records in the configured database |
 | `npm run seed:supabase` | Adds brands and categories to the configured database |
 

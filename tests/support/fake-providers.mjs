@@ -3,7 +3,7 @@ import { PROVIDERS_PORT } from './ports.mjs'
 import http from 'node:http'
 
 export async function startFakeProviders() {
-  const state = { sessions: new Map(), refunds: [], emails: [], failStripe: false, failEmail: false, byKey: new Map() }
+  const state = { sessions: new Map(), refunds: [], emails: [], failStripe: false, failReader: false, tillPayments: [], failEmail: false, byKey: new Map() }
   const server = http.createServer(async (req, res) => {
     let raw = ''
     for await (const chunk of req) raw += chunk
@@ -56,6 +56,22 @@ export async function startFakeProviders() {
       const refund = { id: `re_${state.refunds.length + 1}`, object: 'refund', status: 'succeeded', amount: Number(form.get('amount')), payment_intent: form.get('payment_intent') }
       state.refunds.push(refund)
       return reply(200, refund)
+    }
+    // The till: a card payment, sent to a reader or cancelled
+    if (req.method === 'POST' && path === '/v1/payment_intents') {
+      const intent = { id: `pi_till_${state.tillPayments.length + 1}`, object: 'payment_intent', status: 'requires_payment_method', amount: Number(form.get('amount')), metadata: { order_id: form.get('metadata[order_id]') } }
+      state.tillPayments.push(intent)
+      return reply(200, intent)
+    }
+    const cancelled = path.match(/^\/v1\/payment_intents\/(\w+)\/cancel$/)
+    if (cancelled) {
+      const intent = state.tillPayments.find((p) => p.id === cancelled[1])
+      intent.status = 'canceled'
+      return reply(200, intent)
+    }
+    if (/^\/v1\/terminal\/readers\/\w+\/process_payment_intent$/.test(path)) {
+      if (state.failReader) return bad('Reader is offline')
+      return reply(200, { id: 'tmr_1', object: 'terminal.reader', action: { status: 'in_progress' } })
     }
     return bad(`Unsupported ${req.method} ${path}`)
   })

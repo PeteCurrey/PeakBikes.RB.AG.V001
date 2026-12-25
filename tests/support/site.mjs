@@ -10,12 +10,12 @@ import { refreshPages, startServer } from './server.mjs'
 
 const stripe = new Stripe('sk_test_local')
 
-export async function startSite({ workshop = false } = {}) {
+export async function startSite({ workshop = false, seed = seedCatalogue, sessionHours = 1 } = {}) {
   let ip = 0
   let events = 0
   let server, adminCookie
   const db = await createTestDatabase()
-  const cat = await seedCatalogue(db)
+  const cat = await seed(db)
   if (workshop) await openWorkshop(db)
   const users = new Map()
   const supabase = await startFakeSupabase(db, users)
@@ -71,12 +71,12 @@ export async function startSite({ workshop = false } = {}) {
   await q('insert into admin_users (id, email, full_name) values ($1,$2,$3)', [userId, 'staff@example.com', 'Test Staff'])
   await q(`insert into admin_user_roles (admin_user_id, role_id) select $1, id from roles where slug='owner'`, [userId])
   const b64 = (v) => Buffer.from(JSON.stringify(v)).toString('base64url')
-  const exp = Math.floor(Date.now() / 1000) + 3600
+  const exp = Math.floor(Date.now() / 1000) + sessionHours * 3600
   const signIn = (id, email, aal = 'aal1') => {
     const token = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: id, exp, aal, amr: [] })}.c2ln`
     const user = { id, email, aud: 'authenticated', factors: [], email_confirmed_at: new Date().toISOString() }
     users.set(token, user)
-    return `sb-127-auth-token=base64-${b64({ access_token: token, refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: exp, user })}`
+    return `sb-127-auth-token=base64-${b64({ access_token: token, refresh_token: 'r', token_type: 'bearer', expires_in: sessionHours * 3600, expires_at: exp, user })}`
   }
   adminCookie = signIn(userId, 'staff@example.com', 'aal2')
   /** A customer with a verified email address and one saved bike. */

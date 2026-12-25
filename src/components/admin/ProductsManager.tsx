@@ -33,6 +33,9 @@ interface ProductRow {
   product_variants?: { id: string; sku: string; stock_count: number; cost_price_gbp?: number }[]
 }
 
+/** What we can sell now, across every size and location. */
+const unitsOf = (product: ProductRow) => (product.product_variants ?? []).reduce((sum, variant) => sum + (variant.stock_count ?? 0), 0)
+
 export function ProductsManager({
   initialProducts,
   brands,
@@ -93,8 +96,8 @@ export function ProductsManager({
       if (typeFilter !== 'all' && p.product_type !== typeFilter) return false
       if (brandFilter !== 'all' && p.brands?.id !== brandFilter) return false
       if (categoryFilter !== 'all' && p.categories?.id !== categoryFilter) return false
-      if (stockFilter === 'in_stock' && !p.in_stock) return false
-      if (stockFilter === 'out_of_stock' && p.in_stock) return false
+      if (stockFilter === 'in_stock' && unitsOf(p) === 0) return false
+      if (stockFilter === 'out_of_stock' && unitsOf(p) > 0) return false
       return true
     })
 
@@ -410,10 +413,7 @@ export function ProductsManager({
               </thead>
               <tbody className="divide-y divide-line">
                 {filtered.map((p) => {
-                  const totalStock = (p.product_variants ?? []).reduce(
-                    (acc, v) => acc + (v.stock_count ?? 0),
-                    0
-                  )
+                  const totalStock = unitsOf(p)
                   return (
                     <tr key={p.id} className="hover:bg-sunken/40">
                       <td className="px-3 py-2.5">
@@ -453,8 +453,8 @@ export function ProductsManager({
                       )}
                       {visibleCols.stock && (
                         <td className="px-3 py-2.5">
-                          <span className={p.in_stock ? 'text-success' : 'text-rose-700'}>
-                            {p.product_variants?.length ? `${totalStock} units` : p.in_stock ? 'In stock' : 'Out'}
+                          <span className={totalStock > 0 ? 'text-success' : 'text-rose-700'}>
+                            {totalStock === 0 ? 'None' : `${totalStock} ${totalStock === 1 ? 'unit' : 'units'}`}
                           </span>
                         </td>
                       )}

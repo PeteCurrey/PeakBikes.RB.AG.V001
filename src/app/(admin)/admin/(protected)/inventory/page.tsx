@@ -1,6 +1,7 @@
 import React from 'react'
 import { getAdminSessionContext } from '@/lib/admin/auth'
 import { hasPermission } from '@/lib/admin/permissions'
+import { readAll, stockRows } from '@/lib/admin/stock'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { InventoryDashboard } from '@/components/admin/InventoryDashboard'
 
@@ -33,31 +34,33 @@ export default async function AdminInventoryPage() {
     const db = createSupabaseServiceClient()
     if (db) {
       const [lvlRes, movRes, locRes, bRes, cRes] = await Promise.all([
-        db
-          .from('inventory_levels')
+        readAll((from, to) => db
+          .from('product_variants')
           .select(
             `
-            id, variant_id, location_id, on_hand, reserved, incoming, damaged, quarantined, available_to_sell, reorder_point,
-            stock_locations ( id, code, name ),
-            product_variants ( id, sku, title, cost_price_gbp, products ( id, name, brand_id, category_id ) )
+            id, sku, title, cost_price_gbp, is_active,
+            products ( id, name, brand_id, category_id, status ),
+            inventory_levels ( id, variant_id, location_id, on_hand, reserved, incoming, damaged, quarantined, available_to_sell, reorder_point )
           `
           )
-          .limit(200),
+          .order('sku')
+          .order('id')
+          .range(from, to)),
         db
           .from('inventory_movements')
           .select('id, movement_type, qty_before, qty_change, qty_after, reason, created_at, product_variants ( sku )')
           .order('created_at', { ascending: false })
           .limit(30),
-        db.from('stock_locations').select('id, code, name').eq('is_active', true),
+        db.from('stock_locations').select('id, code, name, is_default').eq('is_active', true),
         db.from('brands').select('id, name').order('name'),
         db.from('categories').select('id, name').order('name'),
       ])
 
       if (!lvlRes.error) {
         isDbReady = true
-        levels = lvlRes.data ?? []
-        movements = movRes.data ?? []
+                movements = movRes.data ?? []
         locations = locRes.data ?? []
+        levels = stockRows(lvlRes.data, locations, canReadCost)
         brands = bRes.data ?? []
         categories = cRes.data ?? []
       }

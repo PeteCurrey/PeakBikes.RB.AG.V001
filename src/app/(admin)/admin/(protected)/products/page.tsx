@@ -1,6 +1,7 @@
 import React from 'react'
 import { getAdminSessionContext } from '@/lib/admin/auth'
 import { hasPermission } from '@/lib/admin/permissions'
+import { readAll, withStock } from '@/lib/admin/stock'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { ProductsManager } from '@/components/admin/ProductsManager'
 
@@ -30,25 +31,26 @@ export default async function AdminProductsPage() {
     const db = createSupabaseServiceClient()
     if (db) {
       const [pRes, bRes, cRes] = await Promise.all([
-        db
+        readAll((from, to) => db
           .from('products')
           .select(
             `
             id, slug, name, product_type, subtype, status, price_gbp, compare_at_gbp, in_stock, updated_at,
             brands!products_brand_id_fkey ( id, name ),
             categories!products_category_id_fkey ( id, name ),
-            product_variants ( id, sku, stock_count )
+            product_variants ( id, sku, inventory_levels ( available_to_sell ) )
           `
           )
           .order('updated_at', { ascending: false })
-          .limit(200),
+          .order('id')
+          .range(from, to)),
         db.from('brands').select('id, name').order('name', { ascending: true }),
         db.from('categories').select('id, name').order('name', { ascending: true }),
       ])
 
       if (!pRes.error) {
         isDbReady = true
-        products = pRes.data ?? []
+        products = pRes.data.map((product) => ({ ...product, product_variants: (product.product_variants ?? []).map(withStock) }))
         brands = bRes.data ?? []
         categories = cRes.data ?? []
       }

@@ -89,7 +89,7 @@ export default async function PeakClubPage() {
         key: 'enhanced_delivery',
         title: 'Enhanced Delivery',
         description: benefitsConfig.deliveryPolicy
-          ? `Free standard UK delivery from £${benefitsConfig.deliveryPolicy.plusFreeThresholdGbp.toFixed(0)} (vs £${benefitsConfig.deliveryPolicy.standardFreeThresholdGbp.toFixed(0)} standard) on eligible items.`
+          ? `Free standard UK delivery from £${benefitsConfig.deliveryPolicy.plusFreeThresholdGbp.toFixed(0)} on eligible items.`
           : 'Reduced free-delivery threshold on eligible Peak Bikes orders.',
         status: resolveBenefitStatus(
           hasPlus,

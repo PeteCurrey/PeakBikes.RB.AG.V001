@@ -24,9 +24,9 @@ function splitTop(text) {
 }
 
 async function readBody(req) {
-  let raw = ''
-  for await (const chunk of req) raw += chunk
-  return raw
+  const chunks = []
+  for await (const chunk of req) chunks.push(chunk)
+  return Buffer.concat(chunks)
 }
 
 export async function startFakeSupabase(db, users) {
@@ -110,7 +110,7 @@ export async function startFakeSupabase(db, users) {
     return clauses.length ? ` where ${clauses.join(' and ')}` : ''
   }
 
-  async function handle(req, url, raw) {
+  async function handle(req, url, raw, bytes) {
     if (url.pathname.startsWith('/auth/v1/')) {
       const token = req.headers.authorization?.replace('Bearer ', '')
       const user = users.get(token)
@@ -123,7 +123,7 @@ export async function startFakeSupabase(db, users) {
         return [200, JSON.parse(raw).paths.map((name) => (files.has(`${bucket}/${name}`)
           ? { path: name, error: null, signedURL: `/object/sign/${bucket}/${name}?token=local` } : { path: name, error: 'not_found', signedURL: null }))]
       }
-      files.set(path, raw.length)
+      files.set(path, { type: req.headers['content-type'] ?? 'application/octet-stream', body: bytes })
       return [200, { Key: path, Id: path }]
     }
     const body = raw ? JSON.parse(raw) : undefined
@@ -183,7 +183,7 @@ export async function startFakeSupabase(db, users) {
       rows = (await db.query(`delete from public.${id(table)} t${filter} returning to_jsonb(t) r`, args)).rows.map((x) => x.r)
     } else throw new Error(`Unsupported ${req.method} ${table}`)
 
-    if (req.method !== 'GET' && !prefer.includes('return=representation')) return [req.method === 'POST' ? 201 : 204]
+    if (!['GET', 'HEAD'].includes(req.method) && !prefer.includes('return=representation')) return [req.method === 'POST' ? 201 : 204]
     const shaped = await embed(rows, table, url.searchParams.get('select') ?? '*')
     if ((req.headers.accept ?? '').includes('vnd.pgrst.object')) {
       if (shaped.length !== 1) {
@@ -197,15 +197,23 @@ export async function startFakeSupabase(db, users) {
   const files = new Map()
   const problems = []
   const server = http.createServer(async (req, res) => {
-    const raw = await readBody(req)
+    const bytes = await readBody(req)
+    const raw = bytes.toString()
     const url = new URL(req.url, 'http://local')
+    const publicFile = files.get(decodeURIComponent(url.pathname.replace('/storage/v1/object/public/', '')))
+    if (req.method === 'GET' && publicFile) {
+      res.writeHead(200, { 'Content-Type': publicFile.type })
+      res.end(publicFile.body)
+      return
+    }
     let status, body, headers
     try {
-      ; [status, body, headers] = await handle(req, url, raw)
+      ; [status, body, headers] = await handle(req, url, raw, bytes)
     } catch (error) {
       status = 400
       body = { code: error.code ?? 'FAKE', message: error.message }
-      if (!error.code) problems.push(`${req.method} ${url.pathname}: ${error.message}`)
+      // 42P01 and 42703: a table or column that does not exist
+      if (!error.code || ['42P01', '42703'].includes(error.code)) problems.push(`${req.method} ${url.pathname}: ${error.message}`)
     }
     res.writeHead(status, { 'Content-Type': 'application/json', ...headers })
     res.end(body === undefined ? undefined : JSON.stringify(body))

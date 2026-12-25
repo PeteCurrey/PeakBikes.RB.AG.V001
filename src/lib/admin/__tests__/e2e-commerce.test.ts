@@ -9,10 +9,10 @@ import {
   type StockLevelState,
 } from '../inventory.ts'
 import {
-  calculateOrderTotals,
   computeOrderStatusAfterFulfilment,
   computePaymentStatusAfterRefund,
 } from '../orders.ts'
+import { computeOrderVat } from '../../checkout/vat.ts'
 import { reconcileExecutiveFinancials } from '../analytics.ts'
 import { evaluateDiscountEligibility } from '../marketing.ts'
 import { buildEnquiryCustomerDefaults, validateLeadTransition } from '../crm.ts'
@@ -55,12 +55,9 @@ test('E2E Commerce Lifecycle: Enquiry -> Lead -> Checkout -> Payment -> Partial 
   assert.equal(disc.valid, true)
   assert.equal(disc.discountAmountGbp, 120)
 
-  // 4. Checkout: calculate totals & reserve stock atomically
-  const totals = calculateOrderTotals([
-    { unitPriceGbp: 1200, qty: 1, taxRate: 0.2, discountGbp: disc.discountAmountGbp },
-  ])
-  assert.equal(totals.totalGbp, 1080)
-  assert.equal(totals.vatTotalGbp, 180)
+  // 4. Checkout: calculate VAT & reserve stock atomically
+  const vat = computeOrderVat([{ grossGbp: 1200, taxRate: 0.2 }], disc.discountAmountGbp, 0)
+  assert.equal(vat.totalVatGbp, 180)
 
   stock = reserveStock(stock, 1, 'ord-e2e-1').next
   assert.equal(stock.reserved, 1)

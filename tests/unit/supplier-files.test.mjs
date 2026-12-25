@@ -28,4 +28,7 @@ test('product rows need a real key, known columns and no repeats', () => {
   assert.deepEqual(fields('sku,cost\nA,4'), ['cost'])
   assert.deepEqual(fields('sku,barcode\nA,\nA,'), ['sku'])
   assert.deepEqual(fields('supplier_sku\nX1'), ['supplier'])
+  // A code with no VAT rate would stop the product being sold
+  assert.deepEqual(fields('sku,tax_class\nA,zero_rated'), ['tax_class'])
+  assert.deepEqual(fields('sku,tax_class\nA,zero_rated_0'), [])
 })

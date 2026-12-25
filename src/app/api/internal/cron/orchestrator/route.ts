@@ -6,12 +6,13 @@ import { canSendAutomationMessage } from '@/lib/admin/marketing'
 import { getChatbotSettings } from '@/lib/chatbot/settings'
 import { enforceAiDataRetention } from '@/lib/chatbot/retention'
 import { queueBookingReminders, queueServiceReminders, queueStockAlerts } from '@/lib/email/events'
+import { publishDueProducts } from '@/lib/admin/publish'
 import { deliverDueEmails } from '@/lib/email/outbox'
 
 /**
- * Consolidated 15-minute Vercel Hobby Cron Orchestrator:
+ * One scheduled job for everything. vercel.json runs it once a day, the most the Hobby plan allows:
  * 1. Releases expired checkout reservations (stock + discounts)
- * 2. Publishes scheduled CMS pages & revalidates sitemap
+ * 2. Publishes scheduled products and CMS pages & revalidates sitemap
  * 3. Claims & processes automation_queue jobs (SKIP LOCKED + consent check)
  */
 export async function GET(req: Request) {
@@ -46,7 +47,11 @@ async function handleOrchestrator(req: Request) {
   // 1. Expired reservations
   const { data: expiredCount } = await db.rpc('release_expired_order_reservations', { p_limit: 100 })
 
-  // 2. Scheduled CMS publications
+  // 2. Scheduled products, then scheduled pages and collections
+  const products = await publishDueProducts(db).catch((error) => {
+    console.error('[cron] scheduled products', error)
+    return { published: 0, returnedToDraft: 0, failed: true }
+  })
   const { data: cmsCount, error: cmsErr } = await db.rpc('process_scheduled_cms_publications')
   await db.from('cms_scheduled_jobs').insert({
     published_count: Number(cmsCount ?? 0),
@@ -117,6 +122,7 @@ async function handleOrchestrator(req: Request) {
     ok: true,
     stockAlertsQueued,
     expiredReservationsReleased: Number(expiredCount ?? 0),
+    products,
     cmsPagesPublished: Number(cmsCount ?? 0),
     automationsClaimed: items.length,
     skippedNoConsent,

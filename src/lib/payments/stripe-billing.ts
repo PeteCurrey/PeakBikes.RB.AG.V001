@@ -121,10 +121,9 @@ export async function processStripeSubscriptionEvent(
       .eq('id', planId)
       .maybeSingle()
 
-    const breakdown = computeSubscriptionVatBreakdown(
-      Number(plan?.price_gbp ?? 7.99),
-      Number(plan?.vat_rate ?? 0.2)
-    )
+    if (!plan) return { ok: false, error: 'Peak Club plan not found.' }
+
+    const breakdown = computeSubscriptionVatBreakdown(Number(plan.price_gbp), Number(plan.vat_rate))
 
     const coolingOffEnds = new Date(event.created * 1000 + 14 * 86_400_000).toISOString()
 
@@ -142,7 +141,7 @@ export async function processStripeSubscriptionEvent(
           stripe_subscription_id: stripeSubId,
           stripe_checkout_session_id: session.id,
           status: initialStatus,
-          billing_interval: plan?.billing_interval ?? 'month',
+          billing_interval: plan.billing_interval,
           gross_amount_gbp: breakdown.grossAmountGbp,
           vat_amount_gbp: breakdown.vatAmountGbp,
           net_amount_gbp: breakdown.netAmountGbp,
@@ -193,10 +192,8 @@ export async function processStripeSubscriptionEvent(
     event.type === 'customer.subscription.updated' ||
     event.type === 'customer.subscription.deleted'
   ) {
-    const subObj = event.data.object as Stripe.Subscription & {
-      current_period_start?: number
-      current_period_end?: number
-    }
+    const subObj = event.data.object as Stripe.Subscription
+    const item = subObj.items?.data[0]
     const { data: existingSub } = await db
       .from('customer_subscriptions')
       .select('id, customer_id, status, last_stripe_event_created_at')
@@ -230,12 +227,9 @@ export async function processStripeSubscriptionEvent(
         ? 'canceled'
         : mapStripeSubscriptionStatus(subObj.status)
 
-    const periodStart = subObj.current_period_start
-      ? new Date(subObj.current_period_start * 1000).toISOString()
-      : null
-    const periodEnd = subObj.current_period_end
-      ? new Date(subObj.current_period_end * 1000).toISOString()
-      : null
+    // Stripe keeps the billing period on the item, not on the subscription
+    const periodStart = item?.current_period_start ? new Date(item.current_period_start * 1000).toISOString() : null
+    const periodEnd = item?.current_period_end ? new Date(item.current_period_end * 1000).toISOString() : null
 
     const graceEnd =
       mappedStatus === 'past_due'
@@ -243,10 +237,23 @@ export async function processStripeSubscriptionEvent(
         : null
 
     if (existingSub) {
+      // After a switch between monthly and annual, the record must show the new plan and price
+      const { data: plan } = item?.price?.id
+        ? await db.from('membership_plans').select('id, billing_interval, price_gbp, vat_rate').eq('stripe_price_id', item.price.id).maybeSingle()
+        : { data: null }
+      const price = plan && computeSubscriptionVatBreakdown(Number(plan.price_gbp), Number(plan.vat_rate))
+
       await db
         .from('customer_subscriptions')
         .update({
           status: mappedStatus,
+          ...(plan && price && {
+            plan_id: plan.id,
+            billing_interval: plan.billing_interval,
+            gross_amount_gbp: price.grossAmountGbp,
+            vat_amount_gbp: price.vatAmountGbp,
+            net_amount_gbp: price.netAmountGbp,
+          }),
           current_period_start: periodStart,
           current_period_end: periodEnd,
           grace_period_ends_at: graceEnd,
@@ -275,11 +282,9 @@ export async function processStripeSubscriptionEvent(
   }
 
   if (event.type === 'invoice.paid' || event.type === 'invoice.payment_failed') {
-    const invoice = event.data.object as Stripe.Invoice & { subscription?: string | { id: string } | null }
-    const stripeSubId =
-      typeof invoice.subscription === 'string'
-        ? invoice.subscription
-        : invoice.subscription?.id ?? null
+    const invoice = event.data.object as Stripe.Invoice
+    const invoiced = invoice.parent?.subscription_details?.subscription
+    const stripeSubId = typeof invoiced === 'string' ? invoiced : invoiced?.id ?? null
     if (!stripeSubId) return { ok: true, ignored: true }
 
     const { data: existingSub } = await db

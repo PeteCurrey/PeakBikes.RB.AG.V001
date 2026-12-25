@@ -1,14 +1,16 @@
 import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import Stripe from 'stripe'
 import { chromium } from '@playwright/test'
 import { SITE } from '../support/ports.mjs'
 import { basket, openPage, startSite } from '../support/site.mjs'
 
-let site, cat, supabase, providers, adminCookie, q, one, api, webhook, sessionOf, intent, pay, emails, orderRow, held
+let site, cat, supabase, providers, adminCookie, q, one, api, webhook, sessionOf, intent, pay, emails, orderRow, held, customer
 
 before(async () => {
   site = await startSite()
-  ;({ cat, supabase, providers, adminCookie, q, one, api, webhook, sessionOf, intent, pay, emails, orderRow, held } = site)
+  ;({ cat, supabase, providers, adminCookie, q, one, api, webhook, sessionOf, intent, pay, emails, orderRow, held, customer } = site)
 })
 after(() => site?.stop())
 
@@ -112,6 +114,20 @@ test('zero-rated goods carry no VAT', async () => {
   await webhook('checkout.session.expired', sessionOf(r.order.id))
 })
 
+test('goods with no VAT rate are refused, and nothing is held', async () => {
+  const before = await held(cat.helmet)
+  const setClass = (code) => q(`update products set tax_class=$1 where id=(select product_id from product_variants where id=$2)`, [code, cat.helmet])
+  await setClass('zero_rated')
+  try {
+    const r = await api('/api/checkout', basket([{ variantId: cat.small, qty: 1 }, { variantId: cat.helmet, qty: 1 }]))
+    assert.deepEqual([r.status, r.code], [422, 'not_for_sale'])
+    assert.match(r.error, /Test Helmet/)
+    assert.equal(await held(cat.helmet), before)
+  } finally {
+    await setClass('zero_rated_0')
+  }
+})
+
 test('Stripe failure: clear error, nothing held', async () => {
   const before = await held(cat.helmet)
   providers.state.failStripe = true
@@ -198,6 +214,67 @@ test('rate limits hold', async () => {
   let last
   for (let i = 0; i < 6; i++) last = await api('/api/inquiries', { name: 'A', email: `r${i}@example.com`, subject: `S${i}`, message: 'M' }, { headers })
   assert.equal(last.status, 429)
+})
+
+test('the till: right VAT, a hold that ends, and nothing held when the reader is off', async () => {
+  const sell = (items, key = randomUUID()) => api('/api/admin/pos/checkout', { idempotencyKey: key, readerId: 'tmr_1', items }, { cookie: adminCookie })
+  await q('update inventory_levels set on_hand = on_hand + 5')
+  const before = [await held(cat.small), await held(cat.helmet)]
+  const key = randomUUID()
+  const items = [{ variantId: cat.small, qty: 1 }, { variantId: cat.helmet, qty: 1 }]
+  const sale = await sell(items, key)
+  assert.equal(sale.status, 201, sale.error)
+  // £20 jersey at 20% and a £30 zero-rated helmet
+  assert.deepEqual([Number(sale.order.total_gbp), Number(sale.order.vat_total_gbp)], [50, 3.33])
+  assert.equal(providers.state.tillPayments.at(-1).amount, 5000)
+  assert.ok(new Date(sale.order.reservation_expires_at) > new Date())
+  assert.equal((await sell(items, key)).order.id, sale.order.id)
+  assert.equal(providers.state.tillPayments.length, 1)
+
+  providers.state.failReader = true
+  const failed = await sell([{ variantId: cat.small, qty: 1 }])
+  providers.state.failReader = false
+  assert.equal(failed.status, 502)
+  assert.match(failed.error, /nothing was charged/)
+  assert.equal(providers.state.tillPayments.at(-1).status, 'canceled')
+  assert.equal(await held(cat.small), before[0] + 1)
+
+  // Nobody presents a card: the stock comes back
+  await q(`update orders set reservation_expires_at = now() - interval '1 minute' where id=$1`, [sale.order.id])
+  await one('select release_expired_order_reservations(10)')
+  assert.deepEqual([await held(cat.small), await held(cat.helmet)], before)
+
+  const draft = await one(`insert into products (slug, name, product_type, price_gbp) values ('draft-pump', 'Draft Pump', 'accessory', 9) returning id`)
+  const variant = await one(`insert into product_variants (product_id, sku, title, price_gbp) values ($1, 'DP-1', 'Default', 9) returning id`, [draft])
+  assert.match((await sell([{ variantId: variant, qty: 1 }])).error, /Draft Pump is not on sale/)
+})
+
+test('Peak Club: renewals, failed payments and a change of plan are recorded', async () => {
+  const member = await customer('member@example.com')
+  await q(`update membership_plans set stripe_price_id = 'price_' || billing_interval`)
+  const [plan] = await q(`select id from membership_plans where billing_interval='month'`)
+  let n = 0
+  const send = (type, object) => {
+    const payload = JSON.stringify({ id: `evt_club_${++n}`, object: 'event', type, created: Math.floor(Date.now() / 1000) + n, data: { object } })
+    const signature = new Stripe('sk_test_local').webhooks.generateTestHeaderString({ payload, secret: 'whsec_local' })
+    return api('/api/webhooks/subscriptions', payload, { headers: { 'stripe-signature': signature } })
+  }
+  const record = async () => (await q(`select status, billing_interval, gross_amount_gbp::float price, current_period_end from customer_subscriptions where customer_id=$1`, [member.id]))[0]
+  const session = (planId) => ({ id: 'cs_club', object: 'checkout.session', mode: 'subscription', payment_status: 'paid', subscription: 'sub_1', customer: 'cus_1', metadata: { peak_customer_id: member.id, peak_plan_id: planId } })
+  assert.equal((await send('checkout.session.completed', session(randomUUID()))).status, 400)
+  assert.equal((await send('checkout.session.completed', session(plan.id))).ok, true)
+  assert.deepEqual(await record(), { status: 'active', billing_interval: 'month', price: 7.99, current_period_end: null })
+
+  const invoice = { id: 'in_1', object: 'invoice', amount_paid: 799, parent: { type: 'subscription_details', subscription_details: { subscription: 'sub_1' } } }
+  await send('invoice.payment_failed', { ...invoice, amount_paid: 0 })
+  assert.equal((await record()).status, 'past_due')
+  await send('invoice.paid', invoice)
+  assert.equal((await record()).status, 'active')
+
+  const end = Math.floor(Date.now() / 1000) + 365 * 86_400
+  await send('customer.subscription.updated', { id: 'sub_1', object: 'subscription', status: 'active', metadata: {}, items: { data: [{ id: 'si_1', price: { id: 'price_year' }, current_period_start: end - 100, current_period_end: end }] } })
+  const now = await record()
+  assert.deepEqual([now.billing_interval, now.price, new Date(now.current_period_end).getTime()], ['year', 79, end * 1000])
 })
 
 test('in the browser: choose, add, pay, and the basket empties', async (t) => {

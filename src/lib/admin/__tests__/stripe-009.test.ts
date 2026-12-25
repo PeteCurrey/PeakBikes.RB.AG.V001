@@ -8,7 +8,6 @@ import {
   isStripeTestModeConfigured,
 } from '../../payments/stripe-client.ts'
 import { constructStripeSubscriptionEvent } from '../../payments/stripe-subscription-verify.ts'
-import { calculateOrderTotals } from '../orders.ts'
 
 const TEST_SECRET = 'whsec_cd009_test_secret_1234567890'
 const ORDER_UUID = '11111111-1111-4111-8111-111111111111'
@@ -137,17 +136,13 @@ test('CD009: live Stripe keys are rejected in sandbox/staging mode', () => {
   }
 })
 
-test('CD009: UK 20% VAT order totals and Stripe pence line items reconcile exactly', () => {
-  const totals = calculateOrderTotals([{ unitPriceGbp: 1200, qty: 1, taxRate: 0.2 }])
-  assert.equal(totals.totalGbp, 1200)
-  assert.equal(totals.vatTotalGbp, 200)
-
+test('CD009: Stripe pence line items add up to the order total', () => {
   const lines = buildOrderCheckoutLineItems({
     orderNumber: 'PB-009001',
-    totalGbp: totals.totalGbp,
-    subtotalGbp: totals.subtotalGbp,
-    shippingTotalGbp: totals.shippingTotalGbp,
-    discountTotalGbp: totals.discountTotalGbp,
+    totalGbp: 1200,
+    subtotalGbp: 1200,
+    shippingTotalGbp: 0,
+    discountTotalGbp: 0,
     items: [
       {
         product_name: 'Peak Trail Carbon',

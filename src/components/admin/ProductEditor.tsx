@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import { PublishAtField, toLocalInput } from '@/components/admin/PublishAtField'
 import { SHIPPING_CLASSES } from '@/config/delivery'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -18,6 +19,7 @@ import {
   PRODUCT_TYPES,
   PRODUCT_SUBTYPES,
   PRODUCT_STATUSES,
+  TAX_CLASSES,
   SPEC_TEMPLATES,
   GEOMETRY_FIELDS,
   type ProductType,
@@ -91,12 +93,13 @@ export function ProductEditor({
   const [productType, setProductType] = useState<ProductType>(initialProduct?.product_type ?? 'bicycle')
   const [subtype, setSubtype] = useState<string>(initialProduct?.subtype ?? 'full-suspension')
   const [brandId, setBrandId] = useState<string>(initialProduct?.brand_id ?? '')
+  // The main category comes first. An imported product has only that one.
   const [categoryIds, setCategoryIds] = useState<string[]>(
-    (initialProduct?.product_categories ?? []).map((c: any) => c.category_id)
+    [...new Set<string>([initialProduct?.category_id, ...(initialProduct?.product_categories ?? []).map((c: any) => c.category_id)].filter(Boolean))]
   )
   const [status, setStatus] = useState<ProductStatus>(initialProduct?.status ?? 'draft')
   const [scheduledAt, setScheduledAt] = useState<string>(
-    initialProduct?.scheduled_publish_at ? initialProduct.scheduled_publish_at.slice(0, 16) : ''
+    toLocalInput(initialProduct?.scheduled_publish_at)
   )
   const [priceGbp, setPriceGbp] = useState<number>(Number(initialProduct?.price_gbp ?? 0))
   const [compareAtGbp, setCompareAtGbp] = useState<string>(
@@ -540,24 +543,13 @@ export function ProductEditor({
                   onChange={(e) => setTaxClass(e.target.value)}
                   className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink"
                 >
-                  <option value="standard_vat_20">UK Standard VAT (20%)</option>
-                  <option value="zero_rated_0">Zero-Rated (0% — Helmets/Kids)</option>
-                  <option value="exempt">Exempt</option>
+                  {!TAX_CLASSES.some((c) => c.value === taxClass) && <option value={taxClass}>{taxClass} (no VAT rate: choose another)</option>}
+                  {TAX_CLASSES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                 </select>
               </div>
             </div>
 
-            {status === 'scheduled' && (
-              <div>
-                <label className="block text-xs text-body mb-1">Scheduled Publish Date/Time</label>
-                <input
-                  type="datetime-local"
-                  value={scheduledAt}
-                  onChange={(e) => setScheduledAt(e.target.value)}
-                  className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink"
-                />
-              </div>
-            )}
+            {status === 'scheduled' && <PublishAtField value={scheduledAt} onChange={setScheduledAt} />}
 
             <label className="flex items-center gap-2 text-xs text-body pt-1">
               <input

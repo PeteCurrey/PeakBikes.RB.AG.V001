@@ -36,7 +36,7 @@ export async function seedCatalogue(db) {
   await db.exec(`
     insert into products (id, slug, name, product_type, status, price_gbp, in_stock, tax_class) values
       ('10000000-0000-4000-8000-000000000001','test-jersey','Test Jersey','accessory','published',20,true,'standard_vat_20'),
-      ('10000000-0000-4000-8000-000000000002','test-helmet','Test Helmet','accessory','published',30,true,'zero_rated');
+      ('10000000-0000-4000-8000-000000000002','test-helmet','Test Helmet','accessory','published',30,true,'zero_rated_0');
     insert into product_variants (id, product_id, sku, title, price_gbp, option_values) values
       ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','TJ-S','S',20,'{"size":"S"}'),
       ('20000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','TJ-L','L',25,'{"size":"L"}'),
