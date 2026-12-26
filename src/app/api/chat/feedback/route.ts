@@ -1,3 +1,4 @@
+import { getClientIp } from '@/lib/rate-limit'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createKeyedSessionHash } from '@/lib/chatbot/retention'
@@ -22,11 +23,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: 'Invalid feedback payload' }, { status: 400 })
   }
 
-  const ip =
-    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    req.headers.get('x-real-ip') ||
-    'unknown'
-  const sessionHash = createKeyedSessionHash(ip)
+  const sessionHash = createKeyedSessionHash(getClientIp(req))
 
   if (isSupabaseConfigured()) {
     const db = createSupabaseServiceClient()

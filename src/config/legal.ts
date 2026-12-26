@@ -33,8 +33,8 @@ export function isVatRegistered(): boolean {
 /** Companies the code actually sends personal data to. */
 export const PUBLIC_SUBPROCESSOR_REGISTER: SubprocessorEntry[] = [
   {
-    id: 'vercel',
-    name: 'Vercel',
+    id: 'cloudflare',
+    name: 'Cloudflare',
     category: 'Website hosting',
     purpose: 'Runs the website and handles each request to it',
   },

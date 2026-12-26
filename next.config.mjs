@@ -34,7 +34,7 @@ const nextConfig = {
         }],
       },
       // Search engines should only ever list the real domain
-      { source: '/:path*', has: [{ type: 'host', value: '.*\\.vercel\\.app' }], headers: noIndex },
+      { source: '/:path*', has: [{ type: 'host', value: '.*\\.(vercel\\.app|workers\\.dev)' }], headers: noIndex },
       ...(isTestDeployment ? [{ source: '/:path*', headers: noIndex }] : []),
     ]
   },

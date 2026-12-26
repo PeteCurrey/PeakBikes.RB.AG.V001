@@ -72,9 +72,11 @@ test('unknown pages are real 404s, and empty or filtered lists stay out of searc
   assert.match(robots, new RegExp(`Sitemap: ${BUILT}/sitemap.xml`))
 })
 
-test('a vercel.app address is never listed', async () => {
-  const header = await new Promise((resolve, reject) => http.get({ host: '127.0.0.1', port: SITE_PORT, path: '/', headers: { host: 'peak-bikes.vercel.app' } }, (res) => { res.resume(); resolve(res.headers['x-robots-tag']) }).on('error', reject))
-  assert.equal(header, 'noindex, nofollow')
+test('a hosting address is never listed', async () => {
+  for (const host of ['peak-bikes.vercel.app', 'peak-bikes.example.workers.dev']) {
+    const header = await new Promise((resolve, reject) => http.get({ host: '127.0.0.1', port: SITE_PORT, path: '/', headers: { host } }, (res) => { res.resume(); resolve(res.headers['x-robots-tag']) }).on('error', reject))
+    assert.equal(header, 'noindex, nofollow')
+  }
 })
 
 test('structured data matches the page and claims no rating without a review', async () => {

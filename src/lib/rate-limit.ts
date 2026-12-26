@@ -3,6 +3,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 export function getClientIp(req: Request): string {
   return (
+    // Set by Cloudflare itself. Visitors can put anything in the first x-forwarded-for entry.
+    req.headers.get('cf-connecting-ip') ||
     req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
     req.headers.get('x-real-ip') ||
     'unknown'

@@ -10,7 +10,7 @@ import { publishDueProducts } from '@/lib/admin/publish'
 import { deliverDueEmails } from '@/lib/email/outbox'
 
 /**
- * One scheduled job for everything. vercel.json runs it once a day, the most the Hobby plan allows:
+ * One scheduled job for everything. wrangler.jsonc (Cloudflare) and vercel.json (Vercel) each run it once a day:
  * 1. Releases expired checkout reservations (stock + discounts)
  * 2. Publishes scheduled products and CMS pages & revalidates sitemap
  * 3. Claims & processes automation_queue jobs (SKIP LOCKED + consent check)

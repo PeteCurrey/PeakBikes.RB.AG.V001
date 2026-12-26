@@ -40,3 +40,8 @@ test-results/
 .tmp-cd010-screenshots/
 .vercel
 .env*
+
+# Cloudflare build output and local secrets
+.open-next/
+.wrangler/
+.dev.vars*
