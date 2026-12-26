@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { isMobileServiceLive } from '@/config/facts'
+import { isMobileServiceLive, isWorkshopBookingOpen } from '@/config/facts'
 import { getCustomerSessionContext } from '@/lib/customer/auth'
 import { emailBooking } from '@/lib/email/events'
 import { getClientIp, isRateLimited } from '@/lib/rate-limit'
@@ -24,6 +24,10 @@ export async function POST(req: Request) {
   }
   if (input.channel === 'mobile' && !isMobileServiceLive()) {
     return fail(409, 'Mobile bookings are not open yet. You can book our workshop instead.', 'MOBILE_CLOSED')
+  }
+
+  if (input.channel === 'workshop' && !isWorkshopBookingOpen()) {
+    return fail(409, 'Online booking is not open yet.', 'WORKSHOP_CLOSED')
   }
 
   const session = await getCustomerSessionContext()

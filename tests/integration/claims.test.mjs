@@ -1,4 +1,4 @@
-/** Walks the built site as a customer sees it, with the mobile service switched off (the default). */
+/** Walks the built site as a customer sees it, with workshop and mobile bookings switched off (the default). */
 import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { UNPROVEN_CLAIMS } from '../../src/config/claims.ts'
@@ -19,7 +19,7 @@ before(async () => {
        on conflict (slug) do update set is_active=true, publication_status='published', description=excluded.description`, [slug, name])
   }
   supabase = await startFakeSupabase(db, new Map())
-  server = await startServer({ MOBILE_SERVICE_LIVE: '' })
+  server = await startServer({ MOBILE_SERVICE_LIVE: '', WORKSHOP_BOOKING_OPEN: '' })
 })
 after(async () => {
   // Keeps the site up for screenshots when asked.
@@ -98,4 +98,17 @@ test('policies show links, not addresses', async () => {
     assert.doesNotMatch(text, /\(\/(info|legal)\//, slug)
     assert.match(html, /<a [^>]*href="\/info\/contact"[^>]*>contact page<\/a>/, slug)
   }
+})
+
+test('workshop booking stays closed until it is switched on', async () => {
+  assert.match(await (await get('/services/workshop-booking')).text(), /Online booking is not open yet/)
+  assert.equal((await get('/api/services/slots?channel=workshop&service=standard-service')).status, 409)
+  assert.equal((await fetch(SITE + '/api/services/photos', { method: 'POST', headers: { 'x-forwarded-for': '10.9.0.2' } })).status, 409)
+  const day = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10)
+  const res = await fetch(SITE + '/api/services/bookings', {
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '10.9.0.2' },
+    body: JSON.stringify({ channel: 'workshop', services: ['standard-service'], customerName: 'Test Rider', customerEmail: 'rider@example.com', customerPhone: '07000000000', bikeType: 'mountain', requestedDate: day }),
+  })
+  const body = await res.json()
+  assert.deepEqual([res.status, body.code], [409, 'WORKSHOP_CLOSED'], JSON.stringify(body))
 })

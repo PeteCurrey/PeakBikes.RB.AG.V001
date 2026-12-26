@@ -79,7 +79,7 @@
 
 - **Production history may not match these file names.** The base tables came from the old `supabase/schema.sql`, applied outside the migration history. Never run `supabase db push` against production until its history has been compared and reconciled.
 - **`202612230001_safe_checkout.sql` must be applied before the code that uses it is deployed.** Checkout, payment webhooks, bookings and enquiries depend on it.
-- **`202612220003_services_operationalisation_017.sql`** was already run on production by hand, under the name `202612220002_services_operationalisation_017.sql`.
+- **Production is up to date to `202612240003`, with the workshop price list, as of 26 December 2026.** `202612220003` had not been run before then, despite an earlier note here. The five files run that day are recorded in the history by their version numbers; older entries do not match these file names.
 - **`supabase/apply_all.sql` is an old combined copy** and now refuses to run. For a new environment, run the files in this folder instead.
 
 - **Migration History Tracking:** If deploying via `supabase db push`, the Supabase CLI tracks applied timestamps in `supabase_migrations.schema_migrations`. If you run the files by hand in the SQL Editor instead, record their versions there before using `supabase db push`.

@@ -80,6 +80,7 @@ Orders, bookings, enquiries and the newsletter queue their emails in `email_outb
 Cloudflare builds and deploys the `cloudflare-deploy` branch to the Worker `peak-bikes` on every push.
 
 - Build command `npm run build:cloudflare`, deploy command `npx wrangler deploy`. Run it locally with `npm run preview:cloudflare`.
-- It is a test site: production Supabase and live Stripe keys are refused, and `workers.dev` addresses are hidden from search.
-- `NEXT_PUBLIC_*` values are fixed when the site is built, so add them under Settings → Builds as well as Variables and secrets. Add every other key under Variables and secrets only.
+- It uses the production Supabase project, because there is no staging project. Live Stripe keys are refused, and `workers.dev` addresses are hidden from search.
+- Workshop booking is closed until `WORKSHOP_BOOKING_OPEN` is `true`.
+- `NEXT_PUBLIC_*` values are fixed when the site is built, so add them under Settings → Builds. Add every other key under Settings → Variables and secrets.
 - The daily job runs at 03:00 UTC once `CRON_SECRET` is set.

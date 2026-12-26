@@ -19,5 +19,6 @@ export const localEnv = {
   EMAIL_TEST_RECIPIENT: 'inbox@example.com',
   CRON_SECRET: 'local-cron',
   MOBILE_SERVICE_LIVE: 'true',
+  WORKSHOP_BOOKING_OPEN: 'true',
   NEXT_PUBLIC_GA_MEASUREMENT_ID: 'G-TEST',
 }

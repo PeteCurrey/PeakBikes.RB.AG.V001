@@ -26,3 +26,11 @@ test('Staging, test keys and an empty environment are allowed', () => {
     'build'
   )
 })
+
+test('Only the Cloudflare site build may use the production database, and never live Stripe keys', () => {
+  const build = { NEXT_PUBLIC_SUPABASE_URL: PRODUCTION_URL, WORKERS_CI: '1', WORKERS_CI_BRANCH: 'cloudflare-deploy' }
+  assertNotProduction(build, 'build')
+  assert.throws(() => assertNotProduction({ ...build, WORKERS_CI_BRANCH: 'main' }, 'build'))
+  assert.throws(() => assertNotProduction({ ...build, WORKERS_CI: undefined }, 'build'))
+  assert.throws(() => assertNotProduction({ ...build, STRIPE_SECRET_KEY: 'sk_live_example' }, 'build'), /STRIPE_SECRET_KEY/)
+})

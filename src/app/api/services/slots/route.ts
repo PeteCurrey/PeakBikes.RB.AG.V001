@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { isMobileServiceLive } from '@/config/facts'
+import { isMobileServiceLive, isWorkshopBookingOpen } from '@/config/facts'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { getFreeSlots } from '@/lib/services/slots'
 import { prepareWork } from '@/lib/services/work'
@@ -12,6 +12,9 @@ export async function GET(req: Request) {
   const channel = params.get('channel') === 'mobile' ? 'mobile' : 'workshop'
   if (channel === 'mobile' && !isMobileServiceLive()) {
     return NextResponse.json({ ok: false, error: 'Mobile bookings are not open yet.' }, { status: 409 })
+  }
+  if (channel === 'workshop' && !isWorkshopBookingOpen()) {
+    return NextResponse.json({ ok: false, error: 'Online booking is not open yet.' }, { status: 409 })
   }
   const from = params.get('from')
 

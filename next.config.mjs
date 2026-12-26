@@ -1,7 +1,7 @@
 import { assertNotProduction } from './scripts/guard-production.mjs'
 import { contentSecurityPolicy, SECURITY_HEADERS } from './src/config/security.mjs'
 
-// Only the live Vercel deployment may use the production database and live Stripe keys.
+// Only the live Vercel deployment may use live Stripe keys. It and the Cloudflare site may use the production database.
 if (process.env.VERCEL_ENV !== 'production') {
   assertNotProduction(process.env, 'start or build outside the live deployment')
 }

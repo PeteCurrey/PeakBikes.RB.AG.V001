@@ -43,6 +43,14 @@ export function isMobileServiceLive(): boolean {
   return process.env.MOBILE_SERVICE_LIVE === 'true'
 }
 
+/**
+ * Online workshop bookings stay closed until Pete opens them with WORKSHOP_BOOKING_OPEN=true.
+ * Server only: pass the answer to client components.
+ */
+export function isWorkshopBookingOpen(): boolean {
+  return process.env.WORKSHOP_BOOKING_OPEN === 'true'
+}
+
 /** S44 is not covered, so this list is never shortened to a range. */
 export const MOBILE_POSTCODES = ['S40', 'S41', 'S42', 'S43', 'S45', 'DE4', 'DE45'] as const
 

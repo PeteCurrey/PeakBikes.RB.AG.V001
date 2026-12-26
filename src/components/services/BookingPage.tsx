@@ -1,5 +1,7 @@
 import React from 'react'
 import { BookingForm } from './BookingForm'
+import { isWorkshopBookingOpen } from '@/config/facts'
+import { Link } from '@/lib/next-link'
 import { getServiceCategories, getWorkshopServices } from '@/lib/services/catalog'
 import type { ServiceChannel } from '@/lib/services/shared'
 import { getFormCustomer } from '@/lib/services/bikes'
@@ -10,6 +12,13 @@ export interface BookingQuery { service?: string | string[]; plan?: string; post
 
 /** Loads everything the booking form needs. Shared by the workshop and mobile pages. */
 export async function BookingPage({ channel, query }: { channel: ServiceChannel; query: BookingQuery }) {
+  if (channel === 'workshop' && !isWorkshopBookingOpen()) {
+    return (
+      <p className="text-lg text-body">
+        Online booking is not open yet. You can still see <Link href="/services" className="font-semibold text-brand underline">what we do and what it costs</Link>.
+      </p>
+    )
+  }
   const db = createSupabaseServiceClient()
   const unavailable = <p className="text-lg text-body">Online booking is unavailable at the moment. Please try again shortly.</p>
   if (!db) return unavailable
