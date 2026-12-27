@@ -42,9 +42,9 @@ const EQUIPMENT = [
 ]
 
 const GUIDES = [
-  { eyebrow: 'Sizing and geometry', title: 'Frame sizing and reach guide', text: 'Understand reach, stack, standover and suspension travel before you choose a frame.', href: '/info/advice' },
-  { eyebrow: 'Help me choose', title: 'Bike finder', text: 'Say how you ride and how tall you are, and see what suits you from the shop.', href: '/bikes/finder' },
-  { eyebrow: 'Delivery and returns', title: 'Before you order', text: 'What delivery costs, how long it takes and how to send something back.', href: '/legal/shipping-delivery' },
+  { eyebrow: 'Sizing and geometry', title: 'Frame sizing and reach guide', text: 'Understand reach, stack, standover and suspension travel before you choose a frame.', href: '/info/advice', media: MEDIA_REGISTRY.riderTrail },
+  { eyebrow: 'Help me choose', title: 'Bike finder', text: 'Say how you ride and how tall you are, and see what suits you from the shop.', href: '/bikes/finder', media: MEDIA_REGISTRY.heroMain },
+  { eyebrow: 'Delivery and returns', title: 'Before you order', text: 'What delivery costs, how long it takes and how to send something back.', href: '/legal/shipping-delivery', media: MEDIA_REGISTRY.componentsDetail },
 ]
 
 function Heading({ eyebrow, title, href, linkText }) {
@@ -241,21 +241,51 @@ export function MobileSection({ live }) {
   )
 }
 
+/**
+ * A picture card. The picture is always there, so touch screens see it too; pointing at
+ * the card or tabbing to it lifts the shade and shows more of the picture.
+ */
+function RevealCard({ to, media, eyebrow, title, text, cta, icon: Icon, tone = 'night' }) {
+  const brand = tone === 'brand'
+  return (
+    <Link to={to} className={`group relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded p-7 lg:min-h-[440px] ${brand ? 'bg-brand-dark' : 'bg-night'}`}>
+      <span className={`absolute inset-0 transition duration-700 ease-out motion-reduce:transition-none motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105 ${brand ? 'opacity-40 group-hover:opacity-90 group-focus-visible:opacity-90' : ''}`}>
+        <Cover media={media} sizes="(max-width: 767px) 100vw, 33vw" />
+      </span>
+      <span aria-hidden="true" className={`absolute inset-0 bg-gradient-to-t ${brand ? 'from-brand-dark via-brand-dark/80 to-transparent' : 'from-night via-night/65 to-transparent'}`} />
+      <span aria-hidden="true" className={`absolute inset-0 transition-opacity duration-500 group-hover:opacity-0 group-focus-visible:opacity-0 ${brand ? 'bg-brand-dark/30' : 'bg-night/15'}`} />
+      {media.isConceptVisualisation && <ConceptLabel className="right-3 top-3" />}
+      {Icon && (
+        <span aria-hidden="true" className="absolute left-7 top-7 flex h-12 w-12 items-center justify-center rounded bg-white text-brand-dark">
+          <Icon size={22} />
+        </span>
+      )}
+      <span className="relative">
+        {eyebrow && <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-sage">{eyebrow}</span>}
+        <span className="mt-2 block text-2xl font-medium text-white">{title}</span>
+        <span className="mt-2 block text-base text-on-dark">{text}</span>
+        <span className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded border border-white/60 px-4 text-sm font-semibold text-white transition-colors group-hover:bg-white group-hover:text-ink group-focus-visible:bg-white group-focus-visible:text-ink">
+          {cta} <ArrowRight size={14} />
+        </span>
+      </span>
+    </Link>
+  )
+}
+
 export function RiderResources() {
   return (
-    <section aria-label="Advice and guides" className="border-b border-line bg-page py-14 lg:py-20">
+    <section aria-label="Advice and guides" className="bg-sage py-14 lg:py-24">
       <div className="wrap">
-        <Heading eyebrow="Advice and guides" title="Rider resources" href="/info/advice" linkText="Sizing advice" />
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <div>
+            <p className="eyebrow mb-2 !text-brand-dark">Advice and guides</p>
+            <h2 className="title-section text-ink">Rider resources</h2>
+          </div>
+          <Link to="/info/advice" className="btn btn-secondary">Sizing advice <ArrowRight size={16} /></Link>
+        </div>
+        <div className="grid gap-5 md:grid-cols-3">
           {GUIDES.map((guide) => (
-            <Link key={guide.title} to={guide.href} className="group flex flex-col justify-between rounded border border-line bg-surface p-7 transition-colors hover:border-brand">
-              <span>
-                <span className="eyebrow">{guide.eyebrow}</span>
-                <span className="mt-2 block text-xl font-medium text-ink group-hover:text-brand">{guide.title}</span>
-                <span className="mt-2.5 block text-base text-body">{guide.text}</span>
-              </span>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">Read more <ArrowRight size={14} /></span>
-            </Link>
+            <RevealCard key={guide.title} to={guide.href} media={guide.media} eyebrow={guide.eyebrow} title={guide.title} text={guide.text} cta="Read more" />
           ))}
         </div>
       </div>
@@ -266,33 +296,27 @@ export function RiderResources() {
 export function WhyShop() {
   const { delivery } = useStorefrontCatalogue()
   const cards = [
-    { icon: Wrench, title: 'A workshop behind the shop', text: 'Book a service or repair online. We ask before doing any extra work.', href: '/services', cta: 'Explore servicing' },
-    { icon: Bike, title: 'Fit it for me', text: 'Buy a part and add fitting at our Chesterfield workshop in one basket.', href: '/components', cta: 'Shop components' },
+    { icon: Wrench, title: 'A workshop behind the shop', text: 'Book a service or repair online. We ask before doing any extra work.', href: '/services', cta: 'Explore servicing', media: MEDIA_REGISTRY.staffOperations },
+    { icon: Bike, title: 'Fit it for me', text: 'Buy a part and add fitting at our Chesterfield workshop in one basket.', href: '/components', cta: 'Shop components', media: MEDIA_REGISTRY.supplierWorkshop },
     {
       icon: Package,
       title: 'Delivery and returns',
       text: delivery?.freeFromGbp > 0 ? `Free delivery on small parcels from £${delivery.freeFromGbp}. Read the returns terms before you order.` : 'See delivery charges and returns terms before you order.',
       href: '/legal/shipping-delivery',
       cta: 'Delivery and returns',
+      media: MEDIA_REGISTRY.ridingExperience,
     },
   ]
   return (
-    <section aria-label="Why shop with us" className="bg-surface py-14 lg:py-20">
+    <section aria-label="Why shop with us" className="bg-night py-14 lg:py-24">
       <div className="wrap">
         <div className="mb-10 text-center">
-          <p className="eyebrow">Our services</p>
-          <h2 className="title-section mt-2">Why shop with Peak Bikes?</h2>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-light">Our services</p>
+          <h2 className="title-section mt-2 text-white">Why shop with Peak Bikes?</h2>
         </div>
-        <div className="grid gap-6 md:grid-cols-3">
-          {cards.map(({ icon: Icon, title, text, href, cta }) => (
-            <div key={title} className="flex flex-col items-start rounded border border-line bg-page p-7">
-              <span className="mb-5 flex h-11 w-11 items-center justify-center rounded border border-brand/25 bg-sage/60 text-brand"><Icon size={20} /></span>
-              <h3 className="text-xl font-medium text-ink">{title}</h3>
-              <p className="mt-2 flex-1 text-base text-body">{text}</p>
-              <Link to={href} className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-brand underline-offset-4 hover:underline">
-                {cta} <ArrowRight size={14} />
-              </Link>
-            </div>
+        <div className="grid gap-5 md:grid-cols-3">
+          {cards.map((card) => (
+            <RevealCard key={card.title} tone="brand" to={card.href} media={card.media} icon={card.icon} title={card.title} text={card.text} cta={card.cta} />
           ))}
         </div>
       </div>
@@ -307,14 +331,14 @@ export function Ribbon() {
   const list = (copy) => (
     <ul aria-hidden={copy || undefined} className={`flex shrink-0 items-center ${copy ? 'motion-reduce:hidden' : 'motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center'}`}>
       {FACTS.map((fact) => (
-        <li key={fact} className="flex items-center gap-2 whitespace-nowrap px-8 text-xs font-semibold uppercase tracking-[0.16em] text-ink">
-          <Wrench size={14} aria-hidden="true" className="text-brand" /> {fact}
+        <li key={fact} className="flex items-center gap-2 whitespace-nowrap px-8 text-xs font-semibold uppercase tracking-[0.16em] text-white">
+          <Wrench size={14} aria-hidden="true" className="text-sage" /> {fact}
         </li>
       ))}
     </ul>
   )
   return (
-    <section aria-label="At a glance" className="overflow-hidden border-y border-line bg-sage/50 py-4">
+    <section aria-label="At a glance" className="overflow-hidden bg-brand py-4">
       <div className="flex w-max motion-safe:animate-marquee motion-reduce:w-full">
         {list(false)}
         {list(true)}
