@@ -1,6 +1,8 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { track } from '@/lib/analytics'
+import { WriteReview } from '@/components/shop/WriteReview'
 import { Link } from '@/lib/next-link'
 import { Heart, Ruler, X } from 'lucide-react'
 import { useViewedProduct } from '../context/StorefrontCatalogueContext.jsx'
@@ -33,6 +35,10 @@ export default function PdpPage({ product, related = [], reviews = [], fitting =
   const [showSizeModal, setShowSizeModal] = useState(false)
   const [addedToCart, setAddedToCart] = useState(false)
   const [fit, setFit] = useState(false)
+
+  useEffect(() => {
+    track('view_item', { value: product.price, items: [{ item_id: product.slug, item_name: product.name, item_brand: product.brand, price: product.price }] })
+  }, [product.slug, product.name, product.brand, product.price])
   useViewedProduct(product)
 
   const wish = isWishlisted(product.id)
@@ -194,12 +200,12 @@ export default function PdpPage({ product, related = [], reviews = [], fitting =
         </div>
       )}
 
-      {reviews.length > 0 && (
-        <section id="reviews" aria-label="Reviews" className="scroll-mt-[var(--nav-height)] border-t border-line">
+      <section id="reviews" aria-label="Reviews" className="scroll-mt-[var(--nav-height)] border-t border-line">
           <div className="wrap py-12 lg:py-20">
             <h2 className="title-section">Reviews</h2>
             <p className="mt-2 text-base text-body">From customers who bought this from us.</p>
-            <ul className="mt-7 grid gap-5 lg:grid-cols-2">
+            {reviews.length > 0 ? (
+              <ul className="mt-7 grid gap-5 lg:grid-cols-2">
               {reviews.map((review) => (
                 <li key={review.id} className="rounded border border-line bg-surface p-5">
                   <p className="text-base font-medium">{review.rating} out of 5{review.title ? `: ${review.title}` : ''}</p>
@@ -208,9 +214,10 @@ export default function PdpPage({ product, related = [], reviews = [], fitting =
                 </li>
               ))}
             </ul>
+            ) : <p className="mt-4 text-base text-body">No reviews yet.</p>}
+            <div className="mt-7"><WriteReview key={product.id} productId={product.id} /></div>
           </div>
         </section>
-      )}
 
       {related.length > 0 && (
         <section aria-label="Similar products" className="border-t border-line">

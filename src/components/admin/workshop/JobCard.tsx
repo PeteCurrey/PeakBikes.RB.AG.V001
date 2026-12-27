@@ -1,5 +1,6 @@
 'use client'
 
+import { Media } from '@/components/services/Media'
 import React, { useState } from 'react'
 import { PhotoUpload, type UploadedPhoto } from '@/components/services/PhotoUpload'
 import { SlotPicker } from '@/components/services/SlotPicker'
@@ -14,7 +15,7 @@ const LINE_STATUS: Record<string, string> = { draft: 'Not sent', proposed: 'Wait
 function Photos({ paths, photos, label }: { paths: string[]; photos: Record<string, string>; label: string }) {
   const urls = paths.map((path) => photos[path]).filter(Boolean)
   if (urls.length === 0) return null
-  return <div className="mt-2 flex flex-wrap gap-2">{urls.map((url, i) => <a key={url} href={url} target="_blank" rel="noreferrer"><img src={url} alt={`${label} ${i + 1}`} className="h-20 w-20 rounded border border-line object-cover" /></a>)}</div>
+  return <div className="mt-2 flex flex-wrap gap-2">{urls.map((url, i) => <Media key={url} url={url} label={`${label} ${i + 1}`} size="h-20 w-20" />)}</div>
 }
 
 interface JobCardProps {
@@ -150,7 +151,7 @@ export function JobCard({ job, money, mechanics, services, events, slots, bought
                   <div><label htmlFor="al-q" className="field-label">Quantity</label><input id="al-q" name="qty" type="number" min={1} max={100} defaultValue={1} className="field" required /></div>
                   <div><label htmlFor="al-p" className="field-label">Price each (£)</label><input id="al-p" name="price" type="number" min={0} step="0.01" className="field" required /></div>
                 </div>
-                <div className="sm:col-span-2"><PhotoUpload photos={linePhotos} onChange={setLinePhotos} endpoint="/api/admin/workshop" label="Photos for the customer" /></div>
+                <div className="sm:col-span-2"><PhotoUpload photos={linePhotos} onChange={setLinePhotos} endpoint="/api/admin/workshop" label="Photos or video for the customer" video /></div>
                 <div><button className="btn btn-secondary" disabled={busy}>Add line</button></div>
               </form>
             </section>

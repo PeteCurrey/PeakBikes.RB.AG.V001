@@ -78,7 +78,7 @@ export async function POST(req: Request) {
       await requireAdminSession('orders:fulfil')
       const db = createSupabaseServiceClient()
       if (!db) return NextResponse.json({ ok: false, error: 'Supabase is not configured.' }, { status: 503 })
-      const saved = await savePhoto(db, (await req.formData()).get('photo'))
+      const saved = await savePhoto(db, (await req.formData()).get('photo'), { video: true })
       return NextResponse.json({ ok: !('error' in saved), ...saved }, { status: 'error' in saved ? 400 : 201 })
     }
 

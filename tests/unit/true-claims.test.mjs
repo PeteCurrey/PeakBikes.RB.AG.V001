@@ -10,7 +10,10 @@ import { processChatTurn } from '../../src/lib/chatbot/engine.ts'
 import { DEFAULT_CHATBOT_SETTINGS } from '../../src/lib/chatbot/schema.ts'
 
 /** The one place that names these, to tell customers we do not offer them. */
-const ALLOWED = { 'src/lib/chatbot/engine.ts': [/cycle[\s-]to[\s-]work/i, /novuna|klarna|paypal/i] }
+const ALLOWED = {
+  'src/lib/chatbot/engine.ts': [/cycle[\s-]to[\s-]work/i, /novuna|klarna|paypal/i],
+  'src/lib/chatbot/claude.ts': [/cycle[\s-]to[\s-]work/i],
+}
 
 function customerFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

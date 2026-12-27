@@ -56,6 +56,12 @@ export const PUBLIC_SUBPROCESSOR_REGISTER: SubprocessorEntry[] = [
     category: 'Email',
     purpose: 'Sends order, booking, enquiry and newsletter emails',
   },
+  {
+    id: 'anthropic',
+    name: 'Anthropic',
+    category: 'Shopping assistant',
+    purpose: 'Writes the assistant’s replies from what you type, when AI answers are switched on',
+  },
   ...(GA_ID ? [{ id: 'google-analytics', name: 'Google Analytics', category: 'Analytics', purpose: 'Counts visits and pages viewed, only if you allow analytics' }] : []),
 ]
 

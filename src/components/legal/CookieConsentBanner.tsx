@@ -30,18 +30,22 @@ export function CookieConsentBanner() {
         <div
           role="region"
           aria-label="Cookie and Privacy Consent"
-          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-lg z-[95] bg-surface/95 backdrop-blur-md border border-line rounded-lg p-4 sm:p-5 shadow-[0_20px_50px_rgba(6,10,20,0.85)]"
+          className="fixed inset-x-2 bottom-2 z-[95] rounded-lg border border-line bg-surface p-3 shadow-[0_10px_30px_rgba(6,10,20,0.3)] sm:bottom-4 sm:left-4 sm:right-auto sm:max-w-lg sm:p-5"
         >
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded bg-brand/15 border border-brand/35 flex items-center justify-center text-brand shrink-0 mt-0.5">
+            <div className="mt-0.5 hidden h-8 w-8 shrink-0 items-center justify-center rounded border border-brand/35 bg-brand/15 text-brand sm:flex">
               <ShieldCheck size={16} />
             </div>
-            <div className="space-y-2.5 flex-1">
+            <div className="flex-1 space-y-2 sm:space-y-2.5">
               <div>
-                <h2 className="text-sm font-normal text-ink">
+                <h2 className="sr-only text-sm font-normal text-ink sm:not-sr-only">
                   Your Privacy & Cookie Choices
                 </h2>
-                <p className="text-sm text-body leading-relaxed mt-1">
+                <p className="text-sm leading-snug text-body sm:hidden">
+                  Essential cookies run your basket. With your OK we also personalise help{GA_ID ? ' and count visits' : ''}.{' '}
+                  <Link to="/legal/cookies" className="text-brand underline">Cookie Policy</Link>
+                </p>
+                <p className="mt-1 hidden text-sm leading-relaxed text-body sm:block">
                   We use strictly necessary cookies for your basket and security. With your
                   permission, we also use session personalisation so our shopping assistant can
                   offer relevant bike comparisons and sizing help{GA_ID ? ', and Google Analytics to see which pages people use' : ''}.{' '}

@@ -460,7 +460,7 @@ export function ChatbotSettingsManager({
                 </label>
                 <select
                   id="ai-provider"
-                  value="deterministic"
+                  value={form.aiProvider === 'deterministic' ? 'deterministic' : 'auto'}
                   disabled={!canManage}
                   onChange={(e) =>
                     setForm((prev) => ({
@@ -470,22 +470,14 @@ export function ChatbotSettingsManager({
                   }
                   className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink focus:outline-none focus:border-brand"
                 >
+                  <option value="auto">Claude, when an API key is set</option>
                   <option value="deterministic">Set rules and catalogue only</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs text-body mb-1.5" htmlFor="model-name">
-                  Model Name
-                </label>
-                <input
-                  id="model-name"
-                  type="text"
-                  value={form.modelName}
-                  disabled={!canManage}
-                  onChange={(e) => setForm((prev) => ({ ...prev, modelName: e.target.value }))}
-                  className="w-full px-3 py-2 rounded bg-page border border-line text-xs text-ink focus:outline-none focus:border-brand"
-                />
+                <span className="block text-xs text-body mb-1.5">AI model</span>
+                <p className="px-3 py-2 text-xs text-ink">Claude Opus 5.6</p>
               </div>
 
               <div>

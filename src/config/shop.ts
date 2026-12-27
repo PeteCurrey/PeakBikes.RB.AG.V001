@@ -41,6 +41,7 @@ const ALL: ShopSection[] = [
   bikes('kids', 'Kids’ bikes', ['kids']),
   bikes('bmx', 'BMX bikes', ['bmx']),
   bikes('folding', 'Folding bikes', ['folding']),
+  bikes('pre-owned', 'Pre-owned bikes', ['pre-owned']),
 
   { path: '/components', title: 'Components', types: ['component'], facets: PART_FACETS },
   parts('frames', 'Frames', ['frame', 'frames']),

@@ -11,6 +11,7 @@ import { isVatRegistered } from '@/config/legal'
 import type { DeliveryQuote } from '@/lib/checkout/delivery'
 import { formatSlotDay, formatSlotTime, gbp, SERVICE_BIKE_TYPES, type Quote } from '@/lib/services/shared'
 import type { FormCustomer } from '@/lib/services/bikes'
+import { track } from '@/lib/analytics'
 import { trackBrandConversionEvent } from '@/lib/analytics/brand-events'
 import { isValidStripePublishableKeyForMode } from '@/lib/payments/stripe-client'
 
@@ -214,6 +215,7 @@ export function EmbeddedCheckoutClient({ customer, savedBikes }: FormCustomer) {
           setOrderSummary(data.order)
           setClientSecret(data.clientSecret)
           trackBrandConversionEvent('brand_to_checkout', { itemCount: payload.items.length })
+          track('begin_checkout', {})
           return
         }
         // The old order is finished with: start one new one without troubling the customer

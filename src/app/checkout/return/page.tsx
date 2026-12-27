@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+import { track } from '@/lib/analytics'
 import { CartProvider, useCart } from '@/context/CartContext.jsx'
 import { AlertCircle, CheckCircle2, Clock } from 'lucide-react'
 
@@ -40,6 +41,18 @@ function CheckoutReturnContent() {
   useEffect(() => {
     if (!isPaid) return
     clearCart()
+    const order = state.order
+    if (order?.order_number) {
+      try {
+        // Once per order, however often the page is reloaded
+        if (sessionStorage.getItem('pb_purchase_sent') !== order.order_number) {
+          sessionStorage.setItem('pb_purchase_sent', order.order_number)
+          track('purchase', { transaction_id: order.order_number, value: Number(order.total_gbp) })
+        }
+      } catch {
+        // Storage can be blocked
+      }
+    }
     try {
       sessionStorage.removeItem('pb_checkout_attempt')
     } catch {

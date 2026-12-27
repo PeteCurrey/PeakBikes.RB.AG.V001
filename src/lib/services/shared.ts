@@ -248,4 +248,4 @@ export function generateBookingReference(): string {
   return `PB-BK-${londonDate().replace(/-/g, '')}-${code}`
 }
 
-export const PHOTO_PATH = /^[0-9a-f-]{36}\.(jpg|png|webp)$/
+export const PHOTO_PATH = /^[0-9a-f-]{36}\.(jpg|png|webp|mp4|mov|webm)$/

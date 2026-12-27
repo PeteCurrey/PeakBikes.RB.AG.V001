@@ -32,8 +32,8 @@ export const DEFAULT_CHATBOT_SETTINGS: ChatbotSettings = {
   proactiveNudgesEnabled: true,
   welcomeMessage:
     "Hi, I'm Sam, the Peak Bikes automated assistant. I can help with bike sizes, prices, stock and delivery. You can ask for a person at any time.",
-  aiProvider: 'deterministic',
-  modelName: 'gpt-4o-mini',
+  aiProvider: 'auto',
+  modelName: 'claude-opus-5-6',
   systemPromptVersion: 'v1.0.0',
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
   externalResearchEnabled: true,

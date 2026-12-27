@@ -1,3 +1,4 @@
+import { FRAME_SIZES, frameSizeFor } from '../storefront/sizing.ts'
 import type { StorefrontProduct } from '@/lib/storefront/catalogue'
 import type { ChatbotSettings } from './settings'
 import {
@@ -140,10 +141,8 @@ function parseHeightToCm(text: string): number | null {
 }
 
 function recommendSizeForCm(cm: number): { size: string; note: string } {
-  if (cm < 168) return { size: 'S', note: '157–168 cm (5\'2"–5\'6")' }
-  if (cm < 178) return { size: 'M', note: '168–178 cm (5\'6"–5\'10")' }
-  if (cm < 188) return { size: 'L', note: '178–188 cm (5\'10"–6\'2")' }
-  return { size: 'XL', note: '188–198 cm (6\'2"–6\'6")' }
+  const row = frameSizeFor(cm) ?? (cm < FRAME_SIZES[0].from ? FRAME_SIZES[0] : FRAME_SIZES[FRAME_SIZES.length - 1])
+  return { size: row.size, note: `${row.from}–${row.to} cm (${row.imperial})` }
 }
 
 function extractBudgetMax(text: string): number | null {

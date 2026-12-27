@@ -58,6 +58,7 @@ interface ChatMessage {
   content: string
   products?: ChatProductCard[]
   citations?: ChatCitation[]
+  links?: { label: string; href: string }[]
   quickReplies?: string[]
   showHandoffForm?: boolean
   intent?: string
@@ -103,10 +104,34 @@ function readSavedMessages(): ChatMessage[] {
   return []
 }
 
+/** Reads the reply stream, showing words as they land. Returns the finished message. */
+async function readReply(res: Response, onDraft: (text: string) => void) {
+  const reader = res.body!.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let text = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) throw new Error('The reply was cut off.')
+    buffer += decoder.decode(value, { stream: true })
+    const lines = buffer.split('\n')
+    buffer = lines.pop()!
+    for (const line of lines) {
+      const event = JSON.parse(line)
+      if (event.type === 'done') return event
+      text += event.text
+      onDraft(text)
+    }
+  }
+}
+
 export default function TrailAssistantWidget({
   settings = DEFAULT_CHATBOT_SETTINGS,
+  ai = false,
 }: {
   settings?: ChatbotSettings
+  /** True when Claude writes the answers, so the customer is told. */
+  ai?: boolean
 }) {
   const assistantName = settings.name || 'Peak Bikes Pit Crew'
   const assistantRole =
@@ -136,6 +161,10 @@ export default function TrailAssistantWidget({
   const [messages, setMessages] = useState<ChatMessage[]>(() => readSavedMessages())
   const [input, setInput] = useState('')
   const [isTyping, setIsTyping] = useState(false)
+  // The reply as it arrives, before the finished message replaces it
+  const [draft, setDraft] = useState('')
+  // What the bike builder handed over, sent with Build Help questions
+  const buildRef = useRef<Record<string, unknown> | undefined>(undefined)
 
   // Workshop handoff form state
   const [handoffName, setHandoffName] = useState('')
@@ -158,28 +187,12 @@ export default function TrailAssistantWidget({
     }
   }, [messages])
 
-  // Listen for custom open event from Bike Builder ("Ask Pit Crew")
-  useEffect(() => {
-    const onOpenPitCrew = (e: Event) => {
-      const detail = (e as CustomEvent<{ prompt?: string }>).detail
-      setActiveSpecialist('pit_crew')
-      setIsOpen(true)
-      markChatEngaged()
-      if (detail?.prompt) {
-        setInput(detail.prompt)
-      }
-      setTimeout(() => inputRef.current?.focus(), 160)
-    }
-    window.addEventListener('pb:open-pit-crew', onOpenPitCrew)
-    return () => window.removeEventListener('pb:open-pit-crew', onOpenPitCrew)
-  }, [markChatEngaged])
-
   // Auto-scroll to latest message
   useEffect(() => {
     if (isOpen) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'auto' })
     }
-  }, [messages, isTyping, isOpen])
+  }, [messages, isTyping, isOpen, draft])
 
   // Add subtle context divider when user navigates to a new page while chat has history
   useEffect(() => {
@@ -229,6 +242,24 @@ export default function TrailAssistantWidget({
       timestamp: Date.now(),
     }
   }, [pageContext, assistantName, settings.welcomeMessage])
+
+  // Listen for custom open event from Bike Builder ("Ask Pit Crew")
+  useEffect(() => {
+    const onOpenPitCrew = (e: Event) => {
+      const detail = (e as CustomEvent<{ prompt?: string; specialist?: AiSpecialistMode; build?: Record<string, unknown> }>).detail
+      if (detail?.build) buildRef.current = detail.build
+      setActiveSpecialist(detail?.specialist ?? 'pit_crew')
+      setIsOpen(true)
+      markChatEngaged()
+      setMessages((prev) => (prev.length ? prev : [getInitialGreeting()]))
+      if (detail?.prompt) {
+        setInput(detail.prompt)
+      }
+      setTimeout(() => inputRef.current?.focus(), 160)
+    }
+    window.addEventListener('pb:open-pit-crew', onOpenPitCrew)
+    return () => window.removeEventListener('pb:open-pit-crew', onOpenPitCrew)
+  }, [markChatEngaged, getInitialGreeting])
 
   const openChat = useCallback(
     (seedFromNudge = false) => {
@@ -283,20 +314,22 @@ export default function TrailAssistantWidget({
         const [res] = await Promise.all([
           fetch('/api/chat', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
             body: JSON.stringify({
               message: text,
               history: historyPayload,
               snapshot: {
                 ...getSnapshot(),
                 activeSpecialist,
+                buildContext: buildRef.current,
               },
             }),
           }),
           new Promise((resolve) => setTimeout(resolve, 450)),
         ])
 
-        const data = await res.json()
+        // A refused request answers with plain JSON; a reply arrives line by line
+        const data = res.headers.get('content-type')?.includes('ndjson') ? await readReply(res, setDraft) : await res.json()
         const assistantMsg: ChatMessage = {
           id: `ast_${Date.now()}`,
           role: 'assistant',
@@ -306,6 +339,7 @@ export default function TrailAssistantWidget({
             "Sorry, I had a quick connection hiccup — could you say that again, or I can connect you to our human workshop team?",
           products: Array.isArray(data?.products) ? data.products : undefined,
           citations: Array.isArray(data?.citations) ? data.citations : undefined,
+          links: Array.isArray(data?.links) ? data.links : undefined,
           quickReplies: Array.isArray(data?.quickReplies) ? data.quickReplies : undefined,
           showHandoffForm: Boolean(data?.showHandoffForm),
           intent: typeof data?.intent === 'string' ? data.intent : undefined,
@@ -325,6 +359,7 @@ export default function TrailAssistantWidget({
           },
         ])
       } finally {
+        setDraft('')
         setIsTyping(false)
       }
     },
@@ -550,8 +585,9 @@ export default function TrailAssistantWidget({
                   About This Assistant
                 </div>
                 <p className="leading-relaxed">
-                  This is an automated assistant, not a person. It follows set rules and looks up our
-                  catalogue. Your chat stays in this browser tab unless you ask for a person.
+                  {ai
+                    ? 'This is an AI assistant, not a person. Claude, made by Anthropic, writes the answers using our prices, stock and diary, so what you type is sent to Anthropic. It can be wrong. Please don’t type card details or passwords.'
+                    : 'This is an automated assistant, not a person. It follows set rules and looks up our catalogue. Your chat stays in this browser tab unless you ask for a person.'}
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <Link
@@ -685,6 +721,21 @@ export default function TrailAssistantWidget({
                       </div>
                     )}
 
+                    {!isUser && msg.links && msg.links.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {msg.links.map((l) => (
+                          <Link
+                            key={l.href}
+                            to={l.href}
+                            onClick={() => setIsOpen(false)}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[4px] bg-brand text-white text-sm font-semibold hover:bg-brand-dark transition-colors"
+                          >
+                            {l.label} <ArrowRight size={13} />
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+
                     {/* Inline Workshop Handoff Form */}
                     {!isUser && msg.showHandoffForm && msg.id === latestAssistantMsgId && (
                       <div className="mt-2.5 w-full rounded-md bg-surface border border-line p-3">
@@ -780,7 +831,15 @@ export default function TrailAssistantWidget({
                 )
               })}
 
-              {isTyping && (
+              {isTyping && draft && (
+                <div className="flex items-start">
+                  <div className="max-w-[88%] rounded-[4px] px-3.5 py-2.5 text-sm leading-relaxed bg-white border border-line text-ink">
+                    {renderFormattedText(draft)}
+                  </div>
+                </div>
+              )}
+
+              {isTyping && !draft && (
                 <div className="flex items-start">
                   <div className="px-3.5 py-2.5 rounded-lg rounded-bl-none bg-sunken border border-line flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-brand animate-bounce [animation-delay:-0.2s]" />

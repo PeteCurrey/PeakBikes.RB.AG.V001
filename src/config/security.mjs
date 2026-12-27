@@ -22,6 +22,7 @@ export function contentSecurityPolicy({ nonce, supabaseUrl, analytics = false, d
     ],
     'style-src': ["'self'", "'unsafe-inline'"],
     // Suppliers host product photos on many addresses
+    'media-src': ["'self'", 'blob:', ...database.slice(0, 1)],
     'img-src': ["'self'", 'data:', 'blob:', 'https:', ...database.slice(0, 1)],
     'font-src': ["'self'"],
     'connect-src': [

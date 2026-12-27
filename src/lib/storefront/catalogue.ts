@@ -1,3 +1,4 @@
+import { correctQuery, vocabulary } from './spelling'
 import { provenText } from '@/config/claims'
 import { hasPublicBrandPage } from '@/config/facts'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -220,13 +221,25 @@ export interface CatalogueResult {
 const NOTHING: CatalogueResult = { available: false, total: 0, sectionTotal: 0, products: [], price: null, stock: { now: 0, any: 0 }, facets: {} }
 
 /** Filtering, counting, sorting and paging all happen in the database. */
-export async function searchCatalogue(query: CatalogueQuery, full = false): Promise<CatalogueResult> {
+async function catalogueWords(db: NonNullable<ReturnType<typeof createSupabaseServiceClient>>) {
+  const [products, brands] = await Promise.all([
+    db.from('products').select('name').eq('status', 'published').limit(1000),
+    db.from('brands').select('name').limit(1000),
+  ])
+  return vocabulary([...(products.data ?? []), ...(brands.data ?? [])].map((row) => row.name))
+}
+
+export async function searchCatalogue(query: CatalogueQuery, full = false, corrected = false): Promise<CatalogueResult> {
   const db = createSupabaseServiceClient()
   if (!db) return NOTHING
   try {
     const { data, error } = await db.rpc('search_catalogue', { p: query })
     if (error) throw new Error(error.message)
     const found = data as any
+    if (query.q && !Number(found.total) && !corrected) {
+      const q = correctQuery(query.q, await catalogueWords(db))
+      if (q) return searchCatalogue({ ...query, q }, full, true)
+    }
     return {
       available: true,
       total: Number(found.total),

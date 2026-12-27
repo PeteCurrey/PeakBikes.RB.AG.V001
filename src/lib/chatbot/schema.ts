@@ -21,7 +21,7 @@ export const ChatbotSettingsSchema = z.object({
   proactiveNudgesEnabled: z.boolean(),
   welcomeMessage: z.string().trim().min(1).max(500),
   aiProvider: z.enum(['auto', 'deterministic', 'openai', 'anthropic', 'gemini']).default('auto'),
-  modelName: z.string().trim().min(1).max(80).default('gpt-4o-mini'),
+  modelName: z.string().trim().min(1).max(80).default('claude-opus-5-6'),
   systemPromptVersion: z.string().trim().min(1).max(32).default('v1.0.0'),
   systemPrompt: z.string().trim().min(10).max(2000).default(DEFAULT_SYSTEM_PROMPT),
   externalResearchEnabled: z.boolean().default(true),
