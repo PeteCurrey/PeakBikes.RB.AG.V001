@@ -20,6 +20,7 @@ const PAGES = {
   brands: '/brands', brand: '/brands/shimano', alkota: '/brands/alkota', project: '/brands/alkota/project-01',
   'project-engineering': '/brands/alkota/project-01/engineering', 'project-components': '/brands/alkota/project-01/components', journal: '/brands/alkota/journal',
   builder: '/builder', contact: '/info/contact', advice: '/info/advice', help: '/info/help', legal: '/legal', policy: '/legal/returns-refunds', cookies: '/legal/cookies',
+  finder: '/bikes/finder?riding=mountain&power=pedal&height=175', 'trade-in': '/trade-in',
   checkout: '/checkout', return: '/checkout/return', login: '/login', 'account-login': '/account/login', register: '/account/register', notfound: '/nothing-here',
 }
 let supabase, server, browser

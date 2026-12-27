@@ -90,3 +90,8 @@ export function hasPublicBrandPage(slug: string): boolean {
 export function isPublicBrand(value: string | null | undefined): boolean {
   return publicBrandName(value) !== null
 }
+
+/** The trade-in page stays hidden until Pete agrees how trade-ins work and sets TRADE_IN_OPEN=true. Server only. */
+export function isTradeInOpen(): boolean {
+  return process.env.TRADE_IN_OPEN === 'true'
+}

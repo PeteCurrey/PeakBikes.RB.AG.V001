@@ -21,11 +21,13 @@ export function Providers({
   brands = [],
   delivery = null,
   initialChatbotSettings = DEFAULT_CHATBOT_SETTINGS,
+  assistantIsAi = false,
 }: {
   children: React.ReactNode
   brands?: unknown[]
   delivery?: { priceGbp: number; freeFromGbp: number | null } | null
   initialChatbotSettings?: ChatbotSettings
+  assistantIsAi?: boolean
 }) {
   return (
     <StorefrontCatalogueProvider brands={brands} delivery={delivery}>
@@ -41,7 +43,7 @@ export function Providers({
           <QuickViewModal />
           <CookieConsentBanner />
           <Analytics />
-          <TrailAssistantWidget settings={initialChatbotSettings} />
+          <TrailAssistantWidget settings={initialChatbotSettings} ai={assistantIsAi} />
         </div>
       </VisitorBehaviorProvider>
     </CartProvider>

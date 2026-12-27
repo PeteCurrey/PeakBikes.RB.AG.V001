@@ -251,3 +251,14 @@ export const backInStock = (a: { product_name: string; variant_title: string; sl
     link: { label: 'See it in the shop', url: `${SITE_URL}/products/${a.slug}` },
     footer: 'This is the only email we will send about it. We have removed your address from this list.',
   })
+
+export const basketReminder = (basketUrl: string, unsubscribeUrl: string) =>
+  render({
+    subject: 'Your Peak Bikes basket',
+    paragraphs: [
+      'You started a checkout and did not finish it. Nothing has been charged.',
+      'Your basket is saved on the device you used. Stock is not held until you pay.',
+    ],
+    link: { label: 'Return to checkout', url: basketUrl },
+    footer: `You are getting this because you asked for Peak Bikes emails. Unsubscribe: ${unsubscribeUrl}`,
+  })

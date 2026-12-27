@@ -1,3 +1,4 @@
+import { isTradeInOpen } from '@/config/facts'
 import React from 'react'
 import { Link } from '@/lib/next-link'
 import { BIKE_CATEGORIES, BIKE_CATEGORY_ORDER, MAIN_BIKES_EDITORIAL_ARTICLES, RIDE_YOUR_WAY_STYLES } from '@/data/bikes-editorial'
@@ -22,6 +23,8 @@ export function BikesLandingView({ cmsOverride = null, featured }: { cmsOverride
     <div className="bg-page">
       <PageHero title={hero.title} intro={hero.intro} image={hero.image} crumbs={[{ label: 'Home', href: '/' }, { label: 'Bikes' }]}>
         <Link href="/bikes/all" className="btn btn-primary min-h-[52px] px-7 text-base">See all bikes</Link>
+        <Link href="/bikes/finder" className="btn btn-secondary min-h-[52px] px-7 text-base">Help me choose</Link>
+        {isTradeInOpen() && <Link href="/trade-in" className="btn btn-on-dark min-h-[52px] px-7 text-base">Trade in your bike</Link>}
         <Link href="/info/advice" className="btn btn-on-dark min-h-[52px] px-7 text-base">Find your size</Link>
       </PageHero>
 

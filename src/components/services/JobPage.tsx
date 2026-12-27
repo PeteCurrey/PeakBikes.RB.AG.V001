@@ -1,5 +1,6 @@
 'use client'
 
+import { Media } from './Media'
 import React, { useEffect, useState } from 'react'
 import { loadStripe } from '@stripe/stripe-js'
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from '@stripe/react-stripe-js'
@@ -26,7 +27,7 @@ function Photos({ urls, label }: { urls: string[]; label: string }) {
   return (
     <ul className="mt-3 flex flex-wrap gap-3">
       {urls.map((url, i) => (
-        <li key={url}><a href={url} target="_blank" rel="noreferrer"><img src={url} alt={`${label} ${i + 1}`} className="h-24 w-24 rounded border border-line object-cover" /></a></li>
+        <li key={url}><Media url={url} label={`${label} ${i + 1}`} size="h-24 w-24" /></li>
       ))}
     </ul>
   )

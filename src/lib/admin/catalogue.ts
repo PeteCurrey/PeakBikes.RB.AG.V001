@@ -28,6 +28,7 @@ export const PRODUCT_SUBTYPES: Record<ProductType, { slug: string; label: string
     { slug: 'kids', label: 'Kids’ bike' },
     { slug: 'bmx', label: 'BMX' },
     { slug: 'folding', label: 'Folding bike' },
+    { slug: 'pre-owned', label: 'Pre-owned bike' },
   ],
   component: [
     { slug: 'frame', label: 'Frame' },

@@ -280,7 +280,7 @@ const privacy = group('privacy-data', 'Privacy', {
           'Accounts: your sign-in details, and any bikes, serial numbers, photos and documents you choose to save.',
           'Questions: your name, email and message.',
           'Newsletter: your email address, and when you agreed and confirmed.',
-          'Shopping assistant: a record of the type of question asked, linked to a scrambled code and not to your name.',
+          'Shopping assistant: a record of the type of question asked, linked to a scrambled code and not to your name. When AI answers are switched on, your messages are sent to Anthropic to write the reply.',
           'Security: a scrambled form of your internet address, used to limit repeated requests.',
         ],
       },
@@ -525,7 +525,7 @@ const website = group('using-peak-bikes', 'Using This Website', {
     metaDescription: 'How the automated Peak Bikes shopping assistant and bike builder work, and their limits.',
     summary: 'How these two tools work, what they cannot do and how to reach a person.',
     keyTakeaways: [
-      'Both tools are automated and follow set rules.',
+      'Both tools are automated. The assistant may use an AI model to write its answers.',
       'They can be wrong. Check important details with us.',
       'You can ask for a person at any time.',
     ],
@@ -533,7 +533,7 @@ const website = group('using-peak-bikes', 'Using This Website', {
       {
         id: 'assistant',
         heading: '1. The shopping assistant',
-        body: 'You are not talking to a person. The assistant matches your question to set answers and looks up prices and stock in our catalogue. It does not decide prices, refunds or whether we accept an order.',
+        body: 'You are not talking to a person. When AI answers are switched on, Claude, an AI model made by Anthropic, writes the replies using our prices, stock, workshop diary and, if you are signed in and ask, your orders, repairs and saved bikes. The chat window says when this is the case. Otherwise the assistant matches your question to set answers. It cannot place or change an order or booking, and it does not decide prices or refunds.',
       },
       {
         id: 'builder',
@@ -543,7 +543,7 @@ const website = group('using-peak-bikes', 'Using This Website', {
       {
         id: 'your-data',
         heading: '3. Your information',
-        body: 'Your conversation stays in your browser until you close the tab. If you ask for a person, the details you enter in the form are sent to our team. If you agree to personalisation, the assistant can also use the products you have viewed.',
+        body: 'We do not keep a copy of your conversation: it stays in your browser until you close the tab. When AI answers are switched on, what you type, the page you are on and anything looked up to answer you are sent to Anthropic to write the reply. We remove email addresses and long numbers first. If you ask for a person, the details you enter in the form are sent to our team. If you agree to personalisation, the assistant can also use the products you have viewed.',
       },
       {
         id: 'person',

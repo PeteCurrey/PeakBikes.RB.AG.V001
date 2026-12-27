@@ -292,6 +292,13 @@ export default function UnifiedBikeBuilder({ products }: { products: StorefrontP
       window.dispatchEvent(
         new CustomEvent('pb:open-pit-crew', {
           detail: {
+            build: {
+              baseBikeSlug: baseBike?.slug ?? null,
+              componentSlugs: Object.values(selectedSlotSlugs).filter(Boolean),
+              budgetGbp: requirements.budgetGbp ?? null,
+              discipline: requirements.discipline ?? null,
+            },
+            specialist: 'bike_builder',
             prompt: baseBike
               ? `Can you check compatibility and component choices for my ${baseBike.name} build?`
               : 'Help me choose the right mountain bike and components for my riding.',

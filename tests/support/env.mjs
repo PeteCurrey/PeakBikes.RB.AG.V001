@@ -20,5 +20,8 @@ export const localEnv = {
   CRON_SECRET: 'local-cron',
   MOBILE_SERVICE_LIVE: 'true',
   WORKSHOP_BOOKING_OPEN: 'true',
+  TRADE_IN_OPEN: 'true',
+  // Blank so tests never call the real assistant
+  ANTHROPIC_API_KEY: '',
   NEXT_PUBLIC_GA_MEASUREMENT_ID: 'G-TEST',
 }

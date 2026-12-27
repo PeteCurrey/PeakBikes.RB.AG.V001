@@ -1,5 +1,6 @@
 "use client"
 
+import { track } from '@/lib/analytics'
 import React, { useEffect, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { Link } from '@/lib/next-link'
@@ -35,7 +36,7 @@ function SearchPanel({ initialQuery }) {
     const timer = setTimeout(() => {
       fetch(`/api/catalogue?q=${encodeURIComponent(term)}`, { signal: stop.signal })
         .then(async (res) => ({ term, ...(await res.json()) }))
-        .then(setFound)
+        .then((result) => { setFound(result); track('search', { search_term: term.slice(0, 80) }) })
         .catch((error) => { if (error?.name !== 'AbortError') setFound({ term, ok: false }) })
     }, 200)
     return () => { clearTimeout(timer); stop.abort() }

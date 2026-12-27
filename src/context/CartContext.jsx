@@ -1,5 +1,6 @@
 "use client"
 
+import { track } from '@/lib/analytics'
 import React, { createContext, useCallback, useContext, useRef, useState, useEffect, useSyncExternalStore } from 'react'
 import { trackBrandConversionEvent } from '@/lib/analytics/brand-events'
 import { getVariantStock, resolveProductVariant } from '@/lib/storefront/cart-utils'
@@ -123,6 +124,9 @@ export function CartProvider({ children }) {
       return false
     }
     const displaySize = resolved.variantTitle || size || 'Standard'
+    const price = product.variants?.find((v) => v.id === resolved.variantId)?.price ?? product.price
+    const added = Math.min(quantity, stock - inBasket)
+    track('add_to_cart', { value: price * added, items: [{ item_id: resolved.sku || product.slug, item_name: product.name, item_brand: product.brand, price, quantity: added }] })
 
     setCartItems(prev => {
       const existingIndex = prev.findIndex(item =>

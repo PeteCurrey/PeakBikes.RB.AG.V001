@@ -5,7 +5,7 @@ import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { getClientIp, isRateLimited } from '@/lib/rate-limit'
 import { getEmailConfig, queueEmails } from '@/lib/email/outbox'
 import { newsletterConfirm } from '@/lib/email/templates'
-import { hashToken, NEWSLETTER_CONSENT, newToken } from '@/lib/newsletter'
+import { readUnsubscribeCode, hashToken, NEWSLETTER_CONSENT, newToken } from '@/lib/newsletter'
 
 const signUpSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(160),
@@ -81,6 +81,15 @@ export async function PATCH(req: Request) {
 
   const now = new Date().toISOString()
   const confirming = parsed.data.action === 'confirm'
+
+  // Links in reminder emails carry a signed code instead of the sign-up token. They can only unsubscribe.
+  const secret = process.env.CRON_SECRET?.trim()
+  const subscriberId = secret && !confirming ? readUnsubscribeCode(parsed.data.token, secret) : null
+  if (subscriberId) {
+    const { error } = await db.from('newsletter_subscribers').update({ status: 'unsubscribed', unsubscribed_at: now }).eq('id', subscriberId)
+    if (error) return NextResponse.json({ ok: false, error: 'Please try again later.' }, { status: 503 })
+    return NextResponse.json({ ok: true })
+  }
   const { data, error } = await db
     .from('newsletter_subscribers')
     .update(confirming ? { status: 'confirmed', confirmed_at: now } : { status: 'unsubscribed', unsubscribed_at: now })

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ShieldCheck, Bell, ArrowRight } from 'lucide-react'
 import { getAdminSessionContext } from '@/lib/admin/auth'
 import { loadNotices, NoticeList, type Notice } from '@/components/admin/NoticeList'
+import { TodayPanel } from '@/components/admin/TodayPanel'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
@@ -44,7 +45,7 @@ export default async function AdminDashboardPage() {
     <div className="space-y-6 w-full">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl text-ink tracking-tight">Executive Overview</h1>
+          <h1 className="text-xl text-ink tracking-tight">Today</h1>
           <p className="text-xs text-muted mt-0.5">
             Peak Bikes Commerce Operations · Live system state (no synthetic metrics)
           </p>
@@ -64,6 +65,8 @@ export default async function AdminDashboardPage() {
           </Link>
         </div>
       </div>
+
+      {db && <TodayPanel db={db} />}
 
       {/* Live Metric Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

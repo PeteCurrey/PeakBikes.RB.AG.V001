@@ -8,7 +8,8 @@ import http from 'node:http'
 import { localEnv } from '../tests/support/env.mjs'
 import { SITE, SUPABASE_PORT } from '../tests/support/ports.mjs'
 
-const env = { ...localEnv, MOBILE_SERVICE_LIVE: '', NEXT_PUBLIC_GA_MEASUREMENT_ID: '' }
+// A key exported in this terminal lets you try the assistant on Claude against the example shop
+const env = { ...localEnv, ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? '', MOBILE_SERVICE_LIVE: '', NEXT_PUBLIC_GA_MEASUREMENT_ID: '' }
 Object.assign(process.env, env)
 
 if (!process.argv.includes('--no-build')) {
