@@ -174,7 +174,7 @@ export function ExploreNavigation({ open, onClose, signedIn }: ExploreNavigation
           {/* Loaded only while the menu is open, so pages do not download eight pictures */}
           {open && (
             <>
-              <Photo src={active.feature.image} alt={active.feature.imageAlt} sizes="380px" className="absolute inset-0 h-full w-full object-cover" />
+              <Photo src={active.feature.image} alt={active.feature.imageAlt} sizes="380px" className={`absolute inset-0 h-full w-full object-cover ${active.feature.focusRight ? 'object-[80%_center]' : ''}`} />
               <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night via-night/80 to-night/10" />
               {active.feature.concept && <ConceptLabel className="right-3 top-3" />}
               <div className="absolute inset-x-0 bottom-0 p-8">

@@ -17,6 +17,8 @@ export interface MegaMenuFeature {
   cta: string
   image: string
   imageAlt: string
+  /** True when the subject sits on the right of the picture, so a narrow crop must keep that side */
+  focusRight?: boolean
   /** True when the picture is not a photograph of our real van, workshop or bikes */
   concept?: boolean
 }
@@ -76,6 +78,7 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
       cta: 'Open the bike finder',
       image: '/images/editorial/hero-trail-line.jpg',
       imageAlt: 'Rider on a banked trail line across open moorland',
+      focusRight: true,
     },
   },
   {
@@ -150,6 +153,7 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
       cta: 'Shop protection',
       image: '/images/peak-bikes-hero.jpg',
       imageAlt: 'Mountain biker descending a rocky trail',
+      focusRight: true,
     },
   },
   {
