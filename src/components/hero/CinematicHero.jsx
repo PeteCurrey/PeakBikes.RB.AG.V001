@@ -9,7 +9,7 @@ export default function CinematicHero() {
   return (
     <section
       aria-label="Welcome"
-      className="relative mt-[var(--nav-height)] flex min-h-[540px] items-end overflow-hidden bg-night sm:min-h-[600px] lg:h-[calc(100svh-var(--nav-height))] lg:max-h-[820px]"
+      className="relative flex h-[100svh] min-h-[600px] items-end overflow-hidden bg-night"
     >
       <Photo
         src={image.src}

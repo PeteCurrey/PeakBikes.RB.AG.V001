@@ -107,20 +107,19 @@ for (const half of [1, 2]) test(`every kind of page is readable and usable at ev
   assert.equal(problems.join('\n'), '')
 })
 
-test('the header offers the shop, the workshop and a booking on every page', async () => {
+test('the header offers the menu and a booking on every page, and the menu has both halves', async () => {
   for (const size of ['phone', 'desktop']) {
     const context = await openContext(size)
     const page = await context.newPage()
     for (const url of ['/', '/components', '/services', '/legal', '/brands/alkota/project-01']) {
       await page.goto(SITE + url)
       const header = page.locator('header').first()
-      for (const name of ['Workshop', 'Book a service']) {
-        assert.ok(await header.getByRole('link', { name, exact: true }).first().isVisible(), `${name} on ${url} (${size})`)
-      }
-      if (size === 'desktop') {
-        for (const name of ['Bikes', 'Components']) assert.ok(await header.getByRole('link', { name, exact: true }).first().isVisible(), `${name} on ${url}`)
-        assert.ok(await header.getByRole('searchbox').isVisible(), `search on ${url}`)
-      }
+      assert.ok(await header.getByRole('link', { name: 'Book a service', exact: true }).isVisible(), `booking on ${url} (${size})`)
+      if (size === 'desktop') assert.ok(await header.getByRole('searchbox').isVisible(), `search on ${url}`)
+      await header.getByRole('button', { name: 'Open menu' }).click()
+      const menu = page.getByRole('dialog', { name: 'Menu' })
+      for (const name of [/^Bikes$/, /^Workshop & Mobile$/]) assert.ok(await menu.getByText(name).filter({ visible: true }).first().isVisible(), `${name} in the menu on ${url} (${size})`)
+      await page.keyboard.press('Escape')
     }
     await context.close()
   }

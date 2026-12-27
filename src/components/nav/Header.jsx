@@ -2,17 +2,14 @@
 
 import React, { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { ChevronDown, Heart, Menu, Search, ShoppingCart, User } from 'lucide-react'
+import { Heart, Menu, Search, ShoppingCart, User } from 'lucide-react'
 import { Link } from '@/lib/next-link'
-import { PEAK_MEGA_MENU } from '@/data/mega-menu'
 import { useCart } from '../../context/CartContext.jsx'
-import { useStorefrontCatalogue } from '../../context/StorefrontCatalogueContext.jsx'
 import { ExploreNavigation } from './ExploreNavigation'
 
 export const BOOKING_PATH = '/services/workshop-booking'
 
-const iconButton =
-  'relative flex h-11 w-11 items-center justify-center rounded text-body transition-colors hover:bg-page hover:text-ink'
+const iconBase = 'relative flex h-11 w-11 items-center justify-center rounded transition-colors'
 
 function Count({ value }) {
   if (!value) return null
@@ -23,7 +20,7 @@ function Count({ value }) {
   )
 }
 
-function SearchField() {
+function SearchField({ overHero }) {
   const { openSearch } = useCart()
   const [query, setQuery] = useState('')
   return (
@@ -42,12 +39,16 @@ function SearchField() {
         onChange={(e) => setQuery(e.target.value)}
         aria-label="Search the shop"
         placeholder="Search bikes, parts and brands"
-        className="h-11 w-full rounded border border-line-strong bg-surface pl-4 pr-12 text-base text-ink placeholder:text-muted focus:border-brand"
+        className={`h-11 w-full rounded border pl-4 pr-12 text-base ${
+          overHero
+            ? 'border-white/40 bg-night/40 text-white placeholder:text-on-dark-soft focus:border-white'
+            : 'border-line-strong bg-surface text-ink placeholder:text-muted focus:border-brand'
+        }`}
       />
       <button
         type="submit"
         aria-label="Search"
-        className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-body hover:text-ink"
+        className={`absolute right-0 top-0 flex h-11 w-11 items-center justify-center ${overHero ? 'text-white' : 'text-body hover:text-ink'}`}
       >
         <Search size={18} />
       </button>
@@ -55,65 +56,10 @@ function SearchField() {
   )
 }
 
-function CategoryItem({ category, open, onOpen, onClose, current }) {
-  const panelId = `nav-${category.id}`
-  return (
-    <li onMouseEnter={onOpen} onMouseLeave={onClose} className="flex h-full items-center">
-      <Link
-        to={category.href}
-        onClick={onClose}
-        aria-current={current ? 'page' : undefined}
-        className={`flex h-full items-center border-b-2 pt-0.5 text-sm font-medium transition-colors hover:text-brand ${
-          current ? 'border-brand text-brand' : 'border-transparent text-ink'
-        }`}
-      >
-        {category.shortLabel}
-      </Link>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        aria-label={`${category.shortLabel} menu`}
-        onClick={open ? onClose : onOpen}
-        className="flex h-8 w-6 items-center justify-center text-muted hover:text-ink"
-      >
-        <ChevronDown size={14} />
-      </button>
-
-      <div
-        id={panelId}
-        hidden={!open}
-        className="absolute inset-x-0 top-full border-b border-t border-line bg-surface shadow-lg"
-      >
-        <div className="wrap flex gap-12 py-8">
-          {category.columns.map((column) => (
-            <div key={column.heading} className="w-64">
-              <p className="mb-3 text-sm font-semibold text-ink">{column.heading}</p>
-              <ul>
-                {column.links.map((link) => (
-                  <li key={link.href + link.label}>
-                    <Link to={link.href} onClick={onClose} className="group block py-2">
-                      <span className="block text-sm font-medium text-ink group-hover:text-brand group-hover:underline">
-                        {link.label}
-                      </span>
-                      {link.detail && <span className="block text-sm text-muted">{link.detail}</span>}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-    </li>
-  )
-}
-
 export default function Header() {
   const pathname = usePathname()
   const { openCart, openSearch, cartCount, wishlist } = useCart()
-  const { delivery } = useStorefrontCatalogue()
-  const [openId, setOpenId] = useState(null)
+  const [scrolled, setScrolled] = useState(false)
   const [menuPath, setMenuPath] = useState(null)
   const [signedIn, setSignedIn] = useState(false)
   const menuOpen = menuPath === pathname
@@ -132,37 +78,30 @@ export default function Header() {
   }, [pathname])
 
   useEffect(() => {
-    if (!openId) return
-    const onKey = (e) => {
-      if (e.key === 'Escape') setOpenId(null)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [openId])
+    const onScroll = () => setScrolled(window.scrollY > 40)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [pathname])
 
-  const isCurrent = (href) => pathname === href || pathname?.startsWith(`${href}/`)
+  // At the top of the home page the header sits on the picture
+  const overHero = pathname === '/' && !scrolled
+  const iconButton = `${iconBase} ${overHero ? 'text-white hover:bg-white/15' : 'text-body hover:bg-page hover:text-ink'}`
   const accountLabel = signedIn ? 'My account' : 'Sign in'
-
-  const categoryItem = (category) => (
-    <CategoryItem
-      key={category.id}
-      category={category}
-      current={isCurrent(category.href)}
-      open={openId === category.id}
-      onOpen={() => setOpenId(category.id)}
-      onClose={() => setOpenId(null)}
-    />
-  )
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-surface text-ink">
-        <div className="wrap flex h-16 items-center justify-between gap-3 lg:gap-8">
+      <header
+        className={`fixed inset-x-0 top-0 z-40 border-b transition-colors ${
+          overHero ? 'border-transparent bg-gradient-to-b from-night/80 to-transparent text-white' : 'border-line bg-surface text-ink'
+        }`}
+      >
+        <div className="wrap flex h-16 items-center justify-between gap-2 lg:gap-8">
           <Link to="/" aria-label="Peak Bikes home" className="flex-shrink-0">
-            <img src="/peak-bikes-logo.png" alt="" className="h-8 w-auto object-contain brightness-0 lg:h-9" />
+            <img src="/peak-bikes-logo.png" alt="" className={`h-7 w-auto object-contain sm:h-8 lg:h-9 ${overHero ? '' : 'brightness-0'}`} />
           </Link>
 
-          <SearchField />
+          <SearchField overHero={overHero} />
 
           <div className="flex items-center lg:gap-1">
             <button type="button" onClick={() => openSearch()} aria-label="Search" className={`${iconButton} lg:hidden`}>
@@ -171,7 +110,7 @@ export default function Header() {
             <Link to={signedIn ? '/account' : '/login'} aria-label={accountLabel} title={accountLabel} className={`${iconButton} hidden sm:flex`}>
               <User size={20} />
             </Link>
-            <Link to="/wishlist" aria-label={`Wishlist (${wishlist.length} items)`} title="Wishlist" className={iconButton}>
+            <Link to="/wishlist" aria-label={`Wishlist (${wishlist.length} items)`} title="Wishlist" className={`${iconButton} hidden sm:flex`}>
               <Heart size={20} />
               <Count value={wishlist.length} />
             </Link>
@@ -185,37 +124,17 @@ export default function Header() {
               aria-haspopup="dialog"
               aria-expanded={menuOpen}
               aria-label="Open menu"
-              className={`${iconButton} lg:ml-2 lg:w-auto lg:gap-2 lg:border lg:border-line-strong lg:px-3.5 lg:text-sm lg:font-semibold lg:hover:border-ink`}
+              className={`${iconButton} sm:ml-1 sm:w-auto sm:gap-2 sm:border sm:px-3.5 sm:text-sm sm:font-semibold ${overHero ? 'sm:border-white/60' : 'sm:border-line-strong sm:hover:border-ink'}`}
             >
-              <span className="hidden lg:inline">Menu</span>
+              <span className="hidden sm:inline">Menu</span>
               <Menu size={22} />
             </button>
-            <Link to={BOOKING_PATH} className="btn btn-primary ml-3 hidden lg:inline-flex">
-              Book a service
+            <Link to={BOOKING_PATH} aria-label="Book a service" className="btn btn-primary ml-2 px-3 sm:px-5">
+              <span className="sm:hidden">Book</span>
+              <span className="hidden sm:inline">Book a service</span>
             </Link>
           </div>
         </div>
-
-        {/* Desktop: every shop category and the workshop, side by side */}
-        <nav aria-label="Main" className="relative hidden h-12 border-t border-line lg:block">
-          <div className="wrap flex h-full items-center justify-between">
-            <ul className="flex h-full items-center gap-4 xl:gap-6">
-              {PEAK_MEGA_MENU.filter((c) => c.id !== 'services').map(categoryItem)}
-              <li aria-hidden="true" className="h-5 w-px bg-line-strong" />
-              {PEAK_MEGA_MENU.filter((c) => c.id === 'services').map(categoryItem)}
-            </ul>
-            {delivery?.freeFromGbp > 0 && <p className="hidden text-sm text-muted xl:block">Free delivery on small parcels from £{delivery.freeFromGbp}</p>}
-          </div>
-        </nav>
-
-        {/* Phone and tablet: the two halves of the business, plus booking */}
-        <nav aria-label="Main" className="grid h-12 grid-cols-3 border-t border-line text-sm font-semibold lg:hidden">
-          <Link to="/bikes" className="flex items-center justify-center border-r border-line hover:bg-page">Shop</Link>
-          <Link to="/services" className="flex items-center justify-center hover:bg-page">Workshop</Link>
-          <Link to={BOOKING_PATH} className="flex items-center justify-center bg-brand text-white hover:bg-brand-dark">
-            Book a service
-          </Link>
-        </nav>
       </header>
 
       <ExploreNavigation open={menuOpen} onClose={() => setMenuPath(null)} signedIn={signedIn} />

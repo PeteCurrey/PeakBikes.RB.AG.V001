@@ -5,7 +5,7 @@
 /* Colours live in tailwind.config.js. This file holds layout sizes, type and
    the few shared pieces that every page uses. */
 :root {
-  --nav-height: 112px; /* the fixed header: a 64px row and a 48px row */
+  --nav-height: 65px; /* the fixed header: one 64px row and its rule */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
