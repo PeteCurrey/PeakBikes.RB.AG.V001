@@ -11,27 +11,15 @@ import { ConceptLabel } from '../components/ui/ConceptLabel'
 import { MEDIA_REGISTRY } from '../data/media'
 import { formatServiceDuration, formatServicePrice } from '../lib/services/shared'
 import { Photo } from '@/components/ui/Photo'
+import { BuildBand, CatalogueSoon, ComponentsBand, EquipmentCards, MobileSection, PlatformGrid, Ribbon, RiderResources, RidingGrid, WhyShop } from '../components/sections/HomeSections'
 
-const CATEGORIES = [
-  { title: 'Bikes', detail: 'Mountain, road, gravel, electric and kids', href: '/bikes', media: MEDIA_REGISTRY.ridingExperience, large: true },
-  { title: 'Components', detail: 'Suspension, brakes, gears, wheels and tyres', href: '/components', media: MEDIA_REGISTRY.componentsDetail, large: true },
-  { title: 'Helmets and protection', detail: 'Helmets, pads and body armour', href: '/helmets' },
-  { title: 'Clothing', detail: 'Jackets, shorts, shoes and gloves', href: '/clothing' },
-  { title: 'Accessories', detail: 'Lights, tools, packs and bike care', href: '/accessories' },
-]
-
-const BIKE_TYPES = [
-  { label: 'Mountain', href: '/bikes/mountain' },
-  { label: 'Road', href: '/bikes/road' },
-  { label: 'Gravel', href: '/bikes/gravel' },
-  { label: 'Electric', href: '/bikes/electric' },
-  { label: 'Kids', href: '/bikes/kids' },
-]
-
-function SectionHeading({ title, href, linkText, dark = false }) {
+function SectionHeading({ eyebrow, title, href, linkText, dark = false }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-      <h2 className={`title-section ${dark ? 'text-white' : 'text-ink'}`}>{title}</h2>
+      <div>
+        {eyebrow && <p className={`eyebrow mb-2 ${dark ? '!text-brand-light' : ''}`}>{eyebrow}</p>}
+        <h2 className={`title-section ${dark ? 'text-white' : 'text-ink'}`}>{title}</h2>
+      </div>
       <Link
         to={href}
         className={`inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline ${dark ? 'text-white' : 'text-brand'}`}
@@ -39,37 +27,6 @@ function SectionHeading({ title, href, linkText, dark = false }) {
         {linkText} <ArrowRight size={16} />
       </Link>
     </div>
-  )
-}
-
-function CategoryTile({ category }) {
-  if (!category.media) {
-    return (
-      <Link to={category.href} className="group flex items-center justify-between gap-4 rounded border border-line bg-surface p-5 transition-colors hover:border-ink lg:p-6">
-        <span>
-          <span className="block text-lg font-medium text-ink group-hover:text-brand">{category.title}</span>
-          <span className="mt-0.5 block text-sm text-muted">{category.detail}</span>
-        </span>
-        <ArrowRight size={18} className="flex-shrink-0 text-brand" />
-      </Link>
-    )
-  }
-  return (
-    <Link to={category.href} className="img-zoom group relative col-span-full flex min-h-[220px] items-end overflow-hidden rounded bg-night sm:min-h-[340px] lg:col-span-3 lg:min-h-[420px]">
-      <Photo
-        src={category.media.src}
-        alt=""
-        width={category.media.width}
-        height={category.media.height}
-        className="absolute inset-0 h-full w-full object-cover"
-        sizes="(max-width: 1023px) 100vw, 50vw"
-      />
-      <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/25 to-transparent" />
-      <span className="relative p-5 sm:p-8">
-        <span className="block text-2xl font-medium text-white sm:text-3xl">{category.title}</span>
-        <span className="mt-1 block text-base text-on-dark">{category.detail}</span>
-      </span>
-    </Link>
   )
 }
 
@@ -131,68 +88,37 @@ function WorkshopSection({ plans, nextSlot }) {
 }
 
 export default function HomePage({ plans = [], nextSlot = null, mobileLive = false, featured = [], shopOpen = true }) {
-  const van = MEDIA_REGISTRY.mobileTechnicianHome
-
   return (
     <div className="bg-page text-ink">
       <CinematicHero />
 
-      <section aria-label="Shop" className="wrap py-14 lg:py-24">
-        <SectionHeading title="Shop bikes and parts" href="/shop" linkText="See everything" />
-        <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-6 lg:gap-5">
-          {CATEGORIES.map((category) =>
-            category.media ? (
-              <CategoryTile key={category.title} category={category} />
-            ) : (
-              <div key={category.title} className="contents lg:col-span-2 lg:grid">
-                <CategoryTile category={category} />
-              </div>
-            )
-          )}
-        </div>
-        <nav aria-label="Types of bike" className="mt-6 flex flex-wrap items-center gap-2">
-          <span className="mr-2 text-sm font-semibold text-ink">Bikes by type</span>
-          {BIKE_TYPES.map((type) => (
-            <Link key={type.href} to={type.href} className="inline-flex min-h-[44px] items-center rounded-full border border-line-strong bg-surface px-4 text-sm font-medium hover:border-ink">
-              {type.label}
-            </Link>
-          ))}
-        </nav>
-        {shopOpen && featured.length === 0 && (
-          <p className="mt-6 text-base text-body">Our online shop opens soon. The workshop is taking bookings now.</p>
-        )}
-      </section>
+      <RidingGrid />
+      <PlatformGrid />
 
-      <WorkshopSection plans={plans} nextSlot={nextSlot} />
-
-      {featured.length > 0 && (
+      {featured.length > 0 ? (
         <section aria-label="In the shop" className="wrap py-14 lg:py-24">
-          <SectionHeading title="In the shop now" href="/shop" linkText="See all products" />
+          <SectionHeading eyebrow="Live catalogue" title="In the shop now" href="/shop" linkText="See all products" />
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
             {featured.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         </section>
+      ) : (
+        shopOpen && <CatalogueSoon message="Our online shop opens soon. In the meantime, look around, plan a build, or see what the workshop does." />
       )}
 
-      {mobileLive && (
-        <section aria-label="Mobile service" className="border-t border-line bg-surface">
-          <div className="wrap grid items-center gap-8 py-14 lg:grid-cols-2 lg:gap-16 lg:py-20">
-            <div className="relative overflow-hidden rounded">
-              <Photo src={van.src} alt={van.alt} width={van.width} height={van.height} className="aspect-[16/10] w-full object-cover" sizes="(max-width: 1023px) 100vw, 50vw" />
-              <ConceptLabel />
-            </div>
-            <div>
-              <h2 className="title-section">We can come to you</h2>
-              <p className="mt-4 max-w-lg text-base text-body">Mobile servicing at homes and workplaces around Chesterfield.</p>
-              <Link to="/mobile-bike-shop" className="btn btn-secondary mt-6">See the mobile service</Link>
-            </div>
-          </div>
-        </section>
-      )}
-
+      <ComponentsBand />
+      <EquipmentCards />
       <BrandBar />
+      <BuildBand />
+
+      <WorkshopSection plans={plans} nextSlot={nextSlot} />
+
+      <MobileSection live={mobileLive} />
+      <RiderResources />
+      <WhyShop />
+      <Ribbon />
       <NewsletterBanner />
     </div>
   )

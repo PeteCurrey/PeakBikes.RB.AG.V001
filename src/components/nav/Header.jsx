@@ -185,8 +185,9 @@ export default function Header() {
               aria-haspopup="dialog"
               aria-expanded={menuOpen}
               aria-label="Open menu"
-              className={`${iconButton} lg:hidden`}
+              className={`${iconButton} lg:ml-2 lg:w-auto lg:gap-2 lg:border lg:border-line-strong lg:px-3.5 lg:text-sm lg:font-semibold lg:hover:border-ink`}
             >
+              <span className="hidden lg:inline">Menu</span>
               <Menu size={22} />
             </button>
             <Link to={BOOKING_PATH} className="btn btn-primary ml-3 hidden lg:inline-flex">

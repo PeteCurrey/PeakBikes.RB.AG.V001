@@ -9,6 +9,20 @@ export interface MegaMenuColumn {
   links: MegaMenuLink[]
 }
 
+export interface MegaMenuFeature {
+  eyebrow: string
+  title: string
+  body: string
+  href: string
+  cta: string
+  image: string
+  imageAlt: string
+  /** True when the subject sits on the right of the picture, so a narrow crop must keep that side */
+  focusRight?: boolean
+  /** True when the picture is not a photograph of our real van, workshop or bikes */
+  concept?: boolean
+}
+
 export interface MegaMenuCategory {
   id: string
   label: string
@@ -16,6 +30,8 @@ export interface MegaMenuCategory {
   shortLabel: string
   href: string
   columns: MegaMenuColumn[]
+  /** The picture panel in the full-screen menu */
+  feature: MegaMenuFeature
 }
 
 export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
@@ -54,6 +70,16 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
     ],
+    feature: {
+      eyebrow: 'Not sure which bike?',
+      title: 'Find your bike',
+      body: 'Tell us how you ride and how tall you are, and see what suits you.',
+      href: '/bikes/finder',
+      cta: 'Open the bike finder',
+      image: '/images/editorial/hero-trail-line.jpg',
+      imageAlt: 'Rider on a banked trail line across open moorland',
+      focusRight: true,
+    },
   },
   {
     id: 'components',
@@ -86,6 +112,15 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
     ],
+    feature: {
+      eyebrow: 'Fit it for me',
+      title: 'Parts we can fit',
+      body: 'On many parts you can add fitting in our Chesterfield workshop when you buy.',
+      href: '/components',
+      cta: 'Shop components',
+      image: '/images/editorial/components-detail.jpg',
+      imageAlt: 'Close-up of a suspension fork, brake rotor and crankset',
+    },
   },
   {
     id: 'protection',
@@ -110,6 +145,16 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
     ],
+    feature: {
+      eyebrow: 'Ride covered',
+      title: 'Helmets and armour',
+      body: 'Full face and trail helmets, pads, body armour and goggles.',
+      href: '/helmets',
+      cta: 'Shop protection',
+      image: '/images/peak-bikes-hero.jpg',
+      imageAlt: 'Mountain biker descending a rocky trail',
+      focusRight: true,
+    },
   },
   {
     id: 'clothing',
@@ -135,6 +180,15 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
     ],
+    feature: {
+      eyebrow: 'All weathers',
+      title: 'Kit for the trail',
+      body: 'Jackets, shorts, jerseys, shoes, gloves and base layers.',
+      href: '/clothing',
+      cta: 'Shop clothing',
+      image: '/images/editorial/riding-experience.jpg',
+      imageAlt: 'Mountain biker riding rooty forest singletrack',
+    },
   },
   {
     id: 'accessories',
@@ -159,6 +213,15 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
     ],
+    feature: {
+      eyebrow: 'Keep rolling',
+      title: 'Lights, tools and care',
+      body: 'Lights, packs, pumps, tubeless parts and cleaning kit.',
+      href: '/accessories',
+      cta: 'Shop accessories',
+      image: '/images/editorial/components-detail.jpg',
+      imageAlt: 'Close-up of a suspension fork, brake rotor and crankset',
+    },
   },
   {
     id: 'brands',
@@ -176,6 +239,15 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
     ],
+    feature: {
+      eyebrow: 'Brands',
+      title: 'Browse by brand',
+      body: 'See the brand pages and what we list from each.',
+      href: '/brands',
+      cta: 'All brands',
+      image: '/images/editorial/components-detail.jpg',
+      imageAlt: 'Close-up of a suspension fork, brake rotor and crankset',
+    },
   },
   {
     id: 'sale',
@@ -194,6 +266,15 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
     ],
+    feature: {
+      eyebrow: 'Offers',
+      title: 'Current offers',
+      body: 'Reduced prices appear here when there are any.',
+      href: '/sale',
+      cta: 'View offers',
+      image: '/images/editorial/riding-experience.jpg',
+      imageAlt: 'Mountain biker riding rooty forest singletrack',
+    },
   },
   {
     id: 'services',
@@ -226,5 +307,15 @@ export const PEAK_MEGA_MENU: MegaMenuCategory[] = [
         ],
       },
     ],
+    feature: {
+      eyebrow: 'Chesterfield workshop',
+      title: 'Book your bike in',
+      body: 'Services and repairs with prices online. We ask before doing any extra work.',
+      href: '/services/workshop-booking',
+      cta: 'Book a service',
+      image: '/images/services/peak-bikes-workshop-hero.jpg',
+      imageAlt: 'Mountain bike in a work stand in a workshop',
+      concept: true,
+    },
   },
 ]

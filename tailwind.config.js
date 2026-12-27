@@ -39,6 +39,9 @@ export default {
         alkota: '#E65B27',
         'alkota-dark': '#B8431A',
       },
+      // The strip of shop facts near the foot of the home page
+      keyframes: { marquee: { to: { transform: 'translateX(-50%)' } } },
+      animation: { marquee: 'marquee 36s linear infinite' },
       fontFamily: {
         sans: ['var(--font-work)', '"Work Sans"', 'sans-serif'],
         display: ['var(--font-work)', '"Work Sans"', 'sans-serif'],
